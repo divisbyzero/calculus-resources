@@ -23,20 +23,29 @@ export async function drawMap(svg, opts) {
     features: statesAll.features.filter(f => contiguousFips.has(+f.id))
   };
 
-  // Fit projection to contiguous US
-  // Add more horizontal padding and less vertical padding to fit the US inside the frame
-  // Use fitSize to fit the width, then center vertically
-  const usableWidth = width - margin.left - margin.right - 20; // 20px extra margin
-  const usableHeight = height - margin.top - margin.bottom;
-  const projection = d3.geoAlbersUsa()
-    .fitSize([usableWidth, usableHeight], contiguousStates);
+  // --- True fit: define a frame, fit US to it, and draw the frame using the same coordinates ---
+  // Outer frame (the visible box)
+  const frameMargin = 10;
+  const frameLeft = margin.left + frameMargin;
+  const frameTop = margin.top + frameMargin;
+  const frameRight = width - margin.right - frameMargin;
+  const frameBottom = height - margin.bottom - frameMargin;
+  const frameWidth = frameRight - frameLeft;
+  const frameHeight = frameBottom - frameTop;
 
-  // Center vertically by adjusting translate
-  const [[x0, y0], [x1, y1]] = d3.geoPath(projection).bounds(contiguousStates);
-  const mapHeight = y1 - y0;
-  const extraY = (usableHeight - mapHeight) / 2;
-  const translate = projection.translate();
-  projection.translate([translate[0], translate[1] + extraY]);
+  // Inner rectangle (where the US will be fit)
+  const gap = 24; // uniform gap on all sides
+  const innerLeft = frameLeft + gap;
+  const innerTop = frameTop + gap;
+  const innerRight = frameRight - gap;
+  const innerBottom = frameBottom - gap;
+
+  // Fit the contiguous US to the inner rectangle
+  const projection = d3.geoAlbersUsa()
+    .fitExtent(
+      [[innerLeft, innerTop], [innerRight, innerBottom]],
+      contiguousStates
+    );
   const geoPath = d3.geoPath(projection);
 
   // For state borders, mesh only contiguous
@@ -79,13 +88,12 @@ export async function drawMap(svg, opts) {
   gContours.attr("clip-path", "url(#clip-land)");
   gLabels.attr("clip-path", "url(#clip-land)");
 
-  // Compute bounding box of the land in screen coords for field area
-  const landBBox = d3.select("#land-path").node().getBBox();
+  // Use the outer frame rectangle for the field area
   const frame = {
-    x: landBBox.x + margin.left,
-    y: landBBox.y + margin.top,
-    width: landBBox.width - margin.left - margin.right,
-    height: landBBox.height - margin.top - margin.bottom
+    x: frameLeft,
+    y: frameTop,
+    width: frameWidth,
+    height: frameHeight
   };
 
   // nice faint frame
