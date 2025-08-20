@@ -101,7 +101,7 @@ function recomputeAndRender() {
   ({ projection, geoPath, groups, frame } = drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
 
   // 2) Base field
-  baseValues = computeBaseField(frame, grid, { beta: uiState.beta, noiseAmp: uiState.noise, seed: 1337 });
+  baseValues = computeBaseField(frame, grid, { beta: uiState.beta, noiseAmp: uiState.noise, seed: uiState.noiseSeed });
 
   // 3) Add influencers
   currentValues = baseValues.slice();

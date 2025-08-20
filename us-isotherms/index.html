@@ -49,12 +49,13 @@
       <section>
         <h2>Base Field</h2>
         <div class="row">
-          <label>North–South gradient β (°F): <span id="betaVal">25</span></label>
-          <input id="beta" type="range" min="-50" max="50" step="1" value="25" />
+          <label>North–South gradient β (°F, 10–60): <span id="betaVal">10</span></label>
+          <input id="beta" type="range" min="10" max="60" step="1" value="10" />
         </div>
         <div class="row">
           <label>Noise amp ε (°F): <span id="noiseVal">1.5</span></label>
           <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
+          <button id="randomizeNoise" type="button">Randomize Noise</button>
         </div>
       </section>
 

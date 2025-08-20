@@ -4,7 +4,9 @@ import * as d3 from "d3";
 export function setupUI(doc, onChange) {
   const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "noise"];
   const spans = { amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", noise: "noiseVal" };
-  const state = {
+  // Randomize noiseSeed on each load
+  const randomSeed = () => Math.floor(Math.random() * 1000000);
+  let state = {
     amp: +doc.getElementById("amp").value,
     sigx: +doc.getElementById("sigx").value,
     sigy: +doc.getElementById("sigy").value,
@@ -14,7 +16,13 @@ export function setupUI(doc, onChange) {
     noise: +doc.getElementById("noise").value,
     fillBands: doc.getElementById("fillToggle").checked,
     bwMode: !!doc.getElementById("bwToggle").checked,
+    noiseSeed: randomSeed(),
   };
+  // Expose a way to randomize noise seed
+  function randomizeNoise() {
+    state.noiseSeed = randomSeed();
+    onChange({ type: "params", state: { ...state } });
+  }
   ids.forEach(id => (doc.getElementById(spans[id]).textContent = state[id]));
 
   ids.forEach(id => {
@@ -24,6 +32,9 @@ export function setupUI(doc, onChange) {
       onChange({ type: "params", state: { ...state } });
     });
   });
+  // Add event for randomize noise button
+  const btn = doc.getElementById("randomizeNoise");
+  if (btn) btn.addEventListener("click", randomizeNoise);
 
   doc.getElementById("fillToggle").addEventListener("change", e => {
     state.fillBands = !!e.target.checked;
@@ -38,6 +49,7 @@ export function setupUI(doc, onChange) {
   doc.getElementById("reset").addEventListener("click", () => onChange({ type: "reset" }));
   doc.getElementById("download").addEventListener("click", () => onChange({ type: "download" }));
 
+  return state;
   return state;
 }
 
