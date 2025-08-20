@@ -87,7 +87,8 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
   merged.select("ellipse")
     .attr("rx", d => (d.sigx || 1) * 2)
     .attr("ry", d => (d.sigy || 1) * 2)
-    .attr("stroke", bwMode ? "#000" : "#a6da95");
+    .attr("stroke", bwMode ? "#000" : "#a6da95")
+    .attr("opacity", d => d.id === selectId ? 0.9 : 0);
 
   merged.select("circle")
     .attr("fill", bwMode ? "#000" : "#a6da95")
