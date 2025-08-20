@@ -1,7 +1,7 @@
 // ui.js
 import * as d3 from "d3";
 
-export function setupUI(doc, onChange) {
+export function setupUI(doc, onChange, getSelectedInfluencer) {
   const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "noise"];
   const spans = { amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", noise: "noiseVal" };
   // Randomize noiseSeed on each load
@@ -29,6 +29,11 @@ export function setupUI(doc, onChange) {
     doc.getElementById(id).addEventListener("input", e => {
       state[id] = id === "noise" ? +e.target.value : +e.target.value;
       doc.getElementById(spans[id]).textContent = state[id];
+      // If this is an influencer property, update the selected influencer directly
+      if (["amp", "sigx", "sigy", "theta"].includes(id) && typeof getSelectedInfluencer === "function") {
+        const inf = getSelectedInfluencer();
+        if (inf) inf[id] = state[id];
+      }
       onChange({ type: "params", state: { ...state } });
     });
   });
@@ -46,8 +51,18 @@ export function setupUI(doc, onChange) {
   doc.getElementById("reset").addEventListener("click", () => onChange({ type: "reset" }));
   doc.getElementById("download").addEventListener("click", () => onChange({ type: "download" }));
 
-  return state;
-  return state;
+  // Utility to set sliders from influencer params
+  function setSlidersFromInfluencer(inf) {
+    if (!inf) return;
+    ["amp", "sigx", "sigy", "theta"].forEach(id => {
+      doc.getElementById(id).value = inf[id];
+      doc.getElementById(spans[id]).textContent = inf[id];
+      state[id] = inf[id];
+    });
+    onChange({ type: "params", state: { ...state } });
+  }
+
+  return { ...state, setSlidersFromInfluencer };
 }
 
 export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {

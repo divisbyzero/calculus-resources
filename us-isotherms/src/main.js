@@ -18,7 +18,7 @@ let grid, baseValues, currentValues;
 let influencers = [];
 let selectedInf = null;
 let uiState;
-
+// uiState will be an object with slider state and setSlidersFromInfluencer utility
 (async function init() {
   ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin }));
 
@@ -26,33 +26,38 @@ let uiState;
   grid = createGrid(frame, 320, 200);
 
   // UI
-  uiState = setupUI(document, handleUI);
+  uiState = setupUI(document, handleUI, () => influencers.find(d => d.id === selectedInf));
 
   // Base field & first render
   recomputeAndRender();
 
-  // Add influencer on click into frame
+  // Add or select influencer on click
   svg.on("click", (event) => {
     const [mx, my] = d3.pointer(event, svg.node());
-    console.log("SVG click event:", { mx, my, frame });
     // Avoid clicks on the panel side; we only react if inside frame
     if (mx < frame.x || mx > frame.x + frame.width || my < frame.y || my > frame.y + frame.height) {
-      console.log("Click outside frame");
       return;
     }
-
-    // If click hits an existing influencer, selection is handled by drag start; otherwise add
+    // Check if click is near an existing influencer (within 10px)
+    const hit = influencers.find(d => Math.hypot(d.x - mx, d.y - my) < 10);
+    if (hit) {
+      selectedInf = hit.id;
+      if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(hit);
+      recomputeAndRender();
+      return;
+    }
+    // Otherwise, add a new influencer with requested defaults
     const id = `inf-${Date.now()}`;
     const newInf = {
       id, x: mx, y: my,
-      amp: uiState.amp,
-      sigx: uiState.sigx,
-      sigy: uiState.sigy,
-      theta: uiState.theta
+      amp: 10,
+      sigx: 50,
+      sigy: 50,
+      theta: 0
     };
-    console.log("Adding influencer:", newInf);
     influencers.push(newInf);
     selectedInf = id;
+    if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(newInf);
     recomputeAndRender();
   });
 
@@ -129,6 +134,9 @@ function recomputeAndRender() {
   // 5) Draw influencers
   drawInfluencers(gInfluencers, influencers, selectedInf, (id) => {
     selectedInf = id;
+    // When selecting an influencer, update sliders to its params
+    const inf = influencers.find(d => d.id === id);
+    if (uiState.setSlidersFromInfluencer && inf) uiState.setSlidersFromInfluencer(inf);
   }, (id, x, y) => {
     const inf = influencers.find(d => d.id === id);
     if (!inf) return;
