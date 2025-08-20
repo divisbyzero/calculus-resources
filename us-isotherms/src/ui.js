@@ -95,7 +95,7 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
 
   merged.select("text")
     .attr("fill", bwMode ? "#000" : "#a6da95")
-    .text(d => `${d.amp >= 0 ? "+" : ""}${d.amp}°F`);
+    .text(""); // Remove label text from influencer marker
 
   let dragOffset = {};
   const svg = g.node().ownerSVGElement;

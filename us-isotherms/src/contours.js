@@ -74,27 +74,62 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
 
     // Build a dedicated path for textPath (longest ring)
     const pathD = longestRingPath(d.geom, geoPath);
-    if (!pathD) return;
+    if (pathD) {
+      g.append("path")
+        .attr("id", gid)
+        .attr("d", pathD)
+        .attr("fill", "none")
+        .attr("stroke", "none");
 
-    g.append("path")
-      .attr("id", gid)
-      .attr("d", pathD)
-      .attr("fill", "none")
-      .attr("stroke", "none");
+      const text = g.append("text")
+        .attr("font-size", 18)
+        .attr("font-weight", 600)
+        .attr("fill", bwMode ? "#000" : "#e6e9ef")
+        .attr("paint-order", "stroke")
+        .attr("stroke", bwMode ? "#fff" : "#0b0d11")
+        .attr("stroke-width", bwMode ? 2 : 3);
 
-    const text = g.append("text")
-      .attr("font-size", 11)
-      .attr("fill", bwMode ? "#000" : "#e6e9ef")
-      .attr("paint-order", "stroke")
-      .attr("stroke", bwMode ? "#fff" : "#0b0d11")
-      .attr("stroke-width", bwMode ? 2 : 3);
-
-    text.append("textPath")
-      .attr("href", `#${gid}`)
-      .attr("startOffset", "50%")
-      .attr("text-anchor", "middle")
-      .text(`${d.t}°F`);
+      text.append("textPath")
+        .attr("href", `#${gid}`)
+        .attr("startOffset", "50%")
+        .attr("text-anchor", "middle")
+        .text(`${d.t}°F`);
+    } else {
+      // Fallback: place label at centroid of largest ring
+      const centroid = largestRingCentroid(d.geom);
+      if (centroid) {
+        g.append("text")
+          .attr("x", centroid[0])
+          .attr("y", centroid[1])
+          .attr("font-size", 18)
+          .attr("font-weight", 600)
+          .attr("fill", bwMode ? "#000" : "#e6e9ef")
+          .attr("paint-order", "stroke")
+          .attr("stroke", bwMode ? "#fff" : "#0b0d11")
+          .attr("stroke-width", bwMode ? 2 : 3)
+          .attr("text-anchor", "middle")
+          .text(`${d.t}°F`);
+      }
+    }
   });
+  // Compute centroid of the largest ring in a MultiPolygon geometry
+  function largestRingCentroid(geom) {
+    if (!geom || !geom.coordinates || geom.coordinates.length === 0) return null;
+    let best = null, bestLen = 0;
+    geom.coordinates.forEach(polygon => {
+      polygon.forEach(ring => {
+        if (ring.length > bestLen) {
+          bestLen = ring.length;
+          best = ring;
+        }
+      });
+    });
+    if (!best) return null;
+    // Average x/y
+    let x = 0, y = 0;
+    best.forEach(([xi, yi]) => { x += xi; y += yi; });
+    return [x / best.length, y / best.length];
+  }
 
   labelSel.each(function (d) {
     const pathD = longestRingPath(d.geom, geoPath);
@@ -102,6 +137,8 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     d3.select(this).select("path").attr("d", pathD);
     // Update text color in case of mode switch
     d3.select(this).select("text")
+      .attr("font-size", 18)
+      .attr("font-weight", 600)
       .attr("fill", bwMode ? "#000" : "#e6e9ef")
       .attr("stroke", bwMode ? "#fff" : "#0b0d11")
       .attr("stroke-width", bwMode ? 2 : 3);
