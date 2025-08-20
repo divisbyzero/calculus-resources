@@ -52,12 +52,13 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     .attr("id", d => `iso-${d.t}`)
     .attr("fill", "none")
     .attr("stroke", bwMode ? "#000" : "#e6e9ef")
-    .attr("stroke-width", 1.1)
+    .attr("stroke-width", bwMode ? 2.5 : 1.1)
     .attr("stroke-opacity", bwMode ? 1 : 0.9);
 
   lineEnter.merge(lineSel)
     .attr("d", d => geoPath(d.geom))
     .attr("stroke", bwMode ? "#000" : "#e6e9ef")
+    .attr("stroke-width", bwMode ? 2.5 : 1.1)
     .attr("stroke-opacity", bwMode ? 1 : 0.9);
 
   lineSel.exit().remove();
