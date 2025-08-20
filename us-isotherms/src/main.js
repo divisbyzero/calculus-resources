@@ -1,24 +1,130 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+// main.js
+import * as d3 from "d3";
+import { drawMap } from "./map.js";
+import { createGrid, computeBaseField, applyInfluencers } from "./field.js";
+import { renderContours } from "./contours.js";
+import { setupUI, drawInfluencers } from "./ui.js";
+import { downloadSVG } from "./exporter.js";
+import { tempColor } from "./utils.js";
 
-document.querySelector('#app').innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-      <img src="${javascriptLogo}" class="logo vanilla" alt="JavaScript logo" />
-    </a>
-    <h1>Hello Vite!</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite logo to learn more
-    </p>
-  </div>
-`
+const svg = d3.select("#svgRoot");
+const width = +svg.attr("viewBox").split(" ")[2];
+const height = +svg.attr("viewBox").split(" ")[3];
 
-setupCounter(document.querySelector('#counter'))
+const margin = { top: 10, right: 20, bottom: 10, left: 20 };
+
+let projection, geoPath, groups, frame;
+let grid, baseValues, currentValues;
+let influencers = [];
+let selectedInf = null;
+let uiState;
+
+(async function init() {
+  ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin }));
+
+  // Grid placed over frame
+  grid = createGrid(frame, 320, 200);
+
+  // UI
+  uiState = setupUI(document, handleUI);
+
+  // Base field & first render
+  recomputeAndRender();
+
+  // Add influencer on click into frame
+  svg.on("click", (event) => {
+    // Avoid clicks on the panel side; we only react if inside frame
+    const [mx, my] = d3.pointer(event, svg.node());
+    if (mx < frame.x || mx > frame.x + frame.width || my < frame.y || my > frame.y + frame.height) return;
+
+    // If click hits an existing influencer, selection is handled by drag start; otherwise add
+    const id = `inf-${Date.now()}`;
+    influencers.push({
+      id, x: mx, y: my,
+      amp: uiState.amp,
+      sigx: uiState.sigx,
+      sigy: uiState.sigy,
+      theta: uiState.theta
+    });
+    selectedInf = id;
+    recomputeAndRender();
+  });
+
+  // Keyboard delete removes selected influencer
+  d3.select(window).on("keydown", (e) => {
+    if (e.key === "Delete" || e.key === "Backspace") {
+      if (selectedInf) {
+        influencers = influencers.filter(d => d.id !== selectedInf);
+        selectedInf = null;
+        recomputeAndRender();
+      }
+    }
+  });
+})();
+
+function handleUI(msg) {
+  if (msg.type === "params") {
+    uiState = msg.state;
+    recomputeAndRender();
+  } else if (msg.type === "reset") {
+    influencers = [];
+    selectedInf = null;
+    recomputeAndRender();
+  } else if (msg.type === "download") {
+    downloadSVG(svg);
+  }
+}
+
+function recomputeAndRender() {
+  // 1) Base field
+  baseValues = computeBaseField(frame, grid, { beta: uiState.beta, noiseAmp: uiState.noise, seed: 1337 });
+
+  // 2) Add influencers
+  currentValues = baseValues.slice();
+  applyInfluencers(currentValues, grid, influencers);
+
+  // 3) Draw contours (and labels)
+  const { gContours, gLabels, gInfluencers } = groups;
+  const { kmin, kmax, thresholds } = renderContours(svg, groups, frame, grid, currentValues, {
+    step: uiState.step,
+    fillBands: uiState.fillBands
+  });
+
+  // Legend
+  drawLegend(d3.select("#legend"), thresholds, kmin, kmax);
+
+  // 4) Draw influencers
+  drawInfluencers(gInfluencers, influencers, selectedInf, (id) => {
+    selectedInf = id;
+  }, (id, x, y) => {
+    const inf = influencers.find(d => d.id === id);
+    if (!inf) return;
+    inf.x = x; inf.y = y;
+    recomputeAndRender();
+  });
+}
+
+function drawLegend(sel, thresholds, tmin, tmax) {
+  sel.html("");
+  const frag = document.createDocumentFragment();
+  const label = document.createElement("div");
+  label.textContent = `${Math.round(tmin)}°F to ${Math.round(tmax)}°F`;
+  label.style.fontSize = "12px";
+  label.style.color = "#9aa1a9";
+  frag.appendChild(label);
+
+  const sw = document.createElement("div");
+  sw.style.display = "grid";
+  sw.style.gridTemplateColumns = "repeat(8, 1fr)";
+  sw.style.gap = "4px";
+  thresholds.forEach((t, i) => {
+    if (i % Math.ceil(thresholds.length / 8) !== 0) return;
+    const s = document.createElement("div");
+    s.className = "swatch";
+    s.title = `${t}°F`;
+    s.style.background = tempColor(t, tmin, tmax);
+    sw.appendChild(s);
+  });
+  frag.appendChild(sw);
+  sel.node().appendChild(frag);
+}

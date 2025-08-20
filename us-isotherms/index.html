@@ -2,12 +2,78 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>US Isotherms (SVG)</title>
+    <link rel="stylesheet" href="/style.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <aside class="panel">
+        <h1>Isotherm Tool</h1>
+
+        <section>
+          <h2>Influencer (Bivariate Normal)</h2>
+          <div class="row">
+            <label>ΔT (°F): <span id="ampVal">+10</span></label>
+            <input id="amp" type="range" min="-30" max="30" step="1" value="10"/>
+          </div>
+          <div class="row">
+            <label>σₓ (px): <span id="sigxVal">120</span></label>
+            <input id="sigx" type="range" min="10" max="400" step="1" value="120"/>
+          </div>
+          <div class="row">
+            <label>σᵧ (px): <span id="sigyVal">120</span></label>
+            <input id="sigy" type="range" min="10" max="400" step="1" value="120"/>
+          </div>
+          <div class="row">
+            <label>θ (°): <span id="thetaVal">0</span></label>
+            <input id="theta" type="range" min="-180" max="180" step="1" value="0"/>
+          </div>
+          <p class="hint">Click on the map to add an influencer. Drag to move. Press <kbd>Delete</kbd> to remove selected.</p>
+        </section>
+
+        <section>
+          <h2>Contours</h2>
+          <div class="row">
+            <label>Step (°F): <span id="stepVal">5</span></label>
+            <input id="step" type="range" min="1" max="20" step="1" value="5"/>
+          </div>
+          <div class="row">
+            <label><input id="fillToggle" type="checkbox" checked/> Fill bands</label>
+          </div>
+        </section>
+
+        <section>
+          <h2>Base Field</h2>
+          <div class="row">
+            <label>North–South gradient β (°F): <span id="betaVal">25</span></label>
+            <input id="beta" type="range" min="-50" max="50" step="1" value="25"/>
+          </div>
+          <div class="row">
+            <label>Noise amp ε (°F): <span id="noiseVal">1.5</span></label>
+            <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5"/>
+          </div>
+        </section>
+
+        <div class="buttons">
+          <button id="reset">Reset</button>
+          <button id="download">Download SVG</button>
+        </div>
+
+        <section>
+          <h2>Legend</h2>
+          <div id="legend"></div>
+        </section>
+      </aside>
+
+      <main class="stage">
+        <!-- SVG workspace -->
+        <svg id="svgRoot" width="1000" height="650" viewBox="0 0 1000 650">
+          <!-- defs for clipping and text paths will be inserted here -->
+        </svg>
+      </main>
+    </div>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
