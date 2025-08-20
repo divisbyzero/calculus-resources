@@ -88,29 +88,42 @@ function handleUI(msg) {
     selectedInf = null;
     recomputeAndRender();
   } else if (msg.type === "download") {
-    downloadSVG(svg);
+    // Export in current mode
+    downloadSVG(svg, uiState.bwMode ? "us-isotherms-bw.svg" : "us-isotherms.svg", uiState.bwMode);
   }
 }
 
 function recomputeAndRender() {
-  // 1) Base field
+  // Set a custom property on the SVG for UI rendering
+  svg.node().__bwMode = uiState.bwMode;
+  // 1) Redraw map if mode changed
+  svg.selectAll("#g-map, #g-contours, #g-labels, #g-influencers").remove();
+  ({ projection, geoPath, groups, frame } = drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
+
+  // 2) Base field
   baseValues = computeBaseField(frame, grid, { beta: uiState.beta, noiseAmp: uiState.noise, seed: 1337 });
 
-  // 2) Add influencers
+  // 3) Add influencers
   currentValues = baseValues.slice();
   applyInfluencers(currentValues, grid, influencers);
 
-  // 3) Draw contours (and labels)
+  // 4) Draw contours (and labels)
   const { gContours, gLabels, gInfluencers } = groups;
   const { kmin, kmax, thresholds } = renderContours(svg, groups, frame, grid, currentValues, {
     step: uiState.step,
-    fillBands: uiState.fillBands
+    fillBands: uiState.fillBands && !uiState.bwMode,
+    bwMode: uiState.bwMode
   });
 
-  // Legend
-  drawLegend(d3.select("#legend"), thresholds, kmin, kmax);
+  // Legend (hide in B&W mode)
+  const legendSel = d3.select("#legend");
+  if (uiState.bwMode) {
+    legendSel.html("");
+  } else {
+    drawLegend(legendSel, thresholds, kmin, kmax);
+  }
 
-  // 4) Draw influencers
+  // 5) Draw influencers
   drawInfluencers(gInfluencers, influencers, selectedInf, (id) => {
     selectedInf = id;
   }, (id, x, y) => {

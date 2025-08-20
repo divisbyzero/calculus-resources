@@ -13,6 +13,7 @@ export function setupUI(doc, onChange) {
     beta: +doc.getElementById("beta").value,
     noise: +doc.getElementById("noise").value,
     fillBands: doc.getElementById("fillToggle").checked,
+    bwMode: !!doc.getElementById("bwToggle").checked,
   };
   ids.forEach(id => (doc.getElementById(spans[id]).textContent = state[id]));
 
@@ -23,8 +24,14 @@ export function setupUI(doc, onChange) {
       onChange({ type: "params", state: { ...state } });
     });
   });
+
   doc.getElementById("fillToggle").addEventListener("change", e => {
     state.fillBands = !!e.target.checked;
+    onChange({ type: "params", state: { ...state } });
+  });
+
+  doc.getElementById("bwToggle").addEventListener("change", e => {
+    state.bwMode = !!e.target.checked;
     onChange({ type: "params", state: { ...state } });
   });
 
@@ -35,28 +42,32 @@ export function setupUI(doc, onChange) {
 }
 
 export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
+  // Detect B&W mode from parent SVG
+  const svg = g.node().ownerSVGElement;
+  const bwMode = svg && svg.__bwMode;
+
   const sel = g.selectAll("g.inf").data(influencers, d => d.id);
   const enter = sel.enter().append("g").attr("class", "inf").style("cursor", "move");
 
   enter.append("ellipse")
     .attr("class", "inf-ellipse")
     .attr("fill", "none")
-    .attr("stroke", "#a6da95")
+    .attr("stroke", bwMode ? "#000" : "#a6da95")
     .attr("stroke-dasharray", "4 2")
     .attr("stroke-width", 1.2)
     .attr("opacity", 0.9);
 
   enter.append("circle")
     .attr("r", 4)
-    .attr("fill", "#a6da95")
-    .attr("stroke", "#0b0d11")
+    .attr("fill", bwMode ? "#000" : "#a6da95")
+    .attr("stroke", bwMode ? "#000" : "#0b0d11")
     .attr("stroke-width", 1);
 
   enter.append("text")
     .attr("y", -8)
     .attr("text-anchor", "middle")
     .attr("font-size", 11)
-    .attr("fill", "#a6da95");
+    .attr("fill", bwMode ? "#000" : "#a6da95");
 
   const merged = enter.merge(sel);
 
@@ -66,9 +77,15 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
 
   merged.select("ellipse")
     .attr("rx", d => (d.sigx || 1) * 2)
-    .attr("ry", d => (d.sigy || 1) * 2);
+    .attr("ry", d => (d.sigy || 1) * 2)
+    .attr("stroke", bwMode ? "#000" : "#a6da95");
+
+  merged.select("circle")
+    .attr("fill", bwMode ? "#000" : "#a6da95")
+    .attr("stroke", bwMode ? "#000" : "#0b0d11");
 
   merged.select("text")
+    .attr("fill", bwMode ? "#000" : "#a6da95")
     .text(d => `${d.amp >= 0 ? "+" : ""}${d.amp}°F`);
 
   merged.call(d3.drag()

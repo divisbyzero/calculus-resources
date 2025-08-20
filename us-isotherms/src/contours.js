@@ -11,7 +11,7 @@ function geoPlanarTransform(xScale, yScale) {
 export function renderContours(svg, groups, frame, grid, values, opts) {
   const { gContours, gLabels } = groups;
   const { nx, ny } = grid;
-  const { step = 5, fillBands = true } = opts;
+  const { step = 5, fillBands = true, bwMode = false } = opts;
 
   const kmin = d3.min(values), kmax = d3.max(values);
   const thresholds = d3.range(Math.floor(kmin / step) * step, Math.ceil(kmax / step) * step + 0.5, step);
@@ -25,11 +25,10 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
   const contourGen = d3.contours().size([nx, ny]).smooth(true);
   const contourData = thresholds.map(t => ({ t, geom: contourGen.contour(values, t) }));
 
-  // Optional filled bands
+  // Optional filled bands (skip in B&W mode)
   const fill = d3.scaleSequential().domain([kmin, kmax]).interpolator(d3.interpolateTurbo);
-
   const bandSel = gContours.selectAll("path.band")
-    .data(fillBands ? contourData : [], d => d.t);
+    .data(fillBands && !bwMode ? contourData : [], d => d.t);
 
   bandSel.enter()
     .append("path")
@@ -52,14 +51,17 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     .attr("class", "iso")
     .attr("id", d => `iso-${d.t}`)
     .attr("fill", "none")
-    .attr("stroke", "#e6e9ef")
+    .attr("stroke", bwMode ? "#000" : "#e6e9ef")
     .attr("stroke-width", 1.1)
-    .attr("stroke-opacity", 0.9);
+    .attr("stroke-opacity", bwMode ? 1 : 0.9);
 
   lineEnter.merge(lineSel)
-    .attr("d", d => geoPath(d.geom));
+    .attr("d", d => geoPath(d.geom))
+    .attr("stroke", bwMode ? "#000" : "#e6e9ef")
+    .attr("stroke-opacity", bwMode ? 1 : 0.9);
 
   lineSel.exit().remove();
+
 
   // Labels — place one label per threshold on the longest ring (best readability)
   const labelSel = gLabels.selectAll("g.isoLabel").data(contourData, d => d.t);
@@ -81,10 +83,10 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
 
     const text = g.append("text")
       .attr("font-size", 11)
-      .attr("fill", "#e6e9ef")
+      .attr("fill", bwMode ? "#000" : "#e6e9ef")
       .attr("paint-order", "stroke")
-      .attr("stroke", "#0b0d11")
-      .attr("stroke-width", 3);
+      .attr("stroke", bwMode ? "#fff" : "#0b0d11")
+      .attr("stroke-width", bwMode ? 2 : 3);
 
     text.append("textPath")
       .attr("href", `#${gid}`)
@@ -97,6 +99,11 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     const pathD = longestRingPath(d.geom, geoPath);
     if (!pathD) return;
     d3.select(this).select("path").attr("d", pathD);
+    // Update text color in case of mode switch
+    d3.select(this).select("text")
+      .attr("fill", bwMode ? "#000" : "#e6e9ef")
+      .attr("stroke", bwMode ? "#fff" : "#0b0d11")
+      .attr("stroke-width", bwMode ? 2 : 3);
   });
 
   labelSel.exit().remove();

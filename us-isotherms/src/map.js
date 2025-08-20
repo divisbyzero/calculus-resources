@@ -3,8 +3,7 @@ import * as d3 from "d3";
 import * as topojson from "topojson-client";
 import nation10 from "us-atlas/nation-10m.json" assert { type: "json" };
 import states10 from "us-atlas/states-10m.json" assert { type: "json" };
-
-export async function drawMap(svg, opts) {
+export function drawMap(svg, opts) {
   const { width, height, margin } = opts;
 
   const gDefs = svg.select("defs").empty() ? svg.append("defs") : svg.select("defs");
@@ -64,20 +63,22 @@ export async function drawMap(svg, opts) {
   const gLabels = svg.append("g").attr("id", "g-labels");
   const gInfluencers = svg.append("g").attr("id", "g-influencers");
 
+
+  // Support B&W mode
+  const bwMode = opts.bwMode || false;
   // Fit & draw nation
-  // (AlbersUsa already fits the US nicely; we keep margins for a neat frame)
   const landPath = gMap.append("path")
     .attr("id", "land-path")
     .attr("d", geoPath(nation))
-    .attr("fill", "#11161f")
-    .attr("stroke", "#2a3240")
+    .attr("fill", bwMode ? "#fff" : "#11161f")
+    .attr("stroke", bwMode ? "#000" : "#2a3240")
     .attr("stroke-width", 1);
 
-  // Optional state lines (subtle)
+  // State lines
   gMap.append("path")
     .attr("d", geoPath(states))
     .attr("fill", "none")
-    .attr("stroke", "#1f2632")
+    .attr("stroke", bwMode ? "#000" : "#1f2632")
     .attr("stroke-width", 0.5);
 
   // Clip contours to land
@@ -104,7 +105,7 @@ export async function drawMap(svg, opts) {
     .attr("width", frame.width)
     .attr("height", frame.height)
     .attr("fill", "none")
-    .attr("stroke", "#232a34");
+    .attr("stroke", bwMode ? "#000" : "#232a34");
 
   return { projection, geoPath, groups: { gMap, gContours, gLabels, gInfluencers }, frame };
 }
