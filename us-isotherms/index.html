@@ -4,17 +4,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>US Isotherms (SVG)</title>
+  <title>Isotherm Generator</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
   <div id="app">
     <aside class="panel">
-      <h1>Isotherm Tool</h1>
+      <h1>Isotherm Generator</h1>
 
       <section>
-        <h2>Contours</h2>
+        <h2>Contour Line Steps</h2>
         <div class="row">
           <label>Step (°F): <span id="stepVal">5</span></label>
           <input id="step" type="range" min="1" max="20" step="1" value="5" />
@@ -25,37 +25,38 @@
       </section>
 
       <section>
-        <h2>Base Field</h2>
+        <h2>Base Temperatures</h2>
         <div class="row">
-          <label>North–South gradient β (°F, 10–60): <span id="betaVal">10</span></label>
+          <label>North–South temperature range (°F, 10–60): <span id="betaVal">10</span></label>
           <input id="beta" type="range" min="10" max="60" step="1" value="10" />
         </div>
         <div class="row">
-          <label>Noise amp ε (°F): <span id="noiseVal">1.5</span></label>
+          <label>Noise: <span id="noiseVal">1.5</span></label>
           <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
           <button id="randomizeNoise" type="button">Randomize Noise</button>
         </div>
       </section>
 
       <section>
-        <h2>Influencer (Bivariate Normal)</h2>
+        <h2>High and Low Regions</h2>
         <div class="row">
           <label>ΔT (°F): <span id="ampVal">+10</span></label>
           <input id="amp" type="range" min="-30" max="30" step="1" value="10" />
         </div>
         <div class="row">
-          <label>σₓ (px): <span id="sigxVal">120</span></label>
+          <label>σₓ: <span id="sigxVal">120</span></label>
           <input id="sigx" type="range" min="10" max="400" step="1" value="120" />
         </div>
         <div class="row">
-          <label>σᵧ (px): <span id="sigyVal">120</span></label>
+          <label>σᵧ: <span id="sigyVal">120</span></label>
           <input id="sigy" type="range" min="10" max="400" step="1" value="120" />
         </div>
         <div class="row">
-          <label>θ (°): <span id="thetaVal">0</span></label>
+          <label>θ: <span id="thetaVal">0</span></label>
           <input id="theta" type="range" min="-180" max="180" step="1" value="0" />
         </div>
-        <p class="hint">Click on the map to add an influencer. Drag to move. Press <kbd>Delete</kbd> to remove selected.
+        <p class="hint">Click on the map to add a point of high or low temperature. Drag to move. Press
+          <kbd>Delete</kbd> to remove selected.
         </p>
       </section>
 
@@ -65,7 +66,7 @@
       </div>
 
       <div class="row">
-        <label><input id="bwToggle" type="checkbox" /> Black & White mode</label>
+        <label><input id="bwToggle" type="checkbox" /> Black & white mode</label>
       </div>
 
       <section>
