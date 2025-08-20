@@ -43,6 +43,8 @@ let uiState;
     if (hit) {
       selectedInf = hit.id;
       if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(hit);
+      // Update global uiState to match selected influencer
+      ["amp", "sigx", "sigy", "theta"].forEach(k => { uiState[k] = hit[k]; });
       recomputeAndRender();
       return;
     }
@@ -86,7 +88,8 @@ function handleUI(msg) {
         console.log("Updated selected influencer:", inf);
       }
     }
-    uiState = msg.state;
+    // Only update the properties of uiState, not the whole object
+    Object.keys(msg.state).forEach(k => { uiState[k] = msg.state[k]; });
     recomputeAndRender();
   } else if (msg.type === "reset") {
     influencers = [];

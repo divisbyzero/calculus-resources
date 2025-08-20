@@ -59,7 +59,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
       doc.getElementById(spans[id]).textContent = inf[id];
       state[id] = inf[id];
     });
-    onChange({ type: "params", state: { ...state } });
+    // Do NOT call onChange here, just update UI and state
   }
 
   return { ...state, setSlidersFromInfluencer };
