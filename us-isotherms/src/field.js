@@ -23,7 +23,7 @@ export function computeBaseField(frame, grid, params) {
     for (let i = 0; i < nx; i++, k++) {
       const u = (xs[i] - frame.x) / frame.width; // 0 (left) → 1 (right)
       const n = noise[((ys[j] | 0) - frame.y | 0) * Math.round(frame.width) + ((xs[i] | 0) - frame.x | 0)] || 0;
-      values[k] = T0 + beta * v + gamma * Math.sin(Math.PI * (u - 0.5)) + noiseAmp * n;
+      values[k] = T0 + beta * v + noiseAmp * n;
     }
   }
   return values;
