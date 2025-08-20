@@ -14,7 +14,7 @@ export function setupUI(doc, onChange) {
     step: +doc.getElementById("step").value,
     beta: +doc.getElementById("beta").value,
     noise: +doc.getElementById("noise").value,
-    fillBands: doc.getElementById("fillToggle").checked,
+    fillBands: true,
     bwMode: !!doc.getElementById("bwToggle").checked,
     noiseSeed: randomSeed(),
   };
@@ -36,10 +36,7 @@ export function setupUI(doc, onChange) {
   const btn = doc.getElementById("randomizeNoise");
   if (btn) btn.addEventListener("click", randomizeNoise);
 
-  doc.getElementById("fillToggle").addEventListener("change", e => {
-    state.fillBands = !!e.target.checked;
-    onChange({ type: "params", state: { ...state } });
-  });
+  // Fill bands is always true unless B&W mode is selected
 
   doc.getElementById("bwToggle").addEventListener("change", e => {
     state.bwMode = !!e.target.checked;

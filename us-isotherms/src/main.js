@@ -117,10 +117,13 @@ function recomputeAndRender() {
 
   // Legend (hide in B&W mode)
   const legendSel = d3.select("#legend");
+  const legendTitle = document.getElementById("legendTitle");
   if (uiState.bwMode) {
     legendSel.html("");
+    if (legendTitle) legendTitle.style.display = "none";
   } else {
     drawLegend(legendSel, thresholds, kmin, kmax);
+    if (legendTitle) legendTitle.style.display = "";
   }
 
   // 5) Draw influencers

@@ -14,6 +14,30 @@
       <h1>Isotherm Tool</h1>
 
       <section>
+        <h2>Contours</h2>
+        <div class="row">
+          <label>Step (°F): <span id="stepVal">5</span></label>
+          <input id="step" type="range" min="1" max="20" step="1" value="5" />
+        </div>
+        <div class="row">
+          <!-- Fill bands checkbox removed; always enabled unless B&W mode -->
+        </div>
+      </section>
+
+      <section>
+        <h2>Base Field</h2>
+        <div class="row">
+          <label>North–South gradient β (°F, 10–60): <span id="betaVal">10</span></label>
+          <input id="beta" type="range" min="10" max="60" step="1" value="10" />
+        </div>
+        <div class="row">
+          <label>Noise amp ε (°F): <span id="noiseVal">1.5</span></label>
+          <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
+          <button id="randomizeNoise" type="button">Randomize Noise</button>
+        </div>
+      </section>
+
+      <section>
         <h2>Influencer (Bivariate Normal)</h2>
         <div class="row">
           <label>ΔT (°F): <span id="ampVal">+10</span></label>
@@ -35,30 +59,6 @@
         </p>
       </section>
 
-      <section>
-        <h2>Contours</h2>
-        <div class="row">
-          <label>Step (°F): <span id="stepVal">5</span></label>
-          <input id="step" type="range" min="1" max="20" step="1" value="5" />
-        </div>
-        <div class="row">
-          <label><input id="fillToggle" type="checkbox" checked /> Fill bands</label>
-        </div>
-      </section>
-
-      <section>
-        <h2>Base Field</h2>
-        <div class="row">
-          <label>North–South gradient β (°F, 10–60): <span id="betaVal">10</span></label>
-          <input id="beta" type="range" min="10" max="60" step="1" value="10" />
-        </div>
-        <div class="row">
-          <label>Noise amp ε (°F): <span id="noiseVal">1.5</span></label>
-          <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
-          <button id="randomizeNoise" type="button">Randomize Noise</button>
-        </div>
-      </section>
-
       <div class="buttons">
         <button id="reset">Reset</button>
         <button id="download">Download SVG</button>
@@ -69,7 +69,7 @@
       </div>
 
       <section>
-        <h2>Legend</h2>
+        <h2 id="legendTitle">Legend</h2>
         <div id="legend"></div>
       </section>
     </aside>
