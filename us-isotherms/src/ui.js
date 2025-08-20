@@ -52,8 +52,8 @@ export function setupUI(doc, onChange) {
 
 export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
   // Detect B&W mode from parent SVG
-  const svg = g.node().ownerSVGElement;
-  const bwMode = svg && svg.__bwMode;
+  const svgEl = g.node().ownerSVGElement;
+  const bwMode = svgEl && svgEl.__bwMode;
 
   const sel = g.selectAll("g.inf").data(influencers, d => d.id);
   const enter = sel.enter().append("g").attr("class", "inf").style("cursor", "move");
@@ -97,9 +97,26 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
     .attr("fill", bwMode ? "#000" : "#a6da95")
     .text(d => `${d.amp >= 0 ? "+" : ""}${d.amp}°F`);
 
+  let dragOffset = {};
+  const svg = g.node().ownerSVGElement;
   merged.call(d3.drag()
-    .on("start", (event, d) => onSelect(d.id))
-    .on("drag", (event, d) => onDrag(d.id, event.x, event.y))
+    .on("start", (event, d) => {
+      onSelect(d.id);
+      // Use SVG coordinates for pointer
+      const [mx, my] = d3.pointer(event, svgEl);
+      dragOffset[d.id] = {
+        dx: d.x - mx,
+        dy: d.y - my
+      };
+    })
+    .on("drag", (event, d) => {
+      const [mx, my] = d3.pointer(event, svgEl);
+      const offset = dragOffset[d.id] || { dx: 0, dy: 0 };
+      onDrag(d.id, mx + offset.dx, my + offset.dy);
+    })
+    .on("end", (event, d) => {
+      delete dragOffset[d.id];
+    })
   );
 
   sel.exit().remove();
