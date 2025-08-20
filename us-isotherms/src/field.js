@@ -23,7 +23,7 @@ export function computeBaseField(frame, grid, params) {
     for (let i = 0; i < nx; i++, k++) {
       const u = (xs[i] - frame.x) / frame.width; // 0 (left) → 1 (right)
       const n = noise[((ys[j] | 0) - frame.y | 0) * Math.round(frame.width) + ((xs[i] | 0) - frame.x | 0)] || 0;
-      values[k] = T0 + beta * (1 - v) + gamma * Math.sin(Math.PI * (u - 0.5)) + noiseAmp * n;
+      values[k] = T0 + beta * v + gamma * Math.sin(Math.PI * (u - 0.5)) + noiseAmp * n;
     }
   }
   return values;
@@ -47,7 +47,7 @@ export function applyInfluencers(values, grid, influencers) {
       for (const f of infs) {
         const dx = x - f.x, dy = y - f.y;
         // rotate by -theta (align with influencer axes)
-        const xr =  f.c * dx + f.s * dy;
+        const xr = f.c * dx + f.s * dy;
         const yr = -f.s * dx + f.c * dy;
         const q = (xr * xr) / (2 * f.sigx2) + (yr * yr) / (2 * f.sigy2);
         dt += f.amp * Math.exp(-q);

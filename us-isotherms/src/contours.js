@@ -113,7 +113,7 @@ function longestRingPath(geom, geoPath) {
   const path = d3.path();
   geom.coordinates.forEach(polygon => {
     polygon.forEach(ring => {
-      path.beginPath();
+      // path.beginPath(); // Not needed for d3.path()
       ring.forEach(([x, y], i) => {
         if (i === 0) path.moveTo(x, y); else path.lineTo(x, y);
       });

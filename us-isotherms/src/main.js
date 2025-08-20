@@ -33,19 +33,25 @@ let uiState;
 
   // Add influencer on click into frame
   svg.on("click", (event) => {
-    // Avoid clicks on the panel side; we only react if inside frame
     const [mx, my] = d3.pointer(event, svg.node());
-    if (mx < frame.x || mx > frame.x + frame.width || my < frame.y || my > frame.y + frame.height) return;
+    console.log("SVG click event:", { mx, my, frame });
+    // Avoid clicks on the panel side; we only react if inside frame
+    if (mx < frame.x || mx > frame.x + frame.width || my < frame.y || my > frame.y + frame.height) {
+      console.log("Click outside frame");
+      return;
+    }
 
     // If click hits an existing influencer, selection is handled by drag start; otherwise add
     const id = `inf-${Date.now()}`;
-    influencers.push({
+    const newInf = {
       id, x: mx, y: my,
       amp: uiState.amp,
       sigx: uiState.sigx,
       sigy: uiState.sigy,
       theta: uiState.theta
-    });
+    };
+    console.log("Adding influencer:", newInf);
+    influencers.push(newInf);
     selectedInf = id;
     recomputeAndRender();
   });
@@ -64,6 +70,17 @@ let uiState;
 
 function handleUI(msg) {
   if (msg.type === "params") {
+    // If an influencer is selected, update its parameters in real time
+    if (selectedInf) {
+      const inf = influencers.find(d => d.id === selectedInf);
+      if (inf) {
+        inf.amp = msg.state.amp;
+        inf.sigx = msg.state.sigx;
+        inf.sigy = msg.state.sigy;
+        inf.theta = msg.state.theta;
+        console.log("Updated selected influencer:", inf);
+      }
+    }
     uiState = msg.state;
     recomputeAndRender();
   } else if (msg.type === "reset") {
