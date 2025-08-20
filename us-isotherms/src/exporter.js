@@ -2,6 +2,12 @@
 export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
   const clone = svg.node().cloneNode(true);
 
+
+  // Remove influencer ellipses, points, and text from export (always, regardless of mode)
+  clone.querySelectorAll('g.inf').forEach(el => {
+    el.parentNode && el.parentNode.removeChild(el);
+  });
+
   // If exporting in B&W mode, update all relevant elements
   if (bwMode) {
     // Land
@@ -29,17 +35,6 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
       el.setAttribute('fill', '#000');
       el.setAttribute('stroke', '#fff');
       el.setAttribute('stroke-width', 2);
-    });
-    // Influencers
-    clone.querySelectorAll('g.inf ellipse').forEach(el => {
-      el.setAttribute('stroke', '#000');
-    });
-    clone.querySelectorAll('g.inf circle').forEach(el => {
-      el.setAttribute('fill', '#000');
-      el.setAttribute('stroke', '#000');
-    });
-    clone.querySelectorAll('g.inf text').forEach(el => {
-      el.setAttribute('fill', '#000');
     });
     // Remove fill bands
     clone.querySelectorAll('path.band').forEach(el => {
