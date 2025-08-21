@@ -89,82 +89,113 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
 
     // Determine how many labels: roughly total/desiredSpacing (at least 1)
     const approxCount = Math.max(1, Math.round(total / desiredSpacing));
-    // spacing targets (avoid endpoints): split into approxCount segments
-    const stepLen = total / (approxCount + 1);
-    const searchDelta = Math.min(24, Math.max(8, Math.floor(stepLen / 4)));
     const placed = [];
     const cx = frame.x + frame.width / 2;
     const cy = frame.y + frame.height / 2;
 
-    // helper to check if point is acceptable
-    function acceptable(p, p1, p2) {
-      if (p.x < frame.x + globalPad || p.x > frame.x + frame.width - globalPad || p.y < frame.y + globalPad || p.y > frame.y + frame.height - globalPad) return false;
+    // First, sample candidate points along the entire path (strict pass)
+    let candidatesStrict = [];
+    const scanStep = Math.max(2, Math.floor(total / 600)); // dense sampling for smoothness
+    for (let t = 0; t <= total; t += scanStep) {
+      const p = pathEl.getPointAtLength(t);
+      const t1 = Math.max(0, t - 4);
+      const t2 = Math.min(total, t + 4);
+      const p1 = pathEl.getPointAtLength(t1);
+      const p2 = pathEl.getPointAtLength(t2);
+      if (!p || !p1 || !p2) continue;
+      // strict acceptability checks
+      if (p.x < frame.x + globalPad || p.x > frame.x + frame.width - globalPad || p.y < frame.y + globalPad || p.y > frame.y + frame.height - globalPad) continue;
       const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
       const absAngle = Math.abs(((angle % 180) + 180) % 180);
-      if (absAngle > 75 && absAngle < 105) return false; // avoid near-vertical
-      // ensure separation from other placed labels on this path
-      for (const q of placed) {
-        const dx = p.x - q.x, dy = p.y - q.y;
-        if (dx * dx + dy * dy < minLabelSeparation * minLabelSeparation) return false;
-      }
-      return true;
+      if (absAngle > 75 && absAngle < 105) continue;
+      candidatesStrict.push({ t, x: p.x, y: p.y, angle });
     }
 
-    for (let i = 1; i <= approxCount; i++) {
-      const target = i * stepLen;
-      // search locally around target for acceptable point
-      let found = null;
-      const increments = Math.max(6, Math.floor(searchDelta / 2));
-      const incStep = Math.max(1, Math.floor(searchDelta / increments));
-      for (let off = 0; off <= searchDelta; off += incStep) {
-        for (const sign of [0, 1, -1]) {
-          const t = Math.max(0, Math.min(total, target + (sign === 0 ? 0 : (sign === 1 ? off : -off))));
-          const p = pathEl.getPointAtLength(t);
-          const t1 = Math.max(0, t - 4);
-          const t2 = Math.min(total, t + 4);
-          const p1 = pathEl.getPointAtLength(t1);
-          const p2 = pathEl.getPointAtLength(t2);
-          if (!p || !p1 || !p2) continue;
-          if (acceptable(p, p1, p2)) {
-            const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-            // upright rotation
-            let rot = angle;
-            const a = ((rot % 360) + 360) % 360;
-            if (a > 90 && a < 270) rot -= 180;
-            found = { x: p.x, y: p.y, angle: rot };
-            break;
+    // If strict candidates are too few, do a relaxed pass to gather more options
+    let candidates = candidatesStrict.slice();
+    if (candidates.length < approxCount) {
+      const smallerPad = Math.max(8, Math.floor(globalPad / 2));
+      const candidatesRelax = [];
+      for (let t = 0; t <= total; t += scanStep) {
+        const p = pathEl.getPointAtLength(t);
+        const t1 = Math.max(0, t - 4);
+        const t2 = Math.min(total, t + 4);
+        const p1 = pathEl.getPointAtLength(t1);
+        const p2 = pathEl.getPointAtLength(t2);
+        if (!p || !p1 || !p2) continue;
+        if (p.x < frame.x + smallerPad || p.x > frame.x + frame.width - smallerPad || p.y < frame.y + smallerPad || p.y > frame.y + frame.height - smallerPad) continue;
+        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+        const absAngle = Math.abs(((angle % 180) + 180) % 180);
+        // allow slightly more vertical candidates in relaxed pass
+        if (absAngle > 85 && absAngle < 95) continue;
+        candidatesRelax.push({ t, x: p.x, y: p.y, angle });
+      }
+      // merge unique by t
+      const seen = new Set(candidates.map(c => Math.round(c.t)));
+      candidatesRelax.forEach(c => { if (!seen.has(Math.round(c.t))) candidates.push(c); });
+    }
+    if (candidates.length === 0) return; // nothing to place on this path
+
+    // Alternate selection: place labels at roughly-even horizontal (x) targets
+    // across the frame so they appear evenly distributed left→right.
+    candidates.sort((a, b) => a.t - b.t);
+    const n = candidates.length;
+    const m = approxCount;
+    const leftX = frame.x + globalPad;
+    const rightX = frame.x + frame.width - globalPad;
+    const xSpan = Math.max(1, rightX - leftX);
+    const used = new Set();
+    for (let k = 1; k <= m; k++) {
+      const xTarget = leftX + (k * xSpan) / (m + 1);
+      // find candidate nearest in x that is not used and not too close
+      let bestJ = -1, bestDx = Infinity;
+      for (let j = 0; j < n; j++) {
+        if (used.has(j)) continue;
+        const c = candidates[j];
+        const dx = Math.abs(c.x - xTarget);
+        if (dx < bestDx) {
+          // ensure separation from already chosen on this path
+          let tooClose = false;
+          for (const u of used) {
+            const q = candidates[u];
+            const ddx = c.x - q.x, ddy = c.y - q.y;
+            if (ddx * ddx + ddy * ddy < minLabelSeparation * minLabelSeparation) { tooClose = true; break; }
           }
-        }
-        if (found) break;
-      }
-      // fallback: scan several points along the path and pick nearest to center
-      if (!found) {
-        let best = null, bestD = Infinity;
-        const scanStep = Math.max(4, Math.floor(total / 160));
-        for (let t = 0; t <= total; t += scanStep) {
-          const p = pathEl.getPointAtLength(t);
-          const t1 = Math.max(0, t - 4);
-          const t2 = Math.min(total, t + 4);
-          const p1 = pathEl.getPointAtLength(t1);
-          const p2 = pathEl.getPointAtLength(t2);
-          if (!p || !p1 || !p2) continue;
-          if (!acceptable(p, p1, p2)) continue;
-          const dsq = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
-          if (dsq < bestD) { bestD = dsq; best = { p, p1, p2 }; }
-        }
-        if (best) {
-          const angle = Math.atan2(best.p2.y - best.p1.y, best.p2.x - best.p1.x) * 180 / Math.PI;
-          let rot = angle; const aa = ((rot % 360) + 360) % 360; if (aa > 90 && aa < 270) rot -= 180;
-          found = { x: best.p.x, y: best.p.y, angle: rot };
+          if (tooClose) continue;
+          bestDx = dx; bestJ = j;
         }
       }
-      if (found) {
-        placed.push(found);
-        // add to global labelsData with index
-        labelsData.push({ id: `iso-${d.t}-${placed.length}`, t: d.t, x: found.x, y: found.y, angle: found.angle });
+      if (bestJ === -1) {
+        // fallback: allow reuse if necessary (pick absolute nearest)
+        for (let j = 0; j < n; j++) {
+          const c = candidates[j];
+          const dx = Math.abs(c.x - xTarget);
+          if (dx < bestDx) { bestDx = dx; bestJ = j; }
+        }
+      }
+      if (bestJ >= 0) {
+        used.add(bestJ);
+        const c = candidates[bestJ];
+        let rot = c.angle; const aa = ((rot % 360) + 360) % 360; if (aa > 90 && aa < 270) rot -= 180;
+        labelsData.push({ id: `iso-${d.t}-${k}`, t: d.t, x: c.x, y: c.y, angle: rot });
       }
     }
   });
+
+  // Global dedupe: remove labels that are visually stacked/very close (across all contours)
+  const dedupeRadius = 18; // px
+  const finalLabels = [];
+  for (const L of labelsData) {
+    let clash = false;
+    for (const F of finalLabels) {
+      const dx = L.x - F.x, dy = L.y - F.y;
+      if (dx * dx + dy * dy < dedupeRadius * dedupeRadius) { clash = true; break; }
+    }
+    if (!clash) finalLabels.push(L);
+  }
+  // replace labelsData with deduped set
+  labelsData.length = 0;
+  Array.prototype.push.apply(labelsData, finalLabels);
 
   // Bind flattened labelsData
   const labelSel = gLabels.selectAll("text.autoLabel").data(labelsData, d => d.id);
