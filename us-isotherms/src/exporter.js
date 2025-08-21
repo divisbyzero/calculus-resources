@@ -110,23 +110,23 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
   // text uses a simple filled style (no stroke/paint-order) so numbers import reliably.
   // Land: give a very light fill (not pure white) so it remains visible even if strokes are lost.
   clone.querySelectorAll('#land-path').forEach(el => {
-    try { el.setAttribute('fill', '#f6f7f9'); } catch (e) {}
-    try { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) {}
+    try { el.setAttribute('fill', '#f6f7f9'); } catch (e) { }
+    try { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) { }
   });
   // Countries / country outlines
   clone.querySelectorAll('#countries-path').forEach(el => {
-    try { el.setAttribute('fill', '#ffffff'); el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) {}
+    try { el.setAttribute('fill', '#ffffff'); el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) { }
   });
   // State lines: make them a tad stronger for robustness
   clone.querySelectorAll('path').forEach(el => {
     const cls = el.getAttribute('class');
     if (cls === null || cls === '' || cls === 'iso') return; // skip isotherms
-    try { if (el.getAttribute('fill') === 'none') { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.6); } } catch (e) {}
+    try { if (el.getAttribute('fill') === 'none') { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.6); } } catch (e) { }
   });
   // Labels: remove stroke-based outlining and set simple filled black text
   clone.querySelectorAll('text.autoLabel, text').forEach(el => {
-    try { el.setAttribute('fill', '#000'); } catch (e) {}
-    try { el.removeAttribute('stroke'); el.removeAttribute('stroke-width'); el.removeAttribute('paint-order'); } catch (e) {}
+    try { el.setAttribute('fill', '#000'); } catch (e) { }
+    try { el.removeAttribute('stroke'); el.removeAttribute('stroke-width'); el.removeAttribute('paint-order'); } catch (e) { }
   });
 
   const serializer = new XMLSerializer();

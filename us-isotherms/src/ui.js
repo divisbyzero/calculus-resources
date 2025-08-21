@@ -94,6 +94,13 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
       const row = input.closest('.row');
       if (row) row.style.opacity = enabled ? '1.0' : '0.5';
     });
+    // Also toggle the "Remove all extrema" reset button
+    const resetBtn = doc.getElementById('reset');
+    if (resetBtn) {
+      resetBtn.disabled = !enabled;
+      const parent = resetBtn.closest('.buttons') || resetBtn.closest('.row');
+      if (parent) parent.style.opacity = enabled ? '1.0' : '0.5';
+    }
   }
 
   // Default: no influencer on load => disable controls
