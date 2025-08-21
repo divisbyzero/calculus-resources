@@ -99,11 +99,14 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         return;
       }
 
-      // search for a point inside the frame and with readable angle
-      const pad = 6;
-      const step = Math.max(4, Math.floor(total / 120));
+      // search for candidate points inside the frame and prefer the one
+      // closest to the frame center (keeps labels away from edges).
+      const pad = 24; // larger inset so labels aren't hugging the frame
+      const step = Math.max(3, Math.floor(total / 180));
       const delta = Math.min(8, step);
-      let selected = null;
+      const candidates = [];
+      const cx = frame.x + frame.width / 2;
+      const cy = frame.y + frame.height / 2;
       for (let t = 0; t <= total; t += step) {
         const p = pathEl.getPointAtLength(t);
         if (p.x < frame.x + pad || p.x > frame.x + frame.width - pad || p.y < frame.y + pad || p.y > frame.y + frame.height - pad) continue;
@@ -114,16 +117,26 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
         const absAngle = Math.abs(((angle % 180) + 180) % 180);
         if (absAngle > 70 && absAngle < 110) continue; // skip near-vertical
-        selected = { x: p.x, y: p.y, angle };
-        break;
+        const dsq = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
+        candidates.push({ x: p.x, y: p.y, angle, dsq });
+      }
+      // pick candidate closest to center (if any)
+      let selected = null;
+      if (candidates.length) {
+        candidates.sort((a, b) => a.dsq - b.dsq);
+        selected = candidates[0];
       }
       if (!selected) {
         el.remove();
         return;
       }
+      // Ensure label text is upright: normalize rotation into [-90,90]
+      let rot = selected.angle;
+      const a = ((rot % 360) + 360) % 360; // 0..360
+      if (a > 90 && a < 270) rot -= 180; // flip so text is upright
       const txt = `${d.t}°F`;
       el.text(txt)
-        .attr("transform", `translate(${selected.x},${selected.y}) rotate(${selected.angle})`)
+        .attr("transform", `translate(${selected.x},${selected.y}) rotate(${rot})`)
         .attr("fill", bwMode ? "#000" : "#e6e9ef")
         .attr("paint-order", "stroke")
         .attr("stroke", bwMode ? "#fff" : "#0b0d11")
