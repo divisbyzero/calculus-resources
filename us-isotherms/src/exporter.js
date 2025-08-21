@@ -116,6 +116,36 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
   clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
   clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
 
+  // Hard-crop the exported SVG to the frame rectangle so editors that ignore clipPaths still see
+  // only the framed area. We do this by resizing the exported SVG to the frame's width/height,
+  // setting viewBox to 0..w/h and translating existing content by -frame.x,-frame.y.
+  if (frameRect) {
+    const fx = parseFloat(frameRect.getAttribute('x') || 0);
+    const fy = parseFloat(frameRect.getAttribute('y') || 0);
+    const fw = parseFloat(frameRect.getAttribute('width') || svgWidth || 1000);
+    const fh = parseFloat(frameRect.getAttribute('height') || svgHeight || 650);
+    clone.setAttribute('width', fw);
+    clone.setAttribute('height', fh);
+    clone.setAttribute('viewBox', `0 0 ${fw} ${fh}`);
+    clone.setAttribute('overflow', 'hidden');
+    // Move all non-defs into a wrapper <g> translated so frame becomes origin
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const wrapper = clone.ownerDocument.createElementNS(svgNS, 'g');
+    wrapper.setAttribute('transform', `translate(${-fx},${-fy})`);
+    // Move nodes except defs into wrapper
+    const children = Array.from(clone.childNodes);
+    children.forEach(node => {
+      if (node.nodeName && node.nodeName.toLowerCase() === 'defs') return;
+      wrapper.appendChild(node);
+    });
+    // Remove existing non-def children (they've been moved)
+    const olds = Array.from(clone.querySelectorAll('*'));
+    olds.forEach(n => {
+      if (n.parentNode === clone && n.nodeName.toLowerCase() !== 'defs') n.parentNode.removeChild(n);
+    });
+    clone.appendChild(wrapper);
+  }
+
   const serializer = new XMLSerializer();
   const svgStr = serializer.serializeToString(clone);
   const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
@@ -182,6 +212,30 @@ export async function downloadImage(svg, filename = "us-isotherms.png", bwMode =
 
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+
+  // Hard-crop to frame so PNG only contains framed area
+  if (frameRect) {
+    const fx = parseFloat(frameRect.getAttribute('x') || 0);
+    const fy = parseFloat(frameRect.getAttribute('y') || 0);
+    const fw = parseFloat(frameRect.getAttribute('width') || svgWidth || 1000);
+    const fh = parseFloat(frameRect.getAttribute('height') || svgHeight || 650);
+    clone.setAttribute('width', fw);
+    clone.setAttribute('height', fh);
+    clone.setAttribute('viewBox', `0 0 ${fw} ${fh}`);
+    clone.setAttribute('overflow', 'hidden');
+    const wrapper = clone.ownerDocument.createElementNS(svgNS, 'g');
+    wrapper.setAttribute('transform', `translate(${-fx},${-fy})`);
+    const children = Array.from(clone.childNodes);
+    children.forEach(node => {
+      if (node.nodeName && node.nodeName.toLowerCase() === 'defs') return;
+      wrapper.appendChild(node);
+    });
+    const olds = Array.from(clone.querySelectorAll('*'));
+    olds.forEach(n => {
+      if (n.parentNode === clone && n.nodeName.toLowerCase() !== 'defs') n.parentNode.removeChild(n);
+    });
+    clone.appendChild(wrapper);
+  }
 
   const serializer = new XMLSerializer();
   const svgStr = serializer.serializeToString(clone);
