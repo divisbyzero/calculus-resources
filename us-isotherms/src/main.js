@@ -18,6 +18,7 @@ let grid, baseValues, currentValues;
 let influencers = [];
 let selectedInf = null;
 let uiState;
+let lastBW = undefined;
 // uiState will be an object with slider state and setSlidersFromInfluencer utility
 (async function init() {
   ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin }));
@@ -28,8 +29,11 @@ let uiState;
   // UI
   uiState = setupUI(document, handleUI, () => influencers.find(d => d.id === selectedInf));
 
+  // remember current bwMode so we don't unnecessarily redraw the map on first render
+  lastBW = uiState.bwMode;
+
   // Base field & first render
-  recomputeAndRender();
+  await recomputeAndRender();
 
   // Add or select influencer on click
   svg.on("click", (event) => {
@@ -101,12 +105,16 @@ function handleUI(msg) {
   }
 }
 
-function recomputeAndRender() {
+async function recomputeAndRender() {
   // Set a custom property on the SVG for UI rendering
   svg.node().__bwMode = uiState.bwMode;
-  // 1) Redraw map if mode changed
-  svg.selectAll("#g-map, #g-contours, #g-labels, #g-influencers").remove();
-  ({ projection, geoPath, groups, frame } = drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
+  // 1) Redraw map only if B&W mode changed (redrawing the whole map causes a visible flash)
+  const needMapRedraw = (groups == null) || (uiState.bwMode !== lastBW);
+  if (needMapRedraw) {
+    svg.selectAll("#g-map, #g-contours, #g-labels, #g-influencers").remove();
+    ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
+    lastBW = uiState.bwMode;
+  }
 
   // 2) Base field
   baseValues = computeBaseField(frame, grid, { beta: uiState.beta, noiseAmp: uiState.noise, seed: uiState.noiseSeed, tmin: uiState.tmin });
