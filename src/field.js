@@ -1,0 +1,61 @@
+import { valueNoise2D, deg2rad } from "./utils.js";
+
+export function createGrid(frame, nx = 320, ny = 200) {
+    // Regular grid over the frame (screen-space px)
+    const xs = Float32Array.from({ length: nx }, (_, i) => frame.x + (i / (nx - 1)) * frame.width);
+    const ys = Float32Array.from({ length: ny }, (_, j) => frame.y + (j / (ny - 1)) * frame.height);
+    return { xs, ys, nx, ny };
+}
+
+export function computeBaseField(frame, grid, params) {
+    const { xs, ys, nx, ny } = grid;
+    const { beta = 25, noiseAmp = 1.5, seed = 1337, tmin = 60 } = params;
+
+    const T0 = tmin;      // baseline mean temperature (0F)
+    const gamma = 8;    // gentle E11W undulation
+    // Generate noise at grid resolution (nx 17 ny) to avoid large per-pixel arrays and expensive indexing.
+    // This is sufficient for gentle texture and much faster to compute.
+    const noise = valueNoise2D(nx, ny, Math.max(8, Math.floor(Math.min(nx, ny) / 4)), 1.0, seed);
+
+    const values = new Float32Array(nx * ny);
+    let k = 0;
+    for (let j = 0; j < ny; j++) {
+        const v = (ys[j] - frame.y) / frame.height; // 0 (top) 17 1 (bottom)
+        for (let i = 0; i < nx; i++, k++) {
+            const u = (xs[i] - frame.x) / frame.width; // 0 (left) 17 1 (right)
+            const n = noise[j * nx + i] || 0;
+            values[k] = T0 + beta * v + noiseAmp * n;
+        }
+    }
+    return values;
+}
+
+export function applyInfluencers(values, grid, influencers) {
+    const { xs, ys, nx, ny } = grid;
+    let k = 0;
+
+    // Precompute rotation terms for each influencer
+    const infs = influencers.map(d => {
+        const th = deg2rad(d.theta || 0);
+        const c = Math.cos(th), s = Math.sin(th);
+        return { ...d, c, s, sigx2: (d.sigx || 1) ** 2, sigy2: (d.sigy || 1) ** 2 };
+    });
+
+    for (let j = 0; j < ny; j++) {
+        for (let i = 0; i < nx; i++, k++) {
+            const x = xs[i], y = ys[j];
+            let dt = 0;
+            for (const f of infs) {
+                const dx = x - f.x, dy = y - f.y;
+                // rotate by -theta (align with influencer axes)
+                const xr = f.c * dx + f.s * dy;
+                const yr = -f.s * dx + f.c * dy;
+                const q = (xr * xr) / (2 * f.sigx2) + (yr * yr) / (2 * f.sigy2);
+                dt += f.amp * Math.exp(-q);
+            }
+            values[k] += dt;
+        }
+    }
+    return values;
+}
+// field.js
