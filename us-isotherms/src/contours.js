@@ -14,7 +14,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
   // (labels are automatically placed each render)
   const { gContours, gLabels } = groups;
   const { nx, ny } = grid;
-  const { step = 5, fillBands = true, bwMode = false } = opts;
+  const { step = 5, fillBands = true, bwMode = false, labelSpacing = 240 } = opts;
 
   const kmin = d3.min(values), kmax = d3.max(values);
   const thresholds = d3.range(Math.floor(kmin / step) * step, Math.ceil(kmax / step) * step + 0.5, step);
@@ -76,7 +76,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
   // Build flattened labels array by inspecting each rendered path
   const labelsData = [];
   const globalPad = 28; // inset from frame edges
-  const desiredSpacing = 240; // desired px between labels along a long path
+  const desiredSpacing = labelSpacing; // desired px between labels along a long path (from UI)
   const minLabelSeparation = 90; // min px between labels on same line
 
   validContourData.forEach(d => {
@@ -180,7 +180,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     .attr("paint-order", "stroke")
     .attr("stroke", bwMode ? "#fff" : "#0b0d11")
     .attr("stroke-width", bwMode ? 2 : 3)
-    .text(d => `${d.t}°F`);
+    .text(d => `${d.t}`);
   labelSel.exit().remove();
   // Compute centroid of the largest ring in a MultiPolygon geometry
   function largestRingCentroid(geom) {

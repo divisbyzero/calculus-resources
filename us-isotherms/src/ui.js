@@ -12,6 +12,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     sigy: +doc.getElementById("sigy").value,
     theta: +doc.getElementById("theta").value,
     step: +doc.getElementById("step").value,
+    labelSpacing: +doc.getElementById("labelSpacing").value,
     beta: +doc.getElementById("beta").value,
     noise: +doc.getElementById("noise").value,
     fillBands: true,
@@ -37,6 +38,17 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
       onChange({ type: "params", state: { ...state } });
     });
   });
+  // labelSpacing slider
+  const labelSpan = doc.getElementById("labelSpacingVal");
+  const labelInput = doc.getElementById("labelSpacing");
+  if (labelSpan && labelInput) {
+    labelSpan.textContent = labelInput.value;
+    labelInput.addEventListener("input", e => {
+      state.labelSpacing = +e.target.value;
+      labelSpan.textContent = state.labelSpacing;
+      onChange({ type: "params", state: { ...state } });
+    });
+  }
   // Add event for randomize noise button
   const btn = doc.getElementById("randomizeNoise");
   if (btn) btn.addEventListener("click", randomizeNoise);

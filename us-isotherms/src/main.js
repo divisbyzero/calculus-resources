@@ -120,7 +120,8 @@ function recomputeAndRender() {
   const { kmin, kmax, thresholds } = renderContours(svg, groups, frame, grid, currentValues, {
     step: uiState.step,
     fillBands: uiState.fillBands && !uiState.bwMode,
-    bwMode: uiState.bwMode
+    bwMode: uiState.bwMode,
+    labelSpacing: uiState.labelSpacing
   });
 
   // Legend (hide in B&W mode)
@@ -152,7 +153,7 @@ function drawLegend(sel, thresholds, tmin, tmax) {
   sel.html("");
   const frag = document.createDocumentFragment();
   const label = document.createElement("div");
-  label.textContent = `${Math.round(tmin)}°F to ${Math.round(tmax)}°F`;
+  label.textContent = `${Math.round(tmin)} to ${Math.round(tmax)}`;
   label.style.fontSize = "12px";
   label.style.color = "#9aa1a9";
   frag.appendChild(label);
@@ -165,7 +166,7 @@ function drawLegend(sel, thresholds, tmin, tmax) {
     if (i % Math.ceil(thresholds.length / 8) !== 0) return;
     const s = document.createElement("div");
     s.className = "swatch";
-    s.title = `${t}°F`;
+    s.title = `${t}`;
     s.style.background = tempColor(t, tmin, tmax);
     sw.appendChild(s);
   });
