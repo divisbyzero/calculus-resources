@@ -1,3 +1,6 @@
+// Store label positions globally (keyed by contour value)
+const contourLabelPositions = {};
+
 // contours.js
 import * as d3 from "d3";
 
@@ -9,6 +12,10 @@ function geoPlanarTransform(xScale, yScale) {
 }
 
 export function renderContours(svg, groups, frame, grid, values, opts) {
+  // Allow reset of label positions if requested
+  if (opts && opts.resetLabels) {
+    Object.keys(contourLabelPositions).forEach(k => delete contourLabelPositions[k]);
+  }
   const { gContours, gLabels } = groups;
   const { nx, ny } = grid;
   const { step = 5, fillBands = true, bwMode = false } = opts;
@@ -68,48 +75,41 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
   const labelSel = gLabels.selectAll("g.isoLabel").data(contourData, d => d.t);
   const labelEnter = labelSel.enter().append("g").attr("class", "isoLabel");
 
+  // For each contour, place a draggable label
   labelEnter.each(function (d) {
-    const gid = `label-path-${d.t}`;
     const g = d3.select(this);
-
-    // Build a dedicated path for textPath (longest ring)
-    const pathD = longestRingPath(d.geom, geoPath);
-    if (pathD) {
-      g.append("path")
-        .attr("id", gid)
-        .attr("d", pathD)
-        .attr("fill", "none")
-        .attr("stroke", "none");
-
-      const text = g.append("text")
+    // Use stored position if available, else default to centroid
+    let pos = contourLabelPositions[d.t];
+    if (!pos) {
+      const centroid = largestRingCentroid(d.geom);
+      if (centroid) {
+        pos = { x: centroid[0], y: centroid[1] };
+        contourLabelPositions[d.t] = pos;
+      }
+    }
+    if (pos) {
+      g.append("text")
+        .attr("class", "contour-label")
+        .attr("x", pos.x)
+        .attr("y", pos.y)
         .attr("font-size", 18)
         .attr("font-weight", 600)
         .attr("fill", bwMode ? "#000" : "#e6e9ef")
         .attr("paint-order", "stroke")
         .attr("stroke", bwMode ? "#fff" : "#0b0d11")
-        .attr("stroke-width", bwMode ? 2 : 3);
-
-      text.append("textPath")
-        .attr("href", `#${gid}`)
-        .attr("startOffset", "50%")
+        .attr("stroke-width", bwMode ? 2 : 3)
         .attr("text-anchor", "middle")
-        .text(`${d.t}°F`);
-    } else {
-      // Fallback: place label at centroid of largest ring
-      const centroid = largestRingCentroid(d.geom);
-      if (centroid) {
-        g.append("text")
-          .attr("x", centroid[0])
-          .attr("y", centroid[1])
-          .attr("font-size", 18)
-          .attr("font-weight", 600)
-          .attr("fill", bwMode ? "#000" : "#e6e9ef")
-          .attr("paint-order", "stroke")
-          .attr("stroke", bwMode ? "#fff" : "#0b0d11")
-          .attr("stroke-width", bwMode ? 2 : 3)
-          .attr("text-anchor", "middle")
-          .text(`${d.t}°F`);
-      }
+        .attr("cursor", "move")
+        .text(`${d.t}°F`)
+        .call(d3.drag()
+          .on("drag", function (event) {
+            pos.x = event.x;
+            pos.y = event.y;
+            d3.select(this)
+              .attr("x", pos.x)
+              .attr("y", pos.y);
+          })
+        );
     }
   });
   // Compute centroid of the largest ring in a MultiPolygon geometry
@@ -131,12 +131,19 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     return [x / best.length, y / best.length];
   }
 
+  // Update label positions and styles on redraw
   labelSel.each(function (d) {
-    const pathD = longestRingPath(d.geom, geoPath);
-    if (!pathD) return;
-    d3.select(this).select("path").attr("d", pathD);
-    // Update text color in case of mode switch
-    d3.select(this).select("text")
+    let pos = contourLabelPositions[d.t];
+    if (!pos) {
+      const centroid = largestRingCentroid(d.geom);
+      if (centroid) {
+        pos = { x: centroid[0], y: centroid[1] };
+        contourLabelPositions[d.t] = pos;
+      }
+    }
+    d3.select(this).select("text.contour-label")
+      .attr("x", pos ? pos.x : 0)
+      .attr("y", pos ? pos.y : 0)
       .attr("font-size", 18)
       .attr("font-weight", 600)
       .attr("fill", bwMode ? "#000" : "#e6e9ef")
