@@ -1,6 +1,26 @@
 // exporter.js
 export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
   const clone = svg.node().cloneNode(true);
+  // Remove all isotherm label groups (to prevent stray label paths/text in export)
+  clone.querySelectorAll('g.isoLabel').forEach(el => {
+    el.parentNode && el.parentNode.removeChild(el);
+  });
+  // Remove all <defs> elements (to prevent stray paths/text in export)
+  clone.querySelectorAll('defs').forEach(el => {
+    el.parentNode && el.parentNode.removeChild(el);
+  });
+  // Remove all <clipPath> elements
+  clone.querySelectorAll('clipPath').forEach(el => {
+    el.parentNode && el.parentNode.removeChild(el);
+  });
+  // Remove all clip-path attributes
+  clone.querySelectorAll('[clip-path]').forEach(el => {
+    el.removeAttribute('clip-path');
+  });
+  // Remove the legend from export (always, regardless of mode)
+  clone.querySelectorAll('#legend').forEach(el => {
+    el.parentNode && el.parentNode.removeChild(el);
+  });
 
 
   // Remove influencer ellipses, points, and text from export (always, regardless of mode)
