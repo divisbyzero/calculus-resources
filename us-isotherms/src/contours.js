@@ -67,82 +67,120 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
   lineSel.exit().remove();
 
 
-  // Automatic labels: one text element per visible contour path placed on the
-  // first suitably-oriented point that lies inside the frame rectangle.
+  // Adaptive multi-label placement: compute several readable label positions
+  // per contour based on path length and available interior points.
   const validContourData = contourData.filter(d =>
     d.geom && d.geom.coordinates && d.geom.coordinates.length > 0 && d.geom.coordinates.some(polygon => polygon.some(ring => ring.length > 2))
   );
 
-  const labelSel = gLabels.selectAll("text.autoLabel").data(validContourData, d => d.t);
-  const labelEnter = labelSel.enter().append("text").attr("class", "autoLabel");
+  // Build flattened labels array by inspecting each rendered path
+  const labelsData = [];
+  const globalPad = 28; // inset from frame edges
+  const desiredSpacing = 240; // desired px between labels along a long path
+  const minLabelSeparation = 90; // min px between labels on same line
 
-  // Merge + update: compute position by sampling the rendered path with id `iso-<t>`
+  validContourData.forEach(d => {
+    const pathId = `iso-${d.t}`;
+    const pathEl = document.getElementById(pathId);
+    if (!pathEl) return;
+    let total = 0;
+    try { total = pathEl.getTotalLength(); } catch { total = 0; }
+    if (!total || isNaN(total) || total <= 0) return;
+
+    // Determine how many labels: roughly total/desiredSpacing (at least 1)
+    const approxCount = Math.max(1, Math.round(total / desiredSpacing));
+    // spacing targets (avoid endpoints): split into approxCount segments
+    const stepLen = total / (approxCount + 1);
+    const searchDelta = Math.min(24, Math.max(8, Math.floor(stepLen / 4)));
+    const placed = [];
+    const cx = frame.x + frame.width / 2;
+    const cy = frame.y + frame.height / 2;
+
+    // helper to check if point is acceptable
+    function acceptable(p, p1, p2) {
+      if (p.x < frame.x + globalPad || p.x > frame.x + frame.width - globalPad || p.y < frame.y + globalPad || p.y > frame.y + frame.height - globalPad) return false;
+      const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+      const absAngle = Math.abs(((angle % 180) + 180) % 180);
+      if (absAngle > 75 && absAngle < 105) return false; // avoid near-vertical
+      // ensure separation from other placed labels on this path
+      for (const q of placed) {
+        const dx = p.x - q.x, dy = p.y - q.y;
+        if (dx * dx + dy * dy < minLabelSeparation * minLabelSeparation) return false;
+      }
+      return true;
+    }
+
+    for (let i = 1; i <= approxCount; i++) {
+      const target = i * stepLen;
+      // search locally around target for acceptable point
+      let found = null;
+      const increments = Math.max(6, Math.floor(searchDelta / 2));
+      const incStep = Math.max(1, Math.floor(searchDelta / increments));
+      for (let off = 0; off <= searchDelta; off += incStep) {
+        for (const sign of [0, 1, -1]) {
+          const t = Math.max(0, Math.min(total, target + (sign === 0 ? 0 : (sign === 1 ? off : -off))));
+          const p = pathEl.getPointAtLength(t);
+          const t1 = Math.max(0, t - 4);
+          const t2 = Math.min(total, t + 4);
+          const p1 = pathEl.getPointAtLength(t1);
+          const p2 = pathEl.getPointAtLength(t2);
+          if (!p || !p1 || !p2) continue;
+          if (acceptable(p, p1, p2)) {
+            const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+            // upright rotation
+            let rot = angle;
+            const a = ((rot % 360) + 360) % 360;
+            if (a > 90 && a < 270) rot -= 180;
+            found = { x: p.x, y: p.y, angle: rot };
+            break;
+          }
+        }
+        if (found) break;
+      }
+      // fallback: scan several points along the path and pick nearest to center
+      if (!found) {
+        let best = null, bestD = Infinity;
+        const scanStep = Math.max(4, Math.floor(total / 160));
+        for (let t = 0; t <= total; t += scanStep) {
+          const p = pathEl.getPointAtLength(t);
+          const t1 = Math.max(0, t - 4);
+          const t2 = Math.min(total, t + 4);
+          const p1 = pathEl.getPointAtLength(t1);
+          const p2 = pathEl.getPointAtLength(t2);
+          if (!p || !p1 || !p2) continue;
+          if (!acceptable(p, p1, p2)) continue;
+          const dsq = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
+          if (dsq < bestD) { bestD = dsq; best = { p, p1, p2 }; }
+        }
+        if (best) {
+          const angle = Math.atan2(best.p2.y - best.p1.y, best.p2.x - best.p1.x) * 180 / Math.PI;
+          let rot = angle; const aa = ((rot % 360) + 360) % 360; if (aa > 90 && aa < 270) rot -= 180;
+          found = { x: best.p.x, y: best.p.y, angle: rot };
+        }
+      }
+      if (found) {
+        placed.push(found);
+        // add to global labelsData with index
+        labelsData.push({ id: `iso-${d.t}-${placed.length}`, t: d.t, x: found.x, y: found.y, angle: found.angle });
+      }
+    }
+  });
+
+  // Bind flattened labelsData
+  const labelSel = gLabels.selectAll("text.autoLabel").data(labelsData, d => d.id);
+  const labelEnter = labelSel.enter().append("text").attr("class", "autoLabel");
   labelEnter.merge(labelSel)
     .attr("font-size", 18)
     .attr("font-weight", 600)
     .attr("text-anchor", "middle")
     .attr("dominant-baseline", "central")
     .attr("pointer-events", "none")
-    .each(function (d) {
-      const el = d3.select(this);
-      // Find the corresponding rendered path element
-      const pathId = `iso-${d.t}`;
-      const pathEl = document.getElementById(pathId);
-      if (!pathEl) {
-        el.remove();
-        return;
-      }
-      let total;
-      try { total = pathEl.getTotalLength(); } catch { total = 0; }
-      if (!total || isNaN(total) || total <= 0) {
-        el.remove();
-        return;
-      }
-
-      // search for candidate points inside the frame and prefer the one
-      // closest to the frame center (keeps labels away from edges).
-      const pad = 24; // larger inset so labels aren't hugging the frame
-      const step = Math.max(3, Math.floor(total / 180));
-      const delta = Math.min(8, step);
-      const candidates = [];
-      const cx = frame.x + frame.width / 2;
-      const cy = frame.y + frame.height / 2;
-      for (let t = 0; t <= total; t += step) {
-        const p = pathEl.getPointAtLength(t);
-        if (p.x < frame.x + pad || p.x > frame.x + frame.width - pad || p.y < frame.y + pad || p.y > frame.y + frame.height - pad) continue;
-        const t1 = Math.max(0, t - delta);
-        const t2 = Math.min(total, t + delta);
-        const p1 = pathEl.getPointAtLength(t1);
-        const p2 = pathEl.getPointAtLength(t2);
-        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-        const absAngle = Math.abs(((angle % 180) + 180) % 180);
-        if (absAngle > 70 && absAngle < 110) continue; // skip near-vertical
-        const dsq = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
-        candidates.push({ x: p.x, y: p.y, angle, dsq });
-      }
-      // pick candidate closest to center (if any)
-      let selected = null;
-      if (candidates.length) {
-        candidates.sort((a, b) => a.dsq - b.dsq);
-        selected = candidates[0];
-      }
-      if (!selected) {
-        el.remove();
-        return;
-      }
-      // Ensure label text is upright: normalize rotation into [-90,90]
-      let rot = selected.angle;
-      const a = ((rot % 360) + 360) % 360; // 0..360
-      if (a > 90 && a < 270) rot -= 180; // flip so text is upright
-      const txt = `${d.t}°F`;
-      el.text(txt)
-        .attr("transform", `translate(${selected.x},${selected.y}) rotate(${rot})`)
-        .attr("fill", bwMode ? "#000" : "#e6e9ef")
-        .attr("paint-order", "stroke")
-        .attr("stroke", bwMode ? "#fff" : "#0b0d11")
-        .attr("stroke-width", bwMode ? 2 : 3);
-    });
-
+    .attr("transform", d => `translate(${d.x},${d.y}) rotate(${d.angle})`)
+    .attr("fill", bwMode ? "#000" : "#e6e9ef")
+    .attr("paint-order", "stroke")
+    .attr("stroke", bwMode ? "#fff" : "#0b0d11")
+    .attr("stroke-width", bwMode ? 2 : 3)
+    .text(d => `${d.t}°F`);
   labelSel.exit().remove();
   // Compute centroid of the largest ring in a MultiPolygon geometry
   function largestRingCentroid(geom) {
