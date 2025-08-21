@@ -1,4 +1,4 @@
-US Isotherms
+Isotherm Generator
 =============
 
 Interactive isotherm (contour) generator for the United States.
