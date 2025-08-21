@@ -20,15 +20,19 @@
           <input id="step" type="range" min="1" max="15" step="1" value="5" />
         </div>
         <div class="row">
-          <label>Label spacing</label>
-          <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
+          <!-- Fill bands checkbox removed; always enabled unless B&W mode -->
         </div>
         <div class="row">
-          <!-- Fill bands checkbox removed; always enabled unless B&W mode -->
+          <label>Minimum temperature: <span id="tminVal">50</span></label>
+          <input id="tmin" type="range" min="-20" max="90" step="1" value="50" />
         </div>
         <div class="row">
           <label>North–south temperature range: <span id="betaVal">35</span></label>
           <input id="beta" type="range" min="5" max="60" step="1" value="35" />
+        </div>
+        <div class="row">
+          <label>Label spacing</label>
+          <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
         </div>
         <div class="row">
           <label>Noise</label>

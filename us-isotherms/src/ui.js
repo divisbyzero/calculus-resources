@@ -2,8 +2,8 @@
 import * as d3 from "d3";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
-  const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "noise"];
-  const spans = { amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", noise: "noiseVal" };
+  const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise"];
+  const spans = { amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal" };
   // Randomize noiseSeed on each load
   const randomSeed = () => Math.floor(Math.random() * 1000000);
   let state = {
@@ -14,6 +14,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     step: +doc.getElementById("step").value,
     labelSpacing: +doc.getElementById("labelSpacing").value,
     beta: +doc.getElementById("beta").value,
+    tmin: +doc.getElementById("tmin").value,
     noise: +doc.getElementById("noise").value,
     fillBands: true,
     bwMode: !!doc.getElementById("bwToggle").checked,
