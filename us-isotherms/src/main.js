@@ -124,16 +124,7 @@ function recomputeAndRender() {
     labelSpacing: uiState.labelSpacing
   });
 
-  // Legend (hide in B&W mode)
-  const legendSel = d3.select("#legend");
-  const legendTitle = document.getElementById("legendTitle");
-  if (uiState.bwMode) {
-    legendSel.html("");
-    if (legendTitle) legendTitle.style.display = "none";
-  } else {
-    drawLegend(legendSel, thresholds, kmin, kmax);
-    if (legendTitle) legendTitle.style.display = "";
-  }
+  // Legend removed
 
   // 5) Draw influencers
   drawInfluencers(gInfluencers, influencers, selectedInf, (id) => {
@@ -149,27 +140,4 @@ function recomputeAndRender() {
   });
 }
 
-function drawLegend(sel, thresholds, tmin, tmax) {
-  sel.html("");
-  const frag = document.createDocumentFragment();
-  const label = document.createElement("div");
-  label.textContent = `${Math.round(tmin)} to ${Math.round(tmax)}`;
-  label.style.fontSize = "12px";
-  label.style.color = "#9aa1a9";
-  frag.appendChild(label);
-
-  const sw = document.createElement("div");
-  sw.style.display = "grid";
-  sw.style.gridTemplateColumns = "repeat(8, 1fr)";
-  sw.style.gap = "4px";
-  thresholds.forEach((t, i) => {
-    if (i % Math.ceil(thresholds.length / 8) !== 0) return;
-    const s = document.createElement("div");
-    s.className = "swatch";
-    s.title = `${t}`;
-    s.style.background = tempColor(t, tmin, tmax);
-    sw.appendChild(s);
-  });
-  frag.appendChild(sw);
-  sel.node().appendChild(frag);
-}
+// Legend removed

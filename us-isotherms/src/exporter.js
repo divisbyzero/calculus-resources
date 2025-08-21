@@ -70,10 +70,6 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
   clone.querySelectorAll('g.isoLabel').forEach(el => {
     el.parentNode && el.parentNode.removeChild(el);
   });
-  // Remove the legend from export (always, regardless of mode)
-  clone.querySelectorAll('#legend').forEach(el => {
-    el.parentNode && el.parentNode.removeChild(el);
-  });
   // Remove influencer ellipses, points, and text from export (always, regardless of mode)
   clone.querySelectorAll('g.inf').forEach(el => {
     el.parentNode && el.parentNode.removeChild(el);
