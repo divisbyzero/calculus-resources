@@ -76,7 +76,7 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
   enter.append("ellipse")
     .attr("class", "inf-ellipse")
     .attr("fill", "none")
-    .attr("stroke", bwMode ? "#000" : "#a6da95")
+    .attr("stroke", "#000")
     .attr("stroke-dasharray", "4 2")
     .attr("stroke-width", 1.2)
     .attr("opacity", 0.9);
@@ -102,8 +102,8 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
   merged.select("ellipse")
     .attr("rx", d => (d.sigx || 1) * 2)
     .attr("ry", d => (d.sigy || 1) * 2)
-    .attr("stroke", bwMode ? "#000" : "#a6da95")
-    .attr("opacity", d => d.id === selectId ? 0.9 : 0);
+    .attr("stroke", "#000")
+    .attr("opacity", 0.9);
 
   merged.select("circle")
     .attr("fill", bwMode ? "#000" : "#a6da95")
