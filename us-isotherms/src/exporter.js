@@ -1,13 +1,34 @@
 // exporter.js
+// import { clipPathToRect } from './clipper.js';
 export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
   // Always define clone as the very first line
   const clone = svg.node().cloneNode(true);
 
-  // Add a frame clipPath to the export SVG and apply it to g-contours
-  // 1. Find the frame rectangle
+  // Remove any land-based clipPath and <use href="#land-path"> from export
+  // Remove <clipPath id="clip-land">
+  clone.querySelectorAll('clipPath#clip-land').forEach(el => {
+    el.parentNode && el.parentNode.removeChild(el);
+  });
+  // Remove any <use href="#land-path"> inside <defs>
+  clone.querySelectorAll('defs use[href="#land-path"]').forEach(el => {
+    el.parentNode && el.parentNode.removeChild(el);
+  });
+  // Always define clone as the very first line
+  // ...existing code...
+
+  // Add a frame clipPath to the export SVG and apply it to #g-contours
   const frameRect = clone.querySelector('#frame');
-  if (frameRect) {
-    // 2. Create a new <clipPath> with a unique id
+  const gContours = clone.querySelector('#g-contours');
+  if (frameRect && gContours) {
+    // Remove all <clipPath> elements
+    clone.querySelectorAll('clipPath').forEach(el => {
+      el.parentNode && el.parentNode.removeChild(el);
+    });
+    // Remove all <use href="#land-path"> inside <defs>
+    clone.querySelectorAll('defs use[href="#land-path"]').forEach(el => {
+      el.parentNode && el.parentNode.removeChild(el);
+    });
+    // Create a new <clipPath> for the frame
     const frameClipId = 'clip-frame-export';
     const svgNS = 'http://www.w3.org/2000/svg';
     let defs = clone.querySelector('defs');
@@ -15,35 +36,25 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
       defs = clone.ownerDocument.createElementNS(svgNS, 'defs');
       clone.insertBefore(defs, clone.firstChild);
     }
-    // 3. Clone the frame rect for the clipPath
+    // Remove any existing clipPath with this ID
+    const oldClip = defs.querySelector(`#${frameClipId}`);
+    if (oldClip) defs.removeChild(oldClip);
+    // Clone the frame rect for the clipPath
     const clipRect = frameRect.cloneNode(true);
     clipRect.removeAttribute('id');
-    // 4. Create the clipPath element
+    // Create the clipPath element
     const clipPath = clone.ownerDocument.createElementNS(svgNS, 'clipPath');
     clipPath.setAttribute('id', frameClipId);
     clipPath.appendChild(clipRect);
     defs.appendChild(clipPath);
-    // 5. Apply the clipPath to g-contours
-    const gContours = clone.querySelector('#g-contours');
-    if (gContours) {
-      gContours.setAttribute('clip-path', `url(#${frameClipId})`);
-    }
+    // Remove any existing clip-path attribute from #g-contours
+    gContours.removeAttribute('clip-path');
+    // Apply the frame clipPath to #g-contours
+    gContours.setAttribute('clip-path', `url(#${frameClipId})`);
   }
   // Remove all isotherm label groups (to prevent stray label paths/text in export)
   clone.querySelectorAll('g.isoLabel').forEach(el => {
     el.parentNode && el.parentNode.removeChild(el);
-  });
-  // Remove all <defs> elements (to prevent stray paths/text in export)
-  clone.querySelectorAll('defs').forEach(el => {
-    el.parentNode && el.parentNode.removeChild(el);
-  });
-  // Remove all <clipPath> elements
-  clone.querySelectorAll('clipPath').forEach(el => {
-    el.parentNode && el.parentNode.removeChild(el);
-  });
-  // Remove all clip-path attributes
-  clone.querySelectorAll('[clip-path]').forEach(el => {
-    el.removeAttribute('clip-path');
   });
   // Remove the legend from export (always, regardless of mode)
   clone.querySelectorAll('#legend').forEach(el => {
@@ -53,6 +64,7 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
   clone.querySelectorAll('g.inf').forEach(el => {
     el.parentNode && el.parentNode.removeChild(el);
   });
+  // DO NOT remove <clipPath>, <defs>, or clip-path attributes. These are needed for frame clipping in the export.
 
   // If exporting in B&W mode, update all relevant elements
   if (bwMode) {
