@@ -20,56 +20,12 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
   }
 
   // Remove any land-based clipPath and <use href="#land-path"> from export
-  // Remove <clipPath id="clip-land">
-  clone.querySelectorAll('clipPath#clip-land').forEach(el => {
-    el.parentNode && el.parentNode.removeChild(el);
-  });
-  // Remove any <use href="#land-path"> inside <defs>
-  clone.querySelectorAll('defs use[href="#land-path"]').forEach(el => {
-    el.parentNode && el.parentNode.removeChild(el);
-  });
+  // NOTE: keep land defs and uses intact so editors like Illustrator can see the actual land geometry.
   // Always define clone as the very first line
   // ...existing code...
 
-  // Add a frame clipPath to the export SVG and apply it to #g-contours
-  const gContours = clone.querySelector('#g-contours');
-  if (frameRect && gContours) {
-    // Remove all <clipPath> elements
-    clone.querySelectorAll('clipPath').forEach(el => {
-      el.parentNode && el.parentNode.removeChild(el);
-    });
-    // Remove all <use href="#land-path"> inside <defs>
-    clone.querySelectorAll('defs use[href="#land-path"]').forEach(el => {
-      el.parentNode && el.parentNode.removeChild(el);
-    });
-    // Create a new <clipPath> for the frame
-    const frameClipId = 'clip-frame-export';
-    const svgNS = 'http://www.w3.org/2000/svg';
-    let defs = clone.querySelector('defs');
-    if (!defs) {
-      defs = clone.ownerDocument.createElementNS(svgNS, 'defs');
-      clone.insertBefore(defs, clone.firstChild);
-    }
-    // Remove any existing clipPath with this ID
-    const oldClip = defs.querySelector(`#${frameClipId}`);
-    if (oldClip) defs.removeChild(oldClip);
-    // Clone the frame rect for the clipPath
-    const clipRect = frameRect.cloneNode(true);
-    clipRect.removeAttribute('id');
-    // Create the clipPath element
-    const clipPath = clone.ownerDocument.createElementNS(svgNS, 'clipPath');
-    clipPath.setAttribute('id', frameClipId);
-    clipPath.appendChild(clipRect);
-    defs.appendChild(clipPath);
-    // Remove any existing clip-path attribute from #g-contours
-    gContours.removeAttribute('clip-path');
-    // Apply the frame clipPath to #g-contours
-    gContours.setAttribute('clip-path', `url(#${frameClipId})`);
-  }
-  // Remove all isotherm label groups (to prevent stray label paths/text in export)
-  clone.querySelectorAll('g.isoLabel').forEach(el => {
-    el.parentNode && el.parentNode.removeChild(el);
-  });
+  // We will perform a hard-crop later (resize + translate wrapper) so no need to create clipPaths here.
+  // Keep isotherm label groups so numeric labels are preserved in the exported SVG
   // Remove influencer ellipses, points, and text from export (always, regardless of mode)
   clone.querySelectorAll('g.inf').forEach(el => {
     el.parentNode && el.parentNode.removeChild(el);
@@ -145,6 +101,33 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
     });
     clone.appendChild(wrapper);
   }
+  // Remove any remaining clipPath elements and clip-path attributes — we've hard-cropped the SVG
+  clone.querySelectorAll('[clip-path]').forEach(el => el.removeAttribute('clip-path'));
+  clone.querySelectorAll('clipPath').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+
+  // Illustrator is known to drop strokes/complex paint-order on roundtrip; make exported SVG
+  // more robust by ensuring land and state geometry have visible fills/strokes, and label
+  // text uses a simple filled style (no stroke/paint-order) so numbers import reliably.
+  // Land: give a very light fill (not pure white) so it remains visible even if strokes are lost.
+  clone.querySelectorAll('#land-path').forEach(el => {
+    try { el.setAttribute('fill', '#f6f7f9'); } catch (e) {}
+    try { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) {}
+  });
+  // Countries / country outlines
+  clone.querySelectorAll('#countries-path').forEach(el => {
+    try { el.setAttribute('fill', '#ffffff'); el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) {}
+  });
+  // State lines: make them a tad stronger for robustness
+  clone.querySelectorAll('path').forEach(el => {
+    const cls = el.getAttribute('class');
+    if (cls === null || cls === '' || cls === 'iso') return; // skip isotherms
+    try { if (el.getAttribute('fill') === 'none') { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.6); } } catch (e) {}
+  });
+  // Labels: remove stroke-based outlining and set simple filled black text
+  clone.querySelectorAll('text.autoLabel, text').forEach(el => {
+    try { el.setAttribute('fill', '#000'); } catch (e) {}
+    try { el.removeAttribute('stroke'); el.removeAttribute('stroke-width'); el.removeAttribute('paint-order'); } catch (e) {}
+  });
 
   const serializer = new XMLSerializer();
   const svgStr = serializer.serializeToString(clone);
