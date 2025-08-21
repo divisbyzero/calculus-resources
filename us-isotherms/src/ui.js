@@ -42,14 +42,14 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
       onChange({ type: "params", state: { ...state } });
     });
   });
-  // labelSpacing slider
+  // labelSpacing slider — always attach listener; only update span if present
   const labelSpan = doc.getElementById("labelSpacingVal");
   const labelInput = doc.getElementById("labelSpacing");
-  if (labelSpan && labelInput) {
-    labelSpan.textContent = labelInput.value;
+  if (labelInput) {
+    if (labelSpan) labelSpan.textContent = labelInput.value;
     labelInput.addEventListener("input", e => {
       state.labelSpacing = +e.target.value;
-      labelSpan.textContent = state.labelSpacing;
+      if (labelSpan) labelSpan.textContent = state.labelSpacing;
       onChange({ type: "params", state: { ...state } });
     });
   }
