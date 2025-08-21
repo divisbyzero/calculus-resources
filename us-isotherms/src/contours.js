@@ -1,5 +1,4 @@
-// Store label positions globally (keyed by contour value)
-const contourLabelPositions = {};
+// (labels are placed automatically per-render; no persistent manual positions)
 
 // contours.js
 import * as d3 from "d3";
@@ -12,10 +11,7 @@ function geoPlanarTransform(xScale, yScale) {
 }
 
 export function renderContours(svg, groups, frame, grid, values, opts) {
-  // Allow reset of label positions if requested
-  if (opts && opts.resetLabels) {
-    Object.keys(contourLabelPositions).forEach(k => delete contourLabelPositions[k]);
-  }
+  // (labels are automatically placed each render)
   const { gContours, gLabels } = groups;
   const { nx, ny } = grid;
   const { step = 5, fillBands = true, bwMode = false } = opts;
@@ -71,47 +67,70 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
   lineSel.exit().remove();
 
 
-  // Labels — place one label per threshold on the longest ring (best readability)
-  const labelSel = gLabels.selectAll("g.isoLabel").data(contourData, d => d.t);
-  const labelEnter = labelSel.enter().append("g").attr("class", "isoLabel");
+  // Automatic labels: one text element per visible contour path placed on the
+  // first suitably-oriented point that lies inside the frame rectangle.
+  const validContourData = contourData.filter(d =>
+    d.geom && d.geom.coordinates && d.geom.coordinates.length > 0 && d.geom.coordinates.some(polygon => polygon.some(ring => ring.length > 2))
+  );
 
-  // For each contour, place a draggable label
-  labelEnter.each(function (d) {
-    const g = d3.select(this);
-    // Use stored position if available, else default to centroid
-    let pos = contourLabelPositions[d.t];
-    if (!pos) {
-      const centroid = largestRingCentroid(d.geom);
-      if (centroid) {
-        pos = { x: centroid[0], y: centroid[1] };
-        contourLabelPositions[d.t] = pos;
+  const labelSel = gLabels.selectAll("text.autoLabel").data(validContourData, d => d.t);
+  const labelEnter = labelSel.enter().append("text").attr("class", "autoLabel");
+
+  // Merge + update: compute position by sampling the rendered path with id `iso-<t>`
+  labelEnter.merge(labelSel)
+    .attr("font-size", 18)
+    .attr("font-weight", 600)
+    .attr("text-anchor", "middle")
+    .attr("dominant-baseline", "central")
+    .attr("pointer-events", "none")
+    .each(function (d) {
+      const el = d3.select(this);
+      // Find the corresponding rendered path element
+      const pathId = `iso-${d.t}`;
+      const pathEl = document.getElementById(pathId);
+      if (!pathEl) {
+        el.remove();
+        return;
       }
-    }
-    if (pos) {
-      g.append("text")
-        .attr("class", "contour-label")
-        .attr("x", pos.x)
-        .attr("y", pos.y)
-        .attr("font-size", 18)
-        .attr("font-weight", 600)
+      let total;
+      try { total = pathEl.getTotalLength(); } catch { total = 0; }
+      if (!total || isNaN(total) || total <= 0) {
+        el.remove();
+        return;
+      }
+
+      // search for a point inside the frame and with readable angle
+      const pad = 6;
+      const step = Math.max(4, Math.floor(total / 120));
+      const delta = Math.min(8, step);
+      let selected = null;
+      for (let t = 0; t <= total; t += step) {
+        const p = pathEl.getPointAtLength(t);
+        if (p.x < frame.x + pad || p.x > frame.x + frame.width - pad || p.y < frame.y + pad || p.y > frame.y + frame.height - pad) continue;
+        const t1 = Math.max(0, t - delta);
+        const t2 = Math.min(total, t + delta);
+        const p1 = pathEl.getPointAtLength(t1);
+        const p2 = pathEl.getPointAtLength(t2);
+        const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
+        const absAngle = Math.abs(((angle % 180) + 180) % 180);
+        if (absAngle > 70 && absAngle < 110) continue; // skip near-vertical
+        selected = { x: p.x, y: p.y, angle };
+        break;
+      }
+      if (!selected) {
+        el.remove();
+        return;
+      }
+      const txt = `${d.t}°F`;
+      el.text(txt)
+        .attr("transform", `translate(${selected.x},${selected.y}) rotate(${selected.angle})`)
         .attr("fill", bwMode ? "#000" : "#e6e9ef")
         .attr("paint-order", "stroke")
         .attr("stroke", bwMode ? "#fff" : "#0b0d11")
-        .attr("stroke-width", bwMode ? 2 : 3)
-        .attr("text-anchor", "middle")
-        .attr("cursor", "move")
-        .text(`${d.t}°F`)
-        .call(d3.drag()
-          .on("drag", function (event) {
-            pos.x = event.x;
-            pos.y = event.y;
-            d3.select(this)
-              .attr("x", pos.x)
-              .attr("y", pos.y);
-          })
-        );
-    }
-  });
+        .attr("stroke-width", bwMode ? 2 : 3);
+    });
+
+  labelSel.exit().remove();
   // Compute centroid of the largest ring in a MultiPolygon geometry
   function largestRingCentroid(geom) {
     if (!geom || !geom.coordinates || geom.coordinates.length === 0) return null;
@@ -131,27 +150,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     return [x / best.length, y / best.length];
   }
 
-  // Update label positions and styles on redraw
-  labelSel.each(function (d) {
-    let pos = contourLabelPositions[d.t];
-    if (!pos) {
-      const centroid = largestRingCentroid(d.geom);
-      if (centroid) {
-        pos = { x: centroid[0], y: centroid[1] };
-        contourLabelPositions[d.t] = pos;
-      }
-    }
-    d3.select(this).select("text.contour-label")
-      .attr("x", pos ? pos.x : 0)
-      .attr("y", pos ? pos.y : 0)
-      .attr("font-size", 18)
-      .attr("font-weight", 600)
-      .attr("fill", bwMode ? "#000" : "#e6e9ef")
-      .attr("stroke", bwMode ? "#fff" : "#0b0d11")
-      .attr("stroke-width", bwMode ? 2 : 3);
-  });
-
-  labelSel.exit().remove();
+  // (labels updated above)
 
   return { kmin, kmax, thresholds };
 }
