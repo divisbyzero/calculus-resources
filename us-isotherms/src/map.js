@@ -66,13 +66,13 @@ export function drawMap(svg, opts) {
 
   // Support B&W mode
   const bwMode = opts.bwMode || false;
-  // Fit & draw nation
+  // Fit & draw nation: always white fill, black border for visibility
   const landPath = gMap.append("path")
     .attr("id", "land-path")
     .attr("d", geoPath(nation))
-    .attr("fill", bwMode ? "#fff" : "#11161f")
-    .attr("stroke", bwMode ? "#000" : "#2a3240")
-    .attr("stroke-width", 1);
+    .attr("fill", "#fff")
+    .attr("stroke", "#000")
+    .attr("stroke-width", 1.2);
 
   // State lines
   gMap.append("path")
