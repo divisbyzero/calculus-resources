@@ -32,6 +32,9 @@ let lastBW = undefined;
   // remember current bwMode so we don't unnecessarily redraw the map on first render
   lastBW = uiState.bwMode;
 
+  // Ensure influencer controls reflect current state (none at startup)
+  if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
+
   // Base field & first render
   await recomputeAndRender();
 
@@ -64,6 +67,7 @@ let lastBW = undefined;
     influencers.push(newInf);
     selectedInf = id;
     if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(newInf);
+    if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(true);
     recomputeAndRender();
   });
 
@@ -73,6 +77,7 @@ let lastBW = undefined;
       if (selectedInf) {
         influencers = influencers.filter(d => d.id !== selectedInf);
         selectedInf = null;
+        if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
         recomputeAndRender();
       }
     }
@@ -98,6 +103,7 @@ function handleUI(msg) {
   } else if (msg.type === "reset") {
     influencers = [];
     selectedInf = null;
+    if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(false);
     recomputeAndRender();
   } else if (msg.type === "download") {
     // Export in current mode

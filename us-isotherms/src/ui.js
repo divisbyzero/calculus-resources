@@ -81,7 +81,23 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     // Do NOT call onChange here, just update UI and state
   }
 
-  return { ...state, setSlidersFromInfluencer };
+  // Enable/disable the influencer controls (gray them out when disabled)
+  const influencerIds = ["amp", "sigx", "sigy", "theta"];
+  function setInfluencerControlsEnabled(enabled) {
+    influencerIds.forEach(id => {
+      const input = doc.getElementById(id);
+      if (!input) return;
+      input.disabled = !enabled;
+      // also gently dim the label container if present
+      const row = input.closest('.row');
+      if (row) row.style.opacity = enabled ? '1.0' : '0.5';
+    });
+  }
+
+  // Default: no influencer on load => disable controls
+  setInfluencerControlsEnabled(false);
+
+  return { ...state, setSlidersFromInfluencer, setInfluencerControlsEnabled };
 }
 
 export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
