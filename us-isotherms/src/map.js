@@ -81,13 +81,16 @@ export function drawMap(svg, opts) {
     .attr("stroke", bwMode ? "#000" : "#1f2632")
     .attr("stroke-width", 0.5);
 
-  // Clip contours to land
+  // Clip contours to frame rectangle (to match export)
   gDefs.append("clipPath")
-    .attr("id", "clip-land")
-    .append("use")
-    .attr("href", "#land-path");
-  gContours.attr("clip-path", "url(#clip-land)");
-  gLabels.attr("clip-path", "url(#clip-land)");
+    .attr("id", "clip-frame")
+    .append("rect")
+    .attr("x", frameLeft)
+    .attr("y", frameTop)
+    .attr("width", frameWidth)
+    .attr("height", frameHeight);
+  gContours.attr("clip-path", "url(#clip-frame)");
+  gLabels.attr("clip-path", "url(#clip-frame)");
 
   // Use the outer frame rectangle for the field area
   const frame = {

@@ -3,6 +3,21 @@
 export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
   // Always define clone as the very first line
   const clone = svg.node().cloneNode(true);
+  const frameRect = clone.querySelector('#frame');
+  // Insert a white background rect covering the entire SVG as the first child
+  const svgWidth = clone.getAttribute('width') || clone.width?.baseVal?.value;
+  const svgHeight = clone.getAttribute('height') || clone.height?.baseVal?.value;
+  if (svgWidth && svgHeight) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const bgRect = clone.ownerDocument.createElementNS(svgNS, 'rect');
+    bgRect.setAttribute('x', 0);
+    bgRect.setAttribute('y', 0);
+    bgRect.setAttribute('width', svgWidth);
+    bgRect.setAttribute('height', svgHeight);
+    bgRect.setAttribute('fill', '#fff');
+    bgRect.setAttribute('id', 'export-bg');
+    clone.insertBefore(bgRect, clone.firstChild);
+  }
 
   // Remove any land-based clipPath and <use href="#land-path"> from export
   // Remove <clipPath id="clip-land">
@@ -17,7 +32,6 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
   // ...existing code...
 
   // Add a frame clipPath to the export SVG and apply it to #g-contours
-  const frameRect = clone.querySelector('#frame');
   const gContours = clone.querySelector('#g-contours');
   if (frameRect && gContours) {
     // Remove all <clipPath> elements
