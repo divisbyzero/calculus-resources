@@ -126,3 +126,95 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
   a.click();
   URL.revokeObjectURL(url);
 }
+
+// Rasterize the current SVG into a PNG and trigger a download
+export async function downloadImage(svg, filename = "us-isotherms.png", bwMode = false, type = 'image/png', scale = 2) {
+  // Prepare an export-ready SVG clone using the same steps as downloadSVG
+  const clone = svg.node().cloneNode(true);
+  const frameRect = clone.querySelector('#frame');
+  const svgWidth = clone.getAttribute('width') || clone.width?.baseVal?.value;
+  const svgHeight = clone.getAttribute('height') || clone.height?.baseVal?.value;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  if (svgWidth && svgHeight) {
+    const bgRect = clone.ownerDocument.createElementNS(svgNS, 'rect');
+    bgRect.setAttribute('x', 0);
+    bgRect.setAttribute('y', 0);
+    bgRect.setAttribute('width', svgWidth);
+    bgRect.setAttribute('height', svgHeight);
+    bgRect.setAttribute('fill', '#fff');
+    bgRect.setAttribute('id', 'export-bg');
+    clone.insertBefore(bgRect, clone.firstChild);
+  }
+
+  // Remove interactive overlays and labels
+  clone.querySelectorAll('g.isoLabel').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+  clone.querySelectorAll('g.inf').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+
+  // Remove any clipPaths that might be problematic, then add a simple frame clip
+  clone.querySelectorAll('clipPath').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+  if (frameRect) {
+    let defs = clone.querySelector('defs');
+    if (!defs) {
+      defs = clone.ownerDocument.createElementNS(svgNS, 'defs');
+      clone.insertBefore(defs, clone.firstChild);
+    }
+    const frameClipId = 'clip-frame-export-img';
+    const clipRect = frameRect.cloneNode(true);
+    clipRect.removeAttribute('id');
+    const clipPath = clone.ownerDocument.createElementNS(svgNS, 'clipPath');
+    clipPath.setAttribute('id', frameClipId);
+    clipPath.appendChild(clipRect);
+    defs.appendChild(clipPath);
+    const gContours = clone.querySelector('#g-contours');
+    if (gContours) {
+      gContours.removeAttribute('clip-path');
+      gContours.setAttribute('clip-path', `url(#${frameClipId})`);
+    }
+  }
+
+  // B&W adjustments (keep similar to downloadSVG)
+  if (bwMode) {
+    clone.querySelectorAll('#land-path').forEach(el => { el.setAttribute('fill', '#fff'); el.setAttribute('stroke', '#000'); });
+    clone.querySelectorAll('path.iso').forEach(el => { el.setAttribute('stroke', '#000'); el.setAttribute('stroke-opacity', 1); });
+    clone.querySelectorAll('path.band').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+    clone.style.background = '#fff';
+  }
+
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+
+  const serializer = new XMLSerializer();
+  const svgStr = serializer.serializeToString(clone);
+  const img = new Image();
+  const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+
+  await new Promise((resolve, reject) => {
+    img.onload = () => resolve();
+    img.onerror = (e) => reject(e);
+    img.src = url;
+  });
+
+  // Draw onto canvas at desired scale
+  const w = svgWidth || clone.viewBox?.baseVal?.width || 1000;
+  const h = svgHeight || clone.viewBox?.baseVal?.height || 650;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
+  const ctx = canvas.getContext('2d');
+  // White background
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  // Trigger download
+  canvas.toBlob((blob) => {
+    const a = document.createElement('a');
+    const url2 = URL.createObjectURL(blob);
+    a.href = url2;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url2);
+    URL.revokeObjectURL(url);
+  }, type);
+}

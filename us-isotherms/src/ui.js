@@ -67,6 +67,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
 
   doc.getElementById("reset").addEventListener("click", () => onChange({ type: "reset" }));
   doc.getElementById("download").addEventListener("click", () => onChange({ type: "download" }));
+  const imgBtn = doc.getElementById("downloadImage");
+  if (imgBtn) imgBtn.addEventListener("click", () => onChange({ type: "downloadImage" }));
 
   // Utility to set sliders from influencer params
   function setSlidersFromInfluencer(inf) {

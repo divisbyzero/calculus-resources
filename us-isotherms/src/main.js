@@ -5,6 +5,7 @@ import { createGrid, computeBaseField, applyInfluencers } from "./field.js";
 import { renderContours } from "./contours.js";
 import { setupUI, drawInfluencers } from "./ui.js";
 import { downloadSVG } from "./exporter.js";
+import { downloadImage } from "./exporter.js";
 import { tempColor } from "./utils.js";
 
 const svg = d3.select("#svgRoot");
@@ -108,6 +109,9 @@ function handleUI(msg) {
   } else if (msg.type === "download") {
     // Export in current mode
     downloadSVG(svg, uiState.bwMode ? "us-isotherms-bw.svg" : "us-isotherms.svg", uiState.bwMode);
+  } else if (msg.type === "downloadImage") {
+    // Rasterized image export (PNG)
+    downloadImage(svg, uiState.bwMode ? "us-isotherms-bw.png" : "us-isotherms.png", uiState.bwMode, 'image/png', 2);
   }
 }
 
