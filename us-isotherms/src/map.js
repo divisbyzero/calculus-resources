@@ -66,6 +66,19 @@ export function drawMap(svg, opts) {
 
   // Support B&W mode
   const bwMode = opts.bwMode || false;
+  // If B&W mode, add a white background rect behind everything (so black contours are visible)
+  if (bwMode) {
+    svg.insert("rect", ":first-child")
+      .attr("x", 0)
+      .attr("y", 0)
+      .attr("width", width)
+      .attr("height", height)
+      .attr("fill", "#fff")
+      .attr("id", "svg-bw-bg");
+  } else {
+    // Remove the B&W background if it exists
+    svg.select("#svg-bw-bg").remove();
+  }
   // Fit & draw nation: always white fill, black border for visibility
   const landPath = gMap.append("path")
     .attr("id", "land-path")
