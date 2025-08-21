@@ -24,12 +24,16 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     state.noiseSeed = randomSeed();
     onChange({ type: "params", state: { ...state } });
   }
-  ids.forEach(id => (doc.getElementById(spans[id]).textContent = state[id]));
+  ids.forEach(id => {
+    const el = doc.getElementById(spans[id]);
+    if (el) el.textContent = state[id];
+  });
 
   ids.forEach(id => {
     doc.getElementById(id).addEventListener("input", e => {
       state[id] = id === "noise" ? +e.target.value : +e.target.value;
-      doc.getElementById(spans[id]).textContent = state[id];
+      const spanEl = doc.getElementById(spans[id]);
+      if (spanEl) spanEl.textContent = state[id];
       // If this is an influencer property, update the selected influencer directly
       if (["amp", "sigx", "sigy", "theta"].includes(id) && typeof getSelectedInfluencer === "function") {
         const inf = getSelectedInfluencer();
@@ -67,8 +71,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
   function setSlidersFromInfluencer(inf) {
     if (!inf) return;
     ["amp", "sigx", "sigy", "theta"].forEach(id => {
-      doc.getElementById(id).value = inf[id];
-      doc.getElementById(spans[id]).textContent = inf[id];
+      const input = doc.getElementById(id);
+      if (input) input.value = inf[id];
+      const spanEl = doc.getElementById(spans[id]);
+      if (spanEl) spanEl.textContent = inf[id];
       state[id] = inf[id];
     });
     // Do NOT call onChange here, just update UI and state

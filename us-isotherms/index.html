@@ -16,12 +16,12 @@
       <section>
         <h2>Contour Lines</h2>
         <div class="row">
-          <label>Step size: <span id="stepVal">5</span></label>
-          <input id="step" type="range" min="1" max="20" step="1" value="5" />
+          <label>Isotherm step size: <span id="stepVal">5</span></label>
+          <input id="step" type="range" min="1" max="15" step="1" value="5" />
         </div>
         <div class="row">
           <label>Label spacing: <span id="labelSpacingVal">700</span> px</label>
-          <input id="labelSpacing" type="range" min="500" max="1500" step="10" value="700" />
+          <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
         </div>
         <div class="row">
           <!-- Fill bands checkbox removed; always enabled unless B&W mode -->
@@ -31,7 +31,7 @@
           <input id="beta" type="range" min="5" max="60" step="1" value="35" />
         </div>
         <div class="row">
-          <label>Noise: <span id="noiseVal">1.5</span></label>
+          <label>Noise</label>
           <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
           <button id="randomizeNoise" type="button">Randomize Noise</button>
         </div>
@@ -43,7 +43,7 @@
           Drag to move. Press <kbd>Delete</kbd> to remove a selected point.
         </p>
         <div class="row">
-          <label>ΔT (°F): <span id="ampVal">+10</span></label>
+          <label>ΔT: <span id="ampVal">+10</span></label>
           <input id="amp" type="range" min="-30" max="30" step="1" value="10" />
         </div>
         <div class="row">
