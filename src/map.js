@@ -133,6 +133,7 @@ export async function drawMap(svg, opts) {
     const gContours = svg.append("g").attr("id", "g-contours");
     const gLabels = svg.append("g").attr("id", "g-labels");
     const gInfluencers = svg.append("g").attr("id", "g-influencers");
+    const gAnnotations = svg.append("g").attr("id", "g-annotations");
 
 
     // Support B&W mode
@@ -218,5 +219,5 @@ export async function drawMap(svg, opts) {
         .attr("fill", "none")
         .attr("stroke", bwMode ? "#000" : "#232a34");
 
-    return { projection, geoPath, groups: { gMap, gContours, gLabels, gInfluencers }, frame };
+    return { projection, geoPath, groups: { gMap, gContours, gLabels, gInfluencers, gAnnotations }, frame };
 }

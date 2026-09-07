@@ -17,6 +17,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         noise: +doc.getElementById("noise").value,
         fillBands: true,
         bwMode: !!doc.getElementById("bwToggle").checked,
+        showAxes: !!doc.getElementById("axesToggle")?.checked,
+        showCompass: !!doc.getElementById("compassToggle")?.checked,
         noiseSeed: randomSeed(),
     };
     // Expose a way to randomize noise seed
@@ -66,10 +68,83 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         onChange({ type: "params", state: { ...state } });
     });
 
+    const axesToggleEl = doc.getElementById("axesToggle");
+    if (axesToggleEl) axesToggleEl.addEventListener("change", e => {
+        state.showAxes = !!e.target.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+
+    const compassToggleEl = doc.getElementById("compassToggle");
+    if (compassToggleEl) compassToggleEl.addEventListener("change", e => {
+        state.showCompass = !!e.target.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+
     doc.getElementById("reset").addEventListener("click", () => onChange({ type: "reset" }));
     doc.getElementById("download").addEventListener("click", () => onChange({ type: "download" }));
     const imgBtn = doc.getElementById("downloadImage");
     if (imgBtn) imgBtn.addEventListener("click", () => onChange({ type: "downloadImage" }));
+
+    const newMapBtn = doc.getElementById("newMap");
+    if (newMapBtn) newMapBtn.addEventListener("click", () => onChange({ type: "newMap" }));
+
+    const exportSettingsBtn = doc.getElementById("exportSettings");
+    if (exportSettingsBtn) exportSettingsBtn.addEventListener("click", () => onChange({ type: "exportSettings" }));
+
+    const importSettingsBtn = doc.getElementById("importSettings");
+    const importSettingsFile = doc.getElementById("importSettingsFile");
+    if (importSettingsBtn && importSettingsFile) {
+        importSettingsBtn.addEventListener("click", () => importSettingsFile.click());
+        importSettingsFile.addEventListener("change", (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    onChange({ type: "importSettings", data });
+                } catch (err) {
+                    console.error("Failed to parse settings file", err);
+                    alert("Could not read that settings file. Make sure it's a JSON file exported from this tool.");
+                }
+                importSettingsFile.value = ""; // allow re-importing the same file
+            };
+            reader.readAsText(file);
+        });
+    }
+
+    // Apply an imported params object to the sliders/checkboxes and push it through onChange.
+    // Only recognized, finite/boolean values are applied; unknown or malformed keys are ignored.
+    function applyState(newState) {
+        if (!newState || typeof newState !== "object") return;
+        const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed"];
+        numericKeys.forEach(k => {
+            if (!(k in newState) || !Number.isFinite(+newState[k])) return;
+            state[k] = +newState[k];
+            const input = doc.getElementById(k);
+            if (input) input.value = state[k];
+            const spanId = spans[k] || (k === "labelSpacing" ? "labelSpacingVal" : null);
+            const spanEl = spanId && doc.getElementById(spanId);
+            if (spanEl) spanEl.textContent = state[k];
+        });
+        if ("bwMode" in newState) {
+            state.bwMode = !!newState.bwMode;
+            const bw = doc.getElementById("bwToggle");
+            if (bw) bw.checked = state.bwMode;
+        }
+        if ("fillBands" in newState) state.fillBands = !!newState.fillBands;
+        if ("showAxes" in newState) {
+            state.showAxes = !!newState.showAxes;
+            const el = doc.getElementById("axesToggle");
+            if (el) el.checked = state.showAxes;
+        }
+        if ("showCompass" in newState) {
+            state.showCompass = !!newState.showCompass;
+            const el = doc.getElementById("compassToggle");
+            if (el) el.checked = state.showCompass;
+        }
+        onChange({ type: "params", state: { ...state } });
+    }
 
     // Utility to set sliders from influencer params
     function setSlidersFromInfluencer(inf) {
@@ -107,7 +182,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     // Default: no influencer on load => disable controls
     setInfluencerControlsEnabled(false);
 
-    return { ...state, setSlidersFromInfluencer, setInfluencerControlsEnabled };
+    return { ...state, setSlidersFromInfluencer, setInfluencerControlsEnabled, applyState };
 }
 
 export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {

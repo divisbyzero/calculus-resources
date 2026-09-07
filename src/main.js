@@ -3,7 +3,8 @@ import { drawMap } from "./map.js";
 import { createGrid, computeBaseField, applyInfluencers } from "./field.js";
 import { renderContours } from "./contours.js";
 import { setupUI, drawInfluencers } from "./ui.js";
-import { downloadSVG, downloadImage } from "./exporter.js";
+import { renderAnnotations } from "./annotations.js";
+import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
 import { tempColor } from "./utils.js";
 
 const svg = d3.select("#svgRoot");
@@ -110,7 +111,56 @@ function handleUI(msg) {
     } else if (msg.type === "downloadImage") {
         // Rasterized image export (PNG)
         downloadImage(svg, uiState.bwMode ? "us-isotherms-bw.png" : "us-isotherms.png", uiState.bwMode, 'image/png', 2);
+    } else if (msg.type === "newMap") {
+        // Fresh start: clear extrema and re-roll the noise pattern, keep other settings as-is
+        influencers = [];
+        selectedInf = null;
+        if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(false);
+        uiState.noiseSeed = Math.floor(Math.random() * 1000000);
+        recomputeAndRender();
+    } else if (msg.type === "exportSettings") {
+        const settings = {
+            type: "isotherm-generator-settings",
+            version: 1,
+            params: {
+                step: uiState.step,
+                tmin: uiState.tmin,
+                beta: uiState.beta,
+                noise: uiState.noise,
+                noiseSeed: uiState.noiseSeed,
+                labelSpacing: uiState.labelSpacing,
+                bwMode: uiState.bwMode,
+                fillBands: uiState.fillBands,
+                showAxes: uiState.showAxes,
+                showCompass: uiState.showCompass
+            },
+            influencers: influencers.map(({ id, x, y, amp, sigx, sigy, theta }) => ({ id, x, y, amp, sigx, sigy, theta }))
+        };
+        downloadSettings(settings, "isotherm-settings.json");
+    } else if (msg.type === "importSettings") {
+        const data = msg.data;
+        if (!data || typeof data !== "object") return;
+        influencers = Array.isArray(data.influencers)
+            ? data.influencers.map((inf, idx) => ({
+                id: (inf && inf.id) ? String(inf.id) : `inf-${Date.now()}-${idx}`,
+                x: num(inf && inf.x, frame.x + frame.width / 2),
+                y: num(inf && inf.y, frame.y + frame.height / 2),
+                amp: num(inf && inf.amp, 10),
+                sigx: num(inf && inf.sigx, 50),
+                sigy: num(inf && inf.sigy, 50),
+                theta: num(inf && inf.theta, 0)
+            }))
+            : [];
+        selectedInf = null;
+        if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
+        if (uiState.applyState) uiState.applyState(data.params || {});
+        else recomputeAndRender();
     }
+}
+
+function num(v, fallback) {
+    const n = +v;
+    return Number.isFinite(n) ? n : fallback;
 }
 
 async function recomputeAndRender() {
@@ -119,7 +169,7 @@ async function recomputeAndRender() {
     // 1) Redraw map only if B&W mode changed (redrawing the whole map causes a visible flash)
     const needMapRedraw = (groups == null) || (uiState.bwMode !== lastBW);
     if (needMapRedraw) {
-        svg.selectAll("#g-map, #g-contours, #g-labels, #g-influencers").remove();
+        svg.selectAll("#g-map, #g-contours, #g-labels, #g-influencers, #g-annotations").remove();
         ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
         lastBW = uiState.bwMode;
     }
@@ -132,7 +182,7 @@ async function recomputeAndRender() {
     applyInfluencers(currentValues, grid, influencers);
 
     // 4) Draw contours (and labels)
-    const { gContours, gLabels, gInfluencers } = groups;
+    const { gContours, gLabels, gInfluencers, gAnnotations } = groups;
     const { kmin, kmax, thresholds } = renderContours(svg, groups, frame, grid, currentValues, {
         step: uiState.step,
         fillBands: uiState.fillBands && !uiState.bwMode,
@@ -141,6 +191,13 @@ async function recomputeAndRender() {
     });
 
     // Legend removed
+
+    // Orientation aids (x/y axis indicator, compass rose)
+    renderAnnotations(gAnnotations, frame, {
+        showAxes: uiState.showAxes,
+        showCompass: uiState.showCompass,
+        bwMode: uiState.bwMode
+    });
 
     // 5) Draw influencers
     drawInfluencers(gInfluencers, influencers, selectedInf, (id) => {

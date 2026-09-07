@@ -1,5 +1,19 @@
 // exporter.js
 // import { clipPathToRect } from './clipper.js';
+
+// Save the current map's parameters (sliders, noise seed, extrema) as a JSON file
+// so the exact map can be reopened and edited later via importSettings.
+export function downloadSettings(settings, filename = "isotherm-settings.json") {
+    const json = JSON.stringify(settings, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.download = filename;
+    a.href = url;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
 export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
     // Always define clone as the very first line
     const clone = svg.node().cloneNode(true);

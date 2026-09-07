@@ -21,6 +21,12 @@
 
     <div id="app">
         <aside class="panel">
+            <div class="buttons">
+                <button id="newMap" type="button">New Map</button>
+            </div>
+            <p class="hint">Clears all points and generates a new random noise pattern, keeping your other settings.
+            </p>
+
             <section>
                 <h2>Contour Lines</h2>
                 <div class="row">
@@ -87,6 +93,28 @@
             </section>
 
             <!-- Legend removed -->
+
+            <section>
+                <h2>Map Orientation</h2>
+                <div class="row">
+                    <label><input id="axesToggle" type="checkbox" /> Show x/y axes</label>
+                </div>
+                <div class="row">
+                    <label><input id="compassToggle" type="checkbox" /> Show compass (N/S/E/W)</label>
+                </div>
+            </section>
+
+            <section>
+                <h2>Map Settings</h2>
+                <p class="hint">Save this map's points and sliders to a file so you can reopen and keep editing it
+                    later.
+                </p>
+                <div class="buttons">
+                    <button id="exportSettings" type="button">Export Settings</button>
+                    <button id="importSettings" type="button">Import Settings</button>
+                </div>
+                <input id="importSettingsFile" type="file" accept="application/json,.json" style="display:none" />
+            </section>
 
             <section>
                 <h2 id="downloadTitle">Download</h2>
