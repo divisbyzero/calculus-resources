@@ -27,14 +27,11 @@
             <p class="hint">Clears all points and generates a new random noise pattern, keeping your other settings.
             </p>
 
-            <section>
-                <h2>Contour Lines</h2>
+            <details class="panel-section" open>
+                <summary>Contour Lines</summary>
                 <div class="row">
                     <label>Isotherm step size: <span id="stepVal">5</span></label>
                     <input id="step" type="range" min="1" max="15" step="1" value="5" />
-                </div>
-                <div class="row">
-                    <!-- Fill bands checkbox removed; always enabled unless B&W mode -->
                 </div>
                 <div class="row">
                     <label>Minimum temperature: <span id="tminVal">50</span></label>
@@ -44,17 +41,15 @@
                     <label>North-south temperature range: <span id="betaVal">35</span></label>
                     <input id="beta" type="range" min="5" max="60" step="1" value="35" />
                 </div>
-                <!-- labelSpacing moved to Labels section -->
                 <div class="row">
                     <label>Noise</label>
                     <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
                     <button id="randomizeNoise" type="button">Randomize Noise</button>
                 </div>
-            </section>
+            </details>
 
-            <!-- Points of Extreme Temperatures -->
-            <section>
-                <h2>Points of Extreme Temperatures</h2>
+            <details class="panel-section" open>
+                <summary>Points of Extreme Temperatures</summary>
                 <p class="hint">Click on the map to add a point of high or low temperature. Use the sliders to adjust
                     values.
                     Drag to move. Press <kbd>Delete</kbd> to remove a selected point.
@@ -75,47 +70,41 @@
                     <label>&theta;: <span id="thetaVal">0</span></label>
                     <input id="theta" type="range" min="-90" max="90" step="1" value="0" />
                 </div>
-            </section>
+                <div class="buttons">
+                    <button id="reset">Remove all extrema</button>
+                </div>
+            </details>
 
-            <div class="buttons">
-                <button id="reset">Remove all extrema</button>
-            </div>
-
-
-
-            <!-- Labels section -->
-            <section>
-                <h2>Temperature Labels</h2>
+            <details class="panel-section" open>
+                <summary>Temperature Labels</summary>
                 <div class="row">
                     <label>Spacing</label>
                     <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
                 </div>
-            </section>
+            </details>
 
-            <!-- Legend removed -->
-
-            <section>
-                <h2>Cities</h2>
+            <details class="panel-section">
+                <summary>Cities</summary>
                 <div class="buttons">
                     <button id="addCitiesBtn" type="button">Add Cities</button>
                 </div>
                 <div class="row">
                     <label><input id="showCityNames" type="checkbox" /> Show city names</label>
                 </div>
-            </section>
+            </details>
 
-            <section>
-                <h2>Map Orientation</h2>
+            <details class="panel-section">
+                <summary>Map Orientation</summary>
                 <div class="row">
                     <label><input id="axesToggle" type="checkbox" /> Show x/y axes</label>
                 </div>
                 <div class="row">
                     <label><input id="compassToggle" type="checkbox" /> Show compass (N/S/E/W)</label>
                 </div>
-            </section>
+            </details>
 
-            <section>
-                <h2>Map Settings</h2>
+            <details class="panel-section">
+                <summary>Map Settings</summary>
                 <p class="hint">Save this map's points and sliders to a file so you can reopen and keep editing it
                     later.
                 </p>
@@ -124,23 +113,21 @@
                     <button id="importSettings" type="button">Import Settings</button>
                 </div>
                 <input id="importSettingsFile" type="file" accept="application/json,.json" style="display:none" />
-            </section>
+            </details>
 
-            <section>
-                <h2 id="downloadTitle">Download</h2>
-                <div id="downloadContainer"></div>
-            </section>
-            <p class="hint">The points for the high/low temperatures and the surrounding ellipses will not be present in
-                the
-                downloaded image. The svg file is an editable vector graphic.
-            </p>
-            <div class="row">
-                <label><input id="bwToggle" type="checkbox" /> Black & white</label>
-            </div>
-            <div class="buttons">
-                <button id="download">Download SVG</button>
-                <button id="downloadImage">Download PNG</button>
-            </div>
+            <details class="panel-section">
+                <summary>Download</summary>
+                <p class="hint">The points for the high/low temperatures and the surrounding ellipses will not be
+                    present in the downloaded image. The svg file is an editable vector graphic.
+                </p>
+                <div class="row">
+                    <label><input id="bwToggle" type="checkbox" /> Black & white</label>
+                </div>
+                <div class="buttons">
+                    <button id="download">Download SVG</button>
+                    <button id="downloadImage">Download PNG</button>
+                </div>
+            </details>
         </aside>
         <main class="stage">
             <!-- SVG workspace -->

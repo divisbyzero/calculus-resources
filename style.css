@@ -44,10 +44,31 @@ aside h1 {
   font-size: 20px;
 }
 
-aside h2 {
-  margin: 16px 0 8px;
+/* Collapsible control groups: <details class="panel-section"><summary>Title</summary>...</details> */
+details.panel-section {
+  border-bottom: 1px solid var(--border);
+  padding: 2px 0 10px;
+}
+
+details.panel-section:first-of-type {
+  border-top: 1px solid var(--border);
+}
+
+details.panel-section>summary {
+  cursor: pointer;
   font-size: 16px;
+  font-weight: 600;
   color: var(--accent2);
+  padding: 8px 0;
+  user-select: none;
+}
+
+details.panel-section>summary:hover {
+  color: #bfe8ae;
+}
+
+details.panel-section[open]>summary {
+  margin-bottom: 2px;
 }
 
 .row {

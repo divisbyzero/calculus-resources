@@ -4,8 +4,9 @@ import { createGrid, computeBaseField, applyInfluencers } from "./field.js";
 import { renderContours } from "./contours.js";
 import { setupUI, drawInfluencers } from "./ui.js";
 import { renderAnnotations } from "./annotations.js";
-import { renderCities } from "./cities.js";
+import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
+import { createLabelLayout } from "./labelLayout.js";
 import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
 import { tempColor } from "./utils.js";
 
@@ -186,11 +187,20 @@ async function recomputeAndRender() {
 
     // 4) Draw contours (and labels)
     const { gContours, gLabels, gCities, gInfluencers, gAnnotations } = groups;
+
+    // Shared collision layout: reserve city dot footprints first so isotherm
+    // number labels route around them, then isotherm labels reserve their own
+    // spots, then city name labels are placed last around whatever's left.
+    const layout = createLabelLayout();
+    const cityPositions = getCityPositions(projection, new Set(uiState.cities || []), US_CITIES);
+    reserveCityDots(layout, cityPositions);
+
     const { kmin, kmax, thresholds } = renderContours(svg, groups, frame, grid, currentValues, {
         step: uiState.step,
         fillBands: uiState.fillBands && !uiState.bwMode,
         bwMode: uiState.bwMode,
-        labelSpacing: uiState.labelSpacing
+        labelSpacing: uiState.labelSpacing,
+        layout
     });
 
     // Legend removed
@@ -203,7 +213,7 @@ async function recomputeAndRender() {
     });
 
     // City markers, placed via the real projection so they align with the state boundaries
-    renderCities(gCities, projection, new Set(uiState.cities || []), US_CITIES, {
+    renderCities(gCities, cityPositions, layout, {
         showNames: uiState.showCityNames,
         bwMode: uiState.bwMode
     });

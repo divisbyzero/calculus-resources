@@ -1,5 +1,8 @@
 // contours.js
 import * as d3 from "d3";
+import { createLabelLayout, estimateTextWidth, rotatedLabelBox } from "./labelLayout.js";
+
+const LABEL_FONT_SIZE = 18;
 
 // Build a custom planar transform so contours (grid coords) map to screen px
 function geoPlanarTransform(xScale, yScale) {
@@ -12,7 +15,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     // (labels are automatically placed each render)
     const { gContours, gLabels } = groups;
     const { nx, ny } = grid;
-    const { step = 5, fillBands = true, bwMode = false, labelSpacing = 240 } = opts;
+    const { step = 5, fillBands = true, bwMode = false, labelSpacing = 240, layout = createLabelLayout() } = opts;
 
     const kmin = d3.min(values), kmax = d3.max(values);
     const thresholds = d3.range(Math.floor(kmin / step) * step, Math.ceil(kmax / step) * step + 0.5, step);
@@ -75,7 +78,6 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     const labelsData = [];
     const globalPad = 28; // inset from frame edges
     const desiredSpacing = labelSpacing; // desired px between labels along a long path (from UI)
-    const minLabelSeparation = 90; // min px between labels on same line
 
     validContourData.forEach(d => {
         const pathId = `iso-${d.t}`;
@@ -88,9 +90,6 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         // Determine how many labels: roughly total/desiredSpacing (at least 1)
         // Cap the number of labels per contour to avoid excessive layout work on very long paths
         const approxCount = Math.max(1, Math.min(5, Math.round(total / desiredSpacing)));
-        const placed = [];
-        const cx = frame.x + frame.width / 2;
-        const cy = frame.y + frame.height / 2;
 
         // First, sample candidate points along the entire path (strict pass)
         let candidatesStrict = [];
@@ -147,65 +146,39 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         const leftX = frame.x + globalPad;
         const rightX = frame.x + frame.width - globalPad;
         const xSpan = Math.max(1, rightX - leftX);
-        const used = new Set();
+        const usedIdx = new Set();
+        const text = `${d.t}`;
+        const labelW = estimateTextWidth(text, LABEL_FONT_SIZE);
+        const labelH = LABEL_FONT_SIZE * 1.2;
         for (let k = 1; k <= m; k++) {
             const xTarget = leftX + (k * xSpan) / (m + 1);
-            // find candidate nearest in x that is not used and not too close
-            let bestJ = -1, bestDx = Infinity;
-            for (let j = 0; j < n; j++) {
-                if (used.has(j)) continue;
-                const c = candidates[j];
-                const dx = Math.abs(c.x - xTarget);
-                if (dx < bestDx) {
-                    // ensure separation from already chosen on this path
-                    let tooClose = false;
-                    for (const u of used) {
-                        const q = candidates[u];
-                        const ddx = c.x - q.x, ddy = c.y - q.y;
-                        if (ddx * ddx + ddy * ddy < minLabelSeparation * minLabelSeparation) { tooClose = true; break; }
-                    }
-                    if (tooClose) continue;
-                    bestDx = dx; bestJ = j;
-                }
-            }
-            if (bestJ === -1) {
-                // fallback: allow reuse if necessary (pick absolute nearest)
-                for (let j = 0; j < n; j++) {
-                    const c = candidates[j];
-                    const dx = Math.abs(c.x - xTarget);
-                    if (dx < bestDx) { bestDx = dx; bestJ = j; }
-                }
-            }
-            if (bestJ >= 0) {
-                used.add(bestJ);
-                const c = candidates[bestJ];
+            // Try candidates nearest xTarget first; skip any that would overlap
+            // an already-placed label (isotherm or city), reserving the first that fits.
+            const order = candidates
+                .map((c, idx) => ({ idx, dx: Math.abs(c.x - xTarget) }))
+                .sort((a, b) => a.dx - b.dx);
+            for (const { idx } of order) {
+                if (usedIdx.has(idx)) continue;
+                const c = candidates[idx];
                 let rot = c.angle; const aa = ((rot % 360) + 360) % 360; if (aa > 90 && aa < 270) rot -= 180;
-                labelsData.push({ id: `iso-${d.t}-${k}`, t: d.t, x: c.x, y: c.y, angle: rot });
+                const box = rotatedLabelBox(c.x, c.y, labelW, labelH, rot);
+                if (layout.tryPlace(box)) {
+                    usedIdx.add(idx);
+                    labelsData.push({ id: `iso-${d.t}-${k}`, t: d.t, x: c.x, y: c.y, angle: rot });
+                    break;
+                }
+                // otherwise this candidate collides with something already placed; try the next
             }
+            // If every candidate collided, this slot is simply skipped - no label there.
         }
     });
-
-    // Global dedupe: remove labels that are visually stacked/very close (across all contours)
-    const dedupeRadius = 18; // px
-    const finalLabels = [];
-    for (const L of labelsData) {
-        let clash = false;
-        for (const F of finalLabels) {
-            const dx = L.x - F.x, dy = L.y - F.y;
-            if (dx * dx + dy * dy < dedupeRadius * dedupeRadius) { clash = true; break; }
-        }
-        if (!clash) finalLabels.push(L);
-    }
-    // replace labelsData with deduped set
-    labelsData.length = 0;
-    Array.prototype.push.apply(labelsData, finalLabels);
 
     // Bind flattened labelsData
     const labelSel = gLabels.selectAll("text.autoLabel").data(labelsData, d => d.id);
     const labelEnter = labelSel.enter().append("text").attr("class", "autoLabel");
     const labelMerge = labelEnter.merge(labelSel);
     labelMerge
-        .attr("font-size", 18)
+        .attr("font-size", LABEL_FONT_SIZE)
         .attr("font-weight", 600)
         .attr("text-anchor", "middle")
         .attr("dominant-baseline", "central")
