@@ -35,9 +35,6 @@ let lastBW = undefined;
     // remember current bwMode so we don't unnecessarily redraw the map on first render
     lastBW = uiState.bwMode;
 
-    // Ensure influencer controls reflect current state (none at startup)
-    if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
-
     // Base field & first render
     await recomputeAndRender();
 
@@ -70,7 +67,6 @@ let lastBW = undefined;
         influencers.push(newInf);
         selectedInf = id;
         if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(newInf);
-        if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(true);
         recomputeAndRender();
     });
 
@@ -128,11 +124,6 @@ function handleUI(msg) {
         // Only update the properties of uiState, not the whole object
         Object.keys(msg.state).forEach(k => { uiState[k] = msg.state[k]; });
         recomputeAndRender();
-    } else if (msg.type === "reset") {
-        influencers = [];
-        selectedInf = null;
-        if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(false);
-        recomputeAndRender();
     } else if (msg.type === "download") {
         // Export in current mode
         downloadSVG(svg, uiState.bwMode ? "us-isotherms-bw.svg" : "us-isotherms.svg", uiState.bwMode);
@@ -143,7 +134,6 @@ function handleUI(msg) {
         // Fresh start: clear extrema and re-roll the noise pattern, keep other settings as-is
         influencers = [];
         selectedInf = null;
-        if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(false);
         uiState.noiseSeed = Math.floor(Math.random() * 1000000);
         recomputeAndRender();
     } else if (msg.type === "deselect") {
@@ -153,7 +143,6 @@ function handleUI(msg) {
         if (selectedInf) {
             influencers = influencers.filter(d => d.id !== selectedInf);
             selectedInf = null;
-            if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
         }
         recomputeAndRender();
     } else if (msg.type === "exportSettings") {
@@ -192,7 +181,6 @@ function handleUI(msg) {
             }))
             : [];
         selectedInf = null;
-        if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
         if (uiState.applyState) uiState.applyState(data.params || {});
         else recomputeAndRender();
     }

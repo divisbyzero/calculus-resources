@@ -8,6 +8,13 @@ import { boxFromCenter, estimateTextWidth } from "./labelLayout.js";
 const LABEL_FONT_SIZE = 12;
 const DOT_RADIUS = 3.5;
 
+// The picker and exported settings use "City, ST" (needed to tell same-named
+// cities in different states apart), but on the map itself only the city
+// name is shown - the state abbreviation is dead weight there.
+function cityOnly(name) {
+    return name.split(",")[0].trim();
+}
+
 // Project the selected cities once so both the dot-reservation pass and the
 // actual draw call agree on exact positions.
 export function getCityPositions(projection, selectedNames, cityData) {
@@ -58,7 +65,7 @@ export function renderCities(gCities, positions, frame, layout, opts) {
     const labelChoice = new Map();
     if (showNames) {
         positions.forEach(p => {
-            for (const cand of candidateLabelBoxes(p, p.name)) {
+            for (const cand of candidateLabelBoxes(p, cityOnly(p.name))) {
                 if (withinFrame(cand.box, frame) && layout.tryPlace(cand.box)) {
                     labelChoice.set(p.name, cand);
                     break;
@@ -90,7 +97,7 @@ export function renderCities(gCities, positions, frame, layout, opts) {
         .attr("x", d => (labelChoice.get(d.name)?.x ?? d.x) - d.x)
         .attr("y", d => (labelChoice.get(d.name)?.y ?? d.y) - d.y)
         .attr("text-anchor", d => labelChoice.get(d.name)?.anchor ?? "start")
-        .text(d => (labelChoice.has(d.name) ? d.name : ""));
+        .text(d => (labelChoice.has(d.name) ? cityOnly(d.name) : ""));
 
     sel.exit().remove();
 }

@@ -14,32 +14,34 @@
             <h1>Isotherm Generator</h1>
             <p>Weather maps for a multivariable calculus course</p>
         </div>
-        <div class="topbar-actions">
-            <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path
-                        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
-                    </path>
-                </svg>
-            </button>
-            <button id="fileBtn" class="icon-btn" type="button" aria-label="File" title="File">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                    stroke-linejoin="round">
-                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                </svg>
-            </button>
-        </div>
     </header>
 
     <div id="app">
         <aside class="panel">
-            <div class="buttons">
-                <button id="newMap" type="button" title="Clear all points and generate a new random noise pattern">New
-                    Map</button>
-                <button id="addCitiesBtn" type="button">Add Cities</button>
-                <button id="reset" type="button" title="Remove all points of extreme temperature">Clear Points</button>
+            <div class="panel-topbar">
+                <div class="buttons">
+                    <button id="newMap" type="button"
+                        title="Clear all points and generate a new random noise pattern">New Map</button>
+                    <button id="addCitiesBtn" type="button">Add Cities</button>
+                </div>
+                <div class="panel-icon-actions">
+                    <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
+                    </button>
+                    <button id="fileBtn" class="icon-btn" type="button" aria-label="File" title="File">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <section class="panel-section">
@@ -108,16 +110,13 @@
             <label>Temperature label spacing</label>
             <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
         </div>
-        <div class="row">
-            <label><input id="showCityNames" type="checkbox" /> Show city names</label>
-        </div>
-        <div class="row">
+        <div class="row checkbox-row">
             <label><input id="axesToggle" type="checkbox" checked /> Show x/y axes</label>
         </div>
-        <div class="row">
+        <div class="row checkbox-row">
             <label><input id="compassToggle" type="checkbox" checked /> Show compass (N/S/E/W)</label>
         </div>
-        <div class="row">
+        <div class="row checkbox-row">
             <label><input id="bwToggle" type="checkbox" /> Black &amp; white</label>
         </div>
     </div>
@@ -139,6 +138,9 @@
 
     <dialog id="citiesDialog">
         <h2>Select Cities</h2>
+        <div class="row checkbox-row">
+            <label><input id="showCityNames" type="checkbox" /> Show city names on map</label>
+        </div>
         <input id="citySearch" type="text" placeholder="Search cities…" autocomplete="off" />
         <div id="cityChecklist"></div>
         <div class="buttons">

@@ -149,7 +149,6 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         });
     }
 
-    doc.getElementById("reset").addEventListener("click", () => onChange({ type: "reset" }));
     doc.getElementById("download").addEventListener("click", () => onChange({ type: "download" }));
     const imgBtn = doc.getElementById("downloadImage");
     if (imgBtn) imgBtn.addEventListener("click", () => onChange({ type: "downloadImage" }));
@@ -243,23 +242,18 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         // Do NOT call onChange here, just update UI and state
     }
 
-    // The amp/sigx/sigy/theta sliders live inside the extrema popover, which is
-    // only shown while a point is selected, so they don't need their own
-    // enabled/disabled styling - just the "Clear Points" button.
-    function setInfluencerControlsEnabled(enabled) {
-        const resetBtn = doc.getElementById('reset');
-        if (resetBtn) resetBtn.disabled = !enabled;
-    }
-    setInfluencerControlsEnabled(false);
-
     // Generic dropdown-style popover: opens anchored below its trigger button,
-    // closes on outside click, on Escape, or when toggled again.
+    // closes on outside click, on Escape, or when toggled again. Popovers wired
+    // through this function also close each other, so only one is open at a time.
+    const menuPopovers = [];
     function wireMenuPopover(triggerId, popoverId) {
         const trigger = doc.getElementById(triggerId);
         const popover = doc.getElementById(popoverId);
         if (!trigger || !popover) return;
         const close = () => { popover.hidden = true; };
+        menuPopovers.push({ popover, close });
         const open = () => {
+            menuPopovers.forEach(p => { if (p.popover !== popover) p.close(); });
             const rect = trigger.getBoundingClientRect();
             popover.hidden = false;
             popover.style.left = "auto";
@@ -285,18 +279,19 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const deletePointBtn = doc.getElementById("deletePoint");
     if (deletePointBtn) deletePointBtn.addEventListener("click", () => onChange({ type: "deleteSelected" }));
 
-    // Position the extrema popover near a map point (in page/client coordinates),
-    // clamped so it stays fully inside the viewport.
+    // Position the extrema popover well clear of the point it edits (in page/
+    // client coordinates), clamped so it stays fully inside the viewport.
     function showExtremaPopover(clientX, clientY) {
         const pop = doc.getElementById("extremaPopover");
         if (!pop) return;
         pop.hidden = false;
         const margin = 12;
+        const gap = 70;
         const w = pop.offsetWidth || 230;
         const h = pop.offsetHeight || 220;
-        let left = clientX + 16;
+        let left = clientX + gap;
         let top = clientY - h / 2;
-        if (left + w > window.innerWidth - margin) left = clientX - w - 16;
+        if (left + w > window.innerWidth - margin) left = clientX - w - gap;
         if (left < margin) left = margin;
         if (top < margin) top = margin;
         if (top + h > window.innerHeight - margin) top = window.innerHeight - h - margin;
@@ -310,7 +305,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     }
 
     return {
-        ...state, setSlidersFromInfluencer, setInfluencerControlsEnabled, applyState,
+        ...state, setSlidersFromInfluencer, applyState,
         showExtremaPopover, hideExtremaPopover
     };
 }
