@@ -120,6 +120,14 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     if (citiesDoneBtn && citiesDialogEl) {
         citiesDoneBtn.addEventListener("click", () => citiesDialogEl.close());
     }
+    const citiesSelectAllBtn = doc.getElementById("citiesSelectAll");
+    if (citiesSelectAllBtn && cityChecklistEl) {
+        citiesSelectAllBtn.addEventListener("click", () => {
+            state.cities = US_CITIES.map(c => c.name);
+            cityChecklistEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = true; });
+            onChange({ type: "params", state: { ...state } });
+        });
+    }
     const citiesClearBtn = doc.getElementById("citiesClear");
     if (citiesClearBtn && cityChecklistEl) {
         citiesClearBtn.addEventListener("click", () => {
