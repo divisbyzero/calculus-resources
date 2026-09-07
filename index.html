@@ -111,13 +111,13 @@
             <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
         </div>
         <div class="row checkbox-row">
-            <label><input id="axesToggle" type="checkbox" checked /> Show x/y axes</label>
+            <label><input id="axesToggle" type="checkbox" checked /> Show <i>x</i>- and <i>y</i>-axes</label>
         </div>
         <div class="row checkbox-row">
             <label><input id="compassToggle" type="checkbox" checked /> Show compass (N/S/E/W)</label>
         </div>
         <div class="row checkbox-row">
-            <label><input id="bwToggle" type="checkbox" /> Black &amp; white</label>
+            <label><input id="bwToggle" type="checkbox" /> Black &amp; white map</label>
         </div>
     </div>
 
@@ -125,15 +125,14 @@
     <div id="fileMenu" class="popover" hidden>
         <div class="popover-header"><strong>File</strong></div>
         <div class="menu-group">
-            <button id="exportSettings" class="menu-item" type="button">Export Settings&hellip;</button>
-            <button id="importSettings" class="menu-item" type="button">Import Settings&hellip;</button>
+            <button id="exportSettings" class="menu-item" type="button">Save map&hellip;</button>
+            <button id="importSettings" class="menu-item" type="button">Load map&hellip;</button>
             <input id="importSettingsFile" type="file" accept="application/json,.json" hidden />
         </div>
         <div class="menu-group">
             <button id="download" class="menu-item" type="button">Download SVG</button>
             <button id="downloadImage" class="menu-item" type="button">Download PNG</button>
         </div>
-        <p class="hint">Points and their ellipses are not included in downloaded images.</p>
     </div>
 
     <dialog id="citiesDialog">

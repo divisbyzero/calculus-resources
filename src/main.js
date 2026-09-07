@@ -90,23 +90,11 @@ let lastBW = undefined;
     });
 })();
 
-// Convert a point in the SVG's own coordinate space (viewBox units) to page/
-// client pixel coordinates, accounting for the SVG's responsive CSS scaling.
-function svgToClient(x, y) {
-    const svgEl = svg.node();
-    const rect = svgEl.getBoundingClientRect();
-    const vb = svgEl.viewBox.baseVal;
-    const scaleX = rect.width / vb.width;
-    const scaleY = rect.height / vb.height;
-    return { clientX: rect.left + (x - vb.x) * scaleX, clientY: rect.top + (y - vb.y) * scaleY };
-}
-
 function updateExtremaPopover() {
     if (!uiState || !uiState.showExtremaPopover || !uiState.hideExtremaPopover) return;
     const inf = selectedInf && influencers.find(d => d.id === selectedInf);
     if (!inf) { uiState.hideExtremaPopover(); return; }
-    const { clientX, clientY } = svgToClient(inf.x, inf.y);
-    uiState.showExtremaPopover(clientX, clientY);
+    uiState.showExtremaPopover();
 }
 
 function handleUI(msg) {

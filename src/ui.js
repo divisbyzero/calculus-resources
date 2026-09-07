@@ -279,25 +279,12 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const deletePointBtn = doc.getElementById("deletePoint");
     if (deletePointBtn) deletePointBtn.addEventListener("click", () => onChange({ type: "deleteSelected" }));
 
-    // Position the extrema popover well clear of the point it edits (in page/
-    // client coordinates), clamped so it stays fully inside the viewport.
-    function showExtremaPopover(clientX, clientY) {
+    // The extrema popover is docked at a fixed spot (see #extremaPopover in
+    // style.css) rather than tracking the point, so editing sliders never
+    // covers the area around the point you're actually looking at.
+    function showExtremaPopover() {
         const pop = doc.getElementById("extremaPopover");
-        if (!pop) return;
-        pop.hidden = false;
-        const margin = 12;
-        const gap = 70;
-        const w = pop.offsetWidth || 230;
-        const h = pop.offsetHeight || 220;
-        let left = clientX + gap;
-        let top = clientY - h / 2;
-        if (left + w > window.innerWidth - margin) left = clientX - w - gap;
-        if (left < margin) left = margin;
-        if (top < margin) top = margin;
-        if (top + h > window.innerHeight - margin) top = window.innerHeight - h - margin;
-        pop.style.right = "auto";
-        pop.style.left = `${left}px`;
-        pop.style.top = `${top}px`;
+        if (pop) pop.hidden = false;
     }
     function hideExtremaPopover() {
         const pop = doc.getElementById("extremaPopover");
