@@ -92,6 +92,9 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     // Cities picker: build the checklist once, wire the dialog open/close/search/clear
     const cityChecklistEl = doc.getElementById("cityChecklist");
     if (cityChecklistEl) {
+        // With grid-auto-flow: column, a fixed row count makes entries run down
+        // column 1 then down column 2, instead of alternating left/right per row.
+        cityChecklistEl.style.gridTemplateRows = `repeat(${Math.ceil(US_CITIES.length / 2)}, auto)`;
         US_CITIES.forEach(city => {
             const row = doc.createElement("label");
             row.className = "city-row";
