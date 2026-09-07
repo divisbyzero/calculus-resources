@@ -94,7 +94,6 @@ function handleUI(msg) {
                 inf.sigx = msg.state.sigx;
                 inf.sigy = msg.state.sigy;
                 inf.theta = msg.state.theta;
-                console.log("Updated selected influencer:", inf);
             }
         }
         // Only update the properties of uiState, not the whole object

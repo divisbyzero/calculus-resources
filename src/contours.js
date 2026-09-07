@@ -15,10 +15,6 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     const { step = 5, fillBands = true, bwMode = false, labelSpacing = 240 } = opts;
 
     const kmin = d3.min(values), kmax = d3.max(values);
-    // Diagnostic logging to help debug missing contours after migration
-    try {
-        console.log('[debug][contours] nx,ny:', nx, ny, 'kmin,kmax:', kmin, kmax, 'step:', step);
-    } catch (e) { console.warn('[debug][contours] logging failed', e); }
     const thresholds = d3.range(Math.floor(kmin / step) * step, Math.ceil(kmax / step) * step + 0.5, step);
 
     // Scales from grid-space to pixels
@@ -29,7 +25,6 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
 
     const contourGen = d3.contours().size([nx, ny]).smooth(true);
     const contourData = thresholds.map(t => ({ t, geom: contourGen.contour(values, t) }));
-    console.log('[debug][contours] generated contourData count:', contourData.length, 'sample geom:', contourData[0] && !!contourData[0].geom);
 
     // Optional filled bands (skip in B&W mode)
     const fill = d3.scaleSequential().domain([kmin, kmax]).interpolator(d3.interpolateTurbo);

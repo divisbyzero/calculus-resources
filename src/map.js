@@ -2,6 +2,19 @@ import * as d3 from "d3";
 import * as topojson from "topojson-client";
 import nation10 from "us-atlas/nation-10m.json" assert { type: "json" };
 import states10 from "us-atlas/states-10m.json" assert { type: "json" };
+
+// Cached across calls so toggling B&W mode (which redraws the whole map) doesn't
+// re-fetch this every time; the projection-based selection below still re-runs per draw.
+let worldCountriesPromise = null;
+function fetchWorldCountries() {
+    if (!worldCountriesPromise) {
+        worldCountriesPromise = fetch('https://unpkg.com/world-atlas@2.0.2/countries-50m.json')
+            .then(res => (res.ok ? res.json() : null))
+            .catch(() => null);
+    }
+    return worldCountriesPromise;
+}
+
 export async function drawMap(svg, opts) {
     const { width, height, margin } = opts;
 
@@ -52,12 +65,11 @@ export async function drawMap(svg, opts) {
         );
     const geoPath = d3.geoPath(projection);
 
-    // Try to fetch world countries topology so we can draw subtle outlines for Canada/Mexico fragments
+    // Fetch (once, cached) world countries topology so we can draw subtle outlines for Canada/Mexico fragments
     let countries = null;
     try {
-        const res = await fetch('https://unpkg.com/world-atlas@2.0.2/countries-50m.json');
-        if (res.ok) {
-            const worldTopo = await res.json();
+        const worldTopo = await fetchWorldCountries();
+        if (worldTopo) {
             const allCountries = topojson.feature(worldTopo, worldTopo.objects.countries);
             // select only countries that project into the frame to limit drawing
             const sel = { type: 'FeatureCollection', features: [] };
@@ -73,7 +85,6 @@ export async function drawMap(svg, opts) {
             });
             if (sel.features.length) {
                 countries = sel;
-                console.log('[map] countries selected by projection:', sel.features.length);
             } else {
                 // Fallback: select countries by geographic bbox overlap with the merged contiguous US
                 try {
@@ -91,14 +102,9 @@ export async function drawMap(svg, opts) {
                             }
                         } catch (e) { }
                     });
-                    if (alt.features.length) {
-                        countries = alt;
-                        console.log('[map] countries selected by bbox overlap:', alt.features.length);
-                    } else {
-                        console.log('[map] no countries selected (projection and bbox checks empty)');
-                    }
+                    if (alt.features.length) countries = alt;
                 } catch (e) {
-                    console.log('[map] fallback bbox selection failed', e);
+                    // bbox fallback failed; countries remain null
                 }
             }
         }
@@ -154,11 +160,6 @@ export async function drawMap(svg, opts) {
     // Draw merged contiguous land (single polygon) so the US is a single shape and AK/HI excluded
     // Draw neighboring country outlines into the countries group so they appear above contours
     if (countries) {
-        // Debug: log selected country ids and projected bounds
-        try {
-            console.log('[map] selected country ids:', countries.features.map(f => f.id || f.properties && f.properties.name));
-            console.log('[map] projected bounds:', countries.features.map(f => geoPath.bounds(f)));
-        } catch (e) { }
         gCountries.append('path')
             .attr('id', 'countries-path')
             .attr('d', geoPath(countries))
