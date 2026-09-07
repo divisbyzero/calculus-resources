@@ -1,20 +1,46 @@
 // exporter.js
 // import { clipPathToRect } from './clipper.js';
 
-// Save the current map's parameters (sliders, noise seed, extrema) as a JSON file
-// so the exact map can be reopened and edited later via importSettings.
-export function downloadSettings(settings, filename = "isotherm-settings.json") {
-    const json = JSON.stringify(settings, null, 2);
-    const blob = new Blob([json], { type: "application/json" });
+// Save a Blob to disk. Where the browser supports it (Chrome/Edge and other
+// Chromium-based browsers), this opens the OS's native "Save As" dialog via
+// the File System Access API, letting the user pick both the folder and the
+// filename. Firefox, Safari, and mobile browsers don't implement that API, so
+// there we fall back to the standard download-link technique - the browser
+// saves the file itself (to its configured downloads location, honoring the
+// suggested name), which is the most that's possible on the open web without
+// that API. Either way the file always saves; only the picker UI differs.
+async function saveBlob(blob, suggestedName, pickerTypes) {
+    if (typeof window.showSaveFilePicker === "function") {
+        try {
+            const handle = await window.showSaveFilePicker({ suggestedName, types: pickerTypes });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+            return;
+        } catch (err) {
+            if (err && err.name === "AbortError") return; // user cancelled the picker
+            // Any other failure (e.g. picker unsupported despite the feature check): fall through
+        }
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.download = filename;
     a.href = url;
+    a.download = suggestedName;
     a.click();
     URL.revokeObjectURL(url);
 }
 
-export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
+// Save the current map's parameters (sliders, noise seed, extrema) as a JSON file
+// so the exact map can be reopened and edited later via importSettings.
+export async function downloadSettings(settings, filename = "isotherm-settings.json") {
+    const json = JSON.stringify(settings, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    await saveBlob(blob, filename, [
+        { description: "Isotherm Generator Settings", accept: { "application/json": [".json"] } }
+    ]);
+}
+
+export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
     // Always define clone as the very first line
     const clone = svg.node().cloneNode(true);
     const frameRect = clone.querySelector('#frame');
@@ -146,12 +172,9 @@ export function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) 
     const serializer = new XMLSerializer();
     const svgStr = serializer.serializeToString(clone);
     const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.download = filename;
-    a.href = url;
-    a.click();
-    URL.revokeObjectURL(url);
+    await saveBlob(blob, filename, [
+        { description: "SVG Image", accept: { "image/svg+xml": [".svg"] } }
+    ]);
 }
 
 // Rasterize the current SVG into a PNG and trigger a download
@@ -259,13 +282,10 @@ export async function downloadImage(svg, filename = "us-isotherms.png", bwMode =
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
     // Trigger download
-    canvas.toBlob((blob) => {
-        const a = document.createElement('a');
-        const url2 = URL.createObjectURL(blob);
-        a.href = url2;
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(url2);
+    canvas.toBlob(async (blob) => {
+        await saveBlob(blob, filename, [
+            { description: "PNG Image", accept: { "image/png": [".png"] } }
+        ]);
         URL.revokeObjectURL(url);
     }, type);
 }

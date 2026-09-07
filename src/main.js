@@ -97,6 +97,12 @@ function updateExtremaPopover() {
     uiState.showExtremaPopover();
 }
 
+// First-run guidance: shown until the map has at least one point.
+function updateMapHint() {
+    const hint = document.getElementById("mapHint");
+    if (hint) hint.hidden = influencers.length > 0;
+}
+
 function handleUI(msg) {
     if (msg.type === "params") {
         // If an influencer is selected, update its parameters in real time
@@ -244,4 +250,5 @@ async function recomputeAndRender() {
     });
 
     updateExtremaPopover();
+    updateMapHint();
 }

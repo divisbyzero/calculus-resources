@@ -149,20 +149,26 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         });
     }
 
-    doc.getElementById("download").addEventListener("click", () => onChange({ type: "download" }));
+    // Choosing an action in the File menu closes it, like a normal menu.
+    function closeFileMenu() {
+        const fileMenu = doc.getElementById("fileMenu");
+        if (fileMenu) fileMenu.hidden = true;
+    }
+
+    doc.getElementById("download").addEventListener("click", () => { closeFileMenu(); onChange({ type: "download" }); });
     const imgBtn = doc.getElementById("downloadImage");
-    if (imgBtn) imgBtn.addEventListener("click", () => onChange({ type: "downloadImage" }));
+    if (imgBtn) imgBtn.addEventListener("click", () => { closeFileMenu(); onChange({ type: "downloadImage" }); });
 
     const newMapBtn = doc.getElementById("newMap");
     if (newMapBtn) newMapBtn.addEventListener("click", () => onChange({ type: "newMap" }));
 
     const exportSettingsBtn = doc.getElementById("exportSettings");
-    if (exportSettingsBtn) exportSettingsBtn.addEventListener("click", () => onChange({ type: "exportSettings" }));
+    if (exportSettingsBtn) exportSettingsBtn.addEventListener("click", () => { closeFileMenu(); onChange({ type: "exportSettings" }); });
 
     const importSettingsBtn = doc.getElementById("importSettings");
     const importSettingsFile = doc.getElementById("importSettingsFile");
     if (importSettingsBtn && importSettingsFile) {
-        importSettingsBtn.addEventListener("click", () => importSettingsFile.click());
+        importSettingsBtn.addEventListener("click", () => { closeFileMenu(); importSettingsFile.click(); });
         importSettingsFile.addEventListener("change", (e) => {
             const file = e.target.files && e.target.files[0];
             if (!file) return;

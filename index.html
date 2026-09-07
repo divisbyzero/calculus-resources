@@ -69,9 +69,11 @@
         </aside>
         <main class="stage">
             <!-- SVG workspace -->
-            <svg id="svgRoot" width="1000" height="650" viewBox="0 0 1000 650">
+            <svg id="svgRoot" width="1000" height="650" viewBox="0 20 1000 650">
                 <!-- defs for clipping and text paths will be inserted here -->
             </svg>
+            <p id="mapHint" class="map-hint">Click anywhere on the map to add a point of extreme
+                temperature.</p>
         </main>
     </div>
 
@@ -81,6 +83,7 @@
             <strong>Point of Extreme Temperature</strong>
             <button id="extremaClose" class="icon-btn small" type="button" aria-label="Close">&times;</button>
         </div>
+                <p class="hint">Drag the point to move it.</p>
         <div class="row">
             <label>Amplitude: <span id="ampVal">+10</span></label>
             <input id="amp" type="range" min="-30" max="30" step="1" value="10" />
@@ -100,7 +103,6 @@
         <div class="buttons">
             <button id="deletePoint" type="button">Delete Point</button>
         </div>
-        <p class="hint">Drag the point to move it. Click away to close.</p>
     </div>
 
     <!-- Settings popover (gear icon) -->
@@ -125,13 +127,45 @@
     <div id="fileMenu" class="popover" hidden>
         <div class="popover-header"><strong>File</strong></div>
         <div class="menu-group">
-            <button id="exportSettings" class="menu-item" type="button">Save map&hellip;</button>
-            <button id="importSettings" class="menu-item" type="button">Load map&hellip;</button>
+            <button id="exportSettings" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Save map&hellip;
+            </button>
+            <button id="importSettings" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                        d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                    </path>
+                </svg>
+                Load map&hellip;
+            </button>
             <input id="importSettingsFile" type="file" accept="application/json,.json" hidden />
         </div>
         <div class="menu-group">
-            <button id="download" class="menu-item" type="button">Download SVG</button>
-            <button id="downloadImage" class="menu-item" type="button">Download PNG</button>
+            <button id="download" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download SVG&hellip;
+            </button>
+            <button id="downloadImage" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download PNG&hellip;
+            </button>
         </div>
     </div>
 

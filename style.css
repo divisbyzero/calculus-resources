@@ -196,6 +196,7 @@ button:disabled {
 }
 
 main.stage {
+  position: relative;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -203,6 +204,27 @@ main.stage {
   min-height: 0;
   padding: 10px 0 16px;
   overflow: auto;
+}
+
+/* First-run guidance, shown until the map has at least one point; doesn't
+   block clicks so it never gets in the way of the gesture it's explaining. */
+.map-hint {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: min(80%, 480px);
+  background: var(--popover-bg);
+  border: 1px solid var(--popover-border);
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  padding: 9px 16px;
+  font-size: 13px;
+  color: var(--fg);
+  text-align: center;
+  pointer-events: none;
+  z-index: 5;
 }
 
 svg {
@@ -237,8 +259,9 @@ svg {
 
 /* The extrema popover is docked at a fixed spot, well clear of the map, so
    editing a point never covers the area around it. */
+/* Docked in the sidebar's footprint (280px wide) so it never overlaps the map */
 #extremaPopover {
-  right: 24px;
+  left: 24px;
   bottom: 24px;
 }
 
@@ -266,18 +289,34 @@ svg {
 }
 
 .menu-item {
-  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--fg);
   text-align: left;
-  padding: 6px 8px;
+  padding: 7px 9px;
   border-radius: 6px;
   font-weight: 500;
   width: 100%;
 }
 
+.menu-item svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--muted);
+}
+
 .menu-item:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.18);
   filter: none;
+}
+
+.menu-item:active {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 /* Cities picker dialog */
