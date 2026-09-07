@@ -127,6 +127,58 @@ svg {
   font-size: 12px;
 }
 
+/* Cities picker dialog */
+dialog#citiesDialog {
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px 18px;
+  width: min(420px, 90vw);
+}
+
+dialog#citiesDialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+dialog#citiesDialog h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  color: var(--accent2);
+}
+
+#citySearch {
+  width: 100%;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+#cityChecklist {
+  max-height: 46vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.city-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fg);
+  padding: 2px 0;
+  cursor: pointer;
+}
+
 /* Hero header (large, centered, professional) */
 .hero-header {
   background: linear-gradient(180deg, rgba(47, 128, 237, 0.12), rgba(47, 128, 237, 0.06));

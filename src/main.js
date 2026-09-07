@@ -4,6 +4,8 @@ import { createGrid, computeBaseField, applyInfluencers } from "./field.js";
 import { renderContours } from "./contours.js";
 import { setupUI, drawInfluencers } from "./ui.js";
 import { renderAnnotations } from "./annotations.js";
+import { renderCities } from "./cities.js";
+import { US_CITIES } from "./cityData.js";
 import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
 import { tempColor } from "./utils.js";
 
@@ -131,7 +133,9 @@ function handleUI(msg) {
                 bwMode: uiState.bwMode,
                 fillBands: uiState.fillBands,
                 showAxes: uiState.showAxes,
-                showCompass: uiState.showCompass
+                showCompass: uiState.showCompass,
+                showCityNames: uiState.showCityNames,
+                cities: uiState.cities
             },
             influencers: influencers.map(({ id, x, y, amp, sigx, sigy, theta }) => ({ id, x, y, amp, sigx, sigy, theta }))
         };
@@ -168,7 +172,7 @@ async function recomputeAndRender() {
     // 1) Redraw map only if B&W mode changed (redrawing the whole map causes a visible flash)
     const needMapRedraw = (groups == null) || (uiState.bwMode !== lastBW);
     if (needMapRedraw) {
-        svg.selectAll("#g-map, #g-contours, #g-labels, #g-influencers, #g-annotations").remove();
+        svg.selectAll("#g-map, #g-contours, #g-labels, #g-cities, #g-influencers, #g-annotations").remove();
         ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
         lastBW = uiState.bwMode;
     }
@@ -181,7 +185,7 @@ async function recomputeAndRender() {
     applyInfluencers(currentValues, grid, influencers);
 
     // 4) Draw contours (and labels)
-    const { gContours, gLabels, gInfluencers, gAnnotations } = groups;
+    const { gContours, gLabels, gCities, gInfluencers, gAnnotations } = groups;
     const { kmin, kmax, thresholds } = renderContours(svg, groups, frame, grid, currentValues, {
         step: uiState.step,
         fillBands: uiState.fillBands && !uiState.bwMode,
@@ -195,6 +199,12 @@ async function recomputeAndRender() {
     renderAnnotations(gAnnotations, frame, {
         showAxes: uiState.showAxes,
         showCompass: uiState.showCompass,
+        bwMode: uiState.bwMode
+    });
+
+    // City markers, placed via the real projection so they align with the state boundaries
+    renderCities(gCities, projection, new Set(uiState.cities || []), US_CITIES, {
+        showNames: uiState.showCityNames,
         bwMode: uiState.bwMode
     });
 

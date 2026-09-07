@@ -95,6 +95,16 @@
             <!-- Legend removed -->
 
             <section>
+                <h2>Cities</h2>
+                <div class="buttons">
+                    <button id="addCitiesBtn" type="button">Add Cities</button>
+                </div>
+                <div class="row">
+                    <label><input id="showCityNames" type="checkbox" /> Show city names</label>
+                </div>
+            </section>
+
+            <section>
                 <h2>Map Orientation</h2>
                 <div class="row">
                     <label><input id="axesToggle" type="checkbox" /> Show x/y axes</label>
@@ -139,6 +149,16 @@
             </svg>
         </main>
     </div>
+
+    <dialog id="citiesDialog">
+        <h2>Select Cities</h2>
+        <input id="citySearch" type="text" placeholder="Search cities…" autocomplete="off" />
+        <div id="cityChecklist"></div>
+        <div class="buttons">
+            <button id="citiesClear" type="button">Clear All</button>
+            <button id="citiesDone" type="button">Done</button>
+        </div>
+    </dialog>
 
     <script type="module" src="/src/main.js"></script>
 </body>

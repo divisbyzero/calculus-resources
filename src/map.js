@@ -138,6 +138,7 @@ export async function drawMap(svg, opts) {
     // Contours should be drawn above the map, so append contours after the map group
     const gContours = svg.append("g").attr("id", "g-contours");
     const gLabels = svg.append("g").attr("id", "g-labels");
+    const gCities = svg.append("g").attr("id", "g-cities");
     const gInfluencers = svg.append("g").attr("id", "g-influencers");
     const gAnnotations = svg.append("g").attr("id", "g-annotations");
 
@@ -220,5 +221,5 @@ export async function drawMap(svg, opts) {
         .attr("fill", "none")
         .attr("stroke", bwMode ? "#000" : "#232a34");
 
-    return { projection, geoPath, groups: { gMap, gContours, gLabels, gInfluencers, gAnnotations }, frame };
+    return { projection, geoPath, groups: { gMap, gContours, gLabels, gCities, gInfluencers, gAnnotations }, frame };
 }

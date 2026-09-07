@@ -1,4 +1,5 @@
 import * as d3 from "d3";
+import { US_CITIES } from "./cityData.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise"];
@@ -19,6 +20,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         bwMode: !!doc.getElementById("bwToggle").checked,
         showAxes: !!doc.getElementById("axesToggle")?.checked,
         showCompass: !!doc.getElementById("compassToggle")?.checked,
+        showCityNames: !!doc.getElementById("showCityNames")?.checked,
+        cities: [],
         noiseSeed: randomSeed(),
     };
     // Expose a way to randomize noise seed
@@ -79,6 +82,61 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         state.showCompass = !!e.target.checked;
         onChange({ type: "params", state: { ...state } });
     });
+
+    const showCityNamesEl = doc.getElementById("showCityNames");
+    if (showCityNamesEl) showCityNamesEl.addEventListener("change", e => {
+        state.showCityNames = !!e.target.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+
+    // Cities picker: build the checklist once, wire the dialog open/close/search/clear
+    const cityChecklistEl = doc.getElementById("cityChecklist");
+    if (cityChecklistEl) {
+        US_CITIES.forEach(city => {
+            const row = doc.createElement("label");
+            row.className = "city-row";
+            row.dataset.cityName = city.name.toLowerCase();
+            const cb = doc.createElement("input");
+            cb.type = "checkbox";
+            cb.value = city.name;
+            cb.addEventListener("change", () => {
+                const set = new Set(state.cities);
+                if (cb.checked) set.add(city.name); else set.delete(city.name);
+                state.cities = Array.from(set);
+                onChange({ type: "params", state: { ...state } });
+            });
+            row.appendChild(cb);
+            row.appendChild(doc.createTextNode(" " + city.name));
+            cityChecklistEl.appendChild(row);
+        });
+    }
+
+    const citiesDialogEl = doc.getElementById("citiesDialog");
+    const addCitiesBtn = doc.getElementById("addCitiesBtn");
+    if (addCitiesBtn && citiesDialogEl) {
+        addCitiesBtn.addEventListener("click", () => citiesDialogEl.showModal());
+    }
+    const citiesDoneBtn = doc.getElementById("citiesDone");
+    if (citiesDoneBtn && citiesDialogEl) {
+        citiesDoneBtn.addEventListener("click", () => citiesDialogEl.close());
+    }
+    const citiesClearBtn = doc.getElementById("citiesClear");
+    if (citiesClearBtn && cityChecklistEl) {
+        citiesClearBtn.addEventListener("click", () => {
+            state.cities = [];
+            cityChecklistEl.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
+            onChange({ type: "params", state: { ...state } });
+        });
+    }
+    const citySearchEl = doc.getElementById("citySearch");
+    if (citySearchEl && cityChecklistEl) {
+        citySearchEl.addEventListener("input", () => {
+            const q = citySearchEl.value.trim().toLowerCase();
+            cityChecklistEl.querySelectorAll(".city-row").forEach(row => {
+                row.style.display = row.dataset.cityName.includes(q) ? "" : "none";
+            });
+        });
+    }
 
     doc.getElementById("reset").addEventListener("click", () => onChange({ type: "reset" }));
     doc.getElementById("download").addEventListener("click", () => onChange({ type: "download" }));
@@ -142,6 +200,21 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.showCompass = !!newState.showCompass;
             const el = doc.getElementById("compassToggle");
             if (el) el.checked = state.showCompass;
+        }
+        if ("showCityNames" in newState) {
+            state.showCityNames = !!newState.showCityNames;
+            const el = doc.getElementById("showCityNames");
+            if (el) el.checked = state.showCityNames;
+        }
+        if (Array.isArray(newState.cities)) {
+            state.cities = newState.cities.filter(name => typeof name === "string");
+            const set = new Set(state.cities);
+            const cityChecklistEl = doc.getElementById("cityChecklist");
+            if (cityChecklistEl) {
+                cityChecklistEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    cb.checked = set.has(cb.value);
+                });
+            }
         }
         onChange({ type: "params", state: { ...state } });
     }
