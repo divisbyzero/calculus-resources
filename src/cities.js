@@ -28,7 +28,8 @@ export function reserveCityDots(layout, positions) {
 
 // Candidate label placements around a dot, tried in order until one doesn't
 // collide with anything already reserved (other labels, other dots, isotherm
-// numbers). If none fit, the city keeps its dot but gets no name label.
+// numbers) and stays fully inside the map frame. If none fit, the city keeps
+// its dot but gets no name label - better than a name running off the edge.
 function candidateLabelBoxes(p, text) {
     const w = estimateTextWidth(text, LABEL_FONT_SIZE);
     const h = LABEL_FONT_SIZE * 1.2;
@@ -41,7 +42,12 @@ function candidateLabelBoxes(p, text) {
     ];
 }
 
-export function renderCities(gCities, positions, layout, opts) {
+function withinFrame(box, frame) {
+    return box.x0 >= frame.x && box.x1 <= frame.x + frame.width &&
+        box.y0 >= frame.y && box.y1 <= frame.y + frame.height;
+}
+
+export function renderCities(gCities, positions, frame, layout, opts) {
     const { showNames = false, bwMode = false } = opts;
     const labelFill = bwMode ? "#000" : "#e6e9ef";
     const labelHalo = bwMode ? "#fff" : "#0b0d11";
@@ -53,7 +59,7 @@ export function renderCities(gCities, positions, layout, opts) {
     if (showNames) {
         positions.forEach(p => {
             for (const cand of candidateLabelBoxes(p, p.name)) {
-                if (layout.tryPlace(cand.box)) {
+                if (withinFrame(cand.box, frame) && layout.tryPlace(cand.box)) {
                     labelChoice.set(p.name, cand);
                     break;
                 }

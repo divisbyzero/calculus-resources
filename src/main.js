@@ -76,16 +76,42 @@ let lastBW = undefined;
 
     // Keyboard delete removes selected influencer
     d3.select(window).on("keydown", (e) => {
-        if (e.key === "Delete" || e.key === "Backspace") {
-            if (selectedInf) {
-                influencers = influencers.filter(d => d.id !== selectedInf);
-                selectedInf = null;
-                if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
-                recomputeAndRender();
-            }
+        if ((e.key === "Delete" || e.key === "Backspace") && selectedInf) {
+            handleUI({ type: "deleteSelected" });
         }
     });
+
+    // Clicking anywhere outside the map and outside the extrema popover closes
+    // it and deselects the point (clicks on the map itself have their own
+    // select/create/drag handling above, so they're excluded here).
+    document.addEventListener("pointerdown", (e) => {
+        if (!selectedInf) return;
+        const popoverEl = document.getElementById("extremaPopover");
+        const svgEl = svg.node();
+        if (popoverEl && popoverEl.contains(e.target)) return;
+        if (svgEl && svgEl.contains(e.target)) return;
+        handleUI({ type: "deselect" });
+    });
 })();
+
+// Convert a point in the SVG's own coordinate space (viewBox units) to page/
+// client pixel coordinates, accounting for the SVG's responsive CSS scaling.
+function svgToClient(x, y) {
+    const svgEl = svg.node();
+    const rect = svgEl.getBoundingClientRect();
+    const vb = svgEl.viewBox.baseVal;
+    const scaleX = rect.width / vb.width;
+    const scaleY = rect.height / vb.height;
+    return { clientX: rect.left + (x - vb.x) * scaleX, clientY: rect.top + (y - vb.y) * scaleY };
+}
+
+function updateExtremaPopover() {
+    if (!uiState || !uiState.showExtremaPopover || !uiState.hideExtremaPopover) return;
+    const inf = selectedInf && influencers.find(d => d.id === selectedInf);
+    if (!inf) { uiState.hideExtremaPopover(); return; }
+    const { clientX, clientY } = svgToClient(inf.x, inf.y);
+    uiState.showExtremaPopover(clientX, clientY);
+}
 
 function handleUI(msg) {
     if (msg.type === "params") {
@@ -119,6 +145,16 @@ function handleUI(msg) {
         selectedInf = null;
         if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(false);
         uiState.noiseSeed = Math.floor(Math.random() * 1000000);
+        recomputeAndRender();
+    } else if (msg.type === "deselect") {
+        selectedInf = null;
+        recomputeAndRender();
+    } else if (msg.type === "deleteSelected") {
+        if (selectedInf) {
+            influencers = influencers.filter(d => d.id !== selectedInf);
+            selectedInf = null;
+            if (uiState.setInfluencerControlsEnabled) uiState.setInfluencerControlsEnabled(influencers.length > 0);
+        }
         recomputeAndRender();
     } else if (msg.type === "exportSettings") {
         const settings = {
@@ -213,7 +249,7 @@ async function recomputeAndRender() {
     });
 
     // City markers, placed via the real projection so they align with the state boundaries
-    renderCities(gCities, cityPositions, layout, {
+    renderCities(gCities, cityPositions, frame, layout, {
         showNames: uiState.showCityNames,
         bwMode: uiState.bwMode
     });
@@ -230,4 +266,6 @@ async function recomputeAndRender() {
         inf.x = x; inf.y = y;
         recomputeAndRender();
     });
+
+    updateExtremaPopover();
 }

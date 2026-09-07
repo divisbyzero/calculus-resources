@@ -243,30 +243,76 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         // Do NOT call onChange here, just update UI and state
     }
 
-    // Enable/disable the influencer controls (gray them out when disabled)
-    const influencerIds = ["amp", "sigx", "sigy", "theta"];
+    // The amp/sigx/sigy/theta sliders live inside the extrema popover, which is
+    // only shown while a point is selected, so they don't need their own
+    // enabled/disabled styling - just the "Clear Points" button.
     function setInfluencerControlsEnabled(enabled) {
-        influencerIds.forEach(id => {
-            const input = doc.getElementById(id);
-            if (!input) return;
-            input.disabled = !enabled;
-            // also gently dim the label container if present
-            const row = input.closest('.row');
-            if (row) row.style.opacity = enabled ? '1.0' : '0.5';
-        });
-        // Also toggle the "Remove all extrema" reset button
         const resetBtn = doc.getElementById('reset');
-        if (resetBtn) {
-            resetBtn.disabled = !enabled;
-            const parent = resetBtn.closest('.buttons') || resetBtn.closest('.row');
-            if (parent) parent.style.opacity = enabled ? '1.0' : '0.5';
-        }
+        if (resetBtn) resetBtn.disabled = !enabled;
     }
-
-    // Default: no influencer on load => disable controls
     setInfluencerControlsEnabled(false);
 
-    return { ...state, setSlidersFromInfluencer, setInfluencerControlsEnabled, applyState };
+    // Generic dropdown-style popover: opens anchored below its trigger button,
+    // closes on outside click, on Escape, or when toggled again.
+    function wireMenuPopover(triggerId, popoverId) {
+        const trigger = doc.getElementById(triggerId);
+        const popover = doc.getElementById(popoverId);
+        if (!trigger || !popover) return;
+        const close = () => { popover.hidden = true; };
+        const open = () => {
+            const rect = trigger.getBoundingClientRect();
+            popover.hidden = false;
+            popover.style.left = "auto";
+            popover.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+            popover.style.top = `${rect.bottom + 6}px`;
+        };
+        trigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (popover.hidden) open(); else close();
+        });
+        doc.addEventListener("click", (e) => {
+            if (!popover.hidden && !popover.contains(e.target) && e.target !== trigger) close();
+        });
+        doc.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") close();
+        });
+    }
+    wireMenuPopover("settingsBtn", "settingsPopover");
+    wireMenuPopover("fileBtn", "fileMenu");
+
+    const extremaCloseBtn = doc.getElementById("extremaClose");
+    if (extremaCloseBtn) extremaCloseBtn.addEventListener("click", () => onChange({ type: "deselect" }));
+    const deletePointBtn = doc.getElementById("deletePoint");
+    if (deletePointBtn) deletePointBtn.addEventListener("click", () => onChange({ type: "deleteSelected" }));
+
+    // Position the extrema popover near a map point (in page/client coordinates),
+    // clamped so it stays fully inside the viewport.
+    function showExtremaPopover(clientX, clientY) {
+        const pop = doc.getElementById("extremaPopover");
+        if (!pop) return;
+        pop.hidden = false;
+        const margin = 12;
+        const w = pop.offsetWidth || 230;
+        const h = pop.offsetHeight || 220;
+        let left = clientX + 16;
+        let top = clientY - h / 2;
+        if (left + w > window.innerWidth - margin) left = clientX - w - 16;
+        if (left < margin) left = margin;
+        if (top < margin) top = margin;
+        if (top + h > window.innerHeight - margin) top = window.innerHeight - h - margin;
+        pop.style.right = "auto";
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+    }
+    function hideExtremaPopover() {
+        const pop = doc.getElementById("extremaPopover");
+        if (pop) pop.hidden = true;
+    }
+
+    return {
+        ...state, setSlidersFromInfluencer, setInfluencerControlsEnabled, applyState,
+        showExtremaPopover, hideExtremaPopover
+    };
 }
 
 export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
