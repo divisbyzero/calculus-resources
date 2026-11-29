@@ -24,6 +24,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test
+        run: npm test
+
       - name: Build
         # Build with repo-aware base so GitHub Pages serves assets correctly under /<repo>/
         run: npm run build -- --base "/${{ github.event.repository.name }}/"

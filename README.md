@@ -48,6 +48,14 @@ npm run build
 
 The production build output will be in `dist/`. To check it locally, run `npm run preview` and open http://localhost:4173/isothermgenerator/.
 
+Tests
+
+```bash
+npm test
+```
+
+This runs the unit tests in `tests/` with [Vitest](https://vitest.dev/) (requires Node 22.12+). They cover the pure logic (temperature field, noise, label collision layout, contour path measurement, city data); the deploy workflow runs them before every build.
+
 Export notes
 ------------
 - Use "Download SVG" for a vector version. The SVG produced is hard-cropped to the map frame so it should be editor-friendly.

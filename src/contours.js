@@ -17,7 +17,7 @@ function geoPlanarTransform(xScale, yScale) {
 // faster than calling the browser's SVG getPointAtLength() for each one, which
 // dominated redraw time. Returns null for any other path syntax, so the caller
 // can fall back to the browser's measurement.
-function polylinePointAtLength(d) {
+export function polylinePointAtLength(d) {
     const segs = []; // [x0, y0, x1, y1, lengthAtStart, segmentLength]
     let startX = 0, startY = 0, x = 0, y = 0, total = 0;
     const lineTo = (nx, ny) => {
