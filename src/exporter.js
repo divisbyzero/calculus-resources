@@ -260,9 +260,10 @@ export async function downloadImage(svg, filename = "us-isotherms.png", bwMode =
         img.src = url;
     });
 
-    // Draw onto canvas at desired scale
-    const w = svgWidth || clone.viewBox?.baseVal?.width || 1000;
-    const h = svgHeight || clone.viewBox?.baseVal?.height || 650;
+    // Draw onto canvas at desired scale. Use the clone's size *after* the
+    // hard-crop above (the frame size), so the PNG keeps the map's true proportions.
+    const w = parseFloat(clone.getAttribute('width')) || clone.viewBox?.baseVal?.width || 1000;
+    const h = parseFloat(clone.getAttribute('height')) || clone.viewBox?.baseVal?.height || 650;
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(w * scale);
     canvas.height = Math.round(h * scale);
