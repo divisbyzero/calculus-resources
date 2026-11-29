@@ -136,6 +136,27 @@
                     <label><input type="radio" name="units" value="m" autocomplete="off" /> Meters</label>
                 </fieldset>
             </section>
+
+            <section class="panel-section" data-plot-type="topographic" hidden>
+                <h2>Map Scale</h2>
+                <div class="row">
+                    <label for="mapWidth">Map width (left edge to right edge)</label>
+                    <div class="inline-inputs">
+                        <input id="mapWidth" type="number" min="0.01" step="any" value="10" autocomplete="off" />
+                        <select id="mapWidthUnit" aria-label="Map width unit" autocomplete="off">
+                            <option value="mi" selected>miles</option>
+                            <option value="km">kilometers</option>
+                            <option value="ft">feet</option>
+                            <option value="m">meters</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="hint" id="mapSizeHint"></p>
+                <div class="row checkbox-row">
+                    <label><input id="scaleBarToggle" type="checkbox" checked autocomplete="off" /> Show scale
+                        bar</label>
+                </div>
+            </section>
         </aside>
         <main class="stage">
             <!-- SVG workspace -->

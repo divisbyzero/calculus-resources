@@ -164,6 +164,28 @@ aside.panel {
   font-size: 12px;
 }
 
+/* A number box and a unit menu side by side */
+.inline-inputs {
+  display: flex;
+  gap: 6px;
+}
+
+.inline-inputs input[type="number"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 6px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.inline-inputs select {
+  width: auto;
+  flex: 0 0 auto;
+}
+
 .plot-type-row {
   margin: 10px 0 8px;
 }

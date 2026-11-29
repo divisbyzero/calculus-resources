@@ -2,6 +2,7 @@ import * as d3 from "d3";
 import { US_CITIES } from "./cityData.js";
 import { INFLUENCER_PARAMS, randomSeed } from "./utils.js";
 import { DEFAULT_PLOT_TYPE, PLOT_TYPES } from "./plotTypes.js";
+import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
@@ -37,6 +38,9 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         units: doc.querySelector('input[name="units"]:checked')?.value || "ft",
         colorStyle: doc.getElementById("colorStyle").value,
         showIntervalNote: !!doc.getElementById("intervalNoteToggle")?.checked,
+        mapWidth: +doc.getElementById("mapWidth").value,
+        mapWidthUnit: doc.getElementById("mapWidthUnit").value,
+        showScaleBar: !!doc.getElementById("scaleBarToggle")?.checked,
         cities: [],
         noiseSeed: randomSeed(),
     };
@@ -71,6 +75,17 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         doc.querySelectorAll(".unit-label").forEach(el => { el.textContent = state.units; });
         const ampUnit = doc.getElementById("ampUnit");
         if (ampUnit) ampUnit.textContent = state.plotType === "topographic" ? ` ${state.units}` : "";
+        updateMapSizeHint();
+    }
+
+    // "Map is 10 × 6.49 mi" - the frame's real-world size implied by the map width
+    const MAP_ASPECT = 610 / 940; // frame height / width
+    function updateMapSizeHint() {
+        const hint = doc.getElementById("mapSizeHint");
+        if (!hint) return;
+        const unit = (DISTANCE_UNITS[state.mapWidthUnit] || DISTANCE_UNITS.mi).short;
+        const fmt = v => String(+v.toPrecision(3));
+        hint.textContent = `Map is ${fmt(state.mapWidth)} × ${fmt(state.mapWidth * MAP_ASPECT)} ${unit}.`;
     }
 
     // Switching plot type starts a fresh map in that mode: points are cleared and the
@@ -88,12 +103,38 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         state.interval = +intervalSelect.value;
         onChange({ type: "params", state: { ...state } });
     });
+    const mapWidthUnitSelect = doc.getElementById("mapWidthUnit");
     doc.querySelectorAll('input[name="units"]').forEach(radio => radio.addEventListener("change", () => {
         if (!radio.checked) return;
         state.units = radio.value;
+        // Keep the map's distance unit in the same system (miles <-> kilometers, feet <-> meters)
+        state.mapWidthUnit = MATCHING_DISTANCE_UNIT[state.units][state.mapWidthUnit] || state.mapWidthUnit;
+        if (mapWidthUnitSelect) mapWidthUnitSelect.value = state.mapWidthUnit;
         updateUnitLabels();
         onChange({ type: "params", state: { ...state } });
     }));
+    const mapWidthInput = doc.getElementById("mapWidth");
+    if (mapWidthInput) mapWidthInput.addEventListener("input", () => {
+        const w = +mapWidthInput.value;
+        if (!(w > 0) || !Number.isFinite(w)) { // keep the last valid width until the entry is valid
+            const hint = doc.getElementById("mapSizeHint");
+            if (hint) hint.textContent = "Enter a width greater than 0.";
+            return;
+        }
+        state.mapWidth = w;
+        updateMapSizeHint();
+        onChange({ type: "params", state: { ...state } });
+    });
+    if (mapWidthUnitSelect) mapWidthUnitSelect.addEventListener("change", () => {
+        state.mapWidthUnit = mapWidthUnitSelect.value;
+        updateMapSizeHint();
+        onChange({ type: "params", state: { ...state } });
+    });
+    const scaleBarToggle = doc.getElementById("scaleBarToggle");
+    if (scaleBarToggle) scaleBarToggle.addEventListener("change", () => {
+        state.showScaleBar = !!scaleBarToggle.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
     const colorStyleSelect = doc.getElementById("colorStyle");
     if (colorStyleSelect) colorStyleSelect.addEventListener("change", () => {
         state.colorStyle = colorStyleSelect.value;
@@ -277,7 +318,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.plotType = newState.plotType;
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
-            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery"];
+            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -304,6 +345,14 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         if ("showIntervalNote" in newState) {
             state.showIntervalNote = !!newState.showIntervalNote;
             if (intervalNoteToggle) intervalNoteToggle.checked = state.showIntervalNote;
+        }
+        if (Object.hasOwn(DISTANCE_UNITS, newState.mapWidthUnit)) {
+            state.mapWidthUnit = newState.mapWidthUnit;
+            if (mapWidthUnitSelect) mapWidthUnitSelect.value = state.mapWidthUnit;
+        }
+        if ("showScaleBar" in newState) {
+            state.showScaleBar = !!newState.showScaleBar;
+            if (scaleBarToggle) scaleBarToggle.checked = state.showScaleBar;
         }
         applyPlotTypeUI();
         if ("showAxes" in newState) {

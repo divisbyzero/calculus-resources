@@ -3,7 +3,8 @@ import { drawMap } from "./map.js";
 import { createGrid, applyInfluencers } from "./field.js";
 import { renderContours } from "./contours.js";
 import { setupUI, drawInfluencers } from "./ui.js";
-import { renderAnnotations } from "./annotations.js";
+import { renderAnnotations, annotationFootprints } from "./annotations.js";
+import { niceScaleBar, DISTANCE_UNITS } from "./scaleBar.js";
 import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
@@ -178,6 +179,17 @@ function intervalNote(state) {
     return `CONTOUR INTERVAL ${state.interval} ${unit}`;
 }
 
+// Bottom-center legend for topographic maps: scale bar and contour interval note
+function buildLegend(plotType, state) {
+    if (plotType.id !== "topographic") return null;
+    const bar = state.showScaleBar ? niceScaleBar(state.mapWidth, frame.width) : null;
+    return {
+        note: state.showIntervalNote ? intervalNote(state) : null,
+        scaleBar: bar ? { bar, unitName: (DISTANCE_UNITS[state.mapWidthUnit] || DISTANCE_UNITS.mi).name } : null,
+        paper: plotType.paperColor(state),
+    };
+}
+
 async function recomputeAndRender() {
     const plotType = getPlotType(uiState.plotType);
     // Set a custom property on the SVG for UI rendering
@@ -214,6 +226,16 @@ async function recomputeAndRender() {
         : [];
     reserveCityDots(layout, cityPositions);
 
+    const annotationOpts = {
+        showAxes: uiState.showAxes,
+        showCompass: uiState.showCompass,
+        bwMode: uiState.bwMode,
+        color: plotType.annotationColor(uiState),
+        legend: buildLegend(plotType, uiState)
+    };
+    // Keep contour labels off the axes, compass, and legend (topographic maps)
+    if (plotType.reserveAnnotationSpace) annotationFootprints(frame, annotationOpts).forEach(box => layout.reserve(box));
+
     renderContours(svg, groups, frame, grid, currentValues, {
         step: plotType.contourStep(uiState),
         fillBands: plotType.showBands(uiState),
@@ -224,14 +246,8 @@ async function recomputeAndRender() {
     });
 
     // Orientation aids (x/y axis indicator, compass rose) and, on topographic maps,
-    // the contour interval note
-    renderAnnotations(gAnnotations, frame, {
-        showAxes: uiState.showAxes,
-        showCompass: uiState.showCompass,
-        bwMode: uiState.bwMode,
-        color: plotType.annotationColor(uiState),
-        note: plotType.id === "topographic" && uiState.showIntervalNote ? intervalNote(uiState) : null
-    });
+    // the scale bar and contour interval note
+    renderAnnotations(gAnnotations, frame, annotationOpts);
 
     // City markers, placed via the real projection so they align with the state boundaries
     renderCities(gCities, cityPositions, frame, layout, {

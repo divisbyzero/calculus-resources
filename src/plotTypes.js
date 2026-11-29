@@ -50,6 +50,8 @@ export const PLOT_TYPES = {
         showBands: state => state.colorStyle === "tint" && !state.bwMode,
         paperColor: state => topographicPaperColor(state),
         annotationColor: state => (state.bwMode ? "#000" : "#4a3020"),
+        // Keep contour labels from landing on the axes, compass, and legend
+        reserveAnnotationSpace: true,
         // A new hill: 300 units tall, the same footprint as a temperature point
         defaultInfluencer: { amp: 300, sigx: 50, sigy: 50, theta: 0 },
         ampSlider: { min: -3000, max: 3000, step: 10 },
@@ -60,7 +62,8 @@ export const PLOT_TYPES = {
             labelSpacing: "Contour label spacing",
         },
         savedParams: ["elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
-            "colorStyle", "showIntervalNote", "labelSpacing", "bwMode", "showAxes", "showCompass"],
+            "colorStyle", "showIntervalNote", "mapWidth", "mapWidthUnit", "showScaleBar",
+            "labelSpacing", "bwMode", "showAxes", "showCompass"],
         exportBaseName: "topographic-map",
         settingsFileName: "topographic-map-settings.json",
     },
