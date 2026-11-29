@@ -39,7 +39,7 @@ export function valueNoise2D(widthPx, heightPx, cell = 80, amp = 1.0, seed = 42)
 }
 
 // Deterministic PRNG
-function mulberry32(a) {
+export function mulberry32(a) {
     return function () {
         let t = (a += 0x6D2B79F5);
         t = Math.imul(t ^ (t >>> 15), t | 1);
