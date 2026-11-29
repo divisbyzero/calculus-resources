@@ -45,15 +45,22 @@ export async function downloadSettings(settings, filename = "isotherm-settings.j
     ]);
 }
 
-export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function removeNode(el) {
+    if (el.parentNode) el.parentNode.removeChild(el);
+}
+
+// Shared first steps for both exports: clone the live map, put a white
+// background rect behind everything, and drop the interactive point markers
+// (ellipses/dots of the points of extreme temperature), which never belong in an export.
+function prepareExportClone(svg) {
     const clone = svg.node().cloneNode(true);
     const frameRect = clone.querySelector('#frame');
-    // Insert a white background rect covering the entire SVG as the first child
     const svgWidth = clone.getAttribute('width') || clone.width?.baseVal?.value;
     const svgHeight = clone.getAttribute('height') || clone.height?.baseVal?.value;
     if (svgWidth && svgHeight) {
-        const svgNS = 'http://www.w3.org/2000/svg';
-        const bgRect = clone.ownerDocument.createElementNS(svgNS, 'rect');
+        const bgRect = clone.ownerDocument.createElementNS(SVG_NS, 'rect');
         bgRect.setAttribute('x', 0);
         bgRect.setAttribute('y', 0);
         bgRect.setAttribute('width', svgWidth);
@@ -62,13 +69,40 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
         bgRect.setAttribute('id', 'export-bg');
         clone.insertBefore(bgRect, clone.firstChild);
     }
+    clone.querySelectorAll('g.inf').forEach(removeNode);
+    return { clone, frameRect, svgWidth, svgHeight };
+}
 
-    // We will perform a hard-crop later (resize + translate wrapper) so no need to create clipPaths here.
-    // Keep isotherm label groups so numeric labels are preserved in the exported SVG
-    // Remove influencer ellipses, points, and text from export (always, regardless of mode)
-    clone.querySelectorAll('g.inf').forEach(el => {
-        el.parentNode && el.parentNode.removeChild(el);
+// Ensure proper xmlns for portability (standalone .svg files, and loading as an <img>)
+function addNamespaces(clone) {
+    clone.setAttribute("xmlns", SVG_NS);
+    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+}
+
+// Hard-crop the export to the frame rectangle so editors that ignore clipPaths still see
+// only the framed area: resize the SVG to the frame's width/height, set the viewBox to
+// 0..w/h, and move everything except <defs> into a wrapper translated by -frame.x,-frame.y.
+function cropToFrame(clone, frameRect, svgWidth, svgHeight) {
+    if (!frameRect) return;
+    const fx = parseFloat(frameRect.getAttribute('x') || 0);
+    const fy = parseFloat(frameRect.getAttribute('y') || 0);
+    const fw = parseFloat(frameRect.getAttribute('width') || svgWidth || 1000);
+    const fh = parseFloat(frameRect.getAttribute('height') || svgHeight || 650);
+    clone.setAttribute('width', fw);
+    clone.setAttribute('height', fh);
+    clone.setAttribute('viewBox', `0 0 ${fw} ${fh}`);
+    clone.setAttribute('overflow', 'hidden');
+    const wrapper = clone.ownerDocument.createElementNS(SVG_NS, 'g');
+    wrapper.setAttribute('transform', `translate(${-fx},${-fy})`);
+    Array.from(clone.childNodes).forEach(node => {
+        if (node.nodeName && node.nodeName.toLowerCase() === 'defs') return;
+        wrapper.appendChild(node);
     });
+    clone.appendChild(wrapper);
+}
+
+export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
+    const { clone, frameRect, svgWidth, svgHeight } = prepareExportClone(svg);
 
     // If exporting in B&W mode, update all relevant elements
     if (bwMode) {
@@ -93,49 +127,17 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
             el.setAttribute('stroke-opacity', 1);
         });
         // Remove fill bands
-        clone.querySelectorAll('path.band').forEach(el => {
-            el.parentNode && el.parentNode.removeChild(el);
-        });
+        clone.querySelectorAll('path.band').forEach(removeNode);
         // Set background to white
         clone.style.background = '#fff';
     }
 
-    // Ensure proper xmlns for portability
-    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    clone.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
+    addNamespaces(clone);
+    cropToFrame(clone, frameRect, svgWidth, svgHeight);
 
-    // Hard-crop the exported SVG to the frame rectangle so editors that ignore clipPaths still see
-    // only the framed area. We do this by resizing the exported SVG to the frame's width/height,
-    // setting viewBox to 0..w/h and translating existing content by -frame.x,-frame.y.
-    if (frameRect) {
-        const fx = parseFloat(frameRect.getAttribute('x') || 0);
-        const fy = parseFloat(frameRect.getAttribute('y') || 0);
-        const fw = parseFloat(frameRect.getAttribute('width') || svgWidth || 1000);
-        const fh = parseFloat(frameRect.getAttribute('height') || svgHeight || 650);
-        clone.setAttribute('width', fw);
-        clone.setAttribute('height', fh);
-        clone.setAttribute('viewBox', `0 0 ${fw} ${fh}`);
-        clone.setAttribute('overflow', 'hidden');
-        // Move all non-defs into a wrapper <g> translated so frame becomes origin
-        const svgNS = 'http://www.w3.org/2000/svg';
-        const wrapper = clone.ownerDocument.createElementNS(svgNS, 'g');
-        wrapper.setAttribute('transform', `translate(${-fx},${-fy})`);
-        // Move nodes except defs into wrapper
-        const children = Array.from(clone.childNodes);
-        children.forEach(node => {
-            if (node.nodeName && node.nodeName.toLowerCase() === 'defs') return;
-            wrapper.appendChild(node);
-        });
-        // Remove existing non-def children (they've been moved)
-        const olds = Array.from(clone.querySelectorAll('*'));
-        olds.forEach(n => {
-            if (n.parentNode === clone && n.nodeName.toLowerCase() !== 'defs') n.parentNode.removeChild(n);
-        });
-        clone.appendChild(wrapper);
-    }
     // Remove any remaining clipPath elements and clip-path attributes — we've hard-cropped the SVG
     clone.querySelectorAll('[clip-path]').forEach(el => el.removeAttribute('clip-path'));
-    clone.querySelectorAll('clipPath').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+    clone.querySelectorAll('clipPath').forEach(removeNode);
 
     // Illustrator is known to drop strokes/complex paint-order on roundtrip; make exported SVG
     // more robust by ensuring land and state geometry have visible fills/strokes, and label
@@ -170,38 +172,20 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
 
 // Rasterize the current SVG into a PNG and trigger a download
 export async function downloadImage(svg, filename = "us-isotherms.png", bwMode = false, type = 'image/png', scale = 2) {
-    // Prepare an export-ready SVG clone using the same steps as downloadSVG
-    const clone = svg.node().cloneNode(true);
-    const frameRect = clone.querySelector('#frame');
-    const svgWidth = clone.getAttribute('width') || clone.width?.baseVal?.value;
-    const svgHeight = clone.getAttribute('height') || clone.height?.baseVal?.value;
-    const svgNS = 'http://www.w3.org/2000/svg';
-    if (svgWidth && svgHeight) {
-        const bgRect = clone.ownerDocument.createElementNS(svgNS, 'rect');
-        bgRect.setAttribute('x', 0);
-        bgRect.setAttribute('y', 0);
-        bgRect.setAttribute('width', svgWidth);
-        bgRect.setAttribute('height', svgHeight);
-        bgRect.setAttribute('fill', '#fff');
-        bgRect.setAttribute('id', 'export-bg');
-        clone.insertBefore(bgRect, clone.firstChild);
-    }
-
-    // Remove interactive overlays
-    clone.querySelectorAll('g.inf').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+    const { clone, frameRect, svgWidth, svgHeight } = prepareExportClone(svg);
 
     // Remove any clipPaths that might be problematic, then add a simple frame clip
-    clone.querySelectorAll('clipPath').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+    clone.querySelectorAll('clipPath').forEach(removeNode);
     if (frameRect) {
         let defs = clone.querySelector('defs');
         if (!defs) {
-            defs = clone.ownerDocument.createElementNS(svgNS, 'defs');
+            defs = clone.ownerDocument.createElementNS(SVG_NS, 'defs');
             clone.insertBefore(defs, clone.firstChild);
         }
         const frameClipId = 'clip-frame-export-img';
         const clipRect = frameRect.cloneNode(true);
         clipRect.removeAttribute('id');
-        const clipPath = clone.ownerDocument.createElementNS(svgNS, 'clipPath');
+        const clipPath = clone.ownerDocument.createElementNS(SVG_NS, 'clipPath');
         clipPath.setAttribute('id', frameClipId);
         clipPath.appendChild(clipRect);
         defs.appendChild(clipPath);
@@ -212,40 +196,16 @@ export async function downloadImage(svg, filename = "us-isotherms.png", bwMode =
         }
     }
 
-    // B&W adjustments (keep similar to downloadSVG)
+    // B&W adjustments (a lighter set than downloadSVG's)
     if (bwMode) {
         clone.querySelectorAll('#land-path').forEach(el => { el.setAttribute('fill', '#fff'); el.setAttribute('stroke', '#000'); });
         clone.querySelectorAll('path.iso').forEach(el => { el.setAttribute('stroke', '#000'); el.setAttribute('stroke-opacity', 1); });
-        clone.querySelectorAll('path.band').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+        clone.querySelectorAll('path.band').forEach(removeNode);
         clone.style.background = '#fff';
     }
 
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-
-    // Hard-crop to frame so PNG only contains framed area
-    if (frameRect) {
-        const fx = parseFloat(frameRect.getAttribute('x') || 0);
-        const fy = parseFloat(frameRect.getAttribute('y') || 0);
-        const fw = parseFloat(frameRect.getAttribute('width') || svgWidth || 1000);
-        const fh = parseFloat(frameRect.getAttribute('height') || svgHeight || 650);
-        clone.setAttribute('width', fw);
-        clone.setAttribute('height', fh);
-        clone.setAttribute('viewBox', `0 0 ${fw} ${fh}`);
-        clone.setAttribute('overflow', 'hidden');
-        const wrapper = clone.ownerDocument.createElementNS(svgNS, 'g');
-        wrapper.setAttribute('transform', `translate(${-fx},${-fy})`);
-        const children = Array.from(clone.childNodes);
-        children.forEach(node => {
-            if (node.nodeName && node.nodeName.toLowerCase() === 'defs') return;
-            wrapper.appendChild(node);
-        });
-        const olds = Array.from(clone.querySelectorAll('*'));
-        olds.forEach(n => {
-            if (n.parentNode === clone && n.nodeName.toLowerCase() !== 'defs') n.parentNode.removeChild(n);
-        });
-        clone.appendChild(wrapper);
-    }
+    addNamespaces(clone);
+    cropToFrame(clone, frameRect, svgWidth, svgHeight);
 
     const serializer = new XMLSerializer();
     const svgStr = serializer.serializeToString(clone);
