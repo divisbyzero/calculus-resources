@@ -10,26 +10,15 @@ import { getPlotType } from "./plotTypes.js";
 export const SETTINGS_TYPE = "isotherm-generator-settings";
 export const SETTINGS_VERSION = 2;
 
-// Snapshot the current map (sliders, noise seed, toggles, cities, points) as a plain object.
+// Snapshot the current map (the plot type's sliders, noise seed, toggles, cities, points) as a plain object.
 export function buildSettings(state, influencers) {
+    const plotType = getPlotType(state.plotType);
+    const params = { plotType: plotType.id };
+    plotType.savedParams.forEach(k => { params[k] = state[k]; });
     return {
         type: SETTINGS_TYPE,
         version: SETTINGS_VERSION,
-        params: {
-            plotType: state.plotType,
-            step: state.step,
-            tmin: state.tmin,
-            beta: state.beta,
-            noise: state.noise,
-            noiseSeed: state.noiseSeed,
-            labelSpacing: state.labelSpacing,
-            bwMode: state.bwMode,
-            fillBands: state.fillBands,
-            showAxes: state.showAxes,
-            showCompass: state.showCompass,
-            showCityNames: state.showCityNames,
-            cities: state.cities
-        },
+        params,
         influencers: influencers.map(({ id, x, y, amp, sigx, sigy, theta }) => ({ id, x, y, amp, sigx, sigy, theta }))
     };
 }

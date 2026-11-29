@@ -30,3 +30,55 @@ export const TEMPERATURE_CONTOUR_STYLE = {
         keepFillOnExport: false, // SVG export turns label text plain black
     },
 };
+
+// ---- Topographic maps ----
+
+// Above this many contour levels the map becomes an unreadable (and slow) smear,
+// e.g. a 1 ft interval over thousands of feet of relief; then only index contours are drawn.
+export const MAX_CONTOUR_LEVELS = 400;
+
+// Index contours are every `indexEvery`-th level (e.g. every 5th line: 0, 100, 200 ft at a 20 ft interval).
+export function isIndexLevel(t, interval, indexEvery) {
+    return indexEvery > 0 && Math.round(t / interval) % indexEvery === 0;
+}
+
+export const TOPO_COLORS = {
+    // Classic: brown contours on pale paper, like a printed USGS quadrangle
+    classic: { paper: "#f7f2e4", minor: "#b98457", index: "#7b4a22", label: "#7b4a22", halo: "#f7f2e4" },
+    // Elevation tint: green lowlands through tan and brown to pale summits
+    tint: { paper: "#f7f2e4", minor: "#6f4e2e", index: "#4a2f17", label: "#3d2613", halo: "#f6f2e7" },
+};
+const TINT_RAMP = d3.interpolateRgbBasis(["#9dc68a", "#c8dc9c", "#ebe3a9", "#e2c591", "#c89f6f", "#a97f58", "#eee8df"]);
+
+export function topographicContourStyle({ interval, indexEvery, colorStyle }) {
+    const colors = TOPO_COLORS[colorStyle] || TOPO_COLORS.classic;
+    const isIndex = d => isIndexLevel(d.t, interval, indexEvery);
+    return {
+        thresholds: (step, kmin, kmax) => {
+            const levels = (kmax - kmin) / step;
+            return levels > MAX_CONTOUR_LEVELS && indexEvery > 0
+                ? levelsEvery(step * indexEvery, kmin, kmax)
+                : levelsEvery(step, kmin, kmax);
+        },
+        bandColor: (kmin, kmax) => t => TINT_RAMP(kmax > kmin ? (t - kmin) / (kmax - kmin) : 0),
+        bandOpacity: 1,
+        line: {
+            className: d => (isIndex(d) ? "index" : "minor"),
+            stroke: (d, bwMode) => (bwMode ? "#000" : isIndex(d) ? colors.index : colors.minor),
+            width: (d, bwMode) => (isIndex(d) ? (bwMode ? 1.5 : 1.4) : (bwMode ? 0.5 : 0.7)),
+            opacity: () => 1,
+        },
+        label: {
+            isLabeled: isIndex, // only index contours carry elevation numbers
+            fontSize: 12,
+            fill: bwMode => (bwMode ? "#000" : colors.label),
+            stroke: bwMode => (bwMode ? "#fff" : colors.halo),
+            strokeWidth: () => 3,
+            keepFillOnExport: true,
+        },
+    };
+}
+
+export function topographicPaperColor({ colorStyle, bwMode }) {
+    return bwMode ? "#fff" : (TOPO_COLORS[colorStyle] || TOPO_COLORS.classic).paper;
+}

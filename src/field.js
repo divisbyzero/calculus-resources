@@ -56,3 +56,24 @@ export function applyInfluencers(values, grid, influencers) {
     }
     return values;
 }
+
+// Topographic starting surface: a tilted plane plus gentle random terrain.
+// `base` is the elevation at the map's center; the plane rises by `riseNS` from the
+// south edge to the north edge and by `riseEW` from the west edge to the east edge
+// (negative values fall instead), so together they give any tilt direction.
+export function computeTerrainField(frame, grid, params) {
+    const { xs, ys, nx, ny } = grid;
+    const { base = 1000, riseNS = 0, riseEW = 0, noiseAmp = 0, seed = 1337 } = params;
+    const noise = valueNoise2D(nx, ny, Math.max(8, Math.floor(Math.min(nx, ny) / 4)), 1.0, seed);
+
+    const values = new Float32Array(nx * ny);
+    let k = 0;
+    for (let j = 0; j < ny; j++) {
+        const v = (ys[j] - frame.y) / frame.height; // 0 (north edge) → 1 (south edge)
+        for (let i = 0; i < nx; i++, k++) {
+            const u = (xs[i] - frame.x) / frame.width; // 0 (west edge) → 1 (east edge)
+            values[k] = base + riseNS * (0.5 - v) + riseEW * (u - 0.5) + noiseAmp * (noise[j * nx + i] || 0);
+        }
+    }
+    return values;
+}
