@@ -2,7 +2,12 @@
 
 Interactive isotherm (contour) generator for the contiguous United States, built for generating weather-map examples for a multivariable calculus course (in-class, on exams, and for homework).
 
-This is a small Vite + D3 app. It draws temperature contours over a rectangular US map frame, and lets you add "points of extreme temperature" (local highs/lows) that reshape the contours around them.
+This is a small Vite + D3 app with two map types, chosen with the **Map type** selector at the top of the sidebar:
+
+- **Temperature**: temperature contours (isotherms) over a US map, with "points of extreme temperature" (local highs/lows) that reshape the contours around them.
+- **Topographic**: elevation contours on a plain rectangle, like a topographic map, built from a tilted base surface plus hills and depressions you place.
+
+Switching map type starts a fresh map in that mode; each mode keeps its own slider settings.
 
 Live demo
 ---------
@@ -16,8 +21,14 @@ Quick features
 - **Points of extreme temperature**: click the map to add a local high/low, drag to move it, and tune its amplitude, σₓ, σᵧ, and rotation in a popover editor (docked in the sidebar footprint so it never covers the map). Delete a single point from its popover (or press Delete/Backspace while it's selected), or use "New Map" to clear everything and start fresh
 - **Cities**: add any of ~100 US cities (the largest cities overall, the largest city in every contiguous state, every state capital, plus a few specifically added ones) via a searchable picker; city dots are placed using the same real map projection as the state boundaries, so they line up accurately. City name labels avoid overlapping each other, the isotherm numbers, and the map's edge — a label is simply omitted rather than drawn overlapping
 - **Map Settings** (gear icon): temperature label spacing, x/y axis indicator, compass rose, and a Black & White mode for printing
-- **File menu** (folder icon): Save/Load the entire map (sliders, noise seed, points, selected cities) as a JSON file so you can reopen and keep editing it later, plus Download SVG and Download PNG. In Chromium-based browsers (Chrome, Edge) these open a native "Save As" dialog so you can pick the folder and filename; other browsers fall back to a normal browser download. The Settings and File menus close on Escape or a click outside them
+- **File menu** (folder icon): Save/Load the entire map (map type, sliders, noise seed, points, selected cities) as a JSON file so you can reopen and keep editing it later, plus Download SVG and Download PNG. In Chromium-based browsers (Chrome, Edge) these open a native "Save As" dialog so you can pick the folder and filename; other browsers fall back to a normal browser download. The Settings and File menus close on Escape or a click outside them
 - Configurable isotherm step, minimum temperature, north-south temperature range, and noise (with a "Randomize Noise" button for quick variation)
+- **Topographic maps**:
+  - Terrain: base elevation (the height at the center of the map), north-south and east-west rise (combine them for any tilt direction; negative values fall instead of rise), and roughness, with a "Randomize Terrain" button
+  - Hills and depressions: click to add a hill; give it a negative height to make a depression. Stretch and rotate one (σₓ, σᵧ, θ) to make a ridge or a ravine
+  - Contours: choose the contour interval and how often a darker, labeled *index contour* appears (every 5th line by default); a "CONTOUR INTERVAL … FEET/METERS" note is printed along the bottom (toggle in Settings)
+  - Feet or meters: this only changes the unit names; the numbers stay the same
+  - Color style (in Settings): *Classic* (brown lines on pale paper) or *Elevation tint* (green lowlands to brown and pale summits); Black & White mode works too
 - Exports are hard-cropped to the map frame for reliable editing, and never include the points/ellipses used to build the map
 
 Local development
