@@ -155,8 +155,9 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
         el.setAttribute('stroke-width', 0.8);
     });
     // Labels: remove stroke-based outlining and set simple filled black text
+    // (unless the label asked to keep its color, e.g. brown topographic contour numbers)
     clone.querySelectorAll('text.autoLabel, text').forEach(el => {
-        el.setAttribute('fill', '#000');
+        if (!el.hasAttribute('data-keep-fill')) el.setAttribute('fill', '#000');
         el.removeAttribute('stroke');
         el.removeAttribute('stroke-width');
         el.removeAttribute('paint-order');

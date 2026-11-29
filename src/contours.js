@@ -1,8 +1,7 @@
 // contours.js
 import * as d3 from "d3";
 import { createLabelLayout, estimateTextWidth, rotatedLabelBox } from "./labelLayout.js";
-
-const LABEL_FONT_SIZE = 18;
+import { TEMPERATURE_CONTOUR_STYLE } from "./contourStyles.js";
 
 // Build a custom planar transform so contours (grid coords) map to screen px
 function geoPlanarTransform(xScale, yScale) {
@@ -60,10 +59,11 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     // (labels are automatically placed each render)
     const { gContours, gLabels } = groups;
     const { nx, ny } = grid;
-    const { step = 5, fillBands = true, bwMode = false, labelSpacing = 240, layout = createLabelLayout() } = opts;
+    const { step = 5, fillBands = true, bwMode = false, labelSpacing = 240, layout = createLabelLayout(), style = TEMPERATURE_CONTOUR_STYLE } = opts;
+    const LABEL_FONT_SIZE = style.label.fontSize;
 
     const kmin = d3.min(values), kmax = d3.max(values);
-    const thresholds = d3.range(Math.floor(kmin / step) * step, Math.ceil(kmax / step) * step + 0.5, step);
+    const thresholds = style.thresholds(step, kmin, kmax);
 
     // Scales from grid-space to pixels
     const xScale = d3.scaleLinear().domain([0, nx]).range([frame.x, frame.x + frame.width]);
@@ -75,7 +75,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     const contourData = thresholds.map(t => ({ t, geom: contourGen.contour(values, t) }));
 
     // Optional filled bands (skip in B&W mode)
-    const fill = d3.scaleSequential().domain([kmin, kmax]).interpolator(d3.interpolateTurbo);
+    const fill = style.bandColor(kmin, kmax);
     const bandSel = gContours.selectAll("path.band")
         .data(fillBands && !bwMode ? contourData : [], d => d.t);
 
@@ -84,7 +84,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .attr("class", "band")
         .attr("d", d => geoPath(d.geom))
         .attr("fill", d => fill(d.t))
-        .attr("opacity", 0.22)
+        .attr("opacity", style.bandOpacity)
         .attr("stroke", "none")
         .merge(bandSel)
         .attr("d", d => geoPath(d.geom))
@@ -100,21 +100,23 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .attr("class", "iso")
         .attr("id", d => `iso-${d.t}`)
         .attr("fill", "none")
-        .attr("stroke", "#000")
-        .attr("stroke-width", bwMode ? 2.5 : 1.1)
-        .attr("stroke-opacity", bwMode ? 1 : 0.9);
+        .attr("stroke", d => style.line.stroke(d, bwMode))
+        .attr("stroke-width", d => style.line.width(d, bwMode))
+        .attr("stroke-opacity", d => style.line.opacity(d, bwMode));
 
-    lineEnter.merge(lineSel)
+    const lineMerge = lineEnter.merge(lineSel)
         .attr("d", d => geoPath(d.geom))
-        .attr("stroke", "#000")
-        .attr("stroke-width", bwMode ? 2.5 : 1.1)
-        .attr("stroke-opacity", bwMode ? 1 : 0.9);
+        .attr("stroke", d => style.line.stroke(d, bwMode))
+        .attr("stroke-width", d => style.line.width(d, bwMode))
+        .attr("stroke-opacity", d => style.line.opacity(d, bwMode));
+    // Optional extra classes (e.g. "index" / "minor" contours on topographic maps)
+    if (style.line.className) lineMerge.attr("class", d => `iso ${style.line.className(d)}`);
 
     lineSel.exit().remove();
 
     // Adaptive multi-label placement: compute several readable label positions
     // per contour based on path length and available interior points.
-    const validContourData = contourData.filter(d =>
+    const validContourData = contourData.filter(d => style.label.isLabeled(d) &&
         d.geom && d.geom.coordinates && d.geom.coordinates.length > 0 && d.geom.coordinates.some(polygon => polygon.some(ring => ring.length > 2))
     );
 
@@ -205,11 +207,13 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .attr("dominant-baseline", "central")
         .attr("pointer-events", "none")
         .attr("transform", d => `translate(${d.x},${d.y}) rotate(${d.angle})`)
-        .attr("fill", bwMode ? "#000" : "#e6e9ef")
+        .attr("fill", style.label.fill(bwMode))
         .attr("paint-order", "stroke")
-        .attr("stroke", bwMode ? "#fff" : "#0b0d11")
-        .attr("stroke-width", bwMode ? 2 : 3)
+        .attr("stroke", style.label.stroke(bwMode))
+        .attr("stroke-width", style.label.strokeWidth(bwMode))
         .text(d => `${d.t}`);
+    // Tell the SVG exporter to keep this label color instead of making it plain black
+    if (style.label.keepFillOnExport) labelMerge.attr("data-keep-fill", "true");
     labelSel.exit().remove();
 
     return { kmin, kmax, thresholds };
