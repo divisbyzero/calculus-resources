@@ -2,13 +2,16 @@ import * as d3 from "d3";
 import * as topojson from "topojson-client";
 import states10 from "us-atlas/states-10m.json" with { type: "json" };
 
-// Cached across calls so toggling B&W mode (which redraws the whole map) doesn't
-// re-fetch this every time; the projection-based selection below still re-runs per draw.
+// World country outlines (for the Canada/Mexico fragments around the US), from the
+// world-atlas package. Loaded on demand as a separate chunk served from this site, so
+// it doesn't bloat the main bundle. Cached across calls so toggling B&W mode (which
+// redraws the whole map) doesn't reload it; the projection-based selection below
+// still re-runs per draw.
 let worldCountriesPromise = null;
 function fetchWorldCountries() {
     if (!worldCountriesPromise) {
-        worldCountriesPromise = fetch('https://unpkg.com/world-atlas@2.0.2/countries-50m.json')
-            .then(res => (res.ok ? res.json() : null))
+        worldCountriesPromise = import("world-atlas/countries-50m.json")
+            .then(mod => mod.default)
             .catch(() => null);
     }
     return worldCountriesPromise;
