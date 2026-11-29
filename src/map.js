@@ -27,13 +27,6 @@ export async function drawMap(svg, opts) {
         1, 4, 5, 6, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56
     ]);
 
-    // Get all states as features
-    const statesAll = topojson.feature(states10, states10.objects.states);
-    const contiguousStates = {
-        type: "FeatureCollection",
-        features: statesAll.features.filter(f => contiguousFips.has(+f.id))
-    };
-
     // Create a merged contiguous geometry (useful for fitting and for drawing a single land polygon)
     const contiguousGeoms = states10.objects.states.geometries.filter(g => contiguousFips.has(+g.id));
     const mergedContiguousGeom = topojson.merge(states10, contiguousGeoms);
@@ -79,7 +72,7 @@ export async function drawMap(svg, opts) {
                     if (!(b[1][0] < frameLeft || b[0][0] > frameRight || b[1][1] < frameTop || b[0][1] > frameBottom)) {
                         sel.features.push(f);
                     }
-                } catch (e) {
+                } catch {
                     // ignore features that can't be projected
                 }
             });
@@ -100,16 +93,18 @@ export async function drawMap(svg, opts) {
                             if (!(bb[1][0] < minLon || bb[0][0] > maxLon || bb[1][1] < minLat || bb[0][1] > maxLat)) {
                                 alt.features.push(f2);
                             }
-                        } catch (e) { }
+                        } catch {
+                            // ignore features whose bounds can't be computed
+                        }
                     });
                     if (alt.features.length) countries = alt;
-                } catch (e) {
+                } catch {
                     // bbox fallback failed; countries remain null
                 }
             }
         }
-    } catch (e) {
-        // network failure is acceptable; countries remain null
+    } catch {
+        // failing to load the countries data is acceptable; countries remain null
     }
 
     // For state borders, mesh only contiguous

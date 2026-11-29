@@ -56,6 +56,14 @@ npm test
 
 This runs the unit tests in `tests/` with [Vitest](https://vitest.dev/) (requires Node 22.12+). They cover the pure logic (temperature field, noise, label collision layout, contour path measurement, city data); the deploy workflow runs them before every build.
 
+Lint
+
+```bash
+npm run lint
+```
+
+This checks the code with [ESLint](https://eslint.org/) using its recommended rules (configured in `eslint.config.js`); the deploy workflow also runs it.
+
 Export notes
 ------------
 - Use "Download SVG" for a vector version. The SVG produced is hard-cropped to the map frame so it should be editor-friendly.

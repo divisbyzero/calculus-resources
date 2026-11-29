@@ -24,7 +24,7 @@ const HIT_RADIUS = 10;
 // loading a saved map); these match the popover sliders' initial values in index.html
 const DEFAULT_INFLUENCER = { amp: 10, sigx: 50, sigy: 50, theta: 0 };
 
-let projection, geoPath, groups, frame;
+let projection, groups, frame;
 let grid, baseValues, currentValues;
 let influencers = [];
 let selectedInf = null;
@@ -33,7 +33,7 @@ let lastBW = undefined;
 
 // uiState will be an object with slider state and setSlidersFromInfluencer utility
 (async function init() {
-    ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin }));
+    ({ projection, groups, frame } = await drawMap(svg, { width, height, margin }));
 
     // Grid placed over frame
     grid = createGrid(frame, GRID_NX, GRID_NY);
@@ -195,7 +195,7 @@ async function recomputeAndRender() {
     const needMapRedraw = (groups == null) || (uiState.bwMode !== lastBW);
     if (needMapRedraw) {
         svg.selectAll("#g-map, #g-contours, #g-labels, #g-cities, #g-influencers, #g-annotations").remove();
-        ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
+        ({ projection, groups, frame } = await drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
         lastBW = uiState.bwMode;
     }
 

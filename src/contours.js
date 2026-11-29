@@ -127,7 +127,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         const pathId = `iso-${d.t}`;
         const pathEl = document.getElementById(pathId);
         if (!pathEl) return;
-        let total = 0;
+        let total;
         try { total = pathEl.getTotalLength(); } catch { total = 0; }
         if (!total || isNaN(total) || total <= 0) return;
 
@@ -163,7 +163,6 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         // Alternate selection: place labels at roughly-even horizontal (x) targets
         // across the frame so they appear evenly distributed left→right.
         candidates.sort((a, b) => a.t - b.t);
-        const n = candidates.length;
         const m = approxCount;
         const leftX = frame.x + globalPad;
         const rightX = frame.x + frame.width - globalPad;

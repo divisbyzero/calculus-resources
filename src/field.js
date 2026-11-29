@@ -8,7 +8,7 @@ export function createGrid(frame, nx = 320, ny = 200) {
 }
 
 export function computeBaseField(frame, grid, params) {
-    const { xs, ys, nx, ny } = grid;
+    const { ys, nx, ny } = grid;
     const { beta = 25, noiseAmp = 1.5, seed = 1337, tmin = 60 } = params;
 
     const T0 = tmin;      // baseline mean temperature (°F)
