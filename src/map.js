@@ -1,6 +1,6 @@
 import * as d3 from "d3";
 import * as topojson from "topojson-client";
-import states10 from "us-atlas/states-10m.json" assert { type: "json" };
+import states10 from "us-atlas/states-10m.json" with { type: "json" };
 
 // Cached across calls so toggling B&W mode (which redraws the whole map) doesn't
 // re-fetch this every time; the projection-based selection below still re-runs per draw.
