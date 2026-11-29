@@ -12,7 +12,6 @@ export function computeBaseField(frame, grid, params) {
     const { beta = 25, noiseAmp = 1.5, seed = 1337, tmin = 60 } = params;
 
     const T0 = tmin;      // baseline mean temperature (°F)
-    const gamma = 8;    // gentle E–W undulation
     // Generate noise at grid resolution (nx × ny) to avoid large per-pixel arrays and expensive indexing.
     // This is sufficient for gentle texture and much faster to compute.
     const noise = valueNoise2D(nx, ny, Math.max(8, Math.floor(Math.min(nx, ny) / 4)), 1.0, seed);
