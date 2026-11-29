@@ -61,13 +61,19 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         setText("ampLabelText", pt.text.ampLabel);
         setText("labelSpacingLabel", pt.text.labelSpacing);
         setText("mapHint", pt.text.mapHint);
-        const ampInput = doc.getElementById("amp");
-        if (ampInput) {
-            ampInput.min = pt.ampSlider.min;
-            ampInput.max = pt.ampSlider.max;
-            ampInput.step = pt.ampSlider.step;
-        }
+        updateAmpSlider();
         updateUnitLabels();
+    }
+
+    // The point's height/amplitude slider range depends on the plot type (and, for
+    // topographic maps, on the contour interval)
+    function updateAmpSlider() {
+        const ampInput = doc.getElementById("amp");
+        if (!ampInput) return;
+        const range = PLOT_TYPES[state.plotType].ampSlider(state);
+        ampInput.min = range.min;
+        ampInput.max = range.max;
+        ampInput.step = range.step;
     }
 
     // Feet / meters only change the unit names shown; the numbers stay as they are
@@ -101,6 +107,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const intervalSelect = doc.getElementById("interval");
     if (intervalSelect) intervalSelect.addEventListener("change", () => {
         state.interval = +intervalSelect.value;
+        updateAmpSlider();
         onChange({ type: "params", state: { ...state } });
     });
     const mapWidthUnitSelect = doc.getElementById("mapWidthUnit");

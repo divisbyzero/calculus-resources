@@ -125,3 +125,39 @@ describe("topographic plot type", () => {
             .toBe(tp.defaultInfluencer.amp);
     });
 });
+
+describe("hill height slider", () => {
+    const tp = PLOT_TYPES.topographic;
+
+    it("spans +/-40 contour lines, so it scales with the contour interval", () => {
+        expect(tp.ampSlider({ interval: 20 })).toEqual({ min: -800, max: 800, step: 5 });
+        expect(tp.ampSlider({ interval: 100 })).toEqual({ min: -4000, max: 4000, step: 25 });
+        expect(tp.ampSlider({ interval: 1 })).toEqual({ min: -40, max: 40, step: 1 });
+    });
+
+    it("starts a new hill 15 contour lines tall, within the slider range", () => {
+        for (const interval of [1, 5, 20, 25, 100, 500]) {
+            const { amp } = tp.newInfluencer({ interval });
+            const { min, max } = tp.ampSlider({ interval });
+            expect(amp).toBe(15 * interval);
+            expect(amp).toBeGreaterThan(min);
+            expect(amp).toBeLessThan(max);
+        }
+    });
+
+    it("leaves the temperature amplitude slider as it was", () => {
+        expect(PLOT_TYPES.temperature.ampSlider({})).toEqual({ min: -30, max: 30, step: 1 });
+        expect(PLOT_TYPES.temperature.newInfluencer({})).toEqual(PLOT_TYPES.temperature.defaultInfluencer);
+    });
+});
+
+describe("niceStep", () => {
+    it("picks the largest round step not above the target, and at least 1", async () => {
+        const { niceStep } = await import("../src/plotTypes.js");
+        expect(niceStep(5)).toBe(5);
+        expect(niceStep(6.25)).toBe(5);
+        expect(niceStep(25)).toBe(25);
+        expect(niceStep(125)).toBe(100);
+        expect(niceStep(0.25)).toBe(1);
+    });
+});

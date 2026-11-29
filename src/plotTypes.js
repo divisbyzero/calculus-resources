@@ -22,7 +22,8 @@ export const PLOT_TYPES = {
         // Settings for a newly added point of extreme temperature (and fallbacks when
         // loading a saved map); these match the popover sliders' initial values in index.html
         defaultInfluencer: { amp: 10, sigx: 50, sigy: 50, theta: 0 },
-        ampSlider: { min: -30, max: 30, step: 1 },
+        newInfluencer: () => PLOT_TYPES.temperature.defaultInfluencer,
+        ampSlider: () => ({ min: -30, max: 30, step: 1 }),
         text: {
             mapHint: "Click anywhere on the map to add a point of extreme temperature.",
             popoverTitle: "Point of Extreme Temperature",
@@ -52,9 +53,17 @@ export const PLOT_TYPES = {
         annotationColor: state => (state.bwMode ? "#000" : "#4a3020"),
         // Keep contour labels from landing on the axes, compass, and legend
         reserveAnnotationSpace: true,
-        // A new hill: 300 units tall, the same footprint as a temperature point
+        // Fallbacks when loading a saved map with missing values
         defaultInfluencer: { amp: 300, sigx: 50, sigy: 50, theta: 0 },
-        ampSlider: { min: -3000, max: 3000, step: 10 },
+        // A new hill is HILL_DEFAULT_LINES contour lines tall, with the same footprint as a temperature point
+        newInfluencer: state => ({ amp: HILL_DEFAULT_LINES * state.interval, sigx: 50, sigy: 50, theta: 0 }),
+        // The height slider spans +/- HILL_MAX_LINES contour lines, so its whole width is useful
+        // at any contour interval (e.g. +/-800 ft in 5 ft steps at a 20 ft interval)
+        ampSlider: state => ({
+            min: -HILL_MAX_LINES * state.interval,
+            max: HILL_MAX_LINES * state.interval,
+            step: niceStep(state.interval / 4),
+        }),
         text: {
             mapHint: "Click anywhere on the map to add a hill. Give it a negative height to make a depression.",
             popoverTitle: "Hill or Depression",
@@ -70,6 +79,18 @@ export const PLOT_TYPES = {
 };
 
 export const DEFAULT_PLOT_TYPE = "temperature";
+
+// Hill heights on topographic maps, in contour lines (multiples of the contour interval)
+export const HILL_MAX_LINES = 40;
+export const HILL_DEFAULT_LINES = 15;
+
+// Largest "round" step (1, 2, 5, 10, 25, 50, 100, ...) that is at most `target` (and at least 1)
+export function niceStep(target) {
+    const steps = [1, 2, 5, 10, 25, 50, 100, 250, 500, 1000];
+    let best = 1;
+    for (const s of steps) if (s <= target) best = s;
+    return best;
+}
 
 // Look up a plot type by id, falling back to the default for missing or unknown ids
 // (e.g. saved maps from before plot types existed, which are all temperature maps).

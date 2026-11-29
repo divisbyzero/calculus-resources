@@ -67,7 +67,7 @@ let lastMapKey = undefined;
         }
         // Otherwise, add a new influencer with requested defaults
         const id = `inf-${Date.now()}`;
-        const newInf = { id, x: mx, y: my, ...getPlotType(uiState.plotType).defaultInfluencer };
+        const newInf = { id, x: mx, y: my, ...getPlotType(uiState.plotType).newInfluencer(uiState) };
         influencers.push(newInf);
         selectedInf = id;
         if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(newInf);
