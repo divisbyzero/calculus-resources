@@ -9,6 +9,8 @@ import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
 import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
 import { INFLUENCER_PARAMS, randomSeed } from "./utils.js";
+import { getPlotType } from "./plotTypes.js";
+import { buildSettings, parseSettings } from "./settings.js";
 
 const svg = d3.select("#svgRoot");
 const width = +svg.attr("viewBox").split(" ")[2];
@@ -16,13 +18,10 @@ const height = +svg.attr("viewBox").split(" ")[3];
 
 const margin = { top: 10, right: 20, bottom: 10, left: 20 };
 
-// Resolution of the temperature grid laid over the map frame
+// Resolution of the value grid laid over the map frame
 const GRID_NX = 320, GRID_NY = 200;
 // Clicking within this many px of an existing point selects it instead of adding one
 const HIT_RADIUS = 10;
-// Settings for a newly added point of extreme temperature (and fallbacks when
-// loading a saved map); these match the popover sliders' initial values in index.html
-const DEFAULT_INFLUENCER = { amp: 10, sigx: 50, sigy: 50, theta: 0 };
 
 let projection, groups, frame;
 let grid, baseValues, currentValues;
@@ -65,7 +64,7 @@ let lastBW = undefined;
         }
         // Otherwise, add a new influencer with requested defaults
         const id = `inf-${Date.now()}`;
-        const newInf = { id, x: mx, y: my, ...DEFAULT_INFLUENCER };
+        const newInf = { id, x: mx, y: my, ...getPlotType(uiState.plotType).defaultInfluencer };
         influencers.push(newInf);
         selectedInf = id;
         if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(newInf);
@@ -120,11 +119,11 @@ function handleUI(msg) {
         recomputeAndRender();
     } else if (msg.type === "download") {
         // Export in current mode
-        downloadSVG(svg, uiState.bwMode ? "us-isotherms-bw.svg" : "us-isotherms.svg", uiState.bwMode)
+        downloadSVG(svg, exportFileName("svg"), uiState.bwMode)
             .catch(err => console.error("SVG export failed", err));
     } else if (msg.type === "downloadImage") {
         // Rasterized image export (PNG)
-        downloadImage(svg, uiState.bwMode ? "us-isotherms-bw.png" : "us-isotherms.png", uiState.bwMode, 'image/png', 2)
+        downloadImage(svg, exportFileName("png"), uiState.bwMode, 'image/png', 2)
             .catch(err => console.error("PNG export failed", err));
     } else if (msg.type === "newMap") {
         // Fresh start: clear extrema and re-roll the noise pattern, keep other settings as-is
@@ -142,50 +141,21 @@ function handleUI(msg) {
         }
         recomputeAndRender();
     } else if (msg.type === "exportSettings") {
-        const settings = {
-            type: "isotherm-generator-settings",
-            version: 1,
-            params: {
-                step: uiState.step,
-                tmin: uiState.tmin,
-                beta: uiState.beta,
-                noise: uiState.noise,
-                noiseSeed: uiState.noiseSeed,
-                labelSpacing: uiState.labelSpacing,
-                bwMode: uiState.bwMode,
-                fillBands: uiState.fillBands,
-                showAxes: uiState.showAxes,
-                showCompass: uiState.showCompass,
-                showCityNames: uiState.showCityNames,
-                cities: uiState.cities
-            },
-            influencers: influencers.map(({ id, x, y, amp, sigx, sigy, theta }) => ({ id, x, y, amp, sigx, sigy, theta }))
-        };
-        downloadSettings(settings, "isotherm-settings.json")
+        downloadSettings(buildSettings(uiState, influencers), getPlotType(uiState.plotType).settingsFileName)
             .catch(err => console.error("Saving the map failed", err));
     } else if (msg.type === "importSettings") {
-        const data = msg.data;
-        if (!data || typeof data !== "object") return;
-        influencers = Array.isArray(data.influencers)
-            ? data.influencers.map((inf, idx) => ({
-                id: (inf && inf.id) ? String(inf.id) : `inf-${Date.now()}-${idx}`,
-                x: num(inf && inf.x, frame.x + frame.width / 2),
-                y: num(inf && inf.y, frame.y + frame.height / 2),
-                amp: num(inf && inf.amp, DEFAULT_INFLUENCER.amp),
-                sigx: num(inf && inf.sigx, DEFAULT_INFLUENCER.sigx),
-                sigy: num(inf && inf.sigy, DEFAULT_INFLUENCER.sigy),
-                theta: num(inf && inf.theta, DEFAULT_INFLUENCER.theta)
-            }))
-            : [];
+        const parsed = parseSettings(msg.data, { x: frame.x + frame.width / 2, y: frame.y + frame.height / 2 });
+        if (!parsed) return;
+        influencers = parsed.influencers;
         selectedInf = null;
-        if (uiState.applyState) uiState.applyState(data.params || {});
+        if (uiState.applyState) uiState.applyState(parsed.params);
         else recomputeAndRender();
     }
 }
 
-function num(v, fallback) {
-    const n = +v;
-    return Number.isFinite(n) ? n : fallback;
+// e.g. "us-isotherms.svg", or "us-isotherms-bw.png" in black-and-white mode
+function exportFileName(ext) {
+    return `${getPlotType(uiState.plotType).exportBaseName}${uiState.bwMode ? "-bw" : ""}.${ext}`;
 }
 
 async function recomputeAndRender() {
@@ -199,8 +169,10 @@ async function recomputeAndRender() {
         lastBW = uiState.bwMode;
     }
 
+    const plotType = getPlotType(uiState.plotType);
+
     // 2) Base field
-    baseValues = computeBaseField(frame, grid, { beta: uiState.beta, noiseAmp: uiState.noise, seed: uiState.noiseSeed, tmin: uiState.tmin });
+    baseValues = computeBaseField(frame, grid, plotType.baseFieldParams(uiState));
 
     // 3) Add influencers
     currentValues = baseValues.slice();
@@ -213,7 +185,10 @@ async function recomputeAndRender() {
     // number labels route around them, then isotherm labels reserve their own
     // spots, then city name labels are placed last around whatever's left.
     const layout = createLabelLayout();
-    const cityPositions = getCityPositions(projection, new Set(uiState.cities || []), US_CITIES);
+    // Cities only exist on the US basemap
+    const cityPositions = plotType.basemap === "us"
+        ? getCityPositions(projection, new Set(uiState.cities || []), US_CITIES)
+        : [];
     reserveCityDots(layout, cityPositions);
 
     renderContours(svg, groups, frame, grid, currentValues, {

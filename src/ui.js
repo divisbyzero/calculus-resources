@@ -1,11 +1,13 @@
 import * as d3 from "d3";
 import { US_CITIES } from "./cityData.js";
 import { INFLUENCER_PARAMS, randomSeed } from "./utils.js";
+import { DEFAULT_PLOT_TYPE, PLOT_TYPES } from "./plotTypes.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise"];
     const spans = { amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal" };
     let state = {
+        plotType: DEFAULT_PLOT_TYPE,
         amp: +doc.getElementById("amp").value,
         sigx: +doc.getElementById("sigx").value,
         sigy: +doc.getElementById("sigy").value,
@@ -190,6 +192,9 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     // Only recognized, finite/boolean values are applied; unknown or malformed keys are ignored.
     function applyState(newState) {
         if (!newState || typeof newState !== "object") return;
+        if (typeof newState.plotType === "string" && Object.hasOwn(PLOT_TYPES, newState.plotType)) {
+            state.plotType = newState.plotType;
+        }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
