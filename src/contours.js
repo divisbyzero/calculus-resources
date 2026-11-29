@@ -90,8 +90,10 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         // Cap the number of labels per contour to avoid excessive layout work on very long paths
         const approxCount = Math.max(1, Math.min(5, Math.round(total / desiredSpacing)));
 
-        // First, sample candidate points along the entire path (strict pass)
-        let candidatesStrict = [];
+        // Sample candidate points along the entire path, keeping only those well
+        // inside the frame and not near-vertical. Contours that only graze the
+        // frame edge get no candidates, and so no label.
+        const candidates = [];
         // Reduce sampling work: target a fixed upper bound of samples per path
         const MAX_SAMPLES = 200;
         const scanStep = Math.max(2, Math.floor(total / MAX_SAMPLES));
@@ -107,34 +109,9 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
             const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
             const absAngle = Math.abs(((angle % 180) + 180) % 180);
             if (absAngle > 75 && absAngle < 105) continue;
-            candidatesStrict.push({ t, x: p.x, y: p.y, angle });
+            candidates.push({ t, x: p.x, y: p.y, angle });
         }
 
-        // If strict candidates are too few, do a relaxed pass to gather more options
-        let candidates = candidatesStrict.slice();
-        if (candidates.length < approxCount) {
-            const smallerPad = Math.max(8, Math.floor(globalPad / 2));
-            const candidatesRelax = [];
-            // Relaxed pass uses fewer samples (every other sample) to keep work bounded
-            const relaxStep = Math.max(2, scanStep * 2);
-            for (let t = 0; t <= total; t += relaxStep) {
-                const p = pathEl.getPointAtLength(t);
-                const t1 = Math.max(0, t - 4);
-                const t2 = Math.min(total, t + 4);
-                const p1 = pathEl.getPointAtLength(t1);
-                const p2 = pathEl.getPointAtLength(t2);
-                if (!p || !p1 || !p2) continue;
-                if (p.x < frame.x + smallerPad || p.x > frame.x + frame.width - smallerPad || p.y < frame.y + smallerPad || p.y > frame.y + smallerPad) continue;
-                const angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180 / Math.PI;
-                const absAngle = Math.abs(((angle % 180) + 180) % 180);
-                // allow slightly more vertical candidates in relaxed pass
-                if (absAngle > 85 && absAngle < 95) continue;
-                candidatesRelax.push({ t, x: p.x, y: p.y, angle });
-            }
-            // merge unique by t (round to int)
-            const seen = new Set(candidates.map(c => Math.round(c.t)));
-            candidatesRelax.forEach(c => { if (!seen.has(Math.round(c.t))) candidates.push(c); });
-        }
         if (candidates.length === 0) return; // nothing to place on this path
 
         // Alternate selection: place labels at roughly-even horizontal (x) targets
