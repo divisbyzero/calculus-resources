@@ -5,6 +5,8 @@ import { renderContours } from "./contours.js";
 import { setupUI, drawInfluencers } from "./ui.js";
 import { renderAnnotations, annotationFootprints } from "./annotations.js";
 import { niceScaleBar, DISTANCE_UNITS } from "./scaleBar.js";
+import { findExtrema } from "./extrema.js";
+import { renderSpotHeights } from "./spotHeights.js";
 import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
@@ -198,7 +200,7 @@ async function recomputeAndRender() {
     // (redrawing the whole map causes a visible flash)
     const key = mapKey(uiState);
     if (groups == null || key !== lastMapKey) {
-        svg.selectAll("#g-map, #g-contours, #g-labels, #g-cities, #g-influencers, #g-annotations").remove();
+        svg.selectAll("#g-map, #g-contours, #g-labels, #g-extrema, #g-cities, #g-influencers, #g-annotations").remove();
         ({ projection, groups, frame } = await drawMap(svg, {
             width, height, margin, bwMode: uiState.bwMode,
             basemap: plotType.basemap, paperColor: plotType.paperColor ? plotType.paperColor(uiState) : undefined
@@ -235,6 +237,23 @@ async function recomputeAndRender() {
     };
     // Keep contour labels off the axes, compass, and legend (topographic maps)
     if (plotType.reserveAnnotationSpace) annotationFootprints(frame, annotationOpts).forEach(box => layout.reserve(box));
+
+    // Peak and pit markers with spot heights (topographic maps). Placed before contour
+    // labels so those route around them. Only summits rising (or pits sinking) at least
+    // one contour interval from their surroundings are marked.
+    if (groups.gExtrema) {
+        const items = [];
+        if (plotType.markExtrema && uiState.showExtrema) {
+            const { peaks, pits } = findExtrema(currentValues, grid.nx, grid.ny, { minProminence: plotType.contourStep(uiState) });
+            const toItem = kind => p => ({ x: grid.xs[p.i], y: grid.ys[p.j], value: p.value, kind });
+            items.push(...peaks.map(toItem("peak")), ...pits.map(toItem("pit")));
+        }
+        renderSpotHeights(groups.gExtrema, items, layout, {
+            color: plotType.annotationColor(uiState),
+            paper: plotType.paperColor ? plotType.paperColor(uiState) : "#fff",
+            frame
+        });
+    }
 
     renderContours(svg, groups, frame, grid, currentValues, {
         step: plotType.contourStep(uiState),

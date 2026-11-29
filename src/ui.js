@@ -38,6 +38,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         units: doc.querySelector('input[name="units"]:checked')?.value || "ft",
         colorStyle: doc.getElementById("colorStyle").value,
         showIntervalNote: !!doc.getElementById("intervalNoteToggle")?.checked,
+        showExtrema: !!doc.getElementById("extremaToggle")?.checked,
         mapWidth: +doc.getElementById("mapWidth").value,
         mapWidthUnit: doc.getElementById("mapWidthUnit").value,
         showScaleBar: !!doc.getElementById("scaleBarToggle")?.checked,
@@ -150,6 +151,11 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const intervalNoteToggle = doc.getElementById("intervalNoteToggle");
     if (intervalNoteToggle) intervalNoteToggle.addEventListener("change", () => {
         state.showIntervalNote = !!intervalNoteToggle.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const extremaToggle = doc.getElementById("extremaToggle");
+    if (extremaToggle) extremaToggle.addEventListener("change", () => {
+        state.showExtrema = !!extremaToggle.checked;
         onChange({ type: "params", state: { ...state } });
     });
     const randomizeTerrainBtn = doc.getElementById("randomizeTerrain");
@@ -352,6 +358,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         if ("showIntervalNote" in newState) {
             state.showIntervalNote = !!newState.showIntervalNote;
             if (intervalNoteToggle) intervalNoteToggle.checked = state.showIntervalNote;
+        }
+        if ("showExtrema" in newState) {
+            state.showExtrema = !!newState.showExtrema;
+            if (extremaToggle) extremaToggle.checked = state.showExtrema;
         }
         if (Object.hasOwn(DISTANCE_UNITS, newState.mapWidthUnit)) {
             state.mapWidthUnit = newState.mapWidthUnit;
