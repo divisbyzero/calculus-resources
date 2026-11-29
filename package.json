@@ -1,5 +1,5 @@
 {
-    "name": "us-isotherms",
+    "name": "isothermgenerator",
     "private": true,
     "version": "0.0.0",
     "type": "module",
