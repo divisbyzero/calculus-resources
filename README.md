@@ -69,4 +69,4 @@ If you prefer not to use Actions, run `npm run deploy`. It builds the site and p
 
 License
 -------
-MIT
+MIT. See [LICENSE](LICENSE).
