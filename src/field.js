@@ -22,7 +22,6 @@ export function computeBaseField(frame, grid, params) {
     for (let j = 0; j < ny; j++) {
         const v = (ys[j] - frame.y) / frame.height; // 0 (top) 17 1 (bottom)
         for (let i = 0; i < nx; i++, k++) {
-            const u = (xs[i] - frame.x) / frame.width; // 0 (left) 17 1 (right)
             const n = noise[j * nx + i] || 0;
             values[k] = T0 + beta * v + noiseAmp * n;
         }
@@ -58,4 +57,3 @@ export function applyInfluencers(values, grid, influencers) {
     }
     return values;
 }
-// field.js

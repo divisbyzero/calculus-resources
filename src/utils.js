@@ -1,6 +1,3 @@
-
-export function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
-
 export function deg2rad(d) { return (d * Math.PI) / 180; }
 
 // Simple 2D value-noise (for gentle base-field texture)
@@ -43,28 +40,3 @@ function mulberry32(a) {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
 }
-
-// Palette: gentle blue11red
-export function tempColor(t, tmin, tmax) {
-    const z = (t - tmin) / Math.max(1e-9, (tmax - tmin));
-    // perceptual-ish: indigo 12 cyan 12 yellow 12 red
-    // keep desaturated for print-friendly look
-    const stops = [
-        [0.00, [50, 60, 160]],
-        [0.33, [60, 150, 200]],
-        [0.66, [250, 220, 100]],
-        [1.00, [200, 70, 60]],
-    ];
-    const [a, b] = findSpan(stops, z);
-    const tL = (z - a[0]) / (b[0] - a[0] || 1);
-    const c = a[1].map((ai, i) => Math.round(ai * (1 - tL) + b[1][i] * tL));
-    return `rgb(${c[0]},${c[1]},${c[2]})`;
-}
-function findSpan(stops, z) {
-    if (z <= stops[0][0]) return [stops[0], stops[0]];
-    for (let i = 0; i < stops.length - 1; i++) {
-        if (z <= stops[i + 1][0]) return [stops[i], stops[i + 1]];
-    }
-    return [stops.at(-1), stops.at(-1)];
-}
-

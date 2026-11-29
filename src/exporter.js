@@ -1,5 +1,4 @@
 // exporter.js
-// import { clipPathToRect } from './clipper.js';
 
 // Save a Blob to disk. Where the browser supports it (Chrome/Edge and other
 // Chromium-based browsers), this opens the OS's native "Save As" dialog via
@@ -41,7 +40,6 @@ export async function downloadSettings(settings, filename = "isotherm-settings.j
 }
 
 export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = false) {
-    // Always define clone as the very first line
     const clone = svg.node().cloneNode(true);
     const frameRect = clone.querySelector('#frame');
     // Insert a white background rect covering the entire SVG as the first child
@@ -59,18 +57,12 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
         clone.insertBefore(bgRect, clone.firstChild);
     }
 
-    // Remove any land-based clipPath and <use href="#land-path"> from export
-    // NOTE: keep land defs and uses intact so editors like Illustrator can see the actual land geometry.
-    // Always define clone as the very first line
-    // ...existing code...
-
     // We will perform a hard-crop later (resize + translate wrapper) so no need to create clipPaths here.
     // Keep isotherm label groups so numeric labels are preserved in the exported SVG
     // Remove influencer ellipses, points, and text from export (always, regardless of mode)
     clone.querySelectorAll('g.inf').forEach(el => {
         el.parentNode && el.parentNode.removeChild(el);
     });
-    // DO NOT remove <clipPath>, <defs>, or clip-path attributes. These are needed for frame clipping in the export.
 
     // If exporting in B&W mode, update all relevant elements
     if (bwMode) {
@@ -93,12 +85,6 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
         clone.querySelectorAll('path.iso').forEach(el => {
             el.setAttribute('stroke', '#000');
             el.setAttribute('stroke-opacity', 1);
-        });
-        // Labels
-        clone.querySelectorAll('g.isoLabel text').forEach(el => {
-            el.setAttribute('fill', '#000');
-            el.setAttribute('stroke', '#fff');
-            el.setAttribute('stroke-width', 2);
         });
         // Remove fill bands
         clone.querySelectorAll('path.band').forEach(el => {
@@ -196,8 +182,7 @@ export async function downloadImage(svg, filename = "us-isotherms.png", bwMode =
         clone.insertBefore(bgRect, clone.firstChild);
     }
 
-    // Remove interactive overlays and labels
-    clone.querySelectorAll('g.isoLabel').forEach(el => el.parentNode && el.parentNode.removeChild(el));
+    // Remove interactive overlays
     clone.querySelectorAll('g.inf').forEach(el => el.parentNode && el.parentNode.removeChild(el));
 
     // Remove any clipPaths that might be problematic, then add a simple frame clip

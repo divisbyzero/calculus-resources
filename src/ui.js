@@ -352,7 +352,6 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
         .text(""); // Remove label text from influencer marker
 
     let dragOffset = {};
-    const svg = g.node().ownerSVGElement;
     merged.call(d3.drag()
         .on("start", (event, d) => {
             onSelect(d.id);

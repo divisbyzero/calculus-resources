@@ -238,13 +238,6 @@ svg {
   box-shadow: none;
 }
 
-.kbd {
-  background: #1b212b;
-  padding: 1px 4px;
-  border-radius: 4px;
-  font-size: 12px;
-}
-
 /* Floating popovers (settings, file menu, extrema editor) */
 .popover {
   position: fixed;

@@ -1,6 +1,5 @@
 import * as d3 from "d3";
 import * as topojson from "topojson-client";
-import nation10 from "us-atlas/nation-10m.json" assert { type: "json" };
 import states10 from "us-atlas/states-10m.json" assert { type: "json" };
 
 // Cached across calls so toggling B&W mode (which redraws the whole map) doesn't
@@ -19,8 +18,6 @@ export async function drawMap(svg, opts) {
     const { width, height, margin } = opts;
 
     const gDefs = svg.select("defs").empty() ? svg.append("defs") : svg.select("defs");
-
-
 
     // FIPS codes for contiguous US (48 states)
     const contiguousFips = new Set([
@@ -119,9 +116,6 @@ export async function drawMap(svg, opts) {
         (a, b) => a !== b && contiguousFips.has(+a.id) && contiguousFips.has(+b.id)
     );
 
-    // For land, use contiguous states as a single feature
-    const nation = contiguousStates;
-
     // Create clipPath for the frame early so we can clip the base map
     gDefs.append("clipPath")
         .attr("id", "clip-frame")
@@ -141,7 +135,6 @@ export async function drawMap(svg, opts) {
     const gCities = svg.append("g").attr("id", "g-cities");
     const gInfluencers = svg.append("g").attr("id", "g-influencers");
     const gAnnotations = svg.append("g").attr("id", "g-annotations");
-
 
     // Support B&W mode
     const bwMode = opts.bwMode || false;
@@ -178,19 +171,6 @@ export async function drawMap(svg, opts) {
         .attr("fill", "#fff")
         .attr("stroke", "#000")
         .attr("stroke-width", 1.2);
-
-    // If the bundled topojson contains lakes, draw them as white shapes on top so Great Lakes become holes
-    if (nation10.objects && nation10.objects.lakes) {
-        try {
-            const lakes = topojson.feature(nation10, nation10.objects.lakes);
-            gMap.append("path")
-                .attr("d", geoPath(lakes))
-                .attr("fill", "#fff")
-                .attr("stroke", "none");
-        } catch (e) {
-            // ignore if unexpected
-        }
-    }
 
     // State lines
     gMap.append("path")

@@ -67,7 +67,6 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
 
     lineSel.exit().remove();
 
-
     // Adaptive multi-label placement: compute several readable label positions
     // per contour based on path length and available interior points.
     const validContourData = contourData.filter(d =>
@@ -191,61 +190,5 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .text(d => `${d.t}`);
     labelSel.exit().remove();
 
-    // Compute centroid of the largest ring in a MultiPolygon geometry
-    function largestRingCentroid(geom) {
-        if (!geom || !geom.coordinates || geom.coordinates.length === 0) return null;
-        let best = null, bestLen = 0;
-        geom.coordinates.forEach(polygon => {
-            polygon.forEach(ring => {
-                if (ring.length > bestLen) {
-                    bestLen = ring.length;
-                    best = ring;
-                }
-            });
-        });
-        if (!best) return null;
-        // Average x/y
-        let x = 0, y = 0;
-        best.forEach(([xi, yi]) => { x += xi; y += yi; });
-        return [x / best.length, y / best.length];
-    }
-
-    // (labels updated above)
-
     return { kmin, kmax, thresholds };
-}
-
-// Extract the longest polygon ring as a standalone SVG path string
-function longestRingPath(geom, geoPath) {
-    if (!geom || !geom.coordinates || geom.coordinates.length === 0) return null;
-    // geom is MultiPolygon → array of polygons → array of rings
-    let best = null, bestLen = 0;
-
-    const path = d3.path();
-    geom.coordinates.forEach(polygon => {
-        polygon.forEach(ring => {
-            // path.beginPath(); // Not needed for d3.path()
-            ring.forEach(([x, y], i) => {
-                if (i === 0) path.moveTo(x, y); else path.lineTo(x, y);
-            });
-            path.closePath();
-            // geoPath can’t measure this custom path directly; approximate by sampling
-            const d = path.toString();
-            const len = approximatePathLength(d, 64);
-            if (len > bestLen) { bestLen = len; best = d; }
-        });
-    });
-    return best;
-}
-
-// Quick path-length approximation (resamples commands)
-function approximatePathLength(d, samples = 64) {
-    try {
-        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        p.setAttribute("d", d);
-        return p.getTotalLength();
-    } catch {
-        // Fallback if browser cannot compute
-        return samples;
-    }
 }

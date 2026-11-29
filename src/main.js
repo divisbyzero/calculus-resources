@@ -8,7 +8,6 @@ import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
 import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
-import { tempColor } from "./utils.js";
 
 const svg = d3.select("#svgRoot");
 const width = +svg.attr("viewBox").split(" ")[2];
@@ -204,7 +203,7 @@ async function recomputeAndRender() {
     applyInfluencers(currentValues, grid, influencers);
 
     // 4) Draw contours (and labels)
-    const { gContours, gLabels, gCities, gInfluencers, gAnnotations } = groups;
+    const { gCities, gInfluencers, gAnnotations } = groups;
 
     // Shared collision layout: reserve city dot footprints first so isotherm
     // number labels route around them, then isotherm labels reserve their own
@@ -213,15 +212,13 @@ async function recomputeAndRender() {
     const cityPositions = getCityPositions(projection, new Set(uiState.cities || []), US_CITIES);
     reserveCityDots(layout, cityPositions);
 
-    const { kmin, kmax, thresholds } = renderContours(svg, groups, frame, grid, currentValues, {
+    renderContours(svg, groups, frame, grid, currentValues, {
         step: uiState.step,
         fillBands: uiState.fillBands && !uiState.bwMode,
         bwMode: uiState.bwMode,
         labelSpacing: uiState.labelSpacing,
         layout
     });
-
-    // Legend removed
 
     // Orientation aids (x/y axis indicator, compass rose)
     renderAnnotations(gAnnotations, frame, {
