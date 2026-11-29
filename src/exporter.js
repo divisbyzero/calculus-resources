@@ -25,8 +25,14 @@ async function saveBlob(blob, suggestedName, pickerTypes) {
     const a = document.createElement("a");
     a.href = url;
     a.download = suggestedName;
+    // Some browsers (notably Firefox) only honor clicks on links that are in the
+    // document, and start the download asynchronously - revoking the URL right
+    // after click() can cancel it. So attach the link, and revoke later.
+    a.style.display = "none";
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 40000);
 }
 
 // Save the current map's parameters (sliders, noise seed, extrema) as a JSON file
