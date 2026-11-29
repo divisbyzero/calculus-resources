@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Interactive isotherm (contour) map generator for the contiguous United States, for building weather-map examples in a multivariable calculus course." />
     <title>Isotherm Generator</title>
     <link rel="stylesheet" href="style.css" />
 </head>
@@ -47,19 +49,19 @@
             <section class="panel-section">
                 <h2>Contour Lines</h2>
                 <div class="row">
-                    <label>Isotherm step size: <span id="stepVal">5</span>°</label>
+                    <label for="step">Isotherm step size: <span id="stepVal">5</span>°</label>
                     <input id="step" type="range" min="1" max="15" step="1" value="5" />
                 </div>
                 <div class="row">
-                    <label>Minimum temperature: <span id="tminVal">50</span>°</label>
+                    <label for="tmin">Minimum temperature: <span id="tminVal">50</span>°</label>
                     <input id="tmin" type="range" min="-20" max="90" step="1" value="50" />
                 </div>
                 <div class="row">
-                    <label>North-south temperature range: <span id="betaVal">35</span>°</label>
+                    <label for="beta">North-south temperature range: <span id="betaVal">35</span>°</label>
                     <input id="beta" type="range" min="5" max="60" step="1" value="35" />
                 </div>
                 <div class="row">
-                    <label>Noise</label>
+                    <label for="noise">Noise</label>
                     <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
                 </div>
                 <div class="buttons">
@@ -69,7 +71,8 @@
         </aside>
         <main class="stage">
             <!-- SVG workspace -->
-            <svg id="svgRoot" width="1000" height="650" viewBox="0 20 1000 650">
+            <svg id="svgRoot" width="1000" height="650" viewBox="0 20 1000 650" role="img"
+                aria-label="Isotherm map of the contiguous United States">
                 <!-- defs for clipping and text paths will be inserted here -->
             </svg>
             <p id="mapHint" class="map-hint">Click anywhere on the map to add a point of extreme
@@ -85,19 +88,19 @@
         </div>
         <p class="hint">Drag the point to move it.</p>
         <div class="row">
-            <label>Amplitude: <span id="ampVal">+10</span></label>
+            <label for="amp">Amplitude: <span id="ampVal">+10</span></label>
             <input id="amp" type="range" min="-30" max="30" step="1" value="10" />
         </div>
         <div class="row">
-            <label>&sigma;<sub>x</sub>: <span id="sigxVal">50</span></label>
+            <label for="sigx">&sigma;<sub>x</sub>: <span id="sigxVal">50</span></label>
             <input id="sigx" type="range" min="10" max="120" step="1" value="50" />
         </div>
         <div class="row">
-            <label>&sigma;<sub>y</sub>: <span id="sigyVal">50</span></label>
+            <label for="sigy">&sigma;<sub>y</sub>: <span id="sigyVal">50</span></label>
             <input id="sigy" type="range" min="10" max="120" step="1" value="50" />
         </div>
         <div class="row">
-            <label>&theta;: <span id="thetaVal">0</span></label>
+            <label for="theta">&theta;: <span id="thetaVal">0</span></label>
             <input id="theta" type="range" min="-90" max="90" step="1" value="0" />
         </div>
         <div class="buttons">
@@ -109,7 +112,7 @@
     <div id="settingsPopover" class="popover" hidden>
         <div class="popover-header"><strong>Settings</strong></div>
         <div class="row">
-            <label>Temperature label spacing</label>
+            <label for="labelSpacing">Temperature label spacing</label>
             <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
         </div>
         <div class="row checkbox-row">
@@ -174,7 +177,7 @@
         <div class="row checkbox-row">
             <label><input id="showCityNames" type="checkbox" /> Show city names on map</label>
         </div>
-        <input id="citySearch" type="text" placeholder="Search cities…" autocomplete="off" />
+        <input id="citySearch" type="text" placeholder="Search cities…" aria-label="Search cities" autocomplete="off" />
         <div id="cityChecklist"></div>
         <div class="buttons">
             <button id="citiesSelectAll" type="button">Select All</button>
