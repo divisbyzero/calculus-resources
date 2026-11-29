@@ -1,5 +1,12 @@
 export function deg2rad(d) { return (d * Math.PI) / 180; }
 
+// The parameters that shape each point of extreme temperature ("influencer"),
+// shared by the popover sliders, the UI state, and the influencer objects.
+export const INFLUENCER_PARAMS = ["amp", "sigx", "sigy", "theta"];
+
+// A fresh random seed for the base field's noise pattern.
+export function randomSeed() { return Math.floor(Math.random() * 1000000); }
+
 // Simple 2D value-noise (for gentle base-field texture)
 export function valueNoise2D(widthPx, heightPx, cell = 80, amp = 1.0, seed = 42) {
     // Make a coarse grid of random values, bilinear-interpolate to full size

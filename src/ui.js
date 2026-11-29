@@ -1,11 +1,10 @@
 import * as d3 from "d3";
 import { US_CITIES } from "./cityData.js";
+import { INFLUENCER_PARAMS, randomSeed } from "./utils.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise"];
     const spans = { amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal" };
-    // Randomize noiseSeed on each load
-    const randomSeed = () => Math.floor(Math.random() * 1000000);
     let state = {
         amp: +doc.getElementById("amp").value,
         sigx: +doc.getElementById("sigx").value,
@@ -42,7 +41,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             const spanEl = doc.getElementById(spans[id]);
             if (spanEl) spanEl.textContent = state[id];
             // If this is an influencer property, update the selected influencer directly
-            if (["amp", "sigx", "sigy", "theta"].includes(id) && typeof getSelectedInfluencer === "function") {
+            if (INFLUENCER_PARAMS.includes(id) && typeof getSelectedInfluencer === "function") {
                 const inf = getSelectedInfluencer();
                 if (inf) inf[id] = state[id];
             }
@@ -238,7 +237,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     // Utility to set sliders from influencer params
     function setSlidersFromInfluencer(inf) {
         if (!inf) return;
-        ["amp", "sigx", "sigy", "theta"].forEach(id => {
+        INFLUENCER_PARAMS.forEach(id => {
             const input = doc.getElementById(id);
             if (input) input.value = inf[id];
             const spanEl = doc.getElementById(spans[id]);

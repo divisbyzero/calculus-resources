@@ -8,12 +8,21 @@ import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
 import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
+import { INFLUENCER_PARAMS, randomSeed } from "./utils.js";
 
 const svg = d3.select("#svgRoot");
 const width = +svg.attr("viewBox").split(" ")[2];
 const height = +svg.attr("viewBox").split(" ")[3];
 
 const margin = { top: 10, right: 20, bottom: 10, left: 20 };
+
+// Resolution of the temperature grid laid over the map frame
+const GRID_NX = 320, GRID_NY = 200;
+// Clicking within this many px of an existing point selects it instead of adding one
+const HIT_RADIUS = 10;
+// Settings for a newly added point of extreme temperature (and fallbacks when
+// loading a saved map); these match the popover sliders' initial values in index.html
+const DEFAULT_INFLUENCER = { amp: 10, sigx: 50, sigy: 50, theta: 0 };
 
 let projection, geoPath, groups, frame;
 let grid, baseValues, currentValues;
@@ -27,7 +36,7 @@ let lastBW = undefined;
     ({ projection, geoPath, groups, frame } = await drawMap(svg, { width, height, margin }));
 
     // Grid placed over frame
-    grid = createGrid(frame, 320, 200);
+    grid = createGrid(frame, GRID_NX, GRID_NY);
 
     uiState = setupUI(document, handleUI, () => influencers.find(d => d.id === selectedInf));
 
@@ -44,25 +53,19 @@ let lastBW = undefined;
         if (mx < frame.x || mx > frame.x + frame.width || my < frame.y || my > frame.y + frame.height) {
             return;
         }
-        // Check if click is near an existing influencer (within 10px)
-        const hit = influencers.find(d => Math.hypot(d.x - mx, d.y - my) < 10);
+        // Check if click is near an existing influencer
+        const hit = influencers.find(d => Math.hypot(d.x - mx, d.y - my) < HIT_RADIUS);
         if (hit) {
             selectedInf = hit.id;
             if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(hit);
             // Update global uiState to match selected influencer
-            ["amp", "sigx", "sigy", "theta"].forEach(k => { uiState[k] = hit[k]; });
+            INFLUENCER_PARAMS.forEach(k => { uiState[k] = hit[k]; });
             recomputeAndRender();
             return;
         }
         // Otherwise, add a new influencer with requested defaults
         const id = `inf-${Date.now()}`;
-        const newInf = {
-            id, x: mx, y: my,
-            amp: 10,
-            sigx: 50,
-            sigy: 50,
-            theta: 0
-        };
+        const newInf = { id, x: mx, y: my, ...DEFAULT_INFLUENCER };
         influencers.push(newInf);
         selectedInf = id;
         if (uiState.setSlidersFromInfluencer) uiState.setSlidersFromInfluencer(newInf);
@@ -110,12 +113,7 @@ function handleUI(msg) {
         // If an influencer is selected, update its parameters in real time
         if (selectedInf) {
             const inf = influencers.find(d => d.id === selectedInf);
-            if (inf) {
-                inf.amp = msg.state.amp;
-                inf.sigx = msg.state.sigx;
-                inf.sigy = msg.state.sigy;
-                inf.theta = msg.state.theta;
-            }
+            if (inf) INFLUENCER_PARAMS.forEach(k => { inf[k] = msg.state[k]; });
         }
         // Only update the properties of uiState, not the whole object
         Object.keys(msg.state).forEach(k => { uiState[k] = msg.state[k]; });
@@ -130,7 +128,7 @@ function handleUI(msg) {
         // Fresh start: clear extrema and re-roll the noise pattern, keep other settings as-is
         influencers = [];
         selectedInf = null;
-        uiState.noiseSeed = Math.floor(Math.random() * 1000000);
+        uiState.noiseSeed = randomSeed();
         recomputeAndRender();
     } else if (msg.type === "deselect") {
         selectedInf = null;
@@ -170,10 +168,10 @@ function handleUI(msg) {
                 id: (inf && inf.id) ? String(inf.id) : `inf-${Date.now()}-${idx}`,
                 x: num(inf && inf.x, frame.x + frame.width / 2),
                 y: num(inf && inf.y, frame.y + frame.height / 2),
-                amp: num(inf && inf.amp, 10),
-                sigx: num(inf && inf.sigx, 50),
-                sigy: num(inf && inf.sigy, 50),
-                theta: num(inf && inf.theta, 0)
+                amp: num(inf && inf.amp, DEFAULT_INFLUENCER.amp),
+                sigx: num(inf && inf.sigx, DEFAULT_INFLUENCER.sigx),
+                sigy: num(inf && inf.sigy, DEFAULT_INFLUENCER.sigy),
+                theta: num(inf && inf.theta, DEFAULT_INFLUENCER.theta)
             }))
             : [];
         selectedInf = null;
