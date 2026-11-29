@@ -93,7 +93,7 @@ let lastBW = undefined;
         if (svgEl && svgEl.contains(e.target)) return;
         handleUI({ type: "deselect" });
     });
-})();
+})().catch(err => console.error("Failed to initialize the map", err));
 
 function updateExtremaPopover() {
     if (!uiState || !uiState.showExtremaPopover || !uiState.hideExtremaPopover) return;
@@ -120,10 +120,12 @@ function handleUI(msg) {
         recomputeAndRender();
     } else if (msg.type === "download") {
         // Export in current mode
-        downloadSVG(svg, uiState.bwMode ? "us-isotherms-bw.svg" : "us-isotherms.svg", uiState.bwMode);
+        downloadSVG(svg, uiState.bwMode ? "us-isotherms-bw.svg" : "us-isotherms.svg", uiState.bwMode)
+            .catch(err => console.error("SVG export failed", err));
     } else if (msg.type === "downloadImage") {
         // Rasterized image export (PNG)
-        downloadImage(svg, uiState.bwMode ? "us-isotherms-bw.png" : "us-isotherms.png", uiState.bwMode, 'image/png', 2);
+        downloadImage(svg, uiState.bwMode ? "us-isotherms-bw.png" : "us-isotherms.png", uiState.bwMode, 'image/png', 2)
+            .catch(err => console.error("PNG export failed", err));
     } else if (msg.type === "newMap") {
         // Fresh start: clear extrema and re-roll the noise pattern, keep other settings as-is
         influencers = [];
@@ -159,7 +161,8 @@ function handleUI(msg) {
             },
             influencers: influencers.map(({ id, x, y, amp, sigx, sigy, theta }) => ({ id, x, y, amp, sigx, sigy, theta }))
         };
-        downloadSettings(settings, "isotherm-settings.json");
+        downloadSettings(settings, "isotherm-settings.json")
+            .catch(err => console.error("Saving the map failed", err));
     } else if (msg.type === "importSettings") {
         const data = msg.data;
         if (!data || typeof data !== "object") return;

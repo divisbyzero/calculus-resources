@@ -142,23 +142,31 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
     // text uses a simple filled style (no stroke/paint-order) so numbers import reliably.
     // Land: give a very light fill (not pure white) so it remains visible even if strokes are lost.
     clone.querySelectorAll('#land-path').forEach(el => {
-        try { el.setAttribute('fill', '#f6f7f9'); } catch (e) { }
-        try { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) { }
+        el.setAttribute('fill', '#f6f7f9');
+        el.setAttribute('stroke', '#1f2632');
+        el.setAttribute('stroke-width', 0.8);
     });
     // Countries / country outlines
     clone.querySelectorAll('#countries-path').forEach(el => {
-        try { el.setAttribute('fill', '#ffffff'); el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.8); } catch (e) { }
+        el.setAttribute('fill', '#ffffff');
+        el.setAttribute('stroke', '#1f2632');
+        el.setAttribute('stroke-width', 0.8);
     });
     // State lines: make them a tad stronger for robustness
     clone.querySelectorAll('path').forEach(el => {
         const cls = el.getAttribute('class');
         if (cls === null || cls === '' || cls === 'iso') return; // skip isotherms
-        try { if (el.getAttribute('fill') === 'none') { el.setAttribute('stroke', '#1f2632'); el.setAttribute('stroke-width', 0.6); } } catch (e) { }
+        if (el.getAttribute('fill') === 'none') {
+            el.setAttribute('stroke', '#1f2632');
+            el.setAttribute('stroke-width', 0.6);
+        }
     });
     // Labels: remove stroke-based outlining and set simple filled black text
     clone.querySelectorAll('text.autoLabel, text').forEach(el => {
-        try { el.setAttribute('fill', '#000'); } catch (e) { }
-        try { el.removeAttribute('stroke'); el.removeAttribute('stroke-width'); el.removeAttribute('paint-order'); } catch (e) { }
+        el.setAttribute('fill', '#000');
+        el.removeAttribute('stroke');
+        el.removeAttribute('stroke-width');
+        el.removeAttribute('paint-order');
     });
 
     const serializer = new XMLSerializer();
@@ -254,31 +262,34 @@ export async function downloadImage(svg, filename = "us-isotherms.png", bwMode =
     const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(svgBlob);
 
-    await new Promise((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = (e) => reject(e);
-        img.src = url;
-    });
+    try {
+        await new Promise((resolve, reject) => {
+            img.onload = () => resolve();
+            img.onerror = () => reject(new Error("Could not load the map SVG as an image for PNG export"));
+            img.src = url;
+        });
 
-    // Draw onto canvas at desired scale. Use the clone's size *after* the
-    // hard-crop above (the frame size), so the PNG keeps the map's true proportions.
-    const w = parseFloat(clone.getAttribute('width')) || clone.viewBox?.baseVal?.width || 1000;
-    const h = parseFloat(clone.getAttribute('height')) || clone.viewBox?.baseVal?.height || 650;
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
-    const ctx = canvas.getContext('2d');
-    // White background
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        // Draw onto canvas at desired scale. Use the clone's size *after* the
+        // hard-crop above (the frame size), so the PNG keeps the map's true proportions.
+        const w = parseFloat(clone.getAttribute('width')) || clone.viewBox?.baseVal?.width || 1000;
+        const h = parseFloat(clone.getAttribute('height')) || clone.viewBox?.baseVal?.height || 650;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const ctx = canvas.getContext('2d');
+        // White background
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    // Trigger download
-    canvas.toBlob(async (blob) => {
+        // Encode and save (awaited, so any failure propagates to the caller)
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, type));
+        if (!blob) throw new Error("Could not encode the PNG image");
         await saveBlob(blob, filename, [
             { description: "PNG Image", accept: { "image/png": [".png"] } }
         ]);
+    } finally {
         URL.revokeObjectURL(url);
-    }, type);
+    }
 }
 
