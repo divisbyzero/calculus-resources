@@ -94,7 +94,7 @@ describe("topographic plot type", () => {
     const tp = PLOT_TYPES.topographic;
     const state = {
         plotType: "topographic", elevBase: 1000, riseNS: 200, riseEW: 400, roughness: 120, noiseSeed: 5,
-        interval: 20, indexEvery: 5, units: "m", colorStyle: "tint", showIntervalNote: true, mapWidth: 12.5, mapWidthUnit: "km", showScaleBar: false,
+        interval: 20, indexEvery: 5, units: "m", colorStyle: "tint", showIntervalNote: true, mapWidth: 12.5, mapWidthUnit: "km", showScaleBar: false, showPeaks: true, showPits: false,
         labelSpacing: 700, bwMode: false, showAxes: true, showCompass: true,
         step: 99, cities: ["ignored"] // temperature-only settings are not saved for topographic maps
     };
@@ -114,6 +114,7 @@ describe("topographic plot type", () => {
         expect(saved.params.plotType).toBe("topographic");
         expect(saved.params.units).toBe("m");
         expect(saved.params).toMatchObject({ mapWidth: 12.5, mapWidthUnit: "km", showScaleBar: false });
+        expect(saved.params).toMatchObject({ showPeaks: true, showPits: false });
         expect(saved.params).not.toHaveProperty("step");
         expect(saved.params).not.toHaveProperty("cities");
         expect(parseSettings(saved, { x: 0, y: 0 }).params).toEqual(saved.params);

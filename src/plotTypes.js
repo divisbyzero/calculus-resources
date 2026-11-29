@@ -53,7 +53,7 @@ export const PLOT_TYPES = {
         annotationColor: state => (state.bwMode ? "#000" : "#4a3020"),
         // Keep contour labels from landing on the axes, compass, and legend
         reserveAnnotationSpace: true,
-        // Peak / pit markers with spot heights (shown when state.showExtrema is on)
+        // Peak / pit markers with spot heights (shown when state.showPeaks / state.showPits are on)
         markExtrema: true,
         // Fallbacks when loading a saved map with missing values
         defaultInfluencer: { amp: 300, sigx: 50, sigy: 50, theta: 0 },
@@ -73,7 +73,7 @@ export const PLOT_TYPES = {
             labelSpacing: "Contour label spacing",
         },
         savedParams: ["elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
-            "colorStyle", "showIntervalNote", "showExtrema", "mapWidth", "mapWidthUnit", "showScaleBar",
+            "colorStyle", "showIntervalNote", "showPeaks", "showPits", "mapWidth", "mapWidthUnit", "showScaleBar",
             "labelSpacing", "bwMode", "showAxes", "showCompass"],
         exportBaseName: "topographic-map",
         settingsFileName: "topographic-map-settings.json",

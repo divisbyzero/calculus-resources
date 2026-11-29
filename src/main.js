@@ -243,10 +243,11 @@ async function recomputeAndRender() {
     // one contour interval from their surroundings are marked.
     if (groups.gExtrema) {
         const items = [];
-        if (plotType.markExtrema && uiState.showExtrema) {
+        if (plotType.markExtrema && (uiState.showPeaks || uiState.showPits)) {
             const { peaks, pits } = findExtrema(currentValues, grid.nx, grid.ny, { minProminence: plotType.contourStep(uiState) });
             const toItem = kind => p => ({ x: grid.xs[p.i], y: grid.ys[p.j], value: p.value, kind });
-            items.push(...peaks.map(toItem("peak")), ...pits.map(toItem("pit")));
+            if (uiState.showPeaks) items.push(...peaks.map(toItem("peak")));
+            if (uiState.showPits) items.push(...pits.map(toItem("pit")));
         }
         renderSpotHeights(groups.gExtrema, items, layout, {
             color: plotType.annotationColor(uiState),

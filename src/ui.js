@@ -38,7 +38,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         units: doc.querySelector('input[name="units"]:checked')?.value || "ft",
         colorStyle: doc.getElementById("colorStyle").value,
         showIntervalNote: !!doc.getElementById("intervalNoteToggle")?.checked,
-        showExtrema: !!doc.getElementById("extremaToggle")?.checked,
+        showPeaks: !!doc.getElementById("peaksToggle")?.checked,
+        showPits: !!doc.getElementById("pitsToggle")?.checked,
         mapWidth: +doc.getElementById("mapWidth").value,
         mapWidthUnit: doc.getElementById("mapWidthUnit").value,
         showScaleBar: !!doc.getElementById("scaleBarToggle")?.checked,
@@ -153,9 +154,14 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         state.showIntervalNote = !!intervalNoteToggle.checked;
         onChange({ type: "params", state: { ...state } });
     });
-    const extremaToggle = doc.getElementById("extremaToggle");
-    if (extremaToggle) extremaToggle.addEventListener("change", () => {
-        state.showExtrema = !!extremaToggle.checked;
+    const peaksToggle = doc.getElementById("peaksToggle");
+    if (peaksToggle) peaksToggle.addEventListener("change", () => {
+        state.showPeaks = !!peaksToggle.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const pitsToggle = doc.getElementById("pitsToggle");
+    if (pitsToggle) pitsToggle.addEventListener("change", () => {
+        state.showPits = !!pitsToggle.checked;
         onChange({ type: "params", state: { ...state } });
     });
     const randomizeTerrainBtn = doc.getElementById("randomizeTerrain");
@@ -359,9 +365,17 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.showIntervalNote = !!newState.showIntervalNote;
             if (intervalNoteToggle) intervalNoteToggle.checked = state.showIntervalNote;
         }
-        if ("showExtrema" in newState) {
-            state.showExtrema = !!newState.showExtrema;
-            if (extremaToggle) extremaToggle.checked = state.showExtrema;
+        // Maps saved before peaks and pits had separate checkboxes stored one "showExtrema" setting
+        const legacyExtrema = "showExtrema" in newState ? !!newState.showExtrema : undefined;
+        const peaks = "showPeaks" in newState ? !!newState.showPeaks : legacyExtrema;
+        const pits = "showPits" in newState ? !!newState.showPits : legacyExtrema;
+        if (peaks !== undefined) {
+            state.showPeaks = peaks;
+            if (peaksToggle) peaksToggle.checked = peaks;
+        }
+        if (pits !== undefined) {
+            state.showPits = pits;
+            if (pitsToggle) pitsToggle.checked = pits;
         }
         if (Object.hasOwn(DISTANCE_UNITS, newState.mapWidthUnit)) {
             state.mapWidthUnit = newState.mapWidthUnit;
