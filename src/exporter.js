@@ -127,7 +127,7 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
         });
         clone.appendChild(wrapper);
     }
-    // Remove any remaining clipPath elements and clip-path attributes  we've hard-cropped the SVG
+    // Remove any remaining clipPath elements and clip-path attributes — we've hard-cropped the SVG
     clone.querySelectorAll('[clip-path]').forEach(el => el.removeAttribute('clip-path'));
     clone.querySelectorAll('clipPath').forEach(el => el.parentNode && el.parentNode.removeChild(el));
 

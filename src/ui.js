@@ -49,7 +49,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             onChange({ type: "params", state: { ...state } });
         });
     });
-    // labelSpacing slider  always attach listener; only update span if present
+    // labelSpacing slider — always attach listener; only update span if present
     const labelSpan = doc.getElementById("labelSpacingVal");
     const labelInput = doc.getElementById("labelSpacing");
     if (labelInput) {
