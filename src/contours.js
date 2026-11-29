@@ -11,6 +11,51 @@ function geoPlanarTransform(xScale, yScale) {
     });
 }
 
+// Point-at-length lookup for a path made only of straight segments (M/L/Z
+// commands, which is all d3.geoPath emits for contour polygons). Label placement
+// samples thousands of points per redraw; doing that arithmetic here is far
+// faster than calling the browser's SVG getPointAtLength() for each one, which
+// dominated redraw time. Returns null for any other path syntax, so the caller
+// can fall back to the browser's measurement.
+function polylinePointAtLength(d) {
+    const segs = []; // [x0, y0, x1, y1, lengthAtStart, segmentLength]
+    let startX = 0, startY = 0, x = 0, y = 0, total = 0;
+    const lineTo = (nx, ny) => {
+        const len = Math.hypot(nx - x, ny - y);
+        segs.push([x, y, nx, ny, total, len]);
+        total += len; x = nx; y = ny;
+    };
+    // Command letters; 'e'/'E' is excluded since it only appears in numbers (exponents)
+    for (const cmd of d.match(/[A-DF-Za-df-z][^A-DF-Za-df-z]*/g) || []) {
+        const op = cmd[0];
+        const nums = cmd.slice(1).trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        if (nums.length % 2 !== 0 || nums.some(n => !Number.isFinite(n))) return null;
+        if (op === "M") {
+            if (nums.length < 2) return null;
+            startX = x = nums[0]; startY = y = nums[1];
+            for (let i = 2; i < nums.length; i += 2) lineTo(nums[i], nums[i + 1]);
+        } else if (op === "L") {
+            for (let i = 0; i < nums.length; i += 2) lineTo(nums[i], nums[i + 1]);
+        } else if (op === "Z") {
+            lineTo(startX, startY);
+        } else {
+            return null; // curves, relative commands, etc. - not expected from d3.geoPath
+        }
+    }
+    if (!segs.length) return null;
+    return (t) => {
+        // Last segment starting at or before t (binary search), then interpolate within it
+        let lo = 0, hi = segs.length - 1;
+        while (lo < hi) {
+            const mid = (lo + hi + 1) >> 1;
+            if (segs[mid][4] <= t) lo = mid; else hi = mid - 1;
+        }
+        const [x0, y0, x1, y1, s0, len] = segs[lo];
+        const u = len > 0 ? Math.min(1, Math.max(0, (t - s0) / len)) : 0;
+        return { x: x0 + (x1 - x0) * u, y: y0 + (y1 - y0) * u };
+    };
+}
+
 export function renderContours(svg, groups, frame, grid, values, opts) {
     // (labels are automatically placed each render)
     const { gContours, gLabels } = groups;
@@ -97,12 +142,13 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         // Reduce sampling work: target a fixed upper bound of samples per path
         const MAX_SAMPLES = 200;
         const scanStep = Math.max(2, Math.floor(total / MAX_SAMPLES));
+        const pointAt = polylinePointAtLength(pathEl.getAttribute("d") || "") || (len => pathEl.getPointAtLength(len));
         for (let t = 0; t <= total; t += scanStep) {
-            const p = pathEl.getPointAtLength(t);
+            const p = pointAt(t);
             const t1 = Math.max(0, t - 4);
             const t2 = Math.min(total, t + 4);
-            const p1 = pathEl.getPointAtLength(t1);
-            const p2 = pathEl.getPointAtLength(t2);
+            const p1 = pointAt(t1);
+            const p2 = pointAt(t2);
             if (!p || !p1 || !p2) continue;
             // strict acceptability checks
             if (p.x < frame.x + globalPad || p.x > frame.x + frame.width - globalPad || p.y < frame.y + globalPad || p.y > frame.y + frame.height - globalPad) continue;
