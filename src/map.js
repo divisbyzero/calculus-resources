@@ -231,6 +231,9 @@ function drawPlainFrame(svg, gDefs, opts) {
     const gLabels = svg.append("g").attr("id", "g-labels").attr("clip-path", "url(#clip-frame)");
     // Peak / pit markers with spot heights
     const gExtrema = svg.append("g").attr("id", "g-extrema").attr("clip-path", "url(#clip-frame)");
+    // The frame is drawn above the contours: contours that run off the map are closed
+    // along its edge, and those pieces (visible when dashed) should hide under the frame
+    const gFrame = svg.append("g").attr("id", "g-frame");
     const gCities = svg.append("g").attr("id", "g-cities");
     const gInfluencers = svg.append("g").attr("id", "g-influencers");
     const gAnnotations = svg.append("g").attr("id", "g-annotations");
@@ -246,7 +249,7 @@ function drawPlainFrame(svg, gDefs, opts) {
         .attr("id", "paper")
         .attr("x", frame.x).attr("y", frame.y).attr("width", frame.width).attr("height", frame.height)
         .attr("fill", paperColor);
-    gMap.append("rect")
+    gFrame.append("rect")
         .attr("id", "frame")
         .attr("x", frame.x).attr("y", frame.y).attr("width", frame.width).attr("height", frame.height)
         .attr("fill", "none")

@@ -162,3 +162,35 @@ describe("niceStep", () => {
         expect(niceStep(0.25)).toBe(1);
     });
 });
+
+describe("water level", () => {
+    const base = { interval: 20, indexEvery: 5, colorStyle: "classic" };
+
+    it("has no water unless it is turned on", () => {
+        expect(topographicContourStyle({ ...base, showWater: false, waterLevel: 900 }).water).toBeNull();
+    });
+
+    it("draws contours below the water level in blue, keeping elevation labels", () => {
+        const style = topographicContourStyle({ ...base, showWater: true, waterLevel: 950 });
+        expect(style.water.level).toBe(950);
+        const under = { t: 900 }, above = { t: 1000 };
+        expect(style.line.stroke(under, false)).not.toBe(style.line.stroke(above, false));
+        expect(style.line.stroke(under, false)).toMatch(/^#[0-9a-f]{6}$/);
+        expect(style.label.fill(false, under)).not.toBe(style.label.fill(false, above));
+        expect(style.label.isLabeled(under)).toBe(true); // index contours under water still get numbers
+    });
+
+    it("treats a contour exactly at the water level as the shoreline, not under water", () => {
+        const style = topographicContourStyle({ ...base, showWater: true, waterLevel: 1000 });
+        expect(style.line.stroke({ t: 1000 }, false)).toBe(style.line.stroke({ t: 1100 }, false));
+    });
+
+    it("dashes underwater contours and drops the water fill in black and white", () => {
+        const style = topographicContourStyle({ ...base, showWater: true, waterLevel: 950 });
+        expect(style.line.dash({ t: 900 }, true)).toBeTruthy();
+        expect(style.line.dash({ t: 1000 }, true)).toBeNull();
+        expect(style.line.dash({ t: 900 }, false)).toBeNull();
+        expect(style.water.fill(true)).toBeNull();
+        expect(style.water.fill(false)).toBeTruthy();
+    });
+});

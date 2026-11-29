@@ -48,11 +48,17 @@ export const TOPO_COLORS = {
     // Elevation tint: green lowlands through tan and brown to pale summits
     tint: { paper: "#f7f2e4", minor: "#6f4e2e", index: "#4a2f17", label: "#3d2613", halo: "#f6f2e7" },
 };
+// Water: light blue fill; contours below the water level and the shoreline in blues
+export const WATER_COLORS = { fill: "#bcdcee", minor: "#6b9cc4", index: "#2f6a98", label: "#2f6a98", shore: "#2f6a98" };
 const TINT_RAMP = d3.interpolateRgbBasis(["#9dc68a", "#c8dc9c", "#ebe3a9", "#e2c591", "#c89f6f", "#a97f58", "#eee8df"]);
 
-export function topographicContourStyle({ interval, indexEvery, colorStyle }) {
+export function topographicContourStyle({ interval, indexEvery, colorStyle, showWater = false, waterLevel = 0 }) {
     const colors = TOPO_COLORS[colorStyle] || TOPO_COLORS.classic;
     const isIndex = d => isIndexLevel(d.t, interval, indexEvery);
+    const level = showWater && Number.isFinite(+waterLevel) ? +waterLevel : null;
+    // Contours below the water level are drawn in blue (dashed in black and white);
+    // their labels still give the elevation
+    const under = d => level !== null && d.t < level;
     return {
         thresholds: (step, kmin, kmax) => {
             const levels = (kmax - kmin) / step;
@@ -60,12 +66,20 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle }) {
                 ? levelsEvery(step * indexEvery, kmin, kmax)
                 : levelsEvery(step, kmin, kmax);
         },
-        bandColor: (kmin, kmax) => t => TINT_RAMP(kmax > kmin ? (t - kmin) / (kmax - kmin) : 0),
+        // With water, the tint starts at the shoreline: land runs green -> brown above it
+        bandColor: (kmin, kmax) => {
+            const lo = level !== null ? Math.max(kmin, Math.min(level, kmax)) : kmin;
+            return t => TINT_RAMP(kmax > lo ? Math.max(0, (t - lo) / (kmax - lo)) : 0);
+        },
         bandOpacity: 1,
         strictLayering: true, // opaque tint bands: keep them ordered and under the lines
+        omitBorderStrokes: true, // don't stroke contour pieces that just run along the map edge
         line: {
             className: d => (isIndex(d) ? "index" : "minor"),
-            stroke: (d, bwMode) => (bwMode ? "#000" : isIndex(d) ? colors.index : colors.minor),
+            stroke: (d, bwMode) => (bwMode ? "#000"
+                : under(d) ? (isIndex(d) ? WATER_COLORS.index : WATER_COLORS.minor)
+                    : isIndex(d) ? colors.index : colors.minor),
+            dash: (d, bwMode) => (bwMode && under(d) ? "3 2" : null),
             width: (d, bwMode) => (isIndex(d) ? (bwMode ? 1.5 : 1.4) : (bwMode ? 0.5 : 0.7)),
             opacity: () => 1,
         },
@@ -74,10 +88,16 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle }) {
             // Labels on the same contour level stay at least this far apart (px)
             minSameLevelSpacing: labelSpacing => labelSpacing * 0.3,
             fontSize: 12,
-            fill: bwMode => (bwMode ? "#000" : colors.label),
-            stroke: bwMode => (bwMode ? "#fff" : colors.halo),
+            fill: (bwMode, d) => (bwMode ? "#000" : d && under(d) ? WATER_COLORS.label : colors.label),
+            stroke: (bwMode, d) => (bwMode ? "#fff" : d && under(d) ? WATER_COLORS.fill : colors.halo),
             strokeWidth: () => 3,
             keepFillOnExport: true,
+        },
+        water: level === null ? null : {
+            level,
+            fill: bwMode => (bwMode ? null : WATER_COLORS.fill), // no fill when printing in black and white
+            shore: bwMode => (bwMode ? "#000" : WATER_COLORS.shore),
+            shoreWidth: 1.4,
         },
     };
 }

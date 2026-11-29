@@ -55,6 +55,41 @@ export function polylinePointAtLength(d) {
     };
 }
 
+// Contour polygons from d3.contours are closed along the grid's border where the
+// region runs off the map. As filled shapes that's right, but as stroked lines those
+// border pieces draw a stray line along the map edge (visible when dashed). This keeps
+// only the real contour lines: a MultiLineString of each ring's runs between border
+// segments (a segment is a border segment when both its ends lie on the border).
+export function interiorContourLines(geom, nx, ny) {
+    const onBorder = p => p[0] <= 0 || p[1] <= 0 || p[0] >= nx || p[1] >= ny;
+    const lines = [];
+    for (const polygon of geom.coordinates) {
+        for (const ring of polygon) {
+            const runs = [];
+            let run = [];
+            for (let k = 0; k < ring.length - 1; k++) {
+                const a = ring[k], b = ring[k + 1];
+                if (onBorder(a) && onBorder(b)) {
+                    if (run.length > 1) runs.push(run);
+                    run = [];
+                    continue;
+                }
+                if (run.length === 0) run.push(a);
+                run.push(b);
+            }
+            if (run.length > 1) runs.push(run);
+            // A ring is closed, so if it was split, its last run continues into its first
+            const split = runs.length > 1 || (runs.length === 1 && runs[0].length < ring.length);
+            if (split && runs.length > 1 && runs[0][0] === ring[0] && runs[runs.length - 1].at(-1) === ring[ring.length - 1]) {
+                const last = runs.pop();
+                runs[0] = last.concat(runs[0].slice(1));
+            }
+            lines.push(...runs);
+        }
+    }
+    return { type: "MultiLineString", coordinates: lines };
+}
+
 export function renderContours(svg, groups, frame, grid, values, opts) {
     // (labels are automatically placed each render)
     const { gContours, gLabels } = groups;
@@ -104,18 +139,51 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .attr("stroke-width", d => style.line.width(d, bwMode))
         .attr("stroke-opacity", d => style.line.opacity(d, bwMode));
 
+    // Stroked lines skip the map-border pieces of each contour polygon (topographic maps)
+    const strokeGeom = g => (style.omitBorderStrokes ? interiorContourLines(g, nx, ny) : g);
     const lineMerge = lineEnter.merge(lineSel)
-        .attr("d", d => geoPath(d.geom))
+        .attr("d", d => geoPath(strokeGeom(d.geom)))
         .attr("stroke", d => style.line.stroke(d, bwMode))
         .attr("stroke-width", d => style.line.width(d, bwMode))
         .attr("stroke-opacity", d => style.line.opacity(d, bwMode));
     // Optional extra classes (e.g. "index" / "minor" contours on topographic maps)
     if (style.line.className) lineMerge.attr("class", d => `iso ${style.line.className(d)}`);
+    // Optional dash pattern per line (e.g. underwater contours in black and white)
+    if (style.line.dash) lineMerge.attr("stroke-dasharray", d => style.line.dash(d, bwMode));
+
+    // Water (topographic maps): everything below style.water.level is filled, and a
+    // shoreline is drawn exactly at the water level.
+    const water = style.water || null;
+    let waterGeom = null, shoreGeom = null;
+    if (water) {
+        const below = new Float32Array(values.length);
+        for (let k = 0; k < values.length; k++) below[k] = -values[k];
+        waterGeom = contourGen.contour(below, -water.level); // where height <= level
+        shoreGeom = contourGen.contour(values, water.level);
+    }
+    const waterFill = water ? water.fill(bwMode) : null;
+    const waterSel = gContours.selectAll("path.water").data(waterFill ? [waterGeom] : []);
+    const waterMerge = waterSel.enter().append("path").attr("class", "water").attr("stroke", "none")
+        .merge(waterSel)
+        .attr("d", g => geoPath(g))
+        .attr("fill", waterFill);
+    waterSel.exit().remove();
+    const shoreSel = gContours.selectAll("path.shoreline").data(water ? [shoreGeom] : []);
+    const shoreMerge = shoreSel.enter().append("path").attr("class", "shoreline").attr("fill", "none")
+        .merge(shoreSel)
+        .attr("d", g => geoPath(strokeGeom(g)))
+        .attr("stroke", water ? water.shore(bwMode) : null)
+        .attr("stroke-width", water ? water.shoreWidth : null);
+    shoreSel.exit().remove();
+
     // Opaque bands must stack lowest-to-highest elevation, all beneath the lines; bands
-    // added later (e.g. after switching color style) would otherwise cover the lines
+    // added later (e.g. after switching color style) would otherwise cover the lines.
+    // Water sits above the bands and below the contour lines; the shoreline is on top.
     if (style.strictLayering) {
         bandMerge.order();
+        waterMerge.raise();
         lineMerge.raise();
+        shoreMerge.raise();
     }
 
     lineSel.exit().remove();
@@ -219,9 +287,9 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .attr("dominant-baseline", "central")
         .attr("pointer-events", "none")
         .attr("transform", d => `translate(${d.x},${d.y}) rotate(${d.angle})`)
-        .attr("fill", style.label.fill(bwMode))
+        .attr("fill", d => style.label.fill(bwMode, d))
         .attr("paint-order", "stroke")
-        .attr("stroke", style.label.stroke(bwMode))
+        .attr("stroke", d => style.label.stroke(bwMode, d))
         .attr("stroke-width", style.label.strokeWidth(bwMode))
         .text(d => `${d.t}`);
     // Tell the SVG exporter to keep this label color instead of making it plain black

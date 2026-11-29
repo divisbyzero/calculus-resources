@@ -181,6 +181,15 @@ function intervalNote(state) {
     return `CONTOUR INTERVAL ${state.interval} ${unit}`;
 }
 
+// "Elevations on this map: 812–1771 ft" - helps pick a water level that floods something
+function updateElevationRangeHint(values, units) {
+    const hint = document.getElementById("elevRangeHint");
+    if (!hint) return;
+    let lo = Infinity, hi = -Infinity;
+    for (let k = 0; k < values.length; k++) { const v = values[k]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    hint.textContent = `Elevations on this map: ${Math.round(lo)}–${Math.round(hi)} ${units}.`;
+}
+
 // Bottom-center legend for topographic maps: scale bar and contour interval note
 function buildLegend(plotType, state) {
     if (plotType.id !== "topographic") return null;
@@ -200,7 +209,7 @@ async function recomputeAndRender() {
     // (redrawing the whole map causes a visible flash)
     const key = mapKey(uiState);
     if (groups == null || key !== lastMapKey) {
-        svg.selectAll("#g-map, #g-contours, #g-labels, #g-extrema, #g-cities, #g-influencers, #g-annotations").remove();
+        svg.selectAll("#g-map, #g-contours, #g-labels, #g-extrema, #g-frame, #g-cities, #g-influencers, #g-annotations").remove();
         ({ projection, groups, frame } = await drawMap(svg, {
             width, height, margin, bwMode: uiState.bwMode,
             basemap: plotType.basemap, paperColor: plotType.paperColor ? plotType.paperColor(uiState) : undefined
@@ -214,6 +223,7 @@ async function recomputeAndRender() {
     // 3) Add influencers
     currentValues = baseValues.slice();
     applyInfluencers(currentValues, grid, influencers);
+    if (plotType.id === "topographic") updateElevationRangeHint(currentValues, uiState.units);
 
     // 4) Draw contours (and labels)
     const { gCities, gInfluencers, gAnnotations } = groups;

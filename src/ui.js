@@ -38,6 +38,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         units: doc.querySelector('input[name="units"]:checked')?.value || "ft",
         colorStyle: doc.getElementById("colorStyle").value,
         showIntervalNote: !!doc.getElementById("intervalNoteToggle")?.checked,
+        showWater: !!doc.getElementById("waterToggle")?.checked,
+        waterLevel: +doc.getElementById("waterLevel").value,
         showPeaks: !!doc.getElementById("peaksToggle")?.checked,
         showPits: !!doc.getElementById("pitsToggle")?.checked,
         mapWidth: +doc.getElementById("mapWidth").value,
@@ -152,6 +154,18 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const intervalNoteToggle = doc.getElementById("intervalNoteToggle");
     if (intervalNoteToggle) intervalNoteToggle.addEventListener("change", () => {
         state.showIntervalNote = !!intervalNoteToggle.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const waterToggle = doc.getElementById("waterToggle");
+    if (waterToggle) waterToggle.addEventListener("change", () => {
+        state.showWater = !!waterToggle.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const waterLevelInput = doc.getElementById("waterLevel");
+    if (waterLevelInput) waterLevelInput.addEventListener("input", () => {
+        const level = parseFloat(waterLevelInput.value);
+        if (!Number.isFinite(level)) return; // keep the last valid level while typing
+        state.waterLevel = level;
         onChange({ type: "params", state: { ...state } });
     });
     const peaksToggle = doc.getElementById("peaksToggle");
@@ -337,7 +351,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.plotType = newState.plotType;
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
-            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth"];
+            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -364,6 +378,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         if ("showIntervalNote" in newState) {
             state.showIntervalNote = !!newState.showIntervalNote;
             if (intervalNoteToggle) intervalNoteToggle.checked = state.showIntervalNote;
+        }
+        if ("showWater" in newState) {
+            state.showWater = !!newState.showWater;
+            if (waterToggle) waterToggle.checked = state.showWater;
         }
         // Maps saved before peaks and pits had separate checkboxes stored one "showExtrema" setting
         const legacyExtrema = "showExtrema" in newState ? !!newState.showExtrema : undefined;

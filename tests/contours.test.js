@@ -40,3 +40,31 @@ describe("polylinePointAtLength", () => {
         expect(polylinePointAtLength("M0,0")).toBeNull();
     });
 });
+
+import { interiorContourLines } from "../src/contours.js";
+
+describe("interiorContourLines", () => {
+    it("keeps a ring that never touches the border as one closed line", () => {
+        const ring = [[2, 2], [4, 2], [4, 4], [2, 4], [2, 2]];
+        const { type, coordinates } = interiorContourLines({ type: "MultiPolygon", coordinates: [[ring]] }, 10, 10);
+        expect(type).toBe("MultiLineString");
+        expect(coordinates).toEqual([ring]);
+    });
+
+    it("drops the pieces that run along the map border", () => {
+        // A region in the top-left corner: its real contour is the curve from (0,5) to (5,0);
+        // the rest of the ring runs along the top and left borders.
+        const ring = [[5, 0], [3, 2], [2, 3], [0, 5], [0, 3], [0, 1], [1, 0], [3, 0], [5, 0]];
+        const { coordinates } = interiorContourLines({ type: "MultiPolygon", coordinates: [[ring]] }, 10, 10);
+        expect(coordinates).toEqual([[[5, 0], [3, 2], [2, 3], [0, 5]]]);
+    });
+
+    it("rejoins a contour that the ring's starting point split in two", () => {
+        // Same corner region, but the ring starts in the middle of the real contour
+        const ring = [[3, 2], [2, 3], [0, 5], [0, 3], [0, 1], [1, 0], [3, 0], [5, 0], [3, 2]];
+        const { coordinates } = interiorContourLines({ type: "MultiPolygon", coordinates: [[ring]] }, 10, 10);
+        expect(coordinates).toHaveLength(1);
+        expect(coordinates[0][0]).toEqual([5, 0]);
+        expect(coordinates[0].at(-1)).toEqual([0, 5]);
+    });
+});

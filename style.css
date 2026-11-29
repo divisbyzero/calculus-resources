@@ -170,6 +170,7 @@ aside.panel {
   gap: 6px;
 }
 
+.row > input[type="number"],
 .inline-inputs input[type="number"] {
   flex: 1 1 auto;
   min-width: 0;

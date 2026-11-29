@@ -107,6 +107,20 @@
             </section>
 
             <section class="panel-section" data-plot-type="topographic" hidden>
+                <h2>Water</h2>
+                <div class="row checkbox-row">
+                    <label><input id="waterToggle" type="checkbox" autocomplete="off" /> Add water</label>
+                </div>
+                <div class="row">
+                    <label for="waterLevel">Water level (<span class="unit-label">ft</span>)</label>
+                    <input id="waterLevel" type="number" step="10" value="950" autocomplete="off" />
+                </div>
+                <p class="hint">Everything below this elevation is under water: use 0 for sea level, or the
+                    surface height of a lake.</p>
+                <p class="hint" id="elevRangeHint"></p>
+            </section>
+
+            <section class="panel-section" data-plot-type="topographic" hidden>
                 <h2>Contour Lines</h2>
                 <div class="row">
                     <label for="interval">Contour interval (<span class="unit-label">ft</span>)</label>
