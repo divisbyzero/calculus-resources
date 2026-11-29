@@ -69,9 +69,12 @@ let lastBW = undefined;
         recomputeAndRender();
     });
 
-    // Keyboard delete removes selected influencer
+    // Keyboard delete removes selected influencer (but not while focus is in a
+    // form control, e.g. adjusting a slider or typing in the city search box)
     d3.select(window).on("keydown", (e) => {
-        if ((e.key === "Delete" || e.key === "Backspace") && selectedInf) {
+        const t = e.target;
+        const inFormControl = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+        if ((e.key === "Delete" || e.key === "Backspace") && selectedInf && !inFormControl) {
             handleUI({ type: "deleteSelected" });
         }
     });
