@@ -22,6 +22,9 @@ export async function drawMap(svg, opts) {
 
     const gDefs = svg.select("defs").empty() ? svg.append("defs") : svg.select("defs");
 
+    // Plot types without geography (e.g. topographic maps) are drawn on a plain rectangle
+    if (opts.basemap === "none") return drawPlainFrame(svg, gDefs, opts);
+
     // FIPS codes for contiguous US (48 states)
     const contiguousFips = new Set([
         1, 4, 5, 6, 8, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 44, 45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 56
@@ -200,4 +203,52 @@ export async function drawMap(svg, opts) {
         .attr("stroke", bwMode ? "#000" : "#232a34");
 
     return { projection, geoPath, groups: { gMap, gContours, gLabels, gCities, gInfluencers, gAnnotations }, frame };
+}
+
+// A plain rectangle with the same frame, layer groups, and clipping as the US map,
+// filled with a "paper" color, for plot types that have no geography underneath.
+function drawPlainFrame(svg, gDefs, opts) {
+    const { width, height, margin, bwMode = false, paperColor = "#fff" } = opts;
+    const frameMargin = 10; // same frame geometry as the US map
+    const frame = {
+        x: margin.left + frameMargin,
+        y: margin.top + frameMargin,
+        width: width - margin.right - margin.left - 2 * frameMargin,
+        height: height - margin.bottom - margin.top - 2 * frameMargin
+    };
+
+    gDefs.selectAll("#clip-frame").remove();
+    gDefs.append("clipPath")
+        .attr("id", "clip-frame")
+        .append("rect")
+        .attr("x", frame.x)
+        .attr("y", frame.y)
+        .attr("width", frame.width)
+        .attr("height", frame.height);
+
+    const gMap = svg.append("g").attr("id", "g-map").attr("clip-path", "url(#clip-frame)");
+    const gContours = svg.append("g").attr("id", "g-contours").attr("clip-path", "url(#clip-frame)");
+    const gLabels = svg.append("g").attr("id", "g-labels").attr("clip-path", "url(#clip-frame)");
+    const gCities = svg.append("g").attr("id", "g-cities");
+    const gInfluencers = svg.append("g").attr("id", "g-influencers");
+    const gAnnotations = svg.append("g").attr("id", "g-annotations");
+
+    svg.select("#svg-bw-bg").remove();
+    if (bwMode) {
+        svg.insert("rect", ":first-child")
+            .attr("x", 0).attr("y", 0).attr("width", width).attr("height", height)
+            .attr("fill", "#fff").attr("id", "svg-bw-bg");
+    }
+
+    gMap.append("rect")
+        .attr("id", "paper")
+        .attr("x", frame.x).attr("y", frame.y).attr("width", frame.width).attr("height", frame.height)
+        .attr("fill", paperColor);
+    gMap.append("rect")
+        .attr("id", "frame")
+        .attr("x", frame.x).attr("y", frame.y).attr("width", frame.width).attr("height", frame.height)
+        .attr("fill", "none")
+        .attr("stroke", bwMode ? "#000" : "#4a3020");
+
+    return { projection: null, geoPath: null, groups: { gMap, gContours, gLabels, gCities, gInfluencers, gAnnotations }, frame };
 }

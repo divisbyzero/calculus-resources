@@ -79,7 +79,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     const bandSel = gContours.selectAll("path.band")
         .data(fillBands && !bwMode ? contourData : [], d => d.t);
 
-    bandSel.enter()
+    const bandMerge = bandSel.enter()
         .append("path")
         .attr("class", "band")
         .attr("d", d => geoPath(d.geom))
@@ -111,6 +111,12 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .attr("stroke-opacity", d => style.line.opacity(d, bwMode));
     // Optional extra classes (e.g. "index" / "minor" contours on topographic maps)
     if (style.line.className) lineMerge.attr("class", d => `iso ${style.line.className(d)}`);
+    // Opaque bands must stack lowest-to-highest elevation, all beneath the lines; bands
+    // added later (e.g. after switching color style) would otherwise cover the lines
+    if (style.strictLayering) {
+        bandMerge.order();
+        lineMerge.raise();
+    }
 
     lineSel.exit().remove();
 
@@ -170,6 +176,10 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         const rightX = frame.x + frame.width - globalPad;
         const xSpan = Math.max(1, rightX - leftX);
         const usedIdx = new Set();
+        // Optionally keep labels of the same level apart, so a small closed loop gets one
+        // label instead of a ring of repeated numbers (used for topographic maps)
+        const minSameLevel = style.label.minSameLevelSpacing ? style.label.minSameLevelSpacing(desiredSpacing) : 0;
+        const placedHere = [];
         const text = `${d.t}`;
         const labelW = estimateTextWidth(text, LABEL_FONT_SIZE);
         const labelH = LABEL_FONT_SIZE * 1.2;
@@ -183,10 +193,12 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
             for (const { idx } of order) {
                 if (usedIdx.has(idx)) continue;
                 const c = candidates[idx];
+                if (minSameLevel && placedHere.some(p => Math.hypot(p.x - c.x, p.y - c.y) < minSameLevel)) continue;
                 let rot = c.angle; const aa = ((rot % 360) + 360) % 360; if (aa > 90 && aa < 270) rot -= 180;
                 const box = rotatedLabelBox(c.x, c.y, labelW, labelH, rot);
                 if (layout.tryPlace(box)) {
                     usedIdx.add(idx);
+                    placedHere.push(c);
                     labelsData.push({ id: `iso-${d.t}-${k}`, t: d.t, x: c.x, y: c.y, angle: rot });
                     break;
                 }

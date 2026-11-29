@@ -4,11 +4,29 @@
 //  - a compass rose (lower-right) showing which way is N/S/E/W on the underlying map
 
 export function renderAnnotations(gAnnotations, frame, opts) {
-    const { showAxes = false, showCompass = false, bwMode = false } = opts;
-    const stroke = bwMode ? "#000" : "#e6e9ef";
+    const { showAxes = false, showCompass = false, bwMode = false, color = null, note = null } = opts;
+    // Light on the dark US map by default; plot types on pale paper pass a dark color
+    const stroke = color || (bwMode ? "#000" : "#e6e9ef");
 
     renderAxes(gAnnotations, frame, showAxes, stroke);
     renderCompass(gAnnotations, frame, showCompass, stroke);
+    renderNote(gAnnotations, frame, note, stroke);
+}
+
+// A small centered caption along the bottom edge, e.g. "CONTOUR INTERVAL 20 FEET"
+function renderNote(gAnnotations, frame, note, color) {
+    let t = gAnnotations.select("text.map-note");
+    if (!note) { t.remove(); return; }
+    if (t.empty()) t = gAnnotations.append("text").attr("class", "map-note");
+    t.attr("x", frame.x + frame.width / 2)
+        .attr("y", frame.y + frame.height - 14)
+        .attr("text-anchor", "middle")
+        .attr("font-size", 11)
+        .attr("font-weight", 600)
+        .attr("letter-spacing", 1)
+        .attr("fill", color)
+        .attr("data-keep-fill", "true")
+        .text(note);
 }
 
 function renderAxes(gAnnotations, frame, show, stroke) {

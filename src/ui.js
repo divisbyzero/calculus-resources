@@ -4,10 +4,15 @@ import { INFLUENCER_PARAMS, randomSeed } from "./utils.js";
 import { DEFAULT_PLOT_TYPE, PLOT_TYPES } from "./plotTypes.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
-    const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise"];
-    const spans = { amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal" };
+    const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
+        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery"];
+    const spans = {
+        amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
+        elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal"
+    };
+    const plotTypeSelect = doc.getElementById("plotType");
     let state = {
-        plotType: DEFAULT_PLOT_TYPE,
+        plotType: plotTypeSelect && Object.hasOwn(PLOT_TYPES, plotTypeSelect.value) ? plotTypeSelect.value : DEFAULT_PLOT_TYPE,
         amp: +doc.getElementById("amp").value,
         sigx: +doc.getElementById("sigx").value,
         sigy: +doc.getElementById("sigy").value,
@@ -22,6 +27,16 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         showAxes: !!doc.getElementById("axesToggle")?.checked,
         showCompass: !!doc.getElementById("compassToggle")?.checked,
         showCityNames: !!doc.getElementById("showCityNames")?.checked,
+        // Topographic maps
+        elevBase: +doc.getElementById("elevBase").value,
+        riseNS: +doc.getElementById("riseNS").value,
+        riseEW: +doc.getElementById("riseEW").value,
+        roughness: +doc.getElementById("roughness").value,
+        interval: +doc.getElementById("interval").value,
+        indexEvery: +doc.getElementById("indexEvery").value,
+        units: doc.querySelector('input[name="units"]:checked')?.value || "ft",
+        colorStyle: doc.getElementById("colorStyle").value,
+        showIntervalNote: !!doc.getElementById("intervalNoteToggle")?.checked,
         cities: [],
         noiseSeed: randomSeed(),
     };
@@ -30,6 +45,67 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         state.noiseSeed = randomSeed();
         onChange({ type: "params", state: { ...state } });
     }
+
+    // Show the controls and wording for the current plot type. Elements marked
+    // data-plot-type="<id>" are shown only for that plot type.
+    function applyPlotTypeUI() {
+        const pt = PLOT_TYPES[state.plotType];
+        if (plotTypeSelect) plotTypeSelect.value = pt.id;
+        doc.querySelectorAll("[data-plot-type]").forEach(el => { el.hidden = el.dataset.plotType !== pt.id; });
+        const setText = (id, text) => { const el = doc.getElementById(id); if (el) el.textContent = text; };
+        setText("extremaTitle", pt.text.popoverTitle);
+        setText("ampLabelText", pt.text.ampLabel);
+        setText("labelSpacingLabel", pt.text.labelSpacing);
+        setText("mapHint", pt.text.mapHint);
+        const ampInput = doc.getElementById("amp");
+        if (ampInput) {
+            ampInput.min = pt.ampSlider.min;
+            ampInput.max = pt.ampSlider.max;
+            ampInput.step = pt.ampSlider.step;
+        }
+        updateUnitLabels();
+    }
+
+    // Feet / meters only change the unit names shown; the numbers stay as they are
+    function updateUnitLabels() {
+        doc.querySelectorAll(".unit-label").forEach(el => { el.textContent = state.units; });
+        const ampUnit = doc.getElementById("ampUnit");
+        if (ampUnit) ampUnit.textContent = state.plotType === "topographic" ? ` ${state.units}` : "";
+    }
+
+    // Switching plot type starts a fresh map in that mode: points are cleared and the
+    // noise pattern re-rolled; each mode keeps its own slider settings.
+    if (plotTypeSelect) plotTypeSelect.addEventListener("change", () => {
+        if (!Object.hasOwn(PLOT_TYPES, plotTypeSelect.value)) return;
+        state.plotType = plotTypeSelect.value;
+        state.noiseSeed = randomSeed();
+        applyPlotTypeUI();
+        onChange({ type: "plotType", state: { ...state } });
+    });
+
+    const intervalSelect = doc.getElementById("interval");
+    if (intervalSelect) intervalSelect.addEventListener("change", () => {
+        state.interval = +intervalSelect.value;
+        onChange({ type: "params", state: { ...state } });
+    });
+    doc.querySelectorAll('input[name="units"]').forEach(radio => radio.addEventListener("change", () => {
+        if (!radio.checked) return;
+        state.units = radio.value;
+        updateUnitLabels();
+        onChange({ type: "params", state: { ...state } });
+    }));
+    const colorStyleSelect = doc.getElementById("colorStyle");
+    if (colorStyleSelect) colorStyleSelect.addEventListener("change", () => {
+        state.colorStyle = colorStyleSelect.value;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const intervalNoteToggle = doc.getElementById("intervalNoteToggle");
+    if (intervalNoteToggle) intervalNoteToggle.addEventListener("change", () => {
+        state.showIntervalNote = !!intervalNoteToggle.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const randomizeTerrainBtn = doc.getElementById("randomizeTerrain");
+    if (randomizeTerrainBtn) randomizeTerrainBtn.addEventListener("click", randomizeNoise);
     ids.forEach(id => {
         const el = doc.getElementById(spans[id]);
         if (el) el.textContent = state[id];
@@ -200,7 +276,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         if (typeof newState.plotType === "string" && Object.hasOwn(PLOT_TYPES, newState.plotType)) {
             state.plotType = newState.plotType;
         }
-        const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed"];
+        const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
+            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -216,6 +293,19 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             if (bw) bw.checked = state.bwMode;
         }
         if ("fillBands" in newState) state.fillBands = !!newState.fillBands;
+        if (newState.units === "ft" || newState.units === "m") {
+            state.units = newState.units;
+            doc.querySelectorAll('input[name="units"]').forEach(r => { r.checked = r.value === state.units; });
+        }
+        if (newState.colorStyle === "classic" || newState.colorStyle === "tint") {
+            state.colorStyle = newState.colorStyle;
+            if (colorStyleSelect) colorStyleSelect.value = state.colorStyle;
+        }
+        if ("showIntervalNote" in newState) {
+            state.showIntervalNote = !!newState.showIntervalNote;
+            if (intervalNoteToggle) intervalNoteToggle.checked = state.showIntervalNote;
+        }
+        applyPlotTypeUI();
         if ("showAxes" in newState) {
             state.showAxes = !!newState.showAxes;
             const el = doc.getElementById("axesToggle");
@@ -305,6 +395,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         const pop = doc.getElementById("extremaPopover");
         if (pop) pop.hidden = true;
     }
+
+    applyPlotTypeUI();
 
     return {
         ...state, setSlidersFromInfluencer, applyState,

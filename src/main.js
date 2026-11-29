@@ -1,6 +1,6 @@
 import * as d3 from "d3";
 import { drawMap } from "./map.js";
-import { createGrid, computeBaseField, applyInfluencers } from "./field.js";
+import { createGrid, applyInfluencers } from "./field.js";
 import { renderContours } from "./contours.js";
 import { setupUI, drawInfluencers } from "./ui.js";
 import { renderAnnotations } from "./annotations.js";
@@ -28,7 +28,9 @@ let grid, baseValues, currentValues;
 let influencers = [];
 let selectedInf = null;
 let uiState;
-let lastBW = undefined;
+// What the basemap was last drawn for (plot type's basemap, B&W, paper color); the
+// basemap is only redrawn when this changes, since redrawing it causes a visible flash
+let lastMapKey = undefined;
 
 // uiState will be an object with slider state and setSlidersFromInfluencer utility
 (async function init() {
@@ -39,8 +41,8 @@ let lastBW = undefined;
 
     uiState = setupUI(document, handleUI, () => influencers.find(d => d.id === selectedInf));
 
-    // remember current bwMode so we don't unnecessarily redraw the map on first render
-    lastBW = uiState.bwMode;
+    // remember what the initial (US) map was drawn for, so the first render doesn't redraw it
+    lastMapKey = mapKey({ ...uiState, plotType: "temperature" });
 
     // Base field & first render
     await recomputeAndRender();
@@ -131,6 +133,12 @@ function handleUI(msg) {
         selectedInf = null;
         Object.keys(msg.state).forEach(k => { uiState[k] = msg.state[k]; });
         recomputeAndRender();
+    } else if (msg.type === "plotType") {
+        // Switched plot type: start a fresh map in that mode (the UI re-rolled the noise seed)
+        influencers = [];
+        selectedInf = null;
+        Object.keys(msg.state).forEach(k => { uiState[k] = msg.state[k]; });
+        recomputeAndRender();
     } else if (msg.type === "deselect") {
         selectedInf = null;
         recomputeAndRender();
@@ -158,21 +166,36 @@ function exportFileName(ext) {
     return `${getPlotType(uiState.plotType).exportBaseName}${uiState.bwMode ? "-bw" : ""}.${ext}`;
 }
 
+// Identifies how the basemap must be drawn for a given state
+function mapKey(state) {
+    const pt = getPlotType(state.plotType);
+    return [pt.basemap, !!state.bwMode, pt.paperColor ? pt.paperColor(state) : ""].join("|");
+}
+
+// "CONTOUR INTERVAL 20 FEET", as printed along the bottom of topographic maps
+function intervalNote(state) {
+    const unit = state.units === "m" ? (state.interval === 1 ? "METER" : "METERS") : (state.interval === 1 ? "FOOT" : "FEET");
+    return `CONTOUR INTERVAL ${state.interval} ${unit}`;
+}
+
 async function recomputeAndRender() {
+    const plotType = getPlotType(uiState.plotType);
     // Set a custom property on the SVG for UI rendering
     svg.node().__bwMode = uiState.bwMode;
-    // 1) Redraw map only if B&W mode changed (redrawing the whole map causes a visible flash)
-    const needMapRedraw = (groups == null) || (uiState.bwMode !== lastBW);
-    if (needMapRedraw) {
+    // 1) Redraw the basemap only if the plot type's basemap, B&W mode, or paper color changed
+    // (redrawing the whole map causes a visible flash)
+    const key = mapKey(uiState);
+    if (groups == null || key !== lastMapKey) {
         svg.selectAll("#g-map, #g-contours, #g-labels, #g-cities, #g-influencers, #g-annotations").remove();
-        ({ projection, groups, frame } = await drawMap(svg, { width, height, margin, bwMode: uiState.bwMode }));
-        lastBW = uiState.bwMode;
+        ({ projection, groups, frame } = await drawMap(svg, {
+            width, height, margin, bwMode: uiState.bwMode,
+            basemap: plotType.basemap, paperColor: plotType.paperColor ? plotType.paperColor(uiState) : undefined
+        }));
+        lastMapKey = key;
     }
 
-    const plotType = getPlotType(uiState.plotType);
-
     // 2) Base field
-    baseValues = computeBaseField(frame, grid, plotType.baseFieldParams(uiState));
+    baseValues = plotType.computeBaseField(frame, grid, uiState);
 
     // 3) Add influencers
     currentValues = baseValues.slice();
@@ -192,18 +215,22 @@ async function recomputeAndRender() {
     reserveCityDots(layout, cityPositions);
 
     renderContours(svg, groups, frame, grid, currentValues, {
-        step: uiState.step,
-        fillBands: uiState.fillBands && !uiState.bwMode,
+        step: plotType.contourStep(uiState),
+        fillBands: plotType.showBands(uiState),
         bwMode: uiState.bwMode,
         labelSpacing: uiState.labelSpacing,
-        layout
+        layout,
+        style: plotType.contourStyle(uiState)
     });
 
-    // Orientation aids (x/y axis indicator, compass rose)
+    // Orientation aids (x/y axis indicator, compass rose) and, on topographic maps,
+    // the contour interval note
     renderAnnotations(gAnnotations, frame, {
         showAxes: uiState.showAxes,
         showCompass: uiState.showCompass,
-        bwMode: uiState.bwMode
+        bwMode: uiState.bwMode,
+        color: plotType.annotationColor(uiState),
+        note: plotType.id === "topographic" && uiState.showIntervalNote ? intervalNote(uiState) : null
     });
 
     // City markers, placed via the real projection so they align with the state boundaries

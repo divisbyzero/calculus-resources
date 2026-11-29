@@ -62,6 +62,7 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle }) {
         },
         bandColor: (kmin, kmax) => t => TINT_RAMP(kmax > kmin ? (t - kmin) / (kmax - kmin) : 0),
         bandOpacity: 1,
+        strictLayering: true, // opaque tint bands: keep them ordered and under the lines
         line: {
             className: d => (isIndex(d) ? "index" : "minor"),
             stroke: (d, bwMode) => (bwMode ? "#000" : isIndex(d) ? colors.index : colors.minor),
@@ -70,6 +71,8 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle }) {
         },
         label: {
             isLabeled: isIndex, // only index contours carry elevation numbers
+            // Labels on the same contour level stay at least this far apart (px)
+            minSameLevelSpacing: labelSpacing => labelSpacing * 0.3,
             fontSize: 12,
             fill: bwMode => (bwMode ? "#000" : colors.label),
             stroke: bwMode => (bwMode ? "#fff" : colors.halo),
