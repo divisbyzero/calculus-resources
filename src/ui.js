@@ -161,7 +161,12 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     if (imgBtn) imgBtn.addEventListener("click", () => { closeFileMenu(); onChange({ type: "downloadImage" }); });
 
     const newMapBtn = doc.getElementById("newMap");
-    if (newMapBtn) newMapBtn.addEventListener("click", () => onChange({ type: "newMap" }));
+    // New Map re-rolls the noise seed here, in the UI's own state, so later slider
+    // changes (which send this state) keep the new pattern instead of reverting it.
+    if (newMapBtn) newMapBtn.addEventListener("click", () => {
+        state.noiseSeed = randomSeed();
+        onChange({ type: "newMap", state: { ...state } });
+    });
 
     const exportSettingsBtn = doc.getElementById("exportSettings");
     if (exportSettingsBtn) exportSettingsBtn.addEventListener("click", () => { closeFileMenu(); onChange({ type: "exportSettings" }); });

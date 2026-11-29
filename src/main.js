@@ -8,7 +8,7 @@ import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
 import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
-import { INFLUENCER_PARAMS, randomSeed } from "./utils.js";
+import { INFLUENCER_PARAMS } from "./utils.js";
 import { getPlotType } from "./plotTypes.js";
 import { buildSettings, parseSettings } from "./settings.js";
 
@@ -126,10 +126,10 @@ function handleUI(msg) {
         downloadImage(svg, exportFileName("png"), uiState.bwMode, 'image/png', 2)
             .catch(err => console.error("PNG export failed", err));
     } else if (msg.type === "newMap") {
-        // Fresh start: clear extrema and re-roll the noise pattern, keep other settings as-is
+        // Fresh start: clear extrema; the UI has already re-rolled the noise seed
         influencers = [];
         selectedInf = null;
-        uiState.noiseSeed = randomSeed();
+        Object.keys(msg.state).forEach(k => { uiState[k] = msg.state[k]; });
         recomputeAndRender();
     } else if (msg.type === "deselect") {
         selectedInf = null;
