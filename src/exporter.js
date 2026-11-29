@@ -152,15 +152,6 @@ export async function downloadSVG(svg, filename = "us-isotherms.svg", bwMode = f
         el.setAttribute('stroke', '#1f2632');
         el.setAttribute('stroke-width', 0.8);
     });
-    // State lines: make them a tad stronger for robustness
-    clone.querySelectorAll('path').forEach(el => {
-        const cls = el.getAttribute('class');
-        if (cls === null || cls === '' || cls === 'iso') return; // skip isotherms
-        if (el.getAttribute('fill') === 'none') {
-            el.setAttribute('stroke', '#1f2632');
-            el.setAttribute('stroke-width', 0.6);
-        }
-    });
     // Labels: remove stroke-based outlining and set simple filled black text
     clone.querySelectorAll('text.autoLabel, text').forEach(el => {
         el.setAttribute('fill', '#000');
