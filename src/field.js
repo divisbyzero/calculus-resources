@@ -61,13 +61,16 @@ export function applyInfluencers(values, grid, influencers) {
 
 // The terrain texture depends only on the seed and grid, not on the sliders, so the
 // last one is reused - dragging a hill or moving a slider doesn't recompute it.
-let terrainNoiseCache = { key: null, noise: null };
+// A few entries, so switching between the full and the quick (half-resolution) grid
+// while dragging doesn't recompute the terrain each time
+const terrainNoiseCache = new Map();
 function cachedTerrainNoise(grid, seed, style, scale, jaggedness) {
     const key = `${seed}|${style}|${scale}|${jaggedness}|${grid.nx}|${grid.ny}|${grid.xs[0]}|${grid.ys[0]}|${grid.xs[grid.nx - 1]}|${grid.ys[grid.ny - 1]}`;
-    if (terrainNoiseCache.key !== key) {
-        terrainNoiseCache = { key, noise: terrainNoise(grid.xs, grid.ys, { seed, style, scale, jaggedness }) };
+    if (!terrainNoiseCache.has(key)) {
+        if (terrainNoiseCache.size >= 4) terrainNoiseCache.delete(terrainNoiseCache.keys().next().value);
+        terrainNoiseCache.set(key, terrainNoise(grid.xs, grid.ys, { seed, style, scale, jaggedness }));
     }
-    return terrainNoiseCache.noise;
+    return terrainNoiseCache.get(key);
 }
 
 // The courses of the cliff and canyon depend only on the seed and grid: cache them too

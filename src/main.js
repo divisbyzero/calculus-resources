@@ -30,7 +30,10 @@ const GRID_NX = 320, GRID_NY = 200;
 const HIT_RADIUS = 10;
 
 let projection, groups, frame;
-let grid, baseValues, currentValues;
+// The value grid, plus a half-resolution one used for quick redraws while a slider or a
+// point is being dragged on a topographic map (a full-resolution redraw follows on release)
+let gridFull, gridQuick, baseValues, currentValues;
+let interactionActive = false;
 let influencers = [];
 let selectedInf = null;
 let uiState;
@@ -43,7 +46,8 @@ let lastMapKey = undefined;
     ({ projection, groups, frame } = await drawMap(svg, { width, height, margin }));
 
     // Grid placed over frame
-    grid = createGrid(frame, GRID_NX, GRID_NY);
+    gridFull = createGrid(frame, GRID_NX, GRID_NY);
+    gridQuick = createGrid(frame, GRID_NX / 2, GRID_NY / 2);
 
     uiState = setupUI(document, handleUI, () => influencers.find(d => d.id === selectedInf));
 
@@ -139,6 +143,10 @@ function handleUI(msg) {
         selectedInf = null;
         Object.keys(msg.state).forEach(k => { uiState[k] = msg.state[k]; });
         recomputeAndRender();
+    } else if (msg.type === "interaction") {
+        // A slider drag started or ended; redraw at full resolution when it ends
+        interactionActive = !!msg.active;
+        if (!interactionActive) recomputeAndRender();
     } else if (msg.type === "plotType") {
         // Switched plot type: start a fresh map in that mode (the UI re-rolled the noise seed)
         influencers = [];
@@ -184,6 +192,12 @@ function intervalNote(state) {
     return `CONTOUR INTERVAL ${state.interval} ${unit}`;
 }
 
+// Grid cells represent more ground on the half-resolution grid: river and pond sizes,
+// counted in cells, scale by this factor
+function cellScale(grid) {
+    return (grid.nx * grid.ny) / (GRID_NX * GRID_NY);
+}
+
 // "Elevations on this map: 812–1771 ft" - helps pick a water level that floods something
 function updateElevationRangeHint(values, units) {
     const hint = document.getElementById("elevRangeHint");
@@ -219,6 +233,9 @@ async function recomputeAndRender() {
         }));
         lastMapKey = key;
     }
+
+    // Quick, half-resolution redraws while dragging on topographic maps (they are the slow ones)
+    const grid = interactionActive && plotType.id === "topographic" ? gridQuick : gridFull;
 
     // 2) Base field
     baseValues = plotType.computeBaseField(frame, grid, uiState);
@@ -257,7 +274,7 @@ async function recomputeAndRender() {
     if (plotType.id === "topographic" && uiState.showWater && Number.isFinite(+uiState.waterLevel)) {
         const minDepth = plotType.contourStep(uiState);
         // With rivers on, shallow hollows that a river flows through also fill (ponds)
-        const keep = uiState.showRivers ? lakeOrPond(minDepth, riverThreshold(uiState.riverAmount), currentValues, grid.nx, grid.ny) : null;
+        const keep = uiState.showRivers ? lakeOrPond(minDepth, riverThreshold(uiState.riverAmount) * cellScale(grid), currentValues, grid.nx, grid.ny) : null;
         hydro = computeLakes(currentValues, grid.nx, grid.ny, { waterLevel: +uiState.waterLevel, minDepth, keep });
         const { lakes: list, levelAt } = hydro;
         lakes = { count: list.length, levelAt, shoreField: list.length ? lakeShoreField(currentValues, grid.nx, grid.ny, levelAt) : null };
@@ -298,7 +315,8 @@ async function recomputeAndRender() {
     if (groups.gRivers) {
         let paths = [];
         if (hydro && uiState.showRivers) {
-            const threshold = riverThreshold(uiState.riverAmount);
+            // River thresholds count grid cells: scale them on the half-resolution grid
+            const threshold = riverThreshold(uiState.riverAmount) * cellScale(grid);
             // Same grid -> pixel mapping as the contours (sample i sits at i + 0.5 of nx cells)
             const toPx = (i, j) => [frame.x + (i + 0.5) * frame.width / grid.nx, frame.y + (j + 0.5) * frame.height / grid.ny];
             toPx.nx = grid.nx;
@@ -338,6 +356,10 @@ async function recomputeAndRender() {
         if (!inf) return;
         inf.x = x; inf.y = y;
         recomputeAndRender();
+    }, (active) => {
+        // Quick redraws while a point is dragged; full resolution when it's let go
+        interactionActive = active;
+        if (!active) recomputeAndRender();
     });
 
     updateExtremaPopover();

@@ -59,6 +59,23 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         cities: [],
         noiseSeed: randomSeed(),
     };
+    // Dragging a slider with the pointer: report start and end, so the map can draw quickly
+    // while it moves and in full detail when it's released
+    let sliderDragActive = false;
+    doc.addEventListener("pointerdown", e => {
+        if (e.target && e.target.matches && e.target.matches('input[type="range"]')) {
+            sliderDragActive = true;
+            onChange({ type: "interaction", active: true });
+        }
+    });
+    const endSliderDrag = () => {
+        if (!sliderDragActive) return;
+        sliderDragActive = false;
+        onChange({ type: "interaction", active: false });
+    };
+    window.addEventListener("pointerup", endSliderDrag);
+    window.addEventListener("pointercancel", endSliderDrag);
+
     // Expose a way to randomize noise seed
     function randomizeNoise() {
         state.noiseSeed = randomSeed();
@@ -623,7 +640,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     };
 }
 
-export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
+// onDragState (optional): called with true when a point starts being dragged, false when released
+export function drawInfluencers(g, influencers, selectId, onSelect, onDrag, onDragState = null) {
     // Detect B&W mode from parent SVG
     const svgEl = g.node().ownerSVGElement;
     const bwMode = svgEl && svgEl.__bwMode;
@@ -675,6 +693,7 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
     merged.call(d3.drag()
         .on("start", (event, d) => {
             onSelect(d.id);
+            if (onDragState) onDragState(true);
             // Use SVG coordinates for pointer
             const [mx, my] = d3.pointer(event, svgEl);
             dragOffset[d.id] = {
@@ -689,6 +708,7 @@ export function drawInfluencers(g, influencers, selectId, onSelect, onDrag) {
         })
         .on("end", (event, d) => {
             delete dragOffset[d.id];
+            if (onDragState) onDragState(false);
         })
     );
 
