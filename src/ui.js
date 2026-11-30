@@ -6,10 +6,11 @@ import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
-        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery"];
+        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount"];
     const spans = {
         amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
-        elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal"
+        elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal",
+        riverAmount: "riverAmountVal"
     };
     const plotTypeSelect = doc.getElementById("plotType");
     let state = {
@@ -40,6 +41,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         showIntervalNote: !!doc.getElementById("intervalNoteToggle")?.checked,
         showWater: !!doc.getElementById("waterToggle")?.checked,
         waterLevel: +doc.getElementById("waterLevel").value,
+        showRivers: !!doc.getElementById("riversToggle")?.checked,
+        riverAmount: +doc.getElementById("riverAmount").value,
         showPeaks: !!doc.getElementById("peaksToggle")?.checked,
         showPits: !!doc.getElementById("pitsToggle")?.checked,
         mapWidth: +doc.getElementById("mapWidth").value,
@@ -160,8 +163,22 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         onChange({ type: "params", state: { ...state } });
     });
     const waterToggle = doc.getElementById("waterToggle");
+    const riversToggle = doc.getElementById("riversToggle");
+    // Rivers need water to flow into (and lakes to flow through), so they need "Add water"
+    function updateRiversAvailability() {
+        if (riversToggle) riversToggle.disabled = !state.showWater;
+        const hint = doc.getElementById("riversHint");
+        if (hint) hint.textContent = state.showWater
+            ? "Fewer, larger rivers to the left; more, smaller streams to the right."
+            : "Turn on \"Add water\" to show rivers.";
+    }
     if (waterToggle) waterToggle.addEventListener("change", () => {
         state.showWater = !!waterToggle.checked;
+        updateRiversAvailability();
+        onChange({ type: "params", state: { ...state } });
+    });
+    if (riversToggle) riversToggle.addEventListener("change", () => {
+        state.showRivers = !!riversToggle.checked;
         onChange({ type: "params", state: { ...state } });
     });
     const waterLevelInput = doc.getElementById("waterLevel");
@@ -354,7 +371,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.plotType = newState.plotType;
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
-            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel"];
+            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -386,6 +403,11 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.showWater = !!newState.showWater;
             if (waterToggle) waterToggle.checked = state.showWater;
         }
+        if ("showRivers" in newState) {
+            state.showRivers = !!newState.showRivers;
+            if (riversToggle) riversToggle.checked = state.showRivers;
+        }
+        updateRiversAvailability();
         // Maps saved before peaks and pits had separate checkboxes stored one "showExtrema" setting
         const legacyExtrema = "showExtrema" in newState ? !!newState.showExtrema : undefined;
         const peaks = "showPeaks" in newState ? !!newState.showPeaks : legacyExtrema;
@@ -498,6 +520,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     }
 
     applyPlotTypeUI();
+    updateRiversAvailability();
 
     return {
         ...state, setSlidersFromInfluencer, applyState,

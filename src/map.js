@@ -228,6 +228,8 @@ function drawPlainFrame(svg, gDefs, opts) {
 
     const gMap = svg.append("g").attr("id", "g-map").attr("clip-path", "url(#clip-frame)");
     const gContours = svg.append("g").attr("id", "g-contours").attr("clip-path", "url(#clip-frame)");
+    // Rivers: above the contour lines and water, below the labels
+    const gRivers = svg.append("g").attr("id", "g-rivers").attr("clip-path", "url(#clip-frame)");
     const gLabels = svg.append("g").attr("id", "g-labels").attr("clip-path", "url(#clip-frame)");
     // Peak / pit markers with spot heights
     const gExtrema = svg.append("g").attr("id", "g-extrema").attr("clip-path", "url(#clip-frame)");
@@ -255,5 +257,5 @@ function drawPlainFrame(svg, gDefs, opts) {
         .attr("fill", "none")
         .attr("stroke", bwMode ? "#000" : "#4a3020");
 
-    return { projection: null, geoPath: null, groups: { gMap, gContours, gLabels, gExtrema, gCities, gInfluencers, gAnnotations }, frame };
+    return { projection: null, geoPath: null, groups: { gMap, gContours, gRivers, gLabels, gExtrema, gCities, gInfluencers, gAnnotations }, frame };
 }

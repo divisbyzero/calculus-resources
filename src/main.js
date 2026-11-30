@@ -8,6 +8,8 @@ import { niceScaleBar, DISTANCE_UNITS } from "./scaleBar.js";
 import { findExtrema } from "./extrema.js";
 import { renderSpotHeights } from "./spotHeights.js";
 import { computeLakes, lakeShoreField } from "./lakes.js";
+import { computeRivers, riverThreshold, riverPaths, lakeOrPond } from "./rivers.js";
+import { WATER_COLORS } from "./contourStyles.js";
 import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
@@ -210,7 +212,7 @@ async function recomputeAndRender() {
     // (redrawing the whole map causes a visible flash)
     const key = mapKey(uiState);
     if (groups == null || key !== lastMapKey) {
-        svg.selectAll("#g-map, #g-contours, #g-labels, #g-extrema, #g-frame, #g-cities, #g-influencers, #g-annotations").remove();
+        svg.selectAll("#g-map, #g-contours, #g-rivers, #g-labels, #g-extrema, #g-frame, #g-cities, #g-influencers, #g-annotations").remove();
         ({ projection, groups, frame } = await drawMap(svg, {
             width, height, margin, bwMode: uiState.bwMode,
             basemap: plotType.basemap, paperColor: plotType.paperColor ? plotType.paperColor(uiState) : undefined
@@ -269,11 +271,34 @@ async function recomputeAndRender() {
 
     // Lakes (topographic maps, shown whenever water is on): hollows at least one contour
     // interval deep fill up to their spill point
-    let lakes = null;
+    let lakes = null, hydro = null;
     if (plotType.id === "topographic" && uiState.showWater && Number.isFinite(+uiState.waterLevel)) {
-        const { lakes: list, levelAt } = computeLakes(currentValues, grid.nx, grid.ny,
-            { waterLevel: +uiState.waterLevel, minDepth: plotType.contourStep(uiState) });
+        const minDepth = plotType.contourStep(uiState);
+        // With rivers on, shallow hollows that a river flows through also fill (ponds)
+        const keep = uiState.showRivers ? lakeOrPond(minDepth, riverThreshold(uiState.riverAmount), currentValues, grid.nx, grid.ny) : null;
+        hydro = computeLakes(currentValues, grid.nx, grid.ny, { waterLevel: +uiState.waterLevel, minDepth, keep });
+        const { lakes: list, levelAt } = hydro;
         lakes = { count: list.length, levelAt, shoreField: list.length ? lakeShoreField(currentValues, grid.nx, grid.ny, levelAt) : null };
+    }
+
+    // Rivers (topographic maps with water): wherever enough water collects on its way
+    // downhill, through lakes and out of their spill points, to the main water or the map edge
+    if (groups.gRivers) {
+        let paths = [];
+        if (hydro && uiState.showRivers) {
+            const threshold = riverThreshold(uiState.riverAmount);
+            paths = riverPaths(computeRivers(currentValues, grid.nx, grid.ny, hydro, { threshold }), grid.xs, grid.ys, grid.nx, threshold);
+        }
+        const sel = groups.gRivers.selectAll("path.river").data(paths);
+        sel.enter().append("path").attr("class", "river").attr("fill", "none")
+            .attr("stroke-linecap", "round").attr("stroke-linejoin", "round")
+            .merge(sel)
+            .attr("d", p => p.d)
+            .attr("stroke", uiState.bwMode ? "#000" : WATER_COLORS.river)
+            .attr("stroke-width", p => (uiState.bwMode ? Math.max(1.1, p.width) : p.width))
+            // Dash-dot in black and white, so rivers can't be mistaken for contour lines
+            .attr("stroke-dasharray", uiState.bwMode ? "6 2 1.5 2" : null);
+        sel.exit().remove();
     }
 
     renderContours(svg, groups, frame, grid, currentValues, {

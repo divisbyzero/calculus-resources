@@ -49,7 +49,7 @@ export const TOPO_COLORS = {
     tint: { paper: "#f7f2e4", minor: "#6f4e2e", index: "#4a2f17", label: "#3d2613", halo: "#f6f2e7" },
 };
 // Water: light blue fill; contours below the water level and the shoreline in blues
-export const WATER_COLORS = { fill: "#bcdcee", minor: "#6b9cc4", index: "#2f6a98", label: "#2f6a98", shore: "#2f6a98" };
+export const WATER_COLORS = { fill: "#bcdcee", minor: "#6b9cc4", index: "#2f6a98", label: "#2f6a98", shore: "#2f6a98", river: "#3a78ad" };
 const TINT_RAMP = d3.interpolateRgbBasis(["#9dc68a", "#c8dc9c", "#ebe3a9", "#e2c591", "#c89f6f", "#a97f58", "#eee8df"]);
 
 // lakes (optional): { levelAt, shoreField, count } from computeLakes / lakeShoreField

@@ -118,6 +118,15 @@
                 <p class="hint">Everything below this elevation is under water: use 0 for sea level, or the
                     surface height of a lake.</p>
                 <p class="hint" id="elevRangeHint"></p>
+                <div class="row checkbox-row">
+                    <label><input id="riversToggle" type="checkbox" autocomplete="off" /> Show rivers</label>
+                </div>
+                <div class="row">
+                    <label for="riverAmount">River amount: <span id="riverAmountVal">5</span></label>
+                    <input id="riverAmount" type="range" min="1" max="10" step="1" value="5" autocomplete="off" />
+                </div>
+                <p class="hint" id="riversHint">Fewer, larger rivers to the left; more, smaller streams to the
+                    right.</p>
             </section>
 
             <section class="panel-section" data-plot-type="topographic" hidden>

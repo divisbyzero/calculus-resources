@@ -47,12 +47,22 @@ function makeHeap(capacity) {
 // values: ground heights on an nx × ny grid (row by row).
 // waterLevel: the global water level (cells below it are already water), or null.
 // minDepth: lakes shallower than this are left out (e.g. tiny dips in rough terrain).
-// Returns { lakes: [{ id, level, cells, maxDepth }], levelAt } where levelAt is a
-// Float32Array giving, per cell, the surface level of the lake covering it (NaN if none).
-export function computeLakes(values, nx, ny, { waterLevel = null, minDepth = 0 } = {}) {
+// Returns { lakes: [{ id, level, cells, maxDepth }], levelAt, receiver, order, seaLevel }:
+//   levelAt  - per cell, the surface level of the lake covering it (NaN if none)
+//   receiver - per cell, the neighbouring cell its water flows to (-1 at outlets: the map
+//              edge and the main water body). A cell is reached from its lowest already-
+//              reached neighbour, so this is the downhill direction, and through a lake it
+//              leads to the lake's spill point.
+//   order    - cells in the order they were reached (outlets first, then upstream)
+// keep (optional): (lake, receiver, order) => boolean, deciding which hollows become lakes
+// instead of the minDepth rule (used to also keep shallow hollows that rivers flow through).
+export function computeLakes(values, nx, ny, { waterLevel = null, minDepth = 0, keep = null } = {}) {
     const n = nx * ny;
     const surface = new Float32Array(n);
     const done = new Uint8Array(n);
+    const receiver = new Int32Array(n).fill(-1);
+    const order = new Int32Array(n);
+    let reached = 0;
     const heap = makeHeap(n);
     const seaLevel = waterLevel === null || !Number.isFinite(waterLevel) ? -Infinity : waterLevel;
 
@@ -68,6 +78,7 @@ export function computeLakes(values, nx, ny, { waterLevel = null, minDepth = 0 }
     }
     while (heap.size > 0) {
         const c = heap.pop();
+        order[reached++] = c;
         const ci = c % nx, cj = (c - ci) / nx;
         for (let d = 0; d < 8; d++) {
             const i = ci + NEIGHBOR_DI[d], j = cj + NEIGHBOR_DJ[d];
@@ -75,6 +86,7 @@ export function computeLakes(values, nx, ny, { waterLevel = null, minDepth = 0 }
             const nb = j * nx + i;
             if (done[nb]) continue;
             done[nb] = 1;
+            receiver[nb] = c;
             surface[nb] = Math.max(values[nb], surface[c]);
             heap.push(surface[nb], nb);
         }
@@ -107,9 +119,9 @@ export function computeLakes(values, nx, ny, { waterLevel = null, minDepth = 0 }
         }
         lakes.push({ id, level: surface[start], cells, maxDepth });
     }
-    const kept = lakes.filter(l => l.maxDepth >= minDepth);
+    const kept = lakes.filter(keep ? l => keep(l, receiver, order) : l => l.maxDepth >= minDepth);
     for (const lake of kept) for (const c of lake.cells) levelAt[c] = lake.level;
-    return { lakes: kept, levelAt };
+    return { lakes: kept, levelAt, receiver, order, seaLevel };
 }
 
 // A grid whose 0-contour is exactly the lakes' shorelines: inside a lake it is
