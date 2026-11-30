@@ -136,11 +136,11 @@ describe("hill height slider", () => {
         expect(tp.ampSlider({ interval: 1 })).toEqual({ min: -40, max: 40, step: 1 });
     });
 
-    it("starts a new hill 15 contour lines tall, within the slider range", () => {
+    it("starts a new hill 5 contour lines tall, within the slider range", () => {
         for (const interval of [1, 5, 20, 25, 100, 500]) {
             const { amp } = tp.newInfluencer({ interval });
             const { min, max } = tp.ampSlider({ interval });
-            expect(amp).toBe(15 * interval);
+            expect(amp).toBe(5 * interval);
             expect(amp).toBeGreaterThan(min);
             expect(amp).toBeLessThan(max);
         }

@@ -84,7 +84,7 @@ export const DEFAULT_PLOT_TYPE = "temperature";
 
 // Hill heights on topographic maps, in contour lines (multiples of the contour interval)
 export const HILL_MAX_LINES = 40;
-export const HILL_DEFAULT_LINES = 15;
+export const HILL_DEFAULT_LINES = 5;
 
 // Largest "round" step (1, 2, 5, 10, 25, 50, 100, ...) that is at most `target` (and at least 1)
 export function niceStep(target) {
