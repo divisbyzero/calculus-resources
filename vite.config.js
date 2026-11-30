@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
 
-// Base path for GitHub Pages when the repository name is `contourmapgenerator`
+// Base path for GitHub Pages when the repository name is `contour-map-generator`
 // (the deploy workflow overrides it with the actual repository name)
 export default defineConfig({
-    base: '/contourmapgenerator/',
+    base: '/contour-map-generator/',
     build: {
         rollupOptions: {
             // Two pages: the landing page (pick a map type) and the generator itself

@@ -13,7 +13,7 @@ Live demo
 ---------
 The site is published at:
 
-https://divisbyzero.github.io/contourmapgenerator/
+https://divisbyzero.github.io/contour-map-generator/
 
 Quick features
 --------------
@@ -56,7 +56,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/contourmapgenerator/ and interact.
+Open http://localhost:5173/contour-map-generator/ and interact.
 
 > Use `npm run dev` for local development, not a static file server (e.g. VS Code's "Go Live" / Live Server). This app's JavaScript uses module imports that only resolve through Vite's bundler — opening it with a plain static server will load the page shell but leave the map area blank.
 
@@ -66,7 +66,7 @@ Build (produce production assets)
 npm run build
 ```
 
-The production build output will be in `dist/`. To check it locally, run `npm run preview` and open http://localhost:4173/contourmapgenerator/.
+The production build output will be in `dist/`. To check it locally, run `npm run preview` and open http://localhost:4173/contour-map-generator/.
 
 Tests
 
@@ -106,11 +106,11 @@ Export notes
 
 Publishing to GitHub Pages (automated)
 -------------------------------------
-The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies with `npm ci` on Node 22, builds the site, and publishes the `dist/` output to the `gh-pages` branch, which GitHub Pages serves at https://divisbyzero.github.io/contourmapgenerator/. It can also be run by hand from the Actions tab ("Run workflow"), e.g. to redeploy after renaming the repository.
+The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies with `npm ci` on Node 22, builds the site, and publishes the `dist/` output to the `gh-pages` branch, which GitHub Pages serves at https://divisbyzero.github.io/contour-map-generator/. It can also be run by hand from the Actions tab ("Run workflow"), e.g. to redeploy after renaming the repository.
 
 One-time setup (already done for this repository): in Settings → Pages, set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
 
-About the base path: GitHub Pages serves the site under `/<repository-name>/`. `vite.config.js` sets `base: '/contourmapgenerator/'`, which is what `npm run dev`, `npm run build`, and `npm run preview` use locally. The workflow overrides it with `--base "/<repository-name>/"`, so the deployed site keeps working even if the repository is renamed.
+About the base path: GitHub Pages serves the site under `/<repository-name>/`. `vite.config.js` sets `base: '/contour-map-generator/'`, which is what `npm run dev`, `npm run build`, and `npm run preview` use locally. The workflow overrides it with `--base "/<repository-name>/"`, so the deployed site keeps working even if the repository is renamed.
 
 Manual deploy (alternative)
 ---------------------------

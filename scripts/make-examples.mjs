@@ -46,7 +46,7 @@ async function main() {
     await mkdir(outDir, { recursive: true });
     const server = await createServer({ root, logLevel: "error", server: { host: "127.0.0.1", port: 0 } });
     await server.listen();
-    const appUrl = server.resolvedUrls.local[0]; // e.g. http://127.0.0.1:5174/contourmapgenerator/
+    const appUrl = server.resolvedUrls.local[0]; // e.g. http://127.0.0.1:5174/contour-map-generator/
 
     const profile = await mkdtemp(join(tmpdir(), "contour-examples-"));
     const chrome = spawn(chromePath, [
