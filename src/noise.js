@@ -97,7 +97,7 @@ export function fractalNoise2D(xs, ys, {
 
 export const TERRAIN_STYLES = {
     rolling: "Hills and valleys",
-    mesas: "Mesas & cliffs",
+    mesas: "Mesas and buttes",
     ridges: "Ridges and valleys",
 };
 
@@ -113,17 +113,49 @@ function normalize(v) {
     return v;
 }
 
-// Flat terraces separated by steep cliffs: each of `steps` levels is flat except for
-// the top `cliff` fraction, where it rises smoothly but steeply to the next level
-function terrace(v, steps = 5, cliff = 0.18) {
-    const smooth = t => t * t * (3 - 2 * t);
-    for (let k = 0; k < v.length; k++) {
-        const t = ((v[k] + 1) / 2) * steps;
-        const level = Math.floor(t), f = t - level;
-        const rise = f < 1 - cliff ? 0 : smooth((f - (1 - cliff)) / cliff);
-        v[k] = ((level + rise) / steps) * 2 - 1;
+// Mesas and buttes: flat-topped tablelands above a plain. raggedness (0..1, from the
+// jaggedness slider) makes their edges more notched and breaks off more buttes.
+function mesaNoise(xs, ys, seed, wavelength, raggedness) {
+    // Where the tablelands are: broad shapes, with ragged edges from finer noise
+    // (small outlying bumps above the caprock level become detached buttes)
+    const broad = normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 2, gain: 0.4 }));
+    const ragged = normalize(fractalNoise2D(xs, ys, { seed: seed + 3, wavelength: wavelength / 4, octaves: 3, gain: 0.5 }));
+    const shape = Float32Array.from(broad, (b, k) => b + (0.35 + 0.6 * raggedness) * ragged[k]);
+    // One hard caprock level: about a third of the map stands above it
+    const caprock = quantile(shape, 0.68), band = 0.18;
+    const out = new Float32Array(shape.length);
+    for (let k = 0; k < out.length; k++) {
+        // gentle undulation everywhere (so water can cross the flats) + the tableland step
+        out[k] = 0.12 * broad[k] + mesaProfile((shape[k] - (caprock - band)) / band);
     }
-    return v;
+    // The ragged edges enclose many small pockets along the tableland rims, each of which
+    // would hold a pond; fill those most of the way (large lowland basins are left alone)
+    const { lakes } = computeLakes(out, xs.length, ys.length, { minDepth: 0 });
+    for (const lake of lakes) {
+        if (lake.cells.length >= SMALL_POCKET_CELLS) continue;
+        for (const c of lake.cells) out[c] += 0.97 * (lake.level - out[c]);
+    }
+    return normalize(out);
+}
+
+// Hollows smaller than this (grid cells; the map has 320 x 200) count as rim pockets
+const SMALL_POCKET_CELLS = 200;
+
+// The q-quantile (0..1) of the values
+function quantile(v, q) {
+    const sorted = Float32Array.from(v).sort();
+    return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+}
+
+// Height profile across a mesa's edge, for g from 0 (the plain) to 1 (the tabletop):
+// a talus apron (fallen rock) rising gently over the first 60%, then a near-vertical
+// cliff up to the flat caprock top
+function mesaProfile(g) {
+    if (g <= 0) return 0;
+    if (g >= 1) return 1;
+    if (g < 0.6) return 0.25 * (g / 0.6) ** 1.5;
+    const t = (g - 0.6) / 0.4;
+    return 0.25 + 0.75 * t * t * (3 - 2 * t);
 }
 
 // Terrain texture for a style, in [-1, 1]. scale multiplies the feature size (1 = the
@@ -131,6 +163,8 @@ function terrace(v, steps = 5, cliff = 0.18) {
 // ground of any style; 0 leaves the style as is ("Hills and valleys" at 0 is exactly the
 // original terrain texture).
 export function terrainNoise(xs, ys, { seed = 1, style = "rolling", scale = 1, jaggedness = 0 } = {}) {
+    // Mesas keep flat caprock tops: for them, jaggedness means more ragged edges and buttes
+    if (style === "mesas") return mesaNoise(xs, ys, seed, 400 * scale, Math.min(1, Math.max(0, jaggedness)));
     const base = styleNoise(xs, ys, seed, style, 400 * scale);
     if (!(jaggedness > 0)) return base;
     return addJaggedness(base, xs, ys, seed, 400 * scale, Math.min(1, jaggedness));
@@ -158,13 +192,6 @@ function addJaggedness(base, xs, ys, seed, wavelength, amount) {
 
 function styleNoise(xs, ys, seed, style, wavelength) {
     switch (style) {
-        case "mesas": { // flat-topped plateaus and steps with cliffs between them
-            const smooth = normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35 }));
-            const steps = terrace(Float32Array.from(smooth));
-            // Keep a little of the original slope on the flats, so water (and rivers) can cross them
-            for (let k = 0; k < steps.length; k++) steps[k] = 0.85 * steps[k] + 0.15 * smooth[k];
-            return normalize(steps);
-        }
         case "ridges": { // long parallel ridges and valleys, in a direction chosen by the seed
             const stretchAngle = ((seed * 0.6180339887) % 1) * Math.PI;
             return normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35, stretch: 4, stretchAngle }));

@@ -86,7 +86,17 @@ describe("terrain styles", () => {
         expect(terrainNoise(xs, ys, { seed: 9, style: "rolling" })).toEqual(fractalNoise2D(xs, ys, { seed: 9, wavelength: 400, octaves: 3, gain: 0.35 }));
     });
 
-    it("mesas and cliffs: most ground is nearly flat, with a few very steep places", () => {
+    it("mesas: jaggedness makes the tableland edges more ragged (longer cliff lines)", () => {
+        const cliffCells = jaggedness => {
+            const v = terrainNoise(xs, ys, { seed: 5, style: "mesas", jaggedness });
+            let n = 0;
+            for (let j = 0; j < NYs; j++) for (let i = 0; i < NXs - 1; i++) if (Math.abs(at(v, i + 1, j) - at(v, i, j)) > 0.08) n++;
+            return n;
+        };
+        expect(cliffCells(1)).toBeGreaterThan(1.3 * cliffCells(0));
+    });
+
+    it("mesas and buttes: most ground is nearly flat, with a few very steep places", () => {
         const slopes = style => {
             const v = terrainNoise(xs, ys, { seed: 5, style }), out = [];
             for (let j = 0; j < NYs; j++) for (let i = 0; i < NXs - 1; i++) out.push(Math.abs(at(v, i + 1, j) - at(v, i, j)));
@@ -140,7 +150,7 @@ describe("jaggedness", () => {
     });
 
     it("makes the terrain steadily sharper as it increases, staying in [-1, 1]", () => {
-        for (const style of Object.keys(TERRAIN_STYLES)) {
+        for (const style of Object.keys(TERRAIN_STYLES).filter(s => s !== "mesas")) {
             const s = [0, 0.33, 0.67, 1].map(jaggedness => {
                 const v = terrainNoise(xs, ys, { seed: 6, style, jaggedness });
                 v.forEach(x => { expect(Math.abs(x)).toBeLessThanOrEqual(1 + 1e-6); });
