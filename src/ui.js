@@ -7,12 +7,13 @@ import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
         "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness", "cliffHeight", "canyonDepth",
-        "canyonWidth", "volcanoHeight", "craterWidth"];
+        "canyonWidth", "volcanoHeight", "craterWidth", "passHeight", "passDepth"];
     const spans = {
         amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
         elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal",
         riverAmount: "riverAmountVal", jaggedness: "jaggednessVal", cliffHeight: "cliffHeightVal", canyonDepth: "canyonDepthVal",
-        canyonWidth: "canyonWidthVal", volcanoHeight: "volcanoHeightVal", craterWidth: "craterWidthVal"
+        canyonWidth: "canyonWidthVal", volcanoHeight: "volcanoHeightVal", craterWidth: "craterWidthVal",
+        passHeight: "passHeightVal", passDepth: "passDepthVal"
     };
     const plotTypeSelect = doc.getElementById("plotType");
     let state = {
@@ -46,6 +47,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         volcanoHeight: +doc.getElementById("volcanoHeight").value,
         craterWidth: +doc.getElementById("craterWidth").value,
         volcanoVariant: 0,
+        showPass: !!doc.getElementById("passToggle")?.checked,
+        passHeight: +doc.getElementById("passHeight").value,
+        passDepth: +doc.getElementById("passDepth").value,
+        passVariant: 0,
         elevBase: +doc.getElementById("elevBase").value,
         riseNS: +doc.getElementById("riseNS").value,
         riseEW: +doc.getElementById("riseEW").value,
@@ -263,6 +268,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     // Cliff, canyon, and volcano: a checkbox each, revealing its sliders when checked
     const landforms = [["cliffToggle", "showCliff", ["cliffHeightRow"], "cliffVariant"],
         ["canyonToggle", "showCanyon", ["canyonDepthRow", "canyonWidthRow"], "canyonVariant"],
+        ["passToggle", "showPass", ["passHeightRow", "passDepthRow"], "passVariant"],
         ["volcanoToggle", "showVolcano", ["volcanoHeightRow", "craterWidthRow"], "volcanoVariant"]];
     function updateLandformRows() {
         landforms.forEach(([, key, rowIds]) => rowIds.forEach(rowId => {
@@ -454,7 +460,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
             "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
             "featureSize", "jaggedness", "cliffHeight", "canyonDepth", "cliffVariant", "canyonVariant",
-            "canyonWidth", "volcanoHeight", "craterWidth", "volcanoVariant"];
+            "canyonWidth", "volcanoHeight", "craterWidth", "volcanoVariant", "passHeight", "passDepth", "passVariant"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -513,7 +519,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             if (waterToggle) waterToggle.checked = state.showWater;
         }
         landforms.forEach(([toggleId, key, , variantKey]) => {
-            // Topographic maps saved before cliffs, canyons, and volcanoes existed have none
+            // Topographic maps saved before these landforms existed have none of them
             if (!(key in newState) && newState.plotType !== "topographic") return;
             state[key] = !!newState[key];
             // Maps saved before variants existed used the original course (variant 0)

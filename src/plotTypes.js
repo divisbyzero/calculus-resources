@@ -49,6 +49,7 @@ export const PLOT_TYPES = {
             jaggedness: (state.jaggedness || 0) / 100,
             cliff: state.showCliff ? { height: state.cliffHeight, variant: state.cliffVariant || 0 } : null,
             canyon: state.showCanyon ? { depth: state.canyonDepth, width: (state.canyonWidth || 100) / 100, variant: state.canyonVariant || 0 } : null,
+            pass: state.showPass ? { height: state.passHeight, depth: (state.passDepth ?? 40) / 100, variant: state.passVariant || 0 } : null,
             volcano: state.showVolcano ? { height: state.volcanoHeight, crater: (state.craterWidth ?? 25) / 100, variant: state.volcanoVariant || 0 } : null
         }),
         contourStep: state => state.interval,
@@ -80,7 +81,8 @@ export const PLOT_TYPES = {
             labelSpacing: "Contour label spacing",
         },
         savedParams: ["terrainStyle", "featureSize", "jaggedness", "showCliff", "cliffHeight", "cliffVariant", "showCanyon", "canyonDepth", "canyonWidth", "canyonVariant",
-            "showVolcano", "volcanoHeight", "craterWidth", "volcanoVariant", "elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
+            "showVolcano", "volcanoHeight", "craterWidth", "volcanoVariant",
+            "showPass", "passHeight", "passDepth", "passVariant", "elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
             "colorStyle", "showIntervalNote", "showPeaks", "showPits", "showWater", "waterLevel", "showUnderwater", "showRivers", "riverAmount", "mapWidth", "mapWidthUnit", "showScaleBar",
             "labelSpacing", "bwMode", "showAxes", "showCompass"],
         exportBaseName: "topographic-map",

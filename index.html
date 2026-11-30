@@ -141,6 +141,18 @@
                     <input id="canyonWidth" type="range" min="40" max="300" step="10" value="100" autocomplete="off" />
                 </div>
                 <div class="row checkbox-row">
+                    <label><input id="passToggle" type="checkbox" autocomplete="off" /> Add a mountain pass</label>
+                </div>
+                <div class="row" id="passHeightRow" hidden>
+                    <label for="passHeight">Peak height: <span id="passHeightVal">500</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="passHeight" type="range" min="50" max="3000" step="10" value="500" autocomplete="off" />
+                </div>
+                <div class="row" id="passDepthRow" hidden>
+                    <label for="passDepth">Pass depth: <span id="passDepthVal">40</span>% of peak height</label>
+                    <input id="passDepth" type="range" min="10" max="90" step="5" value="40" autocomplete="off" />
+                </div>
+                <div class="row checkbox-row">
                     <label><input id="volcanoToggle" type="checkbox" autocomplete="off" /> Add a volcano</label>
                 </div>
                 <div class="row" id="volcanoHeightRow" hidden>

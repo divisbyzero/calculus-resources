@@ -1,7 +1,7 @@
-import { valueNoise2D, deg2rad } from "./utils.js";
+import { valueNoise2D, deg2rad, mulberry32 } from "./utils.js";
 import { terrainNoise } from "./noise.js";
 import { curveCoordinates, applyCliff, applyCanyon, CLIFF_CURVE, CANYON_CURVE, cliffSeed, canyonSeed,
-    applyVolcano, volcanoSeed } from "./landforms.js";
+    applyVolcano, volcanoSeed, applyPass, passSeed } from "./landforms.js";
 
 export function createGrid(frame, nx = 320, ny = 200) {
     // Regular grid over the frame (screen-space px)
@@ -98,6 +98,26 @@ function cachedCurve(grid, seed, shape, scale) {
 // The volcano's base radius at 100% feature size, px (it scales with the feature size)
 const VOLCANO_RADIUS = 170;
 
+// The mountain pass's size at 100% feature size, px: each peak's distance from the saddle,
+// how far the ground falls beyond the peaks, and how far it falls to either side
+const PASS_SPACING = 95, PASS_FALLOFF = 190, PASS_HALF_WIDTH = 190;
+
+// Where the mountain pass goes, and which way its ridge runs: a random direction, near
+// the middle of the map. With a volcano in the middle, it goes beside the volcano
+// instead, with its ridge running around it, so the two don't merge.
+function passPlacement(xs, ys, scale, seed, variant, besideVolcano) {
+    const rnd = mulberry32(passSeed(seed, variant) ^ 0x9e3779b9);
+    const mx = (xs[0] + xs[xs.length - 1]) / 2, my = (ys[0] + ys[ys.length - 1]) / 2;
+    const w = xs[xs.length - 1] - xs[0], h = ys[ys.length - 1] - ys[0];
+    if (!besideVolcano) {
+        return { cx: mx + w * (rnd() - 0.5) * 0.25, cy: my + h * (rnd() - 0.5) * 0.25, angle: rnd() * Math.PI };
+    }
+    // Mostly to the east or west, where the (wide) map has the most room
+    const dir = (rnd() < 0.5 ? 0 : Math.PI) + (rnd() - 0.5) * 0.8;
+    const dist = (VOLCANO_RADIUS + 0.5 * PASS_HALF_WIDTH) * scale;
+    return { cx: mx + dist * Math.cos(dir), cy: my + dist * Math.sin(dir), angle: dir + Math.PI / 2 };
+}
+
 // Topographic starting surface: a tilted plane plus natural-looking random terrain.
 // style / scale / jaggedness: the terrain style (see TERRAIN_STYLES), feature-size
 // multiplier, and how much sharp crest detail to add (0..1).
@@ -106,13 +126,15 @@ const VOLCANO_RADIUS = 170;
 // same terrain seed.
 // volcano (optional): { height, crater, variant } to raise a volcano in the middle of the
 // map; crater is the crater's width as a fraction (0..1) of the volcano's.
+// pass (optional): { height, depth, variant } to raise two peaks with a saddle between
+// them; depth is how far the saddle is below the peaks, as a fraction (0..1) of their height.
 // `base` is the elevation at the map's center; the plane rises by `riseNS` from the
 // south edge to the north edge and by `riseEW` from the west edge to the east edge
 // (negative values fall instead), so together they give any tilt direction.
 export function computeTerrainField(frame, grid, params) {
     const { xs, ys, nx, ny } = grid;
     const { base = 1000, riseNS = 0, riseEW = 0, noiseAmp = 0, seed = 1337, style = "rolling", scale = 1, jaggedness = 0,
-        cliff = null, canyon = null, volcano = null } = params;
+        cliff = null, canyon = null, volcano = null, pass = null } = params;
     const noise = cachedTerrainNoise(grid, seed, style, scale, jaggedness);
 
     const values = new Float32Array(nx * ny);
@@ -129,6 +151,9 @@ export function computeTerrainField(frame, grid, params) {
         cx: (xs[0] + xs[nx - 1]) / 2, cy: (ys[0] + ys[ny - 1]) / 2, height: volcano.height,
         radius: VOLCANO_RADIUS * scale, crater: volcano.crater || 0, seed: volcanoSeed(seed, volcano.variant || 0)
     });
+    if (pass && pass.height) applyPass(values, xs, ys, { ...passPlacement(xs, ys, scale, seed, pass.variant || 0, !!(volcano && volcano.height)),
+        height: pass.height, depth: pass.depth ?? 0.4, spacing: PASS_SPACING * scale, falloff: PASS_FALLOFF * scale,
+        halfWidth: PASS_HALF_WIDTH * scale, seed: passSeed(seed, pass.variant || 0) });
     if (cliff && cliff.height) applyCliff(values, cachedCurve(grid, cliffSeed(seed, cliff.variant || 0), CLIFF_CURVE, scale), cliff.height);
     if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed, canyon.variant || 0), CANYON_CURVE, scale), canyon.depth,
         { width: canyon.width || 1, seed: canyonSeed(seed, canyon.variant || 0), cellSize: Math.max(xs[1] - xs[0], ys[1] - ys[0]) / scale });

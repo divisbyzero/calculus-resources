@@ -1,6 +1,6 @@
 // landforms.js
 // Large features that can be added on top of any terrain style: one long cliff winding
-// across the map, a canyon, and a volcano in the middle.
+// across the map, a canyon, a volcano in the middle, and a mountain pass.
 
 import { makeSimplexNoise, zoomAboutCenter } from "./noise.js";
 import { mulberry32 } from "./utils.js";
@@ -209,6 +209,40 @@ export function applyVolcano(values, xs, ys, { cx, cy, height, radius, crater = 
     return values;
 }
 
+// A mountain pass: two peaks on a short ridge along `angle`, centered at (cx, cy), with a
+// saddle between them - the low point along the ridge but the high point across it.
+// The peaks are `height` tall (one a little lower than the other, seeded by `seed`, so
+// they're easy to tell apart) and `spacing` px from the saddle; the saddle is `depth`
+// (0..1) of the peak height below them. Away from the ridge the ground falls off
+// smoothly: over `falloff` px beyond each peak and `halfWidth` px to either side.
+export function applyPass(values, xs, ys, { cx, cy, angle, height, depth, spacing, falloff, halfWidth, seed = 0 }) {
+    const nx = xs.length;
+    const rnd = mulberry32(seed >>> 0);
+    const ratio = 0.85 + 0.1 * rnd(); // the lower peak's height, relative to the higher one
+    const [hNeg, hPos] = rnd() < 0.5 ? [ratio, 1] : [1, ratio];
+    const ca = Math.cos(angle), sa = Math.sin(angle);
+    const p = Math.min(0.95, Math.max(0, depth));
+    const bump = x => (x >= 1 ? 0 : (1 - x * x) ** 3);
+    let k = 0;
+    for (let j = 0; j < ys.length; j++) {
+        for (let i = 0; i < nx; i++, k++) {
+            const dx = xs[i] - cx, dy = ys[j] - cy;
+            const s = ca * dx + sa * dy, t = -sa * dx + ca * dy;
+            if (Math.abs(s) >= spacing + falloff || Math.abs(t) >= halfWidth) continue;
+            // Along the ridge: 1 at each peak, 1 - p at the saddle, falling away beyond the peaks
+            const as = Math.abs(s);
+            const along = as <= spacing
+                ? 1 - p * (1 - (s / spacing) ** 2) ** 2
+                : bump((as - spacing) / falloff);
+            // Peak heights: one end of the ridge blends smoothly into the other through the saddle
+            const blend = 0.5 + 0.5 * Math.tanh(s / (0.5 * spacing));
+            const h = height * (hNeg + (hPos - hNeg) * blend);
+            values[k] += h * along * bump(Math.abs(t) / halfWidth);
+        }
+    }
+    return values;
+}
+
 // Curve shapes: a cliff zigs and zags; a canyon meanders more broadly
 export const CLIFF_CURVE = { amplitude: 75, wavelength: 220, octaves: 4, gain: 0.55 };
 export const CANYON_CURVE = { amplitude: 110, wavelength: 260, octaves: 3, gain: 0.5 };
@@ -217,4 +251,5 @@ export const CANYON_CURVE = { amplitude: 110, wavelength: 260, octaves: 3, gain:
 // course; variant 0 gives the original course for that seed.
 export const cliffSeed = (seed, variant = 0) => (Math.imul(seed, 7) + 101 + Math.imul(variant, 0x9e3779b1)) >>> 0;
 export const canyonSeed = (seed, variant = 0) => (Math.imul(seed, 13) + 202 + Math.imul(variant, 0x85ebca6b)) >>> 0;
+export const passSeed = (seed, variant = 0) => (Math.imul(seed, 19) + 404 + Math.imul(variant, 0x27d4eb2f)) >>> 0;
 export const volcanoSeed = (seed, variant = 0) => (Math.imul(seed, 17) + 303 + Math.imul(variant, 0xc2b2ae35)) >>> 0;

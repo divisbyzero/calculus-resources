@@ -191,3 +191,38 @@ describe("applyVolcano", () => {
         expect(lakes.levelAt[Math.round((cy - 30) * (NY - 1) / 610) * NX + Math.round((cx - 30) * (NX - 1) / 940)]).toBeGreaterThan(at(v, cx, cy));
     });
 });
+
+import { applyPass } from "../src/landforms.js";
+describe("applyPass", () => {
+    // A fine grid, so points can be sampled right at the saddle and peaks
+    const N = 401, fx = Float32Array.from({ length: N }, (_, i) => i * 2), fy = fx;
+    const opts = { cx: 400, cy: 400, angle: 0, height: 500, depth: 0.4, spacing: 95, falloff: 190, halfWidth: 190, seed: 3 };
+    const at = (v, x, y) => v[Math.round(y / 2) * N + Math.round(x / 2)];
+    const v = applyPass(new Float32Array(N * N), fx, fy, opts);
+
+    it("has two peaks with a saddle between them", () => {
+        const saddle = at(v, 400, 400), p1 = at(v, 305, 400), p2 = at(v, 495, 400);
+        expect(Math.max(p1, p2)).toBeCloseTo(500, -1);
+        expect(Math.min(p1, p2)).toBeGreaterThan(0.8 * 500); // the other peak is a bit lower
+        expect(Math.min(p1, p2)).toBeLessThan(0.97 * 500);
+        // Along the ridge the saddle is a low point; across it, a high point
+        expect(saddle).toBeLessThan(at(v, 380, 400));
+        expect(saddle).toBeLessThan(at(v, 420, 400));
+        expect(saddle).toBeGreaterThan(at(v, 400, 380));
+        expect(saddle).toBeGreaterThan(at(v, 400, 420));
+    });
+    it("the saddle is `depth` of the peak height below the peaks", () => {
+        const saddle = at(v, 400, 400), peakAvg = (at(v, 305, 400) + at(v, 495, 400)) / 2;
+        expect(saddle).toBeGreaterThan(peakAvg * 0.55);
+        expect(saddle).toBeLessThan(peakAvg * 0.65);
+    });
+    it("stops smoothly at the edge of its footprint", () => {
+        expect(at(v, 400 + 95 + 192, 400)).toBe(0);
+        expect(at(v, 400, 400 + 192)).toBe(0);
+        // No step anywhere: neighbouring points never differ by more than the steepest slope
+        let maxStep = 0;
+        for (let j = 0; j < N; j++) for (let i = 1; i < N; i++) maxStep = Math.max(maxStep, Math.abs(v[j * N + i] - v[j * N + i - 1]));
+        expect(maxStep).toBeLessThan(15);
+        expect(at(v, 400 + 95 + 185, 400)).toBeLessThan(0.1);
+    });
+});
