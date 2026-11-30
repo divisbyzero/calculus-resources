@@ -7,6 +7,7 @@ import { renderAnnotations, annotationFootprints } from "./annotations.js";
 import { niceScaleBar, DISTANCE_UNITS } from "./scaleBar.js";
 import { findExtrema } from "./extrema.js";
 import { renderSpotHeights } from "./spotHeights.js";
+import { computeLakes, lakeShoreField } from "./lakes.js";
 import { getCityPositions, reserveCityDots, renderCities } from "./cities.js";
 import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
@@ -266,13 +267,22 @@ async function recomputeAndRender() {
         });
     }
 
+    // Lakes (topographic maps, shown whenever water is on): hollows at least one contour
+    // interval deep fill up to their spill point
+    let lakes = null;
+    if (plotType.id === "topographic" && uiState.showWater && Number.isFinite(+uiState.waterLevel)) {
+        const { lakes: list, levelAt } = computeLakes(currentValues, grid.nx, grid.ny,
+            { waterLevel: +uiState.waterLevel, minDepth: plotType.contourStep(uiState) });
+        lakes = { count: list.length, levelAt, shoreField: list.length ? lakeShoreField(currentValues, grid.nx, grid.ny, levelAt) : null };
+    }
+
     renderContours(svg, groups, frame, grid, currentValues, {
         step: plotType.contourStep(uiState),
         fillBands: plotType.showBands(uiState),
         bwMode: uiState.bwMode,
         labelSpacing: uiState.labelSpacing,
         layout,
-        style: plotType.contourStyle(uiState)
+        style: plotType.contourStyle(uiState, { lakes })
     });
 
     // Orientation aids (x/y axis indicator, compass rose) and, on topographic maps,

@@ -141,8 +141,37 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
 
     // Stroked lines skip the map-border pieces of each contour polygon (topographic maps)
     const strokeGeom = g => (style.omitBorderStrokes ? interiorContourLines(g, nx, ny) : g);
+
+    // Lakes (topographic maps with water): a contour line never crosses a shoreline (the
+    // shoreline is itself a contour at a different height), so each piece of a contour
+    // lies entirely in a lake or entirely on land. Pieces below their lake's surface are
+    // drawn separately, in the underwater style.
+    const lakes = style.water && style.water.lakes && style.water.lakes.count > 0 ? style.water.lakes : null;
+    const lakeLevelNear = (x, y) => {
+        // Contour coordinates put grid sample (i, j) at (i + 0.5, j + 0.5); check the 2x2 samples around
+        const i0 = Math.floor(x - 0.5), j0 = Math.floor(y - 0.5);
+        let best = NaN;
+        for (let dj = 0; dj <= 1; dj++) for (let di = 0; di <= 1; di++) {
+            const i = Math.min(nx - 1, Math.max(0, i0 + di)), j = Math.min(ny - 1, Math.max(0, j0 + dj));
+            const L = lakes.levelAt[j * nx + i];
+            if (!Number.isNaN(L) && !(L <= best)) best = L;
+        }
+        return best;
+    };
+    contourData.forEach(d => {
+        const lines = strokeGeom(d.geom);
+        if (!lakes || lines.type !== "MultiLineString") { d.dryLines = lines; d.lakeLines = null; return; }
+        const dry = [], wet = [];
+        for (const run of lines.coordinates) {
+            const mid = run[Math.floor(run.length / 2)];
+            (lakeLevelNear(mid[0], mid[1]) > d.t ? wet : dry).push(run);
+        }
+        d.dryLines = { type: "MultiLineString", coordinates: dry };
+        d.lakeLines = wet.length ? { type: "MultiLineString", coordinates: wet } : null;
+    });
+
     const lineMerge = lineEnter.merge(lineSel)
-        .attr("d", d => geoPath(strokeGeom(d.geom)))
+        .attr("d", d => geoPath(d.dryLines))
         .attr("stroke", d => style.line.stroke(d, bwMode))
         .attr("stroke-width", d => style.line.width(d, bwMode))
         .attr("stroke-opacity", d => style.line.opacity(d, bwMode));
@@ -161,20 +190,36 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         waterGeom = contourGen.contour(below, -water.level); // where height <= level
         shoreGeom = contourGen.contour(values, water.level);
     }
+    // Lake surfaces: the zero line of the lakes' shore field is every lake's shoreline
+    const lakeGeom = lakes ? contourGen.contour(lakes.shoreField, 0) : null;
     const waterFill = water ? water.fill(bwMode) : null;
-    const waterSel = gContours.selectAll("path.water").data(waterFill ? [waterGeom] : []);
+    const waterSel = gContours.selectAll("path.water").data(waterFill ? [waterGeom, lakeGeom].filter(Boolean) : []);
     const waterMerge = waterSel.enter().append("path").attr("class", "water").attr("stroke", "none")
         .merge(waterSel)
         .attr("d", g => geoPath(g))
         .attr("fill", waterFill);
     waterSel.exit().remove();
-    const shoreSel = gContours.selectAll("path.shoreline").data(water ? [shoreGeom] : []);
+    const shoreSel = gContours.selectAll("path.shoreline").data(water ? [shoreGeom, lakeGeom].filter(Boolean) : []);
     const shoreMerge = shoreSel.enter().append("path").attr("class", "shoreline").attr("fill", "none")
         .merge(shoreSel)
         .attr("d", g => geoPath(strokeGeom(g)))
         .attr("stroke", water ? water.shore(bwMode) : null)
         .attr("stroke-width", water ? water.shoreWidth : null);
     shoreSel.exit().remove();
+
+    // Contour pieces under a lake's surface, styled like other underwater contours
+    const lakeLineData = contourData.filter(d => d.lakeLines);
+    const underwater = d => ({ t: d.t, underwater: true });
+    const lakeLineSel = gContours.selectAll("path.iso-lake").data(lakeLineData, d => d.t);
+    const lakeLineMerge = lakeLineSel.enter().append("path").attr("fill", "none")
+        .merge(lakeLineSel)
+        .attr("id", d => `iso-lake-${d.t}`)
+        .attr("class", d => `iso-lake ${style.line.className ? style.line.className(d) : ""}`.trim())
+        .attr("d", d => geoPath(d.lakeLines))
+        .attr("stroke", d => style.line.stroke(underwater(d), bwMode))
+        .attr("stroke-width", d => style.line.width(d, bwMode))
+        .attr("stroke-dasharray", d => (style.line.dash ? style.line.dash(underwater(d), bwMode) : null));
+    lakeLineSel.exit().remove();
 
     // Opaque bands must stack lowest-to-highest elevation, all beneath the lines; bands
     // added later (e.g. after switching color style) would otherwise cover the lines.
@@ -183,6 +228,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         bandMerge.order();
         waterMerge.raise();
         lineMerge.raise();
+        lakeLineMerge.raise();
         shoreMerge.raise();
     }
 
@@ -199,8 +245,14 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     const globalPad = 28; // inset from frame edges
     const desiredSpacing = labelSpacing; // desired px between labels along a long path (from UI)
 
+    // Each labeled contour's dry path, plus (on topographic maps with lakes) its
+    // underwater-in-a-lake path, whose labels are drawn in the underwater style
+    const labelTargets = [];
     validContourData.forEach(d => {
-        const pathId = `iso-${d.t}`;
+        labelTargets.push({ d, pathId: `iso-${d.t}`, wet: false });
+        if (d.lakeLines) labelTargets.push({ d, pathId: `iso-lake-${d.t}`, wet: true });
+    });
+    labelTargets.forEach(({ d, pathId, wet }) => {
         const pathEl = document.getElementById(pathId);
         if (!pathEl) return;
         let total;
@@ -267,7 +319,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
                 if (layout.tryPlace(box)) {
                     usedIdx.add(idx);
                     placedHere.push(c);
-                    labelsData.push({ id: `iso-${d.t}-${k}`, t: d.t, x: c.x, y: c.y, angle: rot });
+                    labelsData.push({ id: `${pathId}-${k}`, t: d.t, x: c.x, y: c.y, angle: rot, ...(wet ? { underwater: true } : {}) });
                     break;
                 }
                 // otherwise this candidate collides with something already placed; try the next

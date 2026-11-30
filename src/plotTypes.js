@@ -47,7 +47,7 @@ export const PLOT_TYPES = {
             base: state.elevBase, riseNS: state.riseNS, riseEW: state.riseEW, noiseAmp: state.roughness, seed: state.noiseSeed
         }),
         contourStep: state => state.interval,
-        contourStyle: state => topographicContourStyle(state),
+        contourStyle: (state, extras) => topographicContourStyle(state, extras),
         showBands: state => state.colorStyle === "tint" && !state.bwMode,
         paperColor: state => topographicPaperColor(state),
         annotationColor: state => (state.bwMode ? "#000" : "#4a3020"),

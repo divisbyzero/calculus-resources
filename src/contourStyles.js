@@ -52,13 +52,14 @@ export const TOPO_COLORS = {
 export const WATER_COLORS = { fill: "#bcdcee", minor: "#6b9cc4", index: "#2f6a98", label: "#2f6a98", shore: "#2f6a98" };
 const TINT_RAMP = d3.interpolateRgbBasis(["#9dc68a", "#c8dc9c", "#ebe3a9", "#e2c591", "#c89f6f", "#a97f58", "#eee8df"]);
 
-export function topographicContourStyle({ interval, indexEvery, colorStyle, showWater = false, waterLevel = 0 }) {
+// lakes (optional): { levelAt, shoreField, count } from computeLakes / lakeShoreField
+export function topographicContourStyle({ interval, indexEvery, colorStyle, showWater = false, waterLevel = 0 }, { lakes = null } = {}) {
     const colors = TOPO_COLORS[colorStyle] || TOPO_COLORS.classic;
     const isIndex = d => isIndexLevel(d.t, interval, indexEvery);
     const level = showWater && Number.isFinite(+waterLevel) ? +waterLevel : null;
     // Contours below the water level are drawn in blue (dashed in black and white);
     // their labels still give the elevation
-    const under = d => level !== null && d.t < level;
+    const under = d => !!d.underwater || (level !== null && d.t < level);
     return {
         thresholds: (step, kmin, kmax) => {
             const levels = (kmax - kmin) / step;
@@ -98,6 +99,7 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle, show
             fill: bwMode => (bwMode ? null : WATER_COLORS.fill), // no fill when printing in black and white
             shore: bwMode => (bwMode ? "#000" : WATER_COLORS.shore),
             shoreWidth: 1.4,
+            lakes, // lake surfaces, filled and outlined like the main water
         },
     };
 }
