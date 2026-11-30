@@ -7,6 +7,7 @@
 // noise on a square grid it has no boxy, axis-aligned artifacts.
 
 import { mulberry32 } from "./utils.js";
+import { computeLakes } from "./lakes.js";
 
 const F2 = 0.5 * (Math.sqrt(3) - 1);
 const G2 = (3 - Math.sqrt(3)) / 6;
@@ -53,12 +54,21 @@ export function makeSimplexNoise(seed) {
 // as a Float32Array in [-1, 1]. `wavelength` is the size (px) of the broadest features;
 // each further octave halves the size and the strength. Octaves are rotated against
 // each other so no lattice direction lines up across scales.
-export function fractalNoise2D(xs, ys, { seed = 1, wavelength = 280, octaves = 4, gain = 0.5, lacunarity = 2 } = {}) {
+export function fractalNoise2D(xs, ys, {
+    seed = 1, wavelength = 280, octaves = 4, gain = 0.5, lacunarity = 2,
+    ridged = false, stretch = 1, stretchAngle = 0,
+} = {}) {
+    // ridged: each octave contributes (1 - |noise|)^2, turning the noise's zero crossings
+    //   into sharp crests (result in [0, 1] before clamping; see terrainNoise).
+    // stretch / stretchAngle: features are `stretch` times longer along the direction
+    //   stretchAngle (radians) than across it, for parallel ridges and valleys.
     const noise = makeSimplexNoise(seed);
     const nx = xs.length, ny = ys.length;
     const out = new Float32Array(nx * ny);
     let norm = 0;
     for (let o = 0, amp = 1; o < octaves; o++, amp *= gain) norm += amp;
+    const stretched = stretch !== 1 || stretchAngle !== 0;
+    const ca = Math.cos(stretchAngle), sa = Math.sin(stretchAngle);
 
     for (let o = 0, amp = 1, freq = 1 / wavelength; o < octaves; o++, amp *= gain, freq *= lacunarity) {
         const angle = 0.7 * o + 0.3;
@@ -67,13 +77,92 @@ export function fractalNoise2D(xs, ys, { seed = 1, wavelength = 280, octaves = 4
         const w = amp / norm;
         let k = 0;
         for (let j = 0; j < ny; j++) {
-            const y = ys[j];
             for (let i = 0; i < nx; i++, k++) {
-                const x = xs[i];
-                out[k] += w * noise(c * x - s * y + off, s * x + c * y - off);
+                let x = xs[i], y = ys[j];
+                if (stretched) { // into a frame aligned with the stretch, compressed along it
+                    const u = ca * x + sa * y, v = -sa * x + ca * y;
+                    x = u / stretch; y = v;
+                }
+                const n = noise(c * x - s * y + off, s * x + c * y - off);
+                if (ridged) { const r = 1 - Math.abs(n); out[k] += w * r * r; }
+                else out[k] += w * n;
             }
         }
     }
     for (let k = 0; k < out.length; k++) out[k] = Math.max(-1, Math.min(1, out[k]));
     return out;
+}
+
+// ---- Terrain styles for topographic maps ----
+
+export const TERRAIN_STYLES = {
+    rolling: "Rolling hills",
+    rugged: "Rugged mountains",
+    mesas: "Mesas & cliffs",
+    ridges: "Ridges & valleys",
+};
+
+// Shift to mean 0 and scale so the largest deviation is 1 (so "Relief" means the same
+// for every style)
+function normalize(v) {
+    let mean = 0;
+    for (let k = 0; k < v.length; k++) mean += v[k];
+    mean /= v.length || 1;
+    let max = 0;
+    for (let k = 0; k < v.length; k++) { v[k] -= mean; max = Math.max(max, Math.abs(v[k])); }
+    if (max > 0) for (let k = 0; k < v.length; k++) v[k] /= max;
+    return v;
+}
+
+// Flat terraces separated by steep cliffs: each of `steps` levels is flat except for
+// the top `cliff` fraction, where it rises smoothly but steeply to the next level
+function terrace(v, steps = 5, cliff = 0.18) {
+    const smooth = t => t * t * (3 - 2 * t);
+    for (let k = 0; k < v.length; k++) {
+        const t = ((v[k] + 1) / 2) * steps;
+        const level = Math.floor(t), f = t - level;
+        const rise = f < 1 - cliff ? 0 : smooth((f - (1 - cliff)) / cliff);
+        v[k] = ((level + rise) / steps) * 2 - 1;
+    }
+    return v;
+}
+
+// Fill each closed hollow most of the way to its spill point, like sediment filling
+// mountain valleys: sharp detail otherwise leaves dozens of small pockets that would
+// all become lakes. Keeping a fraction (1 - amount) of the original shape leaves the
+// filled floors gently sloped, so rivers still find their way across.
+function partlyFillHollows(v, nx, ny, amount) {
+    const { surface } = computeLakes(v, nx, ny, { minDepth: 0 });
+    for (let k = 0; k < v.length; k++) v[k] += amount * (surface[k] - v[k]);
+    return v;
+}
+
+// Terrain texture for a style, in [-1, 1]. scale multiplies the feature size (1 = the
+// standard ~400 px features). "Rolling hills" is exactly the original terrain texture.
+export function terrainNoise(xs, ys, { seed = 1, style = "rolling", scale = 1 } = {}) {
+    const wavelength = 400 * scale;
+    switch (style) {
+        case "rugged": { // broad mountain masses with sharp ridges and peaks on the high ground
+            const base = normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 2, gain: 0.4 }));
+            const crests = normalize(fractalNoise2D(xs, ys, { seed: seed + 1, wavelength: wavelength / 3, octaves: 3, gain: 0.5, ridged: true }));
+            for (let k = 0; k < base.length; k++) {
+                const high = (base[k] + 1) / 2; // 0 in the lowest valleys .. 1 on the highest ground
+                base[k] += 0.35 * crests[k] * high * high;
+            }
+            return normalize(partlyFillHollows(normalize(base), xs.length, ys.length, 0.85));
+        }
+        case "mesas": { // flat-topped plateaus and steps with cliffs between them
+            const smooth = normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35 }));
+            const steps = terrace(Float32Array.from(smooth));
+            // Keep a little of the original slope on the flats, so water (and rivers) can cross them
+            for (let k = 0; k < steps.length; k++) steps[k] = 0.85 * steps[k] + 0.15 * smooth[k];
+            return normalize(steps);
+        }
+        case "ridges": { // long parallel ridges and valleys, in a direction chosen by the seed
+            const stretchAngle = ((seed * 0.6180339887) % 1) * Math.PI;
+            return normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35, stretch: 4, stretchAngle }));
+        }
+        default: // rolling hills
+            return fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35 });
+    }
 }

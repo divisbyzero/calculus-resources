@@ -24,7 +24,8 @@ Quick features
 - **File menu** (folder icon): Save/Load the entire map (map type, sliders, noise seed, points, selected cities) as a JSON file so you can reopen and keep editing it later, plus Download SVG and Download PNG. In Chromium-based browsers (Chrome, Edge) these open a native "Save As" dialog so you can pick the folder and filename; other browsers fall back to a normal browser download. The Settings and File menus close on Escape or a click outside them
 - Configurable isotherm step, minimum temperature, north-south temperature range, and noise (with a "Randomize Noise" button for quick variation)
 - **Topographic maps**:
-  - Terrain: base elevation (the height at the center of the map), north-south and east-west rise (combine them for any tilt direction; negative values fall instead of rise), and roughness, with a "Randomize Terrain" button
+  - Terrain style: *Rolling hills* (rounded, gentle), *Rugged mountains* (sharp ridges and peaks on the high ground), *Mesas & cliffs* (flat-topped plateaus ringed by cliffs), or *Ridges & valleys* (long parallel ridges in a random direction)
+  - Terrain: base elevation (the height at the center of the map), north-south and east-west rise (combine them for any tilt direction; negative values fall instead of rise), relief (how tall the terrain is), and feature size (how far apart its hills and valleys are, shown in map units), with a "Randomize Terrain" button
   - Hills and depressions: click to add a hill; give it a negative height to make a depression. Stretch and rotate one (σₓ, σᵧ, θ) to make a ridge or a ravine
   - Contours (in Settings → Contour lines): choose the contour interval (10 ft by default) and how often a darker, labeled *index contour* appears (every 5th line by default); optionally print a "CONTOUR INTERVAL … FEET/METERS" note along the bottom
   - Feet or meters: this only changes the unit names; the numbers stay the same

@@ -30,6 +30,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         showCompass: !!doc.getElementById("compassToggle")?.checked,
         showCityNames: !!doc.getElementById("showCityNames")?.checked,
         // Topographic maps
+        terrainStyle: doc.getElementById("terrainStyle")?.value || "rolling",
+        featureSize: +doc.getElementById("featureSize").value,
         elevBase: +doc.getElementById("elevBase").value,
         riseNS: +doc.getElementById("riseNS").value,
         riseEW: +doc.getElementById("riseEW").value,
@@ -94,9 +96,20 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         updateMapSizeHint();
     }
 
+    // "Feature size: 4.26 mi" - the terrain's standard feature size (400 px across the
+    // 940 px map) times the slider's percentage, in the map's distance unit
+    function updateFeatureSizeLabel() {
+        const val = doc.getElementById("featureSizeVal"), unit = doc.getElementById("featureSizeUnit");
+        if (!val || !unit) return;
+        const size = (400 / 940) * state.mapWidth * (state.featureSize / 100);
+        val.textContent = String(+size.toPrecision(3));
+        unit.textContent = (DISTANCE_UNITS[state.mapWidthUnit] || DISTANCE_UNITS.mi).short;
+    }
+
     // "Map is 10 × 6.49 mi" - the frame's real-world size implied by the map width
     const MAP_ASPECT = 610 / 940; // frame height / width
     function updateMapSizeHint() {
+        updateFeatureSizeLabel();
         const hint = doc.getElementById("mapSizeHint");
         if (!hint) return;
         const unit = (DISTANCE_UNITS[state.mapWidthUnit] || DISTANCE_UNITS.mi).short;
@@ -196,6 +209,17 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const pitsToggle = doc.getElementById("pitsToggle");
     if (pitsToggle) pitsToggle.addEventListener("change", () => {
         state.showPits = !!pitsToggle.checked;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const terrainStyleSelect = doc.getElementById("terrainStyle");
+    if (terrainStyleSelect) terrainStyleSelect.addEventListener("change", () => {
+        state.terrainStyle = terrainStyleSelect.value;
+        onChange({ type: "params", state: { ...state } });
+    });
+    const featureSizeInput = doc.getElementById("featureSize");
+    if (featureSizeInput) featureSizeInput.addEventListener("input", () => {
+        state.featureSize = +featureSizeInput.value;
+        updateFeatureSizeLabel();
         onChange({ type: "params", state: { ...state } });
     });
     const randomizeTerrainBtn = doc.getElementById("randomizeTerrain");
@@ -371,7 +395,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.plotType = newState.plotType;
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
-            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount"];
+            "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
+            "featureSize"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -387,6 +412,16 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             if (bw) bw.checked = state.bwMode;
         }
         if ("fillBands" in newState) state.fillBands = !!newState.fillBands;
+        if (typeof newState.terrainStyle === "string" && terrainStyleSelect
+            && [...terrainStyleSelect.options].some(o => o.value === newState.terrainStyle)) {
+            state.terrainStyle = newState.terrainStyle;
+            terrainStyleSelect.value = state.terrainStyle;
+        } else if (newState.plotType === "topographic" && !("terrainStyle" in newState)) {
+            // Topographic maps saved before terrain styles existed used rolling hills
+            state.terrainStyle = "rolling";
+            if (terrainStyleSelect) terrainStyleSelect.value = "rolling";
+            if (!("featureSize" in newState)) { state.featureSize = 100; if (featureSizeInput) featureSizeInput.value = 100; }
+        }
         if (newState.units === "ft" || newState.units === "m") {
             state.units = newState.units;
             doc.querySelectorAll('input[name="units"]').forEach(r => { r.checked = r.value === state.units; });

@@ -1,5 +1,5 @@
 import { valueNoise2D, deg2rad } from "./utils.js";
-import { fractalNoise2D } from "./noise.js";
+import { terrainNoise } from "./noise.js";
 
 export function createGrid(frame, nx = 320, ny = 200) {
     // Regular grid over the frame (screen-space px)
@@ -61,22 +61,23 @@ export function applyInfluencers(values, grid, influencers) {
 // The terrain texture depends only on the seed and grid, not on the sliders, so the
 // last one is reused - dragging a hill or moving a slider doesn't recompute it.
 let terrainNoiseCache = { key: null, noise: null };
-function terrainNoise(grid, seed) {
-    const key = `${seed}|${grid.nx}|${grid.ny}|${grid.xs[0]}|${grid.ys[0]}|${grid.xs[grid.nx - 1]}|${grid.ys[grid.ny - 1]}`;
+function cachedTerrainNoise(grid, seed, style, scale) {
+    const key = `${seed}|${style}|${scale}|${grid.nx}|${grid.ny}|${grid.xs[0]}|${grid.ys[0]}|${grid.xs[grid.nx - 1]}|${grid.ys[grid.ny - 1]}`;
     if (terrainNoiseCache.key !== key) {
-        terrainNoiseCache = { key, noise: fractalNoise2D(grid.xs, grid.ys, { seed, wavelength: 400, octaves: 3, gain: 0.35 }) };
+        terrainNoiseCache = { key, noise: terrainNoise(grid.xs, grid.ys, { seed, style, scale }) };
     }
     return terrainNoiseCache.noise;
 }
 
 // Topographic starting surface: a tilted plane plus natural-looking random terrain.
+// style / scale: the terrain style (see TERRAIN_STYLES) and feature-size multiplier.
 // `base` is the elevation at the map's center; the plane rises by `riseNS` from the
 // south edge to the north edge and by `riseEW` from the west edge to the east edge
 // (negative values fall instead), so together they give any tilt direction.
 export function computeTerrainField(frame, grid, params) {
     const { xs, ys, nx, ny } = grid;
-    const { base = 1000, riseNS = 0, riseEW = 0, noiseAmp = 0, seed = 1337 } = params;
-    const noise = terrainNoise(grid, seed);
+    const { base = 1000, riseNS = 0, riseEW = 0, noiseAmp = 0, seed = 1337, style = "rolling", scale = 1 } = params;
+    const noise = cachedTerrainNoise(grid, seed, style, scale);
 
     const values = new Float32Array(nx * ny);
     let k = 0;

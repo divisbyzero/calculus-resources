@@ -47,7 +47,8 @@ function makeHeap(capacity) {
 // values: ground heights on an nx × ny grid (row by row).
 // waterLevel: the global water level (cells below it are already water), or null.
 // minDepth: lakes shallower than this are left out (e.g. tiny dips in rough terrain).
-// Returns { lakes: [{ id, level, cells, maxDepth }], levelAt, receiver, order, seaLevel }:
+// Returns { lakes: [{ id, level, cells, maxDepth }], levelAt, receiver, order, seaLevel, surface }:
+//   surface  - per cell, the water surface if every hollow were filled to its spill point
 //   levelAt  - per cell, the surface level of the lake covering it (NaN if none)
 //   receiver - per cell, the neighbouring cell its water flows to (-1 at outlets: the map
 //              edge and the main water body). A cell is reached from its lowest already-
@@ -121,7 +122,7 @@ export function computeLakes(values, nx, ny, { waterLevel = null, minDepth = 0, 
     }
     const kept = lakes.filter(keep ? l => keep(l, receiver, order) : l => l.maxDepth >= minDepth);
     for (const lake of kept) for (const c of lake.cells) levelAt[c] = lake.level;
-    return { lakes: kept, levelAt, receiver, order, seaLevel };
+    return { lakes: kept, levelAt, receiver, order, seaLevel, surface };
 }
 
 // A grid whose 0-contour is exactly the lakes' shorelines: inside a lake it is

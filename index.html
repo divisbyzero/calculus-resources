@@ -80,6 +80,15 @@
             <section class="panel-section" data-plot-type="topographic" hidden>
                 <h2>Terrain</h2>
                 <div class="row">
+                    <label for="terrainStyle">Terrain style</label>
+                    <select id="terrainStyle" autocomplete="off">
+                        <option value="rolling" selected>Rolling hills</option>
+                        <option value="rugged">Rugged mountains</option>
+                        <option value="mesas">Mesas &amp; cliffs</option>
+                        <option value="ridges">Ridges &amp; valleys</option>
+                    </select>
+                </div>
+                <div class="row">
                     <label for="elevBase">Base elevation: <span id="elevBaseVal">1000</span> <span
                             class="unit-label">ft</span></label>
                     <input id="elevBase" type="range" min="0" max="10000" step="5" value="1000" autocomplete="off" />
@@ -97,10 +106,17 @@
                 <p class="hint">Positive rise climbs toward the north / east; negative falls. Base elevation is
                     the height at the center.</p>
                 <div class="row">
-                    <label for="roughness">Roughness: <span id="roughnessVal">120</span> <span
+                    <label for="roughness">Relief: <span id="roughnessVal">120</span> <span
                             class="unit-label">ft</span></label>
-                    <input id="roughness" type="range" min="0" max="500" step="10" value="120" autocomplete="off" />
+                    <input id="roughness" type="range" min="0" max="1000" step="10" value="120" autocomplete="off" />
                 </div>
+                <div class="row">
+                    <label for="featureSize">Feature size: <span id="featureSizeVal">4.26</span> <span
+                            id="featureSizeUnit">mi</span></label>
+                    <input id="featureSize" type="range" min="25" max="250" step="5" value="100" autocomplete="off" />
+                </div>
+                <p class="hint">Relief: how tall the terrain is. Feature size: how far apart its hills and
+                    valleys are.</p>
                 <div class="buttons">
                     <button id="randomizeTerrain" type="button">Randomize Terrain</button>
                 </div>
