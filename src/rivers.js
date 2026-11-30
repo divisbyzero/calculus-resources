@@ -86,11 +86,12 @@ export function lakeOrPond(minDepth, threshold, values, nx, ny) {
 }
 
 // values, nx, ny: the ground grid; hydro: { receiver, order, levelAt, seaLevel } from computeLakes.
-// Returns [{ cells: [k, ...], points: [[i, j], ...], flow }]: cells listed downstream;
-// points are the same in grid coordinates, except that an end in a lake or the main
-// water is moved to exactly where the ground meets the water surface (so rivers stop
-// at the shoreline instead of poking into the water); flow is the accumulation at the
-// segment's last land cell.
+// Returns [{ cells: [k, ...], flow, startsInWater, endsInWater, shoreStart, shoreEnd }]:
+// cells listed downstream; flow is the accumulation at the segment's last land cell.
+// A segment can start in a lake (a river leaving it) and end in a lake or the main
+// water; its first / last cell is then a water cell, and shoreStart / shoreEnd give
+// the estimated grid point where the ground meets the water surface (a fallback for
+// riverPaths, which cuts rivers at the shoreline as actually drawn).
 export function computeRivers(values, nx, ny, hydro, { threshold }) {
     const { order, levelAt, seaLevel } = hydro;
     const receiver = drainageReceivers(values, nx, ny, hydro.receiver, order);
@@ -142,11 +143,14 @@ export function computeRivers(values, nx, ny, hydro, { threshold }) {
             if (inflows[r] >= 2) break;               // joined another river: next segment starts here
             cur = r;
         }
-        const points = cells.map(ij);
-        if (cells.length > 1 && isWater(cells[0])) points[0] = shorePoint(cells[1], cells[0]);
         const last = cells.length - 1;
-        if (last > 0 && isWater(cells[last])) points[last] = shorePoint(cells[last - 1], cells[last]);
-        segments.push({ cells, points, flow: flow[cur] });
+        const startsInWater = cells.length > 1 && isWater(cells[0]);
+        const endsInWater = last > 0 && isWater(cells[last]);
+        segments.push({
+            cells, flow: flow[cur], startsInWater, endsInWater,
+            shoreStart: startsInWater ? shorePoint(cells[1], cells[0]) : null,
+            shoreEnd: endsInWater ? shorePoint(cells[last - 1], cells[last]) : null,
+        });
     }
     return segments;
 }
@@ -168,18 +172,59 @@ export function smoothPolyline(points, iterations = 2) {
     return pts;
 }
 
-// SVG path data for river segments: grid cells -> pixel positions (xs, ys), smoothed;
-// width grows with flow, from about 0.9 px at the river threshold to at most 3.2 px.
-export function riverPaths(segments, xs, ys, nx, threshold) {
-    // Grid coordinates (possibly fractional, at shorelines) -> pixels
-    const px = (i, j) => {
-        const i0 = Math.min(xs.length - 2, Math.floor(i)), j0 = Math.min(ys.length - 2, Math.floor(j));
-        return [xs[i0] + (i - i0) * (xs[i0 + 1] - xs[i0]), ys[j0] + (j - j0) * (ys[j0 + 1] - ys[j0])];
-    };
-    return segments.map(({ points, flow }) => {
-        const pts = smoothPolyline(points.map(([i, j]) => px(i, j)));
+// Where segment p1-p2 crosses segment q1-q2, as the fraction t along p1-p2 (or null)
+function crossing(p1, p2, q1, q2) {
+    const rx = p2[0] - p1[0], ry = p2[1] - p1[1], sx = q2[0] - q1[0], sy = q2[1] - q1[1];
+    const den = rx * sy - ry * sx;
+    if (Math.abs(den) < 1e-12) return null;
+    const qpx = q1[0] - p1[0], qpy = q1[1] - p1[1];
+    const t = (qpx * sy - qpy * sx) / den, u = (qpx * ry - qpy * rx) / den;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : null;
+}
+
+// Cut a polyline (in pixels) where it crosses one of the shorelines. fromEnd: find the
+// crossing nearest the last point (a river entering water); otherwise the one nearest the
+// first point (a river leaving a lake). Returns the cut polyline, or null if no crossing.
+function cutAtShore(pts, shoreSegs, fromEnd) {
+    const n = pts.length;
+    for (let s = 0; s < n - 1; s++) {
+        const k = fromEnd ? n - 2 - s : s; // segment pts[k] -> pts[k + 1]
+        const a = pts[k], b = pts[k + 1];
+        const minX = Math.min(a[0], b[0]), maxX = Math.max(a[0], b[0]);
+        const minY = Math.min(a[1], b[1]), maxY = Math.max(a[1], b[1]);
+        let best = null;
+        for (const q of shoreSegs) {
+            if (q[4] < minX || q[2] > maxX || q[5] < minY || q[3] > maxY) continue; // bounding boxes apart
+            const t = crossing(a, b, q[0], q[1]);
+            if (t !== null && (best === null || (fromEnd ? t > best : t < best))) best = t;
+        }
+        if (best !== null) {
+            const p = [a[0] + best * (b[0] - a[0]), a[1] + best * (b[1] - a[1])];
+            return fromEnd ? [...pts.slice(0, k + 1), p] : [p, ...pts.slice(k + 1)];
+        }
+    }
+    return null;
+}
+
+// SVG path data for river segments, smoothed; width grows with flow, from about 0.9 px at
+// the river threshold to at most 3.2 px. toPx maps grid coordinates to pixels (the same
+// mapping the contours use). Ends in water are cut exactly where the river crosses the
+// drawn shoreline (shorelines: pixel polylines), so rivers meet the water's edge.
+export function riverPaths(segments, toPx, threshold, shorelines = []) {
+    const shoreSegs = [];
+    for (const line of shorelines) {
+        for (let k = 0; k < line.length - 1; k++) {
+            const q1 = line[k], q2 = line[k + 1];
+            shoreSegs.push([q1, q2, Math.min(q1[0], q2[0]), Math.min(q1[1], q2[1]), Math.max(q1[0], q2[0]), Math.max(q1[1], q2[1])]);
+        }
+    }
+    const ij = k => [k % toPx.nx, Math.floor(k / toPx.nx)];
+    return segments.map(({ cells, flow, startsInWater, endsInWater, shoreStart, shoreEnd }) => {
+        let pts = smoothPolyline(cells.map(k => toPx(...ij(k))));
+        if (endsInWater) pts = cutAtShore(pts, shoreSegs, true) || [...pts.slice(0, -1), toPx(...shoreEnd)];
+        if (startsInWater) pts = cutAtShore(pts, shoreSegs, false) || [toPx(...shoreStart), ...pts.slice(1)];
         const d = "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L");
         const width = Math.min(3.2, 0.9 + 0.7 * Math.log2(Math.max(1, flow / threshold)));
-        return { d, width: +width.toFixed(2) };
+        return { d, width: +width.toFixed(2), startsInWater, endsInWater };
     });
 }

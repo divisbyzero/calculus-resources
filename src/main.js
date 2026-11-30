@@ -281,13 +281,25 @@ async function recomputeAndRender() {
         lakes = { count: list.length, levelAt, shoreField: list.length ? lakeShoreField(currentValues, grid.nx, grid.ny, levelAt) : null };
     }
 
+    const { shorelines } = renderContours(svg, groups, frame, grid, currentValues, {
+        step: plotType.contourStep(uiState),
+        fillBands: plotType.showBands(uiState),
+        bwMode: uiState.bwMode,
+        labelSpacing: uiState.labelSpacing,
+        layout,
+        style: plotType.contourStyle(uiState, { lakes })
+    });
+
     // Rivers (topographic maps with water): wherever enough water collects on its way
     // downhill, through lakes and out of their spill points, to the main water or the map edge
     if (groups.gRivers) {
         let paths = [];
         if (hydro && uiState.showRivers) {
             const threshold = riverThreshold(uiState.riverAmount);
-            paths = riverPaths(computeRivers(currentValues, grid.nx, grid.ny, hydro, { threshold }), grid.xs, grid.ys, grid.nx, threshold);
+            // Same grid -> pixel mapping as the contours (sample i sits at i + 0.5 of nx cells)
+            const toPx = (i, j) => [frame.x + (i + 0.5) * frame.width / grid.nx, frame.y + (j + 0.5) * frame.height / grid.ny];
+            toPx.nx = grid.nx;
+            paths = riverPaths(computeRivers(currentValues, grid.nx, grid.ny, hydro, { threshold }), toPx, threshold, shorelines);
         }
         const sel = groups.gRivers.selectAll("path.river").data(paths);
         sel.enter().append("path").attr("class", "river").attr("fill", "none")
@@ -301,15 +313,6 @@ async function recomputeAndRender() {
             .attr("stroke-dasharray", uiState.bwMode ? "6 2 1.5 2" : null);
         sel.exit().remove();
     }
-
-    renderContours(svg, groups, frame, grid, currentValues, {
-        step: plotType.contourStep(uiState),
-        fillBands: plotType.showBands(uiState),
-        bwMode: uiState.bwMode,
-        labelSpacing: uiState.labelSpacing,
-        layout,
-        style: plotType.contourStyle(uiState, { lakes })
-    });
 
     // Orientation aids (x/y axis indicator, compass rose) and, on topographic maps,
     // the scale bar and contour interval note

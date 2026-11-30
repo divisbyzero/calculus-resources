@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { computeLakes } from "../src/lakes.js";
-import { computeRivers, riverThreshold, smoothPolyline } from "../src/rivers.js";
+import { computeRivers, riverThreshold, smoothPolyline, riverPaths } from "../src/rivers.js";
 
 const NX = 50, NY = 40;
 const surface = f => {
@@ -117,21 +117,39 @@ describe("drainageReceivers", () => {
 });
 
 describe("river ends at water", () => {
-    it("stop exactly at the shoreline instead of at the first water cell's center", () => {
-        // Land sloping down to the west; the sea is everything below 40
-        const v = surface((i, j) => i * 4 + 2 * Math.abs(j - 20));
-        const hydro = computeLakes(v, NX, NY, { waterLevel: 40 });
-        const rivers = computeRivers(v, NX, NY, hydro, { threshold: 30 });
-        const intoSea = rivers.filter(r => v[r.cells.at(-1)] < 40);
+    // Land sloping down to the west; the sea is everything below 40
+    const v = surface((i, j) => i * 4 + 2 * Math.abs(j - 20));
+    const rivers = computeRivers(v, NX, NY, computeLakes(v, NX, NY, { waterLevel: 40 }), { threshold: 30 });
+    const intoSea = rivers.filter(r => r.endsInWater);
+
+    it("marks rivers that end in the water, with a fallback point at the water's surface", () => {
         expect(intoSea.length).toBeGreaterThan(0);
         intoSea.forEach(r => {
-            // Ground height interpolated along the river's last step (last land cell -> water
-            // cell) at the end point: it should be the water level
+            // Ground height interpolated along the river's last step at shoreEnd = water level
             const a = r.cells.at(-2), w = r.cells.at(-1);
-            const [ai, aj] = cellIJ(a), [wi, wj] = cellIJ(w), [pi, pj] = r.points.at(-1);
+            const [ai, aj] = cellIJ(a), [wi, wj] = cellIJ(w), [pi, pj] = r.shoreEnd;
             const t = wi !== ai ? (pi - ai) / (wi - ai) : (pj - aj) / (wj - aj);
             expect(v[a] + t * (v[w] - v[a])).toBeCloseTo(40, 5);
-            expect(t).toBeGreaterThanOrEqual(0); expect(t).toBeLessThanOrEqual(1);
         });
+    });
+
+    it("cuts a river exactly where it crosses the drawn shoreline", () => {
+        // A river running due east along row 5 (x = 100..150 px) into water; the shoreline is x = 142
+        const cells = [10, 11, 12, 13, 14, 15].map(i => 5 * NX + i);
+        const toPx = (i, j) => [i * 10, j * 10];
+        toPx.nx = NX;
+        const shore = [[[142, 0], [142, 100]]];
+        const [path] = riverPaths([{ cells, flow: 50, startsInWater: false, endsInWater: true, shoreEnd: [14.5, 5] }], toPx, 30, shore);
+        const lastPoint = path.d.split("L").at(-1).split(",").map(Number);
+        expect(lastPoint[0]).toBeCloseTo(142, 5);
+        expect(lastPoint[1]).toBeCloseTo(50, 5);
+    });
+
+    it("falls back to the estimated water's-edge point if no drawn shoreline is crossed", () => {
+        const cells = [10, 11, 12].map(i => 5 * NX + i);
+        const toPx = (i, j) => [i * 10, j * 10];
+        toPx.nx = NX;
+        const [path] = riverPaths([{ cells, flow: 50, startsInWater: false, endsInWater: true, shoreEnd: [11.5, 5] }], toPx, 30, []);
+        expect(path.d.split("L").at(-1)).toBe("115.0,50.0");
     });
 });

@@ -348,5 +348,16 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     if (style.label.keepFillOnExport) labelMerge.attr("data-keep-fill", "true");
     labelSel.exit().remove();
 
-    return { kmin, kmax, thresholds };
+    // The shorelines as drawn (sea and lakes), in pixels, so rivers can end exactly on them
+    const shorelines = [];
+    if (water) {
+        for (const g of [shoreGeom, lakeGeom]) {
+            if (!g) continue;
+            const lines = strokeGeom(g);
+            const runs = lines.type === "MultiLineString" ? lines.coordinates : lines.coordinates.flat();
+            for (const run of runs) shorelines.push(run.map(([x, y]) => [xScale(x), yScale(y)]));
+        }
+    }
+
+    return { kmin, kmax, thresholds, shorelines };
 }
