@@ -195,12 +195,20 @@ describe("water level", () => {
     });
 });
 
-describe("show underwater features", () => {
+describe("under the water: contour lines or shaded by depth", () => {
     const base = { interval: 20, indexEvery: 5, colorStyle: "classic", showWater: true, waterLevel: 950 };
 
-    it("is on by default and can be turned off", () => {
-        expect(topographicContourStyle(base).water.hideUnderwater).toBe(false);
-        expect(topographicContourStyle({ ...base, showUnderwater: false }).water.hideUnderwater).toBe(true);
+    it("shows contour lines by default, with no shading", () => {
+        const water = topographicContourStyle(base).water;
+        expect(water.hideUnderwater).toBe(false);
+        expect(water.shade).toBeNull();
+    });
+
+    it("otherwise hides the underwater contours and shades the water every contour interval", () => {
+        const water = topographicContourStyle({ ...base, showUnderwater: false }).water;
+        expect(water.hideUnderwater).toBe(true);
+        expect(water.shade.step).toBe(20);
+        expect(water.shade.color(20, 100)).not.toBe(water.shade.color(100, 100)); // darker when deeper
     });
 
     it("is saved with topographic maps", () => {

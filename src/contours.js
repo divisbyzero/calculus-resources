@@ -90,12 +90,16 @@ export function interiorContourLines(geom, nx, ny) {
     return { type: "MultiLineString", coordinates: lines };
 }
 
+// At most this many depth-shading bands under the water (topographic maps)
+const MAX_SHADE_BANDS = 200;
+
 export function renderContours(svg, groups, frame, grid, values, opts) {
     // (labels are automatically placed each render)
     const { gContours, gLabels } = groups;
     const { nx, ny } = grid;
     const { step = 5, fillBands = true, bwMode = false, labelSpacing = 240, layout = createLabelLayout(), style = TEMPERATURE_CONTOUR_STYLE } = opts;
     const LABEL_FONT_SIZE = style.label.fontSize;
+    const labelText = style.label.text || (t => `${t}`);
 
     const kmin = d3.min(values), kmax = d3.max(values);
     const thresholds = style.thresholds(step, kmin, kmax);
@@ -116,8 +120,10 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
 
     // Optional filled bands (skip in B&W mode)
     const fill = style.bandColor(kmin, kmax);
+    // Optionally only some levels get bands (depth maps leave the land plain when it has contours)
+    const bandData = !fillBands || bwMode ? [] : style.bandFilter ? contourData.filter(style.bandFilter) : contourData;
     const bandSel = gContours.selectAll("path.band")
-        .data(fillBands && !bwMode ? contourData : [], d => d.t);
+        .data(bandData, d => d.t);
 
     const bandMerge = bandSel.enter()
         .append("path")
@@ -163,7 +169,11 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         }
         return best;
     };
+    const noLines = { type: "MultiLineString", coordinates: [] };
     contourData.forEach(d => {
+        // Optionally leave some levels without a line (depth maps: the shoreline is drawn on
+        // its own, and shaded land has no contours)
+        if (style.line.skip && style.line.skip(d)) { d.dryLines = noLines; d.lakeLines = null; return; }
         const lines = strokeGeom(d.geom);
         if (!lakes || lines.type !== "MultiLineString") { d.dryLines = lines; d.lakeLines = null; return; }
         const dry = [], wet = [];
@@ -205,6 +215,31 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     }
     // Lake surfaces: the zero line of the lakes' shore field is every lake's shoreline
     const lakeGeom = lakes ? contourGen.contour(lakes.shoreField, eps) : null;
+
+    // Water shaded by depth (topographic maps, instead of underwater contours): bands of the
+    // water's depth below its surface (the main water's level, or a lake's), every `step`,
+    // over the plain water fill. Not in black and white, where nothing is filled.
+    let shadeData = [];
+    if (water && water.shade && !bwMode) {
+        const depth = new Float32Array(values.length);
+        let deepest = 0;
+        for (let k = 0; k < values.length; k++) {
+            let d = water.level - values[k];
+            if (lakes) { const L = lakes.levelAt[k]; if (L - values[k] > d) d = L - values[k]; }
+            depth[k] = d > 0 ? d : 0;
+            if (depth[k] > deepest) deepest = depth[k];
+        }
+        const s = water.shade.step;
+        for (let t = s; t < deepest && shadeData.length < MAX_SHADE_BANDS; t += s) {
+            shadeData.push({ t, geom: contourGen.contour(depth, t), color: water.shade.color(t, deepest) });
+        }
+    }
+    const shadeSel = gContours.selectAll("path.water-shade").data(shadeData, d => d.t);
+    const shadeMerge = shadeSel.enter().append("path").attr("class", "water-shade").attr("stroke", "none")
+        .merge(shadeSel)
+        .attr("d", d => geoPath(d.geom))
+        .attr("fill", d => d.color);
+    shadeSel.exit().remove();
     const waterFill = water ? water.fill(bwMode) : null;
     const waterSel = gContours.selectAll("path.water").data(waterFill ? [waterGeom, lakeGeom].filter(Boolean) : []);
     const waterMerge = waterSel.enter().append("path").attr("class", "water").attr("stroke", "none")
@@ -240,6 +275,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     if (style.strictLayering) {
         bandMerge.order();
         waterMerge.raise();
+        shadeMerge.order().raise();
         lineMerge.raise();
         lakeLineMerge.raise();
         shoreMerge.raise();
@@ -313,7 +349,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         // label instead of a ring of repeated numbers (used for topographic maps)
         const minSameLevel = style.label.minSameLevelSpacing ? style.label.minSameLevelSpacing(desiredSpacing) : 0;
         const placedHere = [];
-        const text = `${d.t}`;
+        const text = labelText(d.t);
         const labelW = estimateTextWidth(text, LABEL_FONT_SIZE);
         const labelH = LABEL_FONT_SIZE * 1.2;
         for (let k = 1; k <= m; k++) {
@@ -356,7 +392,7 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         .attr("paint-order", "stroke")
         .attr("stroke", d => style.label.stroke(bwMode, d))
         .attr("stroke-width", style.label.strokeWidth(bwMode))
-        .text(d => `${d.t}`);
+        .text(d => labelText(d.t));
     // Tell the SVG exporter to keep this label color instead of making it plain black
     if (style.label.keepFillOnExport) labelMerge.attr("data-keep-fill", "true");
     labelSel.exit().remove();

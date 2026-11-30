@@ -62,8 +62,9 @@ export function computeDepthField(frame, grid, params) {
             const u = (xs[i] - frame.x) / frame.width; // 0 (west edge) -> 1 (east edge)
             const s = waterBody === "coast"
                 ? coastShape(u, v, landSide, wander[k])
-                : lakeShape(u, v, wander[k]) - edgeRise(u, v);
+                : lakeShape(u, v, wander[k]);
             values[k] = basinDepth(s, maxDepth) - ground[k];
+            if (waterBody !== "coast") values[k] = Math.min(values[k], lakeEdgeCap(u, v, maxDepth, relief));
         }
     }
     return values;
@@ -76,12 +77,15 @@ function lakeShape(u, v, wander) {
     return 1 - (r / LAKE_SHORE_RADIUS) ** 2;
 }
 
-// A lake's ground rises steeply in the outer few percent of the map, so its wandering
-// shoreline always closes up inside the map
+// Near the map's edge a lake can be at most this deep, falling to dry land at the edge
+// itself, so its wandering shoreline always closes up inside the map. Only water that
+// would otherwise reach the edge is affected; land there keeps its own height.
 const EDGE_BAND = 0.08;
-function edgeRise(u, v) {
+function lakeEdgeCap(u, v, maxDepth, relief) {
     const e = Math.min(u, 1 - u, v, 1 - v);
-    return e >= EDGE_BAND ? 0 : 1.5 * (1 - e / EDGE_BAND) ** 2;
+    if (e >= EDGE_BAND) return Infinity;
+    const c = 0.1 * maxDepth + relief;
+    return c * (2 * e / EDGE_BAND - 1); // +c at the band's inner edge, -c at the map edge
 }
 
 function coastShape(u, v, landSide, wander) {
@@ -91,10 +95,11 @@ function coastShape(u, v, landSide, wander) {
     return offshore / (1 - COAST_SHORE_FRACTION);
 }
 
-// Depth for a basin shape value s: steepening toward the shore, and rising on land at the
-// same rate as the water deepens (so islands and headlands stand clear of the water)
+// Depth for a basin shape value s: steepening toward the shore in the water; on land, the
+// ground rises from the shore and levels off at LAND_RISE times the water's depth
+const LAND_RISE = 0.6;
 function basinDepth(s, maxDepth) {
-    return s > 0 ? maxDepth * Math.min(s, 1.5) ** PROFILE_POWER : maxDepth * s;
+    return s > 0 ? maxDepth * Math.min(s, 1.5) ** PROFILE_POWER : -maxDepth * LAND_RISE * (1 - Math.exp(2.5 * s));
 }
 
 // Keep only the main body of water: the largest connected area where the depth is

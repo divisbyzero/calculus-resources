@@ -141,7 +141,7 @@ export const PLOT_TYPES = {
             ampLabel: "Depth",
             labelSpacing: "Depth label spacing",
         },
-        savedParams: ["waterBody", "landSide", "maxDepth", "depthRelief", "terrainStyle", "featureSize", "jaggedness",
+        savedParams: ["waterBody", "landSide", "maxDepth", "depthRelief", "landStyle", "terrainStyle", "featureSize", "jaggedness",
             "showCliff", "cliffHeight", "cliffVariant", "showCanyon", "canyonDepth", "canyonWidth", "canyonVariant",
             "showVolcano", "volcanoHeight", "craterWidth", "volcanoVariant", "noiseSeed", "interval", "indexEvery", "units",
             "showIntervalNote", "showPeaks", "showPits", "mapWidth", "mapWidthUnit", "showScaleBar",

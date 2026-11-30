@@ -87,17 +87,39 @@ describe("keepMainWater", () => {
 });
 
 describe("depth contour style", () => {
-    it("contours depths from one interval down, leaving depth 0 to the shoreline", () => {
+    it("contours the land and the water, leaving depth 0 to the shoreline", () => {
         const style = depthContourStyle({ interval: 10, indexEvery: 5 });
-        expect(style.thresholds(10, -300, 85)).toEqual([10, 20, 30, 40, 50, 60, 70, 80, 90]);
+        expect(style.thresholds(10, -30, 25)).toEqual([-30, -20, -10, 0, 10, 20, 30]);
         expect(style.water.level).toBe(0);
+        expect(style.line.skip({ t: 0 })).toBe(true);
+        expect(style.line.skip({ t: 10 })).toBe(false);
     });
 
-    it("labels every contour and darkens every indexEvery-th one", () => {
+    it("labels only the darker index contours, with depths in the water and heights on land", () => {
         const style = depthContourStyle({ interval: 10, indexEvery: 5 });
-        expect(style.label.isLabeled({ t: 30 })).toBe(true);
         expect(style.line.className({ t: 50 })).toBe("index");
         expect(style.line.className({ t: 30 })).toBe("minor");
+        expect(style.label.isLabeled({ t: 50 })).toBe(true);
+        expect(style.label.isLabeled({ t: 30 })).toBe(false);
+        expect(style.label.isLabeled({ t: -50 })).toBe(true);
+        expect(style.label.text(-50)).toBe("50");
+        expect(style.label.text(50)).toBe("50");
+    });
+
+    it("draws land contours on plain land, or shades the land by height with no lines", () => {
+        const lines = depthContourStyle({ interval: 10, indexEvery: 5, landStyle: "lines" });
+        expect(lines.line.skip({ t: -10 })).toBe(false);
+        expect(lines.bandFilter({ t: -10 })).toBe(false);
+        expect(lines.water.fill(false)).toBeTruthy();
+        const shaded = depthContourStyle({ interval: 10, indexEvery: 5, landStyle: "shaded" });
+        expect(shaded.line.skip({ t: -10 })).toBe(true);
+        expect(shaded.label.isLabeled({ t: -50 })).toBe(false);
+        expect(shaded.bandFilter({ t: -10 })).toBe(true);
+        expect(shaded.water.fill(false)).toBeNull();
+        // Land bands run green to brown with height; water bands pale to darker blue with depth
+        const color = shaded.bandColor(-100, 100);
+        expect(color(-10)).not.toBe(color(-90));
+        expect(color(10)).not.toBe(color(90));
     });
 
     it("draws white paper and gray land in black and white", () => {
@@ -128,7 +150,7 @@ describe("depth plot type", () => {
 
     it("saves and loads its settings", () => {
         const state = {
-            plotType: "depth", waterBody: "coast", landSide: "north", maxDepth: 250, depthRelief: 30,
+            plotType: "depth", waterBody: "coast", landSide: "north", maxDepth: 250, depthRelief: 30, landStyle: "shaded",
             terrainStyle: "ridges", featureSize: 120, jaggedness: 10, interval: 20, units: "m",
         };
         const saved = buildSettings(state, [{ id: "a", x: 100, y: 200, amp: -40, sigx: 30, sigy: 40, theta: 10 }]);

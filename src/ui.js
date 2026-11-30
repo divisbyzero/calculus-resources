@@ -63,7 +63,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         showWater: !!doc.getElementById("waterToggle")?.checked,
         waterLevel: +doc.getElementById("waterLevel").value,
         showRivers: !!doc.getElementById("riversToggle")?.checked,
-        showUnderwater: !!doc.getElementById("underwaterToggle")?.checked,
+        // Under the water: contour lines (true) or shaded by depth (false)
+        showUnderwater: (doc.getElementById("underwaterStyle")?.value || "lines") === "lines",
         riverAmount: +doc.getElementById("riverAmount").value,
         showPeaks: !!doc.getElementById("peaksToggle")?.checked,
         showPits: !!doc.getElementById("pitsToggle")?.checked,
@@ -75,6 +76,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         landSide: doc.getElementById("landSide")?.value || "west",
         maxDepth: +(doc.getElementById("maxDepth")?.value ?? 100),
         depthRelief: +(doc.getElementById("depthRelief")?.value ?? 20),
+        landStyle: doc.getElementById("landStyle")?.value || "lines",
         cities: [],
         noiseSeed: randomSeed(),
     };
@@ -231,10 +233,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const waterToggle = doc.getElementById("waterToggle");
     const riversToggle = doc.getElementById("riversToggle");
     // Rivers need water to flow into (and lakes to flow through), so they need "Add water"
-    const underwaterToggle = doc.getElementById("underwaterToggle");
+    const underwaterStyleSelect = doc.getElementById("underwaterStyle");
     function updateRiversAvailability() {
         if (riversToggle) riversToggle.disabled = !state.showWater;
-        if (underwaterToggle) underwaterToggle.disabled = !state.showWater;
+        if (underwaterStyleSelect) underwaterStyleSelect.disabled = !state.showWater;
         const hint = doc.getElementById("riversHint");
         if (hint) hint.textContent = state.showWater
             ? "Fewer, larger rivers to the left; more, smaller streams to the right."
@@ -245,8 +247,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         updateRiversAvailability();
         onChange({ type: "params", state: { ...state } });
     });
-    if (underwaterToggle) underwaterToggle.addEventListener("change", () => {
-        state.showUnderwater = !!underwaterToggle.checked;
+    if (underwaterStyleSelect) underwaterStyleSelect.addEventListener("change", () => {
+        state.showUnderwater = underwaterStyleSelect.value === "lines";
         onChange({ type: "params", state: { ...state } });
     });
     if (riversToggle) riversToggle.addEventListener("change", () => {
@@ -317,6 +319,11 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     if (waterBodySelect) waterBodySelect.addEventListener("change", () => {
         state.waterBody = waterBodySelect.value;
         updateLandSideRow();
+        onChange({ type: "params", state: { ...state } });
+    });
+    const landStyleSelect = doc.getElementById("landStyle");
+    if (landStyleSelect) landStyleSelect.addEventListener("change", () => {
+        state.landStyle = landStyleSelect.value;
         onChange({ type: "params", state: { ...state } });
     });
     if (landSideSelect) landSideSelect.addEventListener("change", () => {
@@ -545,6 +552,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.waterBody = newState.waterBody;
             if (waterBodySelect) waterBodySelect.value = state.waterBody;
         }
+        if (newState.landStyle === "lines" || newState.landStyle === "shaded") {
+            state.landStyle = newState.landStyle;
+            if (landStyleSelect) landStyleSelect.value = state.landStyle;
+        }
         if (["west", "north", "east", "south"].includes(newState.landSide)) {
             state.landSide = newState.landSide;
             if (landSideSelect) landSideSelect.value = state.landSide;
@@ -584,7 +595,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         updateLandformRows();
         if ("showUnderwater" in newState) {
             state.showUnderwater = !!newState.showUnderwater;
-            if (underwaterToggle) underwaterToggle.checked = state.showUnderwater;
+            if (underwaterStyleSelect) underwaterStyleSelect.value = state.showUnderwater ? "lines" : "shaded";
         }
         if ("showRivers" in newState) {
             state.showRivers = !!newState.showRivers;

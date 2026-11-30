@@ -50,6 +50,9 @@ export const TOPO_COLORS = {
 };
 // Water: light blue fill; contours below the water level and the shoreline in blues
 export const WATER_COLORS = { fill: "#bcdcee", minor: "#6b9cc4", index: "#2f6a98", label: "#2f6a98", shore: "#2f6a98", river: "#3a78ad" };
+// Water shaded by depth (instead of underwater contours): the plain water color in the
+// shallows, deepening to this blue at the deepest point
+const WATER_SHADE_RAMP = d3.interpolateRgb(WATER_COLORS.fill, "#3f77a8");
 const TINT_RAMP = d3.interpolateRgbBasis(["#9dc68a", "#c8dc9c", "#ebe3a9", "#e2c591", "#c89f6f", "#a97f58", "#eee8df"]);
 
 // lakes (optional): { levelAt, shoreField, count } from computeLakes / lakeShoreField
@@ -101,7 +104,9 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle, show
             shore: bwMode => (bwMode ? "#000" : WATER_COLORS.shore),
             shoreWidth: 1.4,
             lakes, // lake surfaces, filled and outlined like the main water
+            // Without underwater contours, the water (main water and lakes) is shaded by depth instead
             hideUnderwater: !showUnderwater, // leave out contours below the water surface
+            shade: showUnderwater ? null : { step: interval, color: (t, deepest) => WATER_SHADE_RAMP(deepest > 0 ? t / deepest : 0) },
         },
     };
 }
@@ -114,50 +119,68 @@ export function topographicPaperColor({ colorStyle, bwMode }) {
 
 // Water gets darker with depth; land is a plain sandy fill (light gray in black and white)
 export const DEPTH_COLORS = {
-    shallow: "#dcf0f8", // the paper: water between the shore and the first contour
+    paper: "#f8f6ef",
+    shallow: "#dcf0f8", // water between the shore and the first contour
     deep: "#5f95c4", // the deepest band (kept light enough for labels to read on it)
     minor: "#3b6e98", index: "#1c466e", label: "#1c466e", halo: "#e8f4fa",
     shore: "#1c466e", land: "#efe6cf", landBW: "#e4e4e4",
 };
 const DEPTH_RAMP = d3.interpolateRgb(DEPTH_COLORS.shallow, DEPTH_COLORS.deep);
 
-// Contours of depth (the values are depths: positive in the water, negative on land).
-// Only depths of one interval and more are contoured; depth 0, the shoreline, is drawn
-// as its own heavier line along with the land fill. Every contour is labeled, as on
-// lake and nautical charts, and every indexEvery-th one is drawn darker.
-export function depthContourStyle({ interval, indexEvery }) {
+// Contours of depth (the values are depths: positive in the water, negative on land,
+// where minus the value is the height above the water).
+// Water: depth contours every interval, shaded darker with depth; depth 0, the shoreline,
+// is drawn as its own heavier line. Land (landStyle): "lines" draws height contours in
+// brown on plain land; "shaded" tints the land by height (green lowlands to brown hills),
+// with no lines. Only the darker index contours (every indexEvery-th) carry numbers,
+// which are depths in the water and heights on land.
+export function depthContourStyle({ interval, indexEvery, landStyle = "lines" }) {
     const isIndex = d => isIndexLevel(d.t, interval, indexEvery);
+    const landLines = landStyle !== "shaded";
+    const onLand = d => d.t < 0;
     return {
         thresholds: (step, kmin, kmax) => {
-            const levels = kmax / step;
+            const levels = (kmax - Math.min(0, kmin)) / step;
             const s = levels > MAX_CONTOUR_LEVELS && indexEvery > 0 ? step * indexEvery : step;
-            return levelsEvery(s, s, Math.max(s, kmax));
+            return levelsEvery(s, Math.min(0, kmin), Math.max(s, kmax));
         },
-        bandColor: (kmin, kmax) => t => DEPTH_RAMP(kmax > 0 ? Math.min(1, Math.max(0, t / kmax)) : 0),
+        // Each band covers its level and up (deeper); stacked from the highest land down
+        // to the deepest water, each band shows the land or water just below its level
+        bandColor: (kmin, kmax) => t => (t < 0
+            ? TINT_RAMP(kmin < 0 ? Math.min(1, -t / -kmin) : 0)
+            : DEPTH_RAMP(kmax > 0 ? Math.min(1, t / kmax) : 0)),
+        // With height contours, the land is a plain fill: its bands aren't needed
+        bandFilter: d => !(landLines && d.t < 0),
         bandOpacity: 1,
         strictLayering: true,
         levelOffset: step => step * 1e-3,
         omitBorderStrokes: true,
         line: {
+            // Depth 0 is the shoreline (drawn separately); land contours only with "lines"
+            skip: d => d.t === 0 || (onLand(d) && !landLines),
             className: d => (isIndex(d) ? "index" : "minor"),
-            stroke: (d, bwMode) => (bwMode ? "#000" : isIndex(d) ? DEPTH_COLORS.index : DEPTH_COLORS.minor),
+            stroke: (d, bwMode) => (bwMode ? "#000"
+                : onLand(d) ? (isIndex(d) ? TOPO_COLORS.classic.index : TOPO_COLORS.classic.minor)
+                    : isIndex(d) ? DEPTH_COLORS.index : DEPTH_COLORS.minor),
             width: (d, bwMode) => (isIndex(d) ? (bwMode ? 1.5 : 1.4) : (bwMode ? 0.5 : 0.7)),
             opacity: () => 1,
         },
         label: {
-            isLabeled: () => true,
+            isLabeled: d => isIndex(d) && d.t !== 0 && (!onLand(d) || landLines),
+            text: t => `${Math.abs(t)}`, // depths in the water, heights on land
             minSameLevelSpacing: labelSpacing => labelSpacing * 0.3,
             fontSize: 12,
-            fill: bwMode => (bwMode ? "#000" : DEPTH_COLORS.label),
-            stroke: bwMode => (bwMode ? "#fff" : DEPTH_COLORS.halo),
+            fill: (bwMode, d) => (bwMode ? "#000" : d && onLand(d) ? TOPO_COLORS.classic.label : DEPTH_COLORS.label),
+            stroke: (bwMode, d) => (bwMode ? "#fff" : d && onLand(d) ? DEPTH_COLORS.land : DEPTH_COLORS.halo),
             strokeWidth: () => 3,
             keepFillOnExport: true,
         },
         // The "water" machinery fills everything at or below a level and outlines it. Here
-        // that level is depth 0, so it fills the land and draws the shoreline.
+        // that level is depth 0, so it draws the shoreline, and fills the land when the land
+        // isn't shaded (always in black and white, where nothing is shaded)
         water: {
             level: 0,
-            fill: bwMode => (bwMode ? DEPTH_COLORS.landBW : DEPTH_COLORS.land),
+            fill: bwMode => (bwMode ? DEPTH_COLORS.landBW : landLines ? DEPTH_COLORS.land : null),
             shore: bwMode => (bwMode ? "#000" : DEPTH_COLORS.shore),
             shoreWidth: 1.6,
             lakes: null,
@@ -166,7 +189,8 @@ export function depthContourStyle({ interval, indexEvery }) {
     };
 }
 
-// The paper is the shallowest water (white in black and white)
+// The paper: hidden under the land and water fills, it shows as the background of the
+// scale bar box and the deepest-spot markers, which sit on land or water alike
 export function depthPaperColor({ bwMode }) {
-    return bwMode ? "#fff" : DEPTH_COLORS.shallow;
+    return bwMode ? "#fff" : DEPTH_COLORS.paper;
 }

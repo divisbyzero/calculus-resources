@@ -109,6 +109,13 @@
                 <p class="hint">Depth: how deep the lake or the sea floor gets, before the bottom's own bumps
                     and features. Bottom relief: how bumpy the bottom is (and how much the shoreline wanders).</p>
                 <p class="hint" id="depthHint"></p>
+                <div class="row">
+                    <label for="landStyle">On land</label>
+                    <select id="landStyle" autocomplete="off">
+                        <option value="lines" selected>Contour lines</option>
+                        <option value="shaded">Shaded by height (no lines)</option>
+                    </select>
+                </div>
             </section>
 
             <section class="panel-section" data-plot-type="topographic depth" hidden>
@@ -218,9 +225,12 @@
                 <p class="hint">Everything below this elevation is under water: use 0 for sea level, or the
                     surface height of a lake.</p>
                 <p class="hint" id="elevRangeHint"></p>
-                <div class="row checkbox-row">
-                    <label><input id="underwaterToggle" type="checkbox" checked autocomplete="off" /> Show underwater
-                        features (contours, peaks, pits)</label>
+                <div class="row">
+                    <label for="underwaterStyle">Under the water</label>
+                    <select id="underwaterStyle" autocomplete="off">
+                        <option value="lines" selected>Contour lines</option>
+                        <option value="shaded">Shaded by depth (no lines)</option>
+                    </select>
                 </div>
                 <div class="row checkbox-row">
                     <label><input id="riversToggle" type="checkbox" checked autocomplete="off" /> Show rivers</label>
