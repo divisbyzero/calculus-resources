@@ -136,6 +136,22 @@
                             class="unit-label">ft</span></label>
                     <input id="canyonDepth" type="range" min="20" max="1000" step="10" value="250" autocomplete="off" />
                 </div>
+                <div class="row" id="canyonWidthRow" hidden>
+                    <label for="canyonWidth">Canyon width: <span id="canyonWidthVal">100</span>%</label>
+                    <input id="canyonWidth" type="range" min="40" max="300" step="10" value="100" autocomplete="off" />
+                </div>
+                <div class="row checkbox-row">
+                    <label><input id="volcanoToggle" type="checkbox" autocomplete="off" /> Add a volcano</label>
+                </div>
+                <div class="row" id="volcanoHeightRow" hidden>
+                    <label for="volcanoHeight">Volcano height: <span id="volcanoHeightVal">500</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="volcanoHeight" type="range" min="50" max="3000" step="10" value="500" autocomplete="off" />
+                </div>
+                <div class="row" id="craterWidthRow" hidden>
+                    <label for="craterWidth">Crater width: <span id="craterWidthVal">25</span>%</label>
+                    <input id="craterWidth" type="range" min="0" max="60" step="5" value="25" autocomplete="off" />
+                </div>
                 <div class="buttons">
                     <button id="randomizeTerrain" type="button">Randomize Terrain</button>
                 </div>

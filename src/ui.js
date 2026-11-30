@@ -6,11 +6,13 @@ import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
-        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness", "cliffHeight", "canyonDepth"];
+        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness", "cliffHeight", "canyonDepth",
+        "canyonWidth", "volcanoHeight", "craterWidth"];
     const spans = {
         amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
         elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal",
-        riverAmount: "riverAmountVal", jaggedness: "jaggednessVal", cliffHeight: "cliffHeightVal", canyonDepth: "canyonDepthVal"
+        riverAmount: "riverAmountVal", jaggedness: "jaggednessVal", cliffHeight: "cliffHeightVal", canyonDepth: "canyonDepthVal",
+        canyonWidth: "canyonWidthVal", volcanoHeight: "volcanoHeightVal", craterWidth: "craterWidthVal"
     };
     const plotTypeSelect = doc.getElementById("plotType");
     let state = {
@@ -39,6 +41,11 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         cliffVariant: 0,
         canyonVariant: 0,
         canyonDepth: +doc.getElementById("canyonDepth").value,
+        canyonWidth: +doc.getElementById("canyonWidth").value,
+        showVolcano: !!doc.getElementById("volcanoToggle")?.checked,
+        volcanoHeight: +doc.getElementById("volcanoHeight").value,
+        craterWidth: +doc.getElementById("craterWidth").value,
+        volcanoVariant: 0,
         elevBase: +doc.getElementById("elevBase").value,
         riseNS: +doc.getElementById("riseNS").value,
         riseEW: +doc.getElementById("riseEW").value,
@@ -253,10 +260,14 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         updateFeatureSizeLabel();
         onChange({ type: "params", state: { ...state } });
     });
-    // Cliff and canyon: a checkbox each, revealing its height / depth slider when checked
-    const landforms = [["cliffToggle", "showCliff", "cliffHeightRow", "cliffVariant"], ["canyonToggle", "showCanyon", "canyonDepthRow", "canyonVariant"]];
+    // Cliff, canyon, and volcano: a checkbox each, revealing its sliders when checked
+    const landforms = [["cliffToggle", "showCliff", ["cliffHeightRow"], "cliffVariant"],
+        ["canyonToggle", "showCanyon", ["canyonDepthRow", "canyonWidthRow"], "canyonVariant"],
+        ["volcanoToggle", "showVolcano", ["volcanoHeightRow", "craterWidthRow"], "volcanoVariant"]];
     function updateLandformRows() {
-        landforms.forEach(([, key, rowId]) => { const row = doc.getElementById(rowId); if (row) row.hidden = !state[key]; });
+        landforms.forEach(([, key, rowIds]) => rowIds.forEach(rowId => {
+            const row = doc.getElementById(rowId); if (row) row.hidden = !state[key];
+        }));
     }
     landforms.forEach(([toggleId, key, , variantKey]) => {
         const el = doc.getElementById(toggleId);
@@ -442,7 +453,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
             "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
-            "featureSize", "jaggedness", "cliffHeight", "canyonDepth", "cliffVariant", "canyonVariant"];
+            "featureSize", "jaggedness", "cliffHeight", "canyonDepth", "cliffVariant", "canyonVariant",
+            "canyonWidth", "volcanoHeight", "craterWidth", "volcanoVariant"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -500,16 +512,22 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.showWater = !!newState.showWater;
             if (waterToggle) waterToggle.checked = state.showWater;
         }
-        [["cliffToggle", "showCliff"], ["canyonToggle", "showCanyon"]].forEach(([toggleId, key]) => {
-            // Topographic maps saved before cliffs and canyons existed have neither
+        landforms.forEach(([toggleId, key, , variantKey]) => {
+            // Topographic maps saved before cliffs, canyons, and volcanoes existed have none
             if (!(key in newState) && newState.plotType !== "topographic") return;
             state[key] = !!newState[key];
             // Maps saved before variants existed used the original course (variant 0)
-            const variantKey = key === "showCliff" ? "cliffVariant" : "canyonVariant";
             if (newState.plotType === "topographic" && !(variantKey in newState)) state[variantKey] = 0;
             const el = doc.getElementById(toggleId);
             if (el) el.checked = state[key];
         });
+        // Canyons saved before the width slider existed had the normal width
+        if (newState.plotType === "topographic" && !("canyonWidth" in newState)) {
+            state.canyonWidth = 100;
+            const w = doc.getElementById("canyonWidth"), wv = doc.getElementById("canyonWidthVal");
+            if (w) w.value = 100;
+            if (wv) wv.textContent = 100;
+        }
         updateLandformRows();
         if ("showUnderwater" in newState) {
             state.showUnderwater = !!newState.showUnderwater;

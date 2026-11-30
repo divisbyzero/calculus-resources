@@ -1,6 +1,7 @@
 import { valueNoise2D, deg2rad } from "./utils.js";
 import { terrainNoise } from "./noise.js";
-import { curveCoordinates, applyCliff, applyCanyon, CLIFF_CURVE, CANYON_CURVE, cliffSeed, canyonSeed } from "./landforms.js";
+import { curveCoordinates, applyCliff, applyCanyon, CLIFF_CURVE, CANYON_CURVE, cliffSeed, canyonSeed,
+    applyVolcano, volcanoSeed } from "./landforms.js";
 
 export function createGrid(frame, nx = 320, ny = 200) {
     // Regular grid over the frame (screen-space px)
@@ -94,18 +95,24 @@ function cachedCurve(grid, seed, shape, scale) {
     return curveCache.get(key);
 }
 
+// The volcano's base radius at 100% feature size, px (it scales with the feature size)
+const VOLCANO_RADIUS = 170;
+
 // Topographic starting surface: a tilted plane plus natural-looking random terrain.
 // style / scale / jaggedness: the terrain style (see TERRAIN_STYLES), feature-size
 // multiplier, and how much sharp crest detail to add (0..1).
-// cliff / canyon (optional): { height, variant } / { depth, variant } to add a cliff / cut a
-// canyon; variant picks a different course for the same terrain seed.
+// cliff / canyon (optional): { height, variant } / { depth, width, variant } to add a cliff /
+// cut a canyon (width: a multiplier, 1 = normal); variant picks a different course for the
+// same terrain seed.
+// volcano (optional): { height, crater, variant } to raise a volcano in the middle of the
+// map; crater is the crater's width as a fraction (0..1) of the volcano's.
 // `base` is the elevation at the map's center; the plane rises by `riseNS` from the
 // south edge to the north edge and by `riseEW` from the west edge to the east edge
 // (negative values fall instead), so together they give any tilt direction.
 export function computeTerrainField(frame, grid, params) {
     const { xs, ys, nx, ny } = grid;
     const { base = 1000, riseNS = 0, riseEW = 0, noiseAmp = 0, seed = 1337, style = "rolling", scale = 1, jaggedness = 0,
-        cliff = null, canyon = null } = params;
+        cliff = null, canyon = null, volcano = null } = params;
     const noise = cachedTerrainNoise(grid, seed, style, scale, jaggedness);
 
     const values = new Float32Array(nx * ny);
@@ -117,7 +124,13 @@ export function computeTerrainField(frame, grid, params) {
             values[k] = base + riseNS * (0.5 - v) + riseEW * (u - 0.5) + noiseAmp * (noise[j * nx + i] || 0);
         }
     }
+    // The volcano first, so a cliff or canyon crossing it cuts through it
+    if (volcano && volcano.height) applyVolcano(values, xs, ys, {
+        cx: (xs[0] + xs[nx - 1]) / 2, cy: (ys[0] + ys[ny - 1]) / 2, height: volcano.height,
+        radius: VOLCANO_RADIUS * scale, crater: volcano.crater || 0, seed: volcanoSeed(seed, volcano.variant || 0)
+    });
     if (cliff && cliff.height) applyCliff(values, cachedCurve(grid, cliffSeed(seed, cliff.variant || 0), CLIFF_CURVE, scale), cliff.height);
-    if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed, canyon.variant || 0), CANYON_CURVE, scale), canyon.depth);
+    if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed, canyon.variant || 0), CANYON_CURVE, scale), canyon.depth,
+        { width: canyon.width || 1, seed: canyonSeed(seed, canyon.variant || 0), cellSize: Math.max(xs[1] - xs[0], ys[1] - ys[0]) / scale });
     return values;
 }

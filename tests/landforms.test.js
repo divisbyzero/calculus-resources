@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { curveCoordinates, applyCliff, applyCanyon, CLIFF_CURVE, CANYON_CURVE } from "../src/landforms.js";
+import { curveCoordinates, applyCliff, applyCanyon, CLIFF_CURVE, CANYON_CURVE, exactCurveDistance } from "../src/landforms.js";
 import { computeLakes } from "../src/lakes.js";
 
 // A grid like the map's: 160 x 100 points over 940 x 610 px
@@ -55,10 +55,11 @@ describe("applyCanyon", () => {
     it("cuts about `depth` below the surrounding ground and leaves land beyond the rim alone", () => {
         const c = curveCoordinates(xs, ys, 9, CANYON_CURVE);
         const before = sloped(), v = applyCanyon(sloped(), xs, ys, c, 250);
+        const { d } = exactCurveDistance(c, 60);
         let floorCut = [], untouched = true;
         for (let k = 0; k < v.length; k++) {
-            if (Math.abs(c.d[k]) < 2) floorCut.push(before[k] - v[k]);
-            if (Math.abs(c.d[k]) > 30 && v[k] !== before[k]) untouched = false;
+            if (Math.abs(d[k]) < 2) floorCut.push(before[k] - v[k]);
+            if (Math.abs(d[k]) > 26 * 1.4 && v[k] !== before[k]) untouched = false; // rim at most 40% wider than normal
         }
         const mean = floorCut.reduce((a, b) => a + b, 0) / floorCut.length;
         expect(mean).toBeGreaterThan(200);
@@ -120,5 +121,73 @@ describe("landform variants", () => {
         const a = curveCoordinates(xs, ys, cliffSeed(42, 0), CLIFF_CURVE), b = curveCoordinates(xs, ys, cliffSeed(42, 12345), CLIFF_CURVE);
         expect(a.d).not.toEqual(b.d);
         expect(canyonSeed(42, 1)).not.toBe(canyonSeed(42, 2));
+    });
+});
+
+describe("canyon width", () => {
+    const sloped = () => { const v = new Float32Array(NX * NY); for (let j = 0, k = 0; j < NY; j++) for (let i = 0; i < NX; i++, k++) v[k] = 1000 - i; return v; };
+    const carvedCells = width => {
+        const c = curveCoordinates(xs, ys, 5, CANYON_CURVE), before = sloped(), v = applyCanyon(sloped(), xs, ys, c, 250, { width, seed: 9 });
+        let n = 0; v.forEach((h, k) => { if (h < before[k] - 1) n++; }); return n;
+    };
+    it("a wider setting carves a wider canyon", () => {
+        expect(carvedCells(2)).toBeGreaterThan(1.6 * carvedCells(1));
+        expect(carvedCells(0.5)).toBeLessThan(0.7 * carvedCells(1));
+    });
+    it("drains at the narrowest and widest settings too", () => {
+        const bumpy = () => Float32Array.from({ length: NX * NY }, (_, k) => 1000 + 40 * Math.sin(k % NX * 0.3) * Math.cos(Math.floor(k / NX) * 0.27));
+        for (const width of [0.4, 3]) {
+            const c = curveCoordinates(xs, ys, 9, CANYON_CURVE), v = applyCanyon(bumpy(), xs, ys, c, 250, { width, seed: 2 });
+            const { levelAt } = computeLakes(v, NX, NY, { minDepth: 1 });
+            const { d } = exactCurveDistance(c, 60);
+            let ponds = 0;
+            for (let k = 0; k < v.length; k++) if (Math.abs(d[k]) < 2 && !Number.isNaN(levelAt[k])) ponds++;
+            expect(ponds, `width ${width}`).toBe(0);
+        }
+    });
+    it("measures true distance from the canyon's course, even inside tight bends", () => {
+        const c = curveCoordinates(xs, ys, 5, CANYON_CURVE), { d } = exactCurveDistance(c, 100);
+        // Brute force: distance from each grid point to a finely sampled centerline
+        const pts = []; for (let u = -1500; u <= 1500; u += 0.5) pts.push(c.centerline(u));
+        for (let k = 0; k < d.length; k += 37) {
+            const x = xs[k % NX], y = ys[Math.floor(k / NX)];
+            let best = Infinity; for (const [px, py] of pts) best = Math.min(best, Math.hypot(px - x, py - y));
+            expect(Math.abs(d[k])).toBeCloseTo(Math.min(best, 100), 0);
+        }
+    });
+    it("the width varies along the canyon", () => {
+        const c = curveCoordinates(xs, ys, 5, CANYON_CURVE), before = sloped(), v = applyCanyon(sloped(), xs, ys, c, 250, { seed: 9 });
+        // Widest carved |d| in each 60 px stretch along the canyon
+        const widest = new Map();
+        v.forEach((h, k) => {
+            if (h >= before[k] - 1) return;
+            const b = Math.floor(c.u[k] / 60); widest.set(b, Math.max(widest.get(b) || 0, Math.abs(c.d[k])));
+        });
+        const w = [...widest.values()].filter(x => x > 5);
+        expect(Math.max(...w)).toBeGreaterThan(1.3 * Math.min(...w));
+    });
+});
+
+import { applyVolcano } from "../src/landforms.js";
+describe("applyVolcano", () => {
+    const cx = 500, cy = 335;
+    const at = (v, x, y) => v[Math.round((y - 30) * (NY - 1) / 610) * NX + Math.round((x - 30) * (NX - 1) / 940)];
+    it("raises a cone of the given height in the middle, leaving the ground beyond its base alone", () => {
+        const v = applyVolcano(flat(1000), xs, ys, { cx, cy, height: 600, radius: 170, crater: 0 });
+        expect(Math.max(...v)).toBeGreaterThan(1550);
+        expect(Math.max(...v)).toBeLessThanOrEqual(1600);
+        expect(at(v, cx + 300, cy)).toBe(1000);
+        expect(at(v, cx + 60, cy)).toBeGreaterThan(at(v, cx + 120, cy)); // falls away from the top
+    });
+    it("a crater makes a pit inside a rim", () => {
+        const v = applyVolcano(flat(1000), xs, ys, { cx, cy, height: 600, radius: 170, crater: 0.3 });
+        const center = at(v, cx, cy), rim = at(v, cx + 0.3 * 170, cy);
+        expect(rim).toBeGreaterThan(center + 100);
+        expect(center).toBeGreaterThan(1000 + 600 * 0.6); // the crater floor is well above the plain
+    });
+    it("with water the crater holds a lake", () => {
+        const v = applyVolcano(flat(1000), xs, ys, { cx, cy, height: 600, radius: 170, crater: 0.3 });
+        const lakes = computeLakes(v, NX, NY);
+        expect(lakes.levelAt[Math.round((cy - 30) * (NY - 1) / 610) * NX + Math.round((cx - 30) * (NX - 1) / 940)]).toBeGreaterThan(at(v, cx, cy));
     });
 });
