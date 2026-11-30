@@ -1,8 +1,8 @@
-# Isotherm Generator
+# Contour Map Generator
 
-Interactive isotherm (contour) generator for the contiguous United States, built for generating weather-map examples for a multivariable calculus course (in-class, on exams, and for homework).
+Interactive contour map (level curve) generator, built for making examples for a multivariable calculus course (in class, on exams, and for homework). It was originally called Isotherm Generator.
 
-This is a small Vite + D3 app with two map types, chosen with the **Map type** selector at the top of the sidebar:
+This is a small Vite + D3 app. The landing page (`index.html`) shows an example of each map type; clicking one opens the generator (`map.html?type=<type>`). The **Map type** selector at the top of the generator's sidebar switches between them:
 
 - **Temperature**: temperature contours (isotherms) over a US map, with "points of extreme temperature" (local highs/lows) that reshape the contours around them.
 - **Topographic**: elevation contours on a plain rectangle, like a topographic map, built from a tilted base surface plus hills and depressions you place.
@@ -13,7 +13,7 @@ Live demo
 ---------
 The site is published at:
 
-https://divisbyzero.github.io/isothermgenerator/
+https://divisbyzero.github.io/contourmapgenerator/
 
 Quick features
 --------------
@@ -56,7 +56,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173/isothermgenerator/ and interact.
+Open http://localhost:5173/contourmapgenerator/ and interact.
 
 > Use `npm run dev` for local development, not a static file server (e.g. VS Code's "Go Live" / Live Server). This app's JavaScript uses module imports that only resolve through Vite's bundler — opening it with a plain static server will load the page shell but leave the map area blank.
 
@@ -66,7 +66,7 @@ Build (produce production assets)
 npm run build
 ```
 
-The production build output will be in `dist/`. To check it locally, run `npm run preview` and open http://localhost:4173/isothermgenerator/.
+The production build output will be in `dist/`. To check it locally, run `npm run preview` and open http://localhost:4173/contourmapgenerator/.
 
 Tests
 
@@ -84,6 +84,19 @@ npm run lint
 
 This checks the code with [ESLint](https://eslint.org/) using its recommended rules (configured in `eslint.config.js`); the deploy workflow also runs it.
 
+Landing page examples
+---------------------
+The example images on the landing page (`images/examples/<type>.webp`) are screenshots of real maps, made from the saved maps in `scripts/examples/<type>.json`. To remake them (for example after changing how maps are drawn), run
+
+```bash
+npm run examples                 # all of them
+npm run examples -- topographic  # just one
+```
+
+This needs Node 22+ and Google Chrome (set `CHROME_PATH` if Chrome isn't in the usual place). It starts a temporary Vite server and headless Chrome, both on 127.0.0.1 only, loads each saved map into the generator, and saves a screenshot of the map. To change an example, edit its JSON file, or make the map in the generator, use "Save map…", and save over the file.
+
+Adding a map type: add it to `PLOT_TYPES` in `src/plotTypes.js` and to the **Map type** selector in `map.html`, save an example map as `scripts/examples/<type>.json`, run `npm run examples -- <type>`, and add a card for it to `index.html`.
+
 Export notes
 ------------
 - Use "Download SVG" for a vector version. The SVG produced is hard-cropped to the map frame so it should be editor-friendly.
@@ -93,11 +106,11 @@ Export notes
 
 Publishing to GitHub Pages (automated)
 -------------------------------------
-The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies with `npm ci` on Node 22, builds the site, and publishes the `dist/` output to the `gh-pages` branch, which GitHub Pages serves at https://divisbyzero.github.io/isothermgenerator/.
+The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies with `npm ci` on Node 22, builds the site, and publishes the `dist/` output to the `gh-pages` branch, which GitHub Pages serves at https://divisbyzero.github.io/contourmapgenerator/. It can also be run by hand from the Actions tab ("Run workflow"), e.g. to redeploy after renaming the repository.
 
 One-time setup (already done for this repository): in Settings → Pages, set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
 
-About the base path: GitHub Pages serves the site under `/<repository-name>/`. `vite.config.js` sets `base: '/isothermgenerator/'`, which is what `npm run dev`, `npm run build`, and `npm run preview` use locally. The workflow overrides it with `--base "/<repository-name>/"`, so the deployed site keeps working even if the repository is renamed.
+About the base path: GitHub Pages serves the site under `/<repository-name>/`. `vite.config.js` sets `base: '/contourmapgenerator/'`, which is what `npm run dev`, `npm run build`, and `npm run preview` use locally. The workflow overrides it with `--base "/<repository-name>/"`, so the deployed site keeps working even if the repository is renamed.
 
 Manual deploy (alternative)
 ---------------------------

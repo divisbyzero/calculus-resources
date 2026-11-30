@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Make contour maps (level curves) to use as examples in a multivariable calculus course." />
+    <title>Contour Map Generator</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="landing">
+    <header class="topbar" role="banner">
+        <div class="topbar-title">
+            <h1>Contour Map Generator</h1>
+            <p>Level curves for a multivariable calculus course</p>
+        </div>
+    </header>
+
+    <main class="landing-main">
+        <h2 class="landing-heading">Choose a type of map</h2>
+        <p class="landing-intro">Each one makes contour maps you can shape by hand, then save, print, or
+            download for class, homework, and exams.</p>
+
+        <!-- One card per map type. Its link opens the generator as map.html?type=<plot type id>
+             (see src/plotTypes.js); its example image comes from `npm run examples`. -->
+        <ul class="map-type-list">
+            <li>
+                <a class="map-type-card" href="map.html?type=temperature">
+                    <img src="./images/examples/temperature.webp" width="940" height="610"
+                        alt="Example temperature map of the United States, with isotherms every 5 degrees, a warm spot over the Southwest, and a cool dip around Chicago." />
+                    <span class="map-type-text">
+                        <span class="map-type-name">Temperature</span>
+                        <span class="map-type-desc">Isotherms over a map of the United States, like a weather map.
+                            Click to add hot and cold spots, and label cities.</span>
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a class="map-type-card" href="map.html?type=topographic">
+                    <img src="./images/examples/topographic.webp" width="940" height="610"
+                        alt="Example topographic map with a volcano at the center, rolling hills, lakes, and rivers, with contours every 20 feet." />
+                    <span class="map-type-text">
+                        <span class="map-type-name">Topographic</span>
+                        <span class="map-type-desc">Elevation contours of made-up terrain. Add hills, depressions,
+                            cliffs, canyons, a mountain pass, a volcano, lakes, and rivers.</span>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </main>
+</body>
+
+</html>

@@ -3,6 +3,8 @@ name: Build and deploy to GitHub Pages
 on:
   push:
     branches: [ main ]
+  # Lets you redeploy by hand from the Actions tab (e.g. after renaming the repository)
+  workflow_dispatch:
 
 jobs:
   build-and-deploy:

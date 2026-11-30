@@ -101,6 +101,15 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     function applyPlotTypeUI() {
         const pt = PLOT_TYPES[state.plotType];
         if (plotTypeSelect) plotTypeSelect.value = pt.id;
+        // Keep ?type=<id> in the address bar, so reloading or bookmarking the page keeps the map type
+        const win = doc.defaultView;
+        if (win && win.history && win.location) {
+            const url = new URL(win.location.href);
+            if (url.searchParams.get("type") !== pt.id) {
+                url.searchParams.set("type", pt.id);
+                win.history.replaceState(null, "", url);
+            }
+        }
         doc.querySelectorAll("[data-plot-type]").forEach(el => { el.hidden = el.dataset.plotType !== pt.id; });
         const setText = (id, text) => { const el = doc.getElementById(id); if (el) el.textContent = text; };
         setText("extremaTitle", pt.text.popoverTitle);

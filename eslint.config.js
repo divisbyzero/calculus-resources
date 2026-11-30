@@ -9,7 +9,7 @@ export default [
         languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.browser },
     },
     {
-        files: ["tests/**/*.js", "*.config.js"],
+        files: ["tests/**/*.js", "scripts/**/*.mjs", "*.config.js"],
         languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: globals.node },
     },
 ];

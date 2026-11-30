@@ -15,7 +15,7 @@ import { US_CITIES } from "./cityData.js";
 import { createLabelLayout } from "./labelLayout.js";
 import { downloadSVG, downloadImage, downloadSettings } from "./exporter.js";
 import { INFLUENCER_PARAMS } from "./utils.js";
-import { getPlotType } from "./plotTypes.js";
+import { getPlotType, PLOT_TYPES } from "./plotTypes.js";
 import { buildSettings, parseSettings } from "./settings.js";
 
 const svg = d3.select("#svgRoot");
@@ -48,6 +48,11 @@ let lastMapKey = undefined;
     // Grid placed over frame
     gridFull = createGrid(frame, GRID_NX, GRID_NY);
     gridQuick = createGrid(frame, GRID_NX / 2, GRID_NY / 2);
+
+    // The landing page links here as map.html?type=<plot type id>
+    const requestedType = new URLSearchParams(window.location.search).get("type");
+    const plotTypeSelect = document.getElementById("plotType");
+    if (plotTypeSelect && Object.hasOwn(PLOT_TYPES, requestedType)) plotTypeSelect.value = requestedType;
 
     uiState = setupUI(document, handleUI, () => influencers.find(d => d.id === selectedInf));
 

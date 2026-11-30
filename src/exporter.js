@@ -41,7 +41,7 @@ export async function downloadSettings(settings, filename = "isotherm-settings.j
     const json = JSON.stringify(settings, null, 2);
     const blob = new Blob([json], { type: "application/json" });
     await saveBlob(blob, filename, [
-        { description: "Isotherm Generator Settings", accept: { "application/json": [".json"] } }
+        { description: "Contour Map Generator Settings", accept: { "application/json": [".json"] } }
     ]);
 }
 

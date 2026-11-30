@@ -1,5 +1,5 @@
 {
-    "name": "isothermgenerator",
+    "name": "contourmapgenerator",
     "private": true,
     "version": "0.0.0",
     "type": "module",
@@ -12,6 +12,7 @@
         "preview": "vite preview",
         "test": "vitest run",
         "lint": "eslint .",
+        "examples": "node scripts/make-examples.mjs",
         "predeploy": "npm run build",
         "deploy": "gh-pages -d dist -b gh-pages"
     },

@@ -1,6 +1,17 @@
 import { defineConfig } from 'vite';
+import { resolve } from 'node:path';
 
-// Base path for GitHub Pages when the repository name is `isothermgenerator`
+// Base path for GitHub Pages when the repository name is `contourmapgenerator`
+// (the deploy workflow overrides it with the actual repository name)
 export default defineConfig({
-    base: '/isothermgenerator/'
+    base: '/contourmapgenerator/',
+    build: {
+        rollupOptions: {
+            // Two pages: the landing page (pick a map type) and the generator itself
+            input: {
+                main: resolve(import.meta.dirname, 'index.html'),
+                map: resolve(import.meta.dirname, 'map.html'),
+            },
+        },
+    },
 });

@@ -7,6 +7,7 @@
 
 import { getPlotType } from "./plotTypes.js";
 
+// Unchanged since the app was called Isotherm Generator, so maps saved before and after the rename load alike
 export const SETTINGS_TYPE = "isotherm-generator-settings";
 export const SETTINGS_VERSION = 2;
 

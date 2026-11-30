@@ -1,0 +1,16 @@
+{
+    "type": "isotherm-generator-settings",
+    "version": 2,
+    "params": {
+        "plotType": "temperature",
+        "step": 5, "tmin": 35, "beta": 40, "noise": 1.5, "noiseSeed": 20261130,
+        "labelSpacing": 700, "bwMode": false, "fillBands": true,
+        "showAxes": false, "showCompass": true, "showCityNames": true,
+        "cities": ["Denver, CO", "Chicago, IL", "Atlanta, GA", "Phoenix, AZ", "Seattle, WA", "New York, NY", "Dallas, TX"]
+    },
+    "influencers": [
+        { "id": "a", "x": 300, "y": 470, "amp": 14, "sigx": 95, "sigy": 70, "theta": -20 },
+        { "id": "b", "x": 640, "y": 230, "amp": -12, "sigx": 80, "sigy": 55, "theta": 25 },
+        { "id": "c", "x": 830, "y": 420, "amp": 8, "sigx": 60, "sigy": 60, "theta": 0 }
+    ]
+}

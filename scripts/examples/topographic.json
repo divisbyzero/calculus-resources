@@ -1,0 +1,19 @@
+{
+    "type": "isotherm-generator-settings",
+    "version": 2,
+    "params": {
+        "plotType": "topographic",
+        "terrainStyle": "rolling", "featureSize": 100, "jaggedness": 20,
+        "showCliff": false, "showCanyon": false, "showPass": false,
+        "showVolcano": true, "volcanoHeight": 700, "craterWidth": 25, "volcanoVariant": 0,
+        "elevBase": 1000, "riseNS": 400, "riseEW": 300, "roughness": 200, "noiseSeed": 20261130,
+        "interval": 20, "indexEvery": 5, "units": "ft", "colorStyle": "tint",
+        "showIntervalNote": true, "showPeaks": true, "showPits": false,
+        "showWater": true, "waterLevel": 800, "showUnderwater": false, "showRivers": true, "riverAmount": 5,
+        "mapWidth": 10, "mapWidthUnit": "mi", "showScaleBar": true,
+        "labelSpacing": 700, "bwMode": false, "showAxes": false, "showCompass": true
+    },
+    "influencers": [
+        { "id": "a", "x": 230, "y": 200, "amp": 300, "sigx": 70, "sigy": 50, "theta": 30 }
+    ]
+}
