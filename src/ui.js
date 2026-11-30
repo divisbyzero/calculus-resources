@@ -484,8 +484,15 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             menuPopovers.forEach(p => { if (p.popover !== popover) p.close(); });
             const rect = trigger.getBoundingClientRect();
             popover.hidden = false;
-            popover.style.left = "auto";
-            popover.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+            // Right-align under the button, unless that would run off the left edge of the window
+            const width = popover.offsetWidth;
+            if (rect.right - width < 8) {
+                popover.style.right = "auto";
+                popover.style.left = "8px";
+            } else {
+                popover.style.left = "auto";
+                popover.style.right = `${Math.max(8, window.innerWidth - rect.right)}px`;
+            }
             popover.style.top = `${rect.bottom + 6}px`;
         };
         trigger.addEventListener("click", (e) => {
