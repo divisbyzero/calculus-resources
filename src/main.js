@@ -291,7 +291,8 @@ async function recomputeAndRender() {
         }
         const sel = groups.gRivers.selectAll("path.river").data(paths);
         sel.enter().append("path").attr("class", "river").attr("fill", "none")
-            .attr("stroke-linecap", "round").attr("stroke-linejoin", "round")
+            // Flat ends, so a river ending at a shoreline doesn't overhang into the water
+            .attr("stroke-linecap", "butt").attr("stroke-linejoin", "round")
             .merge(sel)
             .attr("d", p => p.d)
             .attr("stroke", uiState.bwMode ? "#000" : WATER_COLORS.river)

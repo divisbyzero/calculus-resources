@@ -115,3 +115,23 @@ describe("drainageReceivers", () => {
         expect(atOutlets).toBe(NX * NY);
     });
 });
+
+describe("river ends at water", () => {
+    it("stop exactly at the shoreline instead of at the first water cell's center", () => {
+        // Land sloping down to the west; the sea is everything below 40
+        const v = surface((i, j) => i * 4 + 2 * Math.abs(j - 20));
+        const hydro = computeLakes(v, NX, NY, { waterLevel: 40 });
+        const rivers = computeRivers(v, NX, NY, hydro, { threshold: 30 });
+        const intoSea = rivers.filter(r => v[r.cells.at(-1)] < 40);
+        expect(intoSea.length).toBeGreaterThan(0);
+        intoSea.forEach(r => {
+            // Ground height interpolated along the river's last step (last land cell -> water
+            // cell) at the end point: it should be the water level
+            const a = r.cells.at(-2), w = r.cells.at(-1);
+            const [ai, aj] = cellIJ(a), [wi, wj] = cellIJ(w), [pi, pj] = r.points.at(-1);
+            const t = wi !== ai ? (pi - ai) / (wi - ai) : (pj - aj) / (wj - aj);
+            expect(v[a] + t * (v[w] - v[a])).toBeCloseTo(40, 5);
+            expect(t).toBeGreaterThanOrEqual(0); expect(t).toBeLessThanOrEqual(1);
+        });
+    });
+});

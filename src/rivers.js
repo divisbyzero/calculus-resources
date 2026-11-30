@@ -86,13 +86,25 @@ export function lakeOrPond(minDepth, threshold, values, nx, ny) {
 }
 
 // values, nx, ny: the ground grid; hydro: { receiver, order, levelAt, seaLevel } from computeLakes.
-// Returns [{ cells: [k, ...], flow }] with cells listed downstream; flow is the
-// accumulation at the segment's last land cell.
+// Returns [{ cells: [k, ...], points: [[i, j], ...], flow }]: cells listed downstream;
+// points are the same in grid coordinates, except that an end in a lake or the main
+// water is moved to exactly where the ground meets the water surface (so rivers stop
+// at the shoreline instead of poking into the water); flow is the accumulation at the
+// segment's last land cell.
 export function computeRivers(values, nx, ny, hydro, { threshold }) {
     const { order, levelAt, seaLevel } = hydro;
     const receiver = drainageReceivers(values, nx, ny, hydro.receiver, order);
     const n = nx * ny;
     const isWater = k => values[k] < seaLevel || !Number.isNaN(levelAt[k]);
+    const waterLevelAt = k => (Number.isNaN(levelAt[k]) ? seaLevel : levelAt[k]);
+    const ij = k => [k % nx, Math.floor(k / nx)];
+    // Point between land cell a and water cell w where the ground is at the water's surface
+    const shorePoint = (a, w) => {
+        const L = waterLevelAt(w), va = values[a], vw = values[w];
+        const t = va > vw ? Math.min(1, Math.max(0, (va - L) / (va - vw))) : 0.5;
+        const [ai, aj] = ij(a), [wi, wj] = ij(w);
+        return [ai + t * (wi - ai), aj + t * (wj - aj)];
+    };
 
     const flow = flowAccumulation(order, receiver);
 
@@ -130,7 +142,11 @@ export function computeRivers(values, nx, ny, hydro, { threshold }) {
             if (inflows[r] >= 2) break;               // joined another river: next segment starts here
             cur = r;
         }
-        segments.push({ cells, flow: flow[cur] });
+        const points = cells.map(ij);
+        if (cells.length > 1 && isWater(cells[0])) points[0] = shorePoint(cells[1], cells[0]);
+        const last = cells.length - 1;
+        if (last > 0 && isWater(cells[last])) points[last] = shorePoint(cells[last - 1], cells[last]);
+        segments.push({ cells, points, flow: flow[cur] });
     }
     return segments;
 }
@@ -155,8 +171,13 @@ export function smoothPolyline(points, iterations = 2) {
 // SVG path data for river segments: grid cells -> pixel positions (xs, ys), smoothed;
 // width grows with flow, from about 0.9 px at the river threshold to at most 3.2 px.
 export function riverPaths(segments, xs, ys, nx, threshold) {
-    return segments.map(({ cells, flow }) => {
-        const pts = smoothPolyline(cells.map(k => [xs[k % nx], ys[Math.floor(k / nx)]]));
+    // Grid coordinates (possibly fractional, at shorelines) -> pixels
+    const px = (i, j) => {
+        const i0 = Math.min(xs.length - 2, Math.floor(i)), j0 = Math.min(ys.length - 2, Math.floor(j));
+        return [xs[i0] + (i - i0) * (xs[i0 + 1] - xs[i0]), ys[j0] + (j - j0) * (ys[j0 + 1] - ys[j0])];
+    };
+    return segments.map(({ points, flow }) => {
+        const pts = smoothPolyline(points.map(([i, j]) => px(i, j)));
         const d = "M" + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L");
         const width = Math.min(3.2, 0.9 + 0.7 * Math.log2(Math.max(1, flow / threshold)));
         return { d, width: +width.toFixed(2) };
