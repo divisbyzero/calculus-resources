@@ -85,6 +85,9 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         doc.querySelectorAll(".unit-label").forEach(el => { el.textContent = state.units; });
         const ampUnit = doc.getElementById("ampUnit");
         if (ampUnit) ampUnit.textContent = state.plotType === "topographic" ? ` ${state.units}` : "";
+        // Base elevation moves in 5 ft or 1 m steps
+        const elevBaseInput = doc.getElementById("elevBase");
+        if (elevBaseInput) elevBaseInput.step = state.units === "m" ? 1 : 5;
         updateMapSizeHint();
     }
 
