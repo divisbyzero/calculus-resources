@@ -13,7 +13,7 @@
 
 import { createServer } from "vite";
 import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve, basename } from "node:path";
@@ -96,13 +96,14 @@ async function renderExample(cdp, appUrl, type) {
     const { root: doc } = await page("DOM.getDocument");
     const { nodeId } = await page("DOM.querySelector", { nodeId: doc.nodeId, selector: "#importSettingsFile" });
     await page("DOM.setFileInputFiles", { nodeId, files: [join(examplesDir, `${type}.json`)] });
-    await waitFor(evaluate, `document.getElementById("mapHint").hidden`);
+    const { plotType } = JSON.parse(await readFile(join(examplesDir, `${type}.json`), "utf8")).params;
+    await waitFor(evaluate, `document.getElementById("plotType").value === ${JSON.stringify(plotType)}`);
     await wait(1500); // let the full-resolution render finish
 
-    // Hide the points' handles, then capture just the map frame
+    // Hide the points' handles and the click hint, then capture just the map frame
     const rect = await evaluate(`(() => {
         const style = document.createElement("style");
-        style.textContent = "#g-influencers { display: none !important; }";
+        style.textContent = "#g-influencers, #mapHint { display: none !important; }";
         document.head.append(style);
         const frame = document.querySelector("rect#frame, #g-frame rect");
         const r = frame.getBoundingClientRect();

@@ -7,13 +7,13 @@ import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
         "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness", "cliffHeight", "canyonDepth",
-        "canyonWidth", "volcanoHeight", "craterWidth", "passHeight", "passDepth"];
+        "canyonWidth", "volcanoHeight", "craterWidth", "passHeight", "passDepth", "maxDepth", "depthRelief"];
     const spans = {
         amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
         elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal",
         riverAmount: "riverAmountVal", jaggedness: "jaggednessVal", cliffHeight: "cliffHeightVal", canyonDepth: "canyonDepthVal",
         canyonWidth: "canyonWidthVal", volcanoHeight: "volcanoHeightVal", craterWidth: "craterWidthVal",
-        passHeight: "passHeightVal", passDepth: "passDepthVal"
+        passHeight: "passHeightVal", passDepth: "passDepthVal", maxDepth: "maxDepthVal", depthRelief: "depthReliefVal"
     };
     const plotTypeSelect = doc.getElementById("plotType");
     let state = {
@@ -70,6 +70,11 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         mapWidth: +doc.getElementById("mapWidth").value,
         mapWidthUnit: doc.getElementById("mapWidthUnit").value,
         showScaleBar: !!doc.getElementById("scaleBarToggle")?.checked,
+        // Depth maps
+        waterBody: doc.getElementById("waterBody")?.value || "lake",
+        landSide: doc.getElementById("landSide")?.value || "west",
+        maxDepth: +(doc.getElementById("maxDepth")?.value ?? 100),
+        depthRelief: +(doc.getElementById("depthRelief")?.value ?? 20),
         cities: [],
         noiseSeed: randomSeed(),
     };
@@ -97,7 +102,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     }
 
     // Show the controls and wording for the current plot type. Elements marked
-    // data-plot-type="<id>" are shown only for that plot type.
+    // data-plot-type="<id>" (or a space-separated list of ids) are shown only for those plot types.
     function applyPlotTypeUI() {
         const pt = PLOT_TYPES[state.plotType];
         if (plotTypeSelect) plotTypeSelect.value = pt.id;
@@ -110,7 +115,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
                 win.history.replaceState(null, "", url);
             }
         }
-        doc.querySelectorAll("[data-plot-type]").forEach(el => { el.hidden = el.dataset.plotType !== pt.id; });
+        doc.querySelectorAll("[data-plot-type]").forEach(el => { el.hidden = !el.dataset.plotType.split(/\s+/).includes(pt.id); });
         const setText = (id, text) => { const el = doc.getElementById(id); if (el) el.textContent = text; };
         setText("extremaTitle", pt.text.popoverTitle);
         setText("ampLabelText", pt.text.ampLabel);
@@ -118,6 +123,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         setText("mapHint", pt.text.mapHint);
         updateAmpSlider();
         updateUnitLabels();
+        updateLandformRows();
+        updateLandSideRow();
     }
 
     // The point's height/amplitude slider range depends on the plot type (and, for
@@ -135,7 +142,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     function updateUnitLabels() {
         doc.querySelectorAll(".unit-label").forEach(el => { el.textContent = state.units; });
         const ampUnit = doc.getElementById("ampUnit");
-        if (ampUnit) ampUnit.textContent = state.plotType === "topographic" ? ` ${state.units}` : "";
+        if (ampUnit) ampUnit.textContent = state.plotType === "topographic" || state.plotType === "depth" ? ` ${state.units}` : "";
         // Base elevation moves in 5 ft or 1 m steps
         const elevBaseInput = doc.getElementById("elevBase");
         if (elevBaseInput) elevBaseInput.step = state.units === "m" ? 1 : 5;
@@ -279,10 +286,16 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         ["canyonToggle", "showCanyon", ["canyonDepthRow", "canyonWidthRow"], "canyonVariant"],
         ["passToggle", "showPass", ["passHeightRow", "passDepthRow"], "passVariant"],
         ["volcanoToggle", "showVolcano", ["volcanoHeightRow", "craterWidthRow"], "volcanoVariant"]];
+    // A landform's sliders show when it's checked, and its checkbox is shown for this plot
+    // type (depth maps have no mountain pass)
     function updateLandformRows() {
-        landforms.forEach(([, key, rowIds]) => rowIds.forEach(rowId => {
-            const row = doc.getElementById(rowId); if (row) row.hidden = !state[key];
-        }));
+        landforms.forEach(([toggleId, key, rowIds]) => {
+            const toggle = doc.getElementById(toggleId);
+            const available = !toggle || !toggle.closest("[hidden]");
+            rowIds.forEach(rowId => {
+                const row = doc.getElementById(rowId); if (row) row.hidden = !state[key] || !available;
+            });
+        });
     }
     landforms.forEach(([toggleId, key, , variantKey]) => {
         const el = doc.getElementById(toggleId);
@@ -293,6 +306,22 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             updateLandformRows();
             onChange({ type: "params", state: { ...state } });
         });
+    });
+    // Depth maps: a lake or a coast (with the land on one side)
+    const waterBodySelect = doc.getElementById("waterBody");
+    const landSideSelect = doc.getElementById("landSide");
+    function updateLandSideRow() {
+        const row = doc.getElementById("landSideRow");
+        if (row) row.hidden = state.waterBody !== "coast";
+    }
+    if (waterBodySelect) waterBodySelect.addEventListener("change", () => {
+        state.waterBody = waterBodySelect.value;
+        updateLandSideRow();
+        onChange({ type: "params", state: { ...state } });
+    });
+    if (landSideSelect) landSideSelect.addEventListener("change", () => {
+        state.landSide = landSideSelect.value;
+        onChange({ type: "params", state: { ...state } });
     });
     const randomizeTerrainBtn = doc.getElementById("randomizeTerrain");
     if (randomizeTerrainBtn) randomizeTerrainBtn.addEventListener("click", randomizeNoise);
@@ -469,7 +498,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
             "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
             "featureSize", "jaggedness", "cliffHeight", "canyonDepth", "cliffVariant", "canyonVariant",
-            "canyonWidth", "volcanoHeight", "craterWidth", "volcanoVariant", "passHeight", "passDepth", "passVariant"];
+            "canyonWidth", "volcanoHeight", "craterWidth", "volcanoVariant", "passHeight", "passDepth", "passVariant",
+            "maxDepth", "depthRelief"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -510,6 +540,14 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             const j = doc.getElementById("jaggedness"), jv = doc.getElementById("jaggednessVal");
             if (j) j.value = 0;
             if (jv) jv.textContent = 0;
+        }
+        if (newState.waterBody === "lake" || newState.waterBody === "coast") {
+            state.waterBody = newState.waterBody;
+            if (waterBodySelect) waterBodySelect.value = state.waterBody;
+        }
+        if (["west", "north", "east", "south"].includes(newState.landSide)) {
+            state.landSide = newState.landSide;
+            if (landSideSelect) landSideSelect.value = state.landSide;
         }
         if (newState.units === "ft" || newState.units === "m") {
             state.units = newState.units;

@@ -7,6 +7,8 @@ This is a small Vite + D3 app. The landing page (`index.html`) shows an example 
 - **Temperature**: temperature contours (isotherms) over a US map, with "points of extreme temperature" (local highs/lows) that reshape the contours around them.
 - **Topographic**: elevation contours on a plain rectangle, like a topographic map, built from a tilted base surface plus hills and depressions you place.
 
+- **Depth**: depth contours (bathymetry) of a lake or a stretch of coast. The map's value is the water depth, so the shoreline (lake shores, coastlines, and the edges of islands) is the depth-0 contour.
+
 Switching map type starts a fresh map in that mode; each mode keeps its own slider settings.
 
 Live demo
@@ -38,6 +40,12 @@ Quick features
   - Peaks and pits (separate checkboxes in Settings): local maxima are marked ▲ and local minima ▽, each with its elevation. Only summits that rise (or pits that sink) at least one contour interval from their surroundings are marked, i.e. those with closed contours of their own. Turn this off when students should find the maxima and minima themselves
   - Map scale (in Settings → Map scale): set the map's real-world width (10 miles by default) (miles, kilometers, feet, or meters) and optionally show a scale bar with round numbers at the bottom center; the sidebar shows the implied map size (e.g. "Map is 10 × 6.49 mi"). Switching feet/meters switches miles/kilometers to match. Contour labels stay clear of the scale bar, note, compass, and axes
   - Color style (in Settings → Display): *Elevation tint* (green lowlands to brown and pale summits; the default) or *Classic* (brown lines on pale paper); Black & White mode works too
+- **Depth maps**:
+  - Water body: a *Lake* (the shoreline closes up inside the map) or a *Coast* (choose which side the land is on; the water deepens offshore). Depth sets how deep the lake or sea floor gets, and Bottom relief how bumpy the bottom is (and how much the shoreline wanders); the sidebar shows the deepest point on the map
+  - The bottom shares the topographic terrain controls: terrain style, feature size, jaggedness, and three landforms, measured on the bottom: a *drop-off* (the cliff), a *channel* (the canyon), and a *volcano* (an underwater volcano, or a volcanic island if it's tall enough)
+  - Click in the water to add a deep spot; give it a negative depth to make a shoal, or an island if it rises past the surface
+  - Every depth contour is labeled, as on lake and nautical charts, and every few lines are drawn darker. Only the main body of water is shown: separate puddles on land are left out
+  - Settings: contour interval, feet or meters, a "DEPTHS IN FEET · CONTOUR INTERVAL 10 FEET" note, map scale, and marks for the deepest spots (▽) and shoals (▲) with their depths. In Black & White mode the land is light gray
 - Exports are hard-cropped to the map frame for reliable editing, and never include the points/ellipses used to build the map
 
 Local development

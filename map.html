@@ -51,6 +51,7 @@
                 <select id="plotType" autocomplete="off">
                     <option value="temperature" selected>Temperature</option>
                     <option value="topographic">Topographic</option>
+                    <option value="depth">Depth (lake or coast)</option>
                 </select>
             </div>
 
@@ -77,8 +78,41 @@
                 </div>
             </section>
 
-            <section class="panel-section" data-plot-type="topographic" hidden>
-                <h2>Terrain</h2>
+            <section class="panel-section" data-plot-type="depth" hidden>
+                <h2>Water</h2>
+                <div class="row">
+                    <label for="waterBody">Water body</label>
+                    <select id="waterBody" autocomplete="off">
+                        <option value="lake" selected>Lake</option>
+                        <option value="coast">Coast</option>
+                    </select>
+                </div>
+                <div class="row" id="landSideRow" hidden>
+                    <label for="landSide">Land on the</label>
+                    <select id="landSide" autocomplete="off">
+                        <option value="west" selected>West</option>
+                        <option value="north">North</option>
+                        <option value="east">East</option>
+                        <option value="south">South</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label for="maxDepth">Depth: <span id="maxDepthVal">100</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="maxDepth" type="range" min="10" max="1000" step="5" value="100" autocomplete="off" />
+                </div>
+                <div class="row">
+                    <label for="depthRelief">Bottom relief: <span id="depthReliefVal">20</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="depthRelief" type="range" min="0" max="300" step="5" value="20" autocomplete="off" />
+                </div>
+                <p class="hint">Depth: how deep the lake or the sea floor gets, before the bottom's own bumps
+                    and features. Bottom relief: how bumpy the bottom is (and how much the shoreline wanders).</p>
+                <p class="hint" id="depthHint"></p>
+            </section>
+
+            <section class="panel-section" data-plot-type="topographic depth" hidden>
+                <h2><span data-plot-type="topographic">Terrain</span><span data-plot-type="depth">Bottom</span></h2>
                 <div class="row">
                     <label for="terrainStyle">Terrain style</label>
                     <select id="terrainStyle" autocomplete="off">
@@ -87,24 +121,24 @@
                         <option value="mesas">Mesas and buttes</option>
                     </select>
                 </div>
-                <div class="row">
+                <div class="row" data-plot-type="topographic">
                     <label for="elevBase">Base elevation: <span id="elevBaseVal">1000</span> <span
                             class="unit-label">ft</span></label>
                     <input id="elevBase" type="range" min="0" max="10000" step="5" value="1000" autocomplete="off" />
                 </div>
-                <div class="row">
+                <div class="row" data-plot-type="topographic">
                     <label for="riseNS">North-south rise: <span id="riseNSVal">0</span> <span
                             class="unit-label">ft</span></label>
                     <input id="riseNS" type="range" min="-3000" max="3000" step="50" value="0" autocomplete="off" />
                 </div>
-                <div class="row">
+                <div class="row" data-plot-type="topographic">
                     <label for="riseEW">East-west rise: <span id="riseEWVal">0</span> <span
                             class="unit-label">ft</span></label>
                     <input id="riseEW" type="range" min="-3000" max="3000" step="50" value="0" autocomplete="off" />
                 </div>
-                <p class="hint">Positive rise climbs toward the north / east; negative falls. Base elevation is
+                <p class="hint" data-plot-type="topographic">Positive rise climbs toward the north / east; negative falls. Base elevation is
                     the height at the center.</p>
-                <div class="row">
+                <div class="row" data-plot-type="topographic">
                     <label for="roughness">Relief: <span id="roughnessVal">120</span> <span
                             class="unit-label">ft</span></label>
                     <input id="roughness" type="range" min="0" max="1000" step="10" value="120" autocomplete="off" />
@@ -118,29 +152,32 @@
                     <label for="jaggedness">Jaggedness: <span id="jaggednessVal">0</span>%</label>
                     <input id="jaggedness" type="range" min="0" max="100" step="5" value="0" autocomplete="off" />
                 </div>
-                <p class="hint">Relief: how tall the terrain is. Feature size: how far apart its hills and
+                <p class="hint" data-plot-type="topographic">Relief: how tall the terrain is. Feature size: how far apart its hills and
                     valleys are. Jaggedness: how sharp its crests and peaks are.</p>
+                <p class="hint" data-plot-type="depth">Feature size: how far apart the bottom's bumps and hollows
+                    are. Jaggedness: how sharp its crests are. Features below are measured on the bottom: a taller
+                    one makes the water shallower.</p>
                 <div class="row checkbox-row">
-                    <label><input id="cliffToggle" type="checkbox" autocomplete="off" /> Add a cliff</label>
+                    <label><input id="cliffToggle" type="checkbox" autocomplete="off" /> <span data-plot-type="topographic">Add a cliff</span><span data-plot-type="depth">Add a drop-off</span></label>
                 </div>
                 <div class="row" id="cliffHeightRow" hidden>
-                    <label for="cliffHeight">Cliff height: <span id="cliffHeightVal">200</span> <span
+                    <label for="cliffHeight"><span data-plot-type="topographic">Cliff</span><span data-plot-type="depth">Drop-off</span> height: <span id="cliffHeightVal">200</span> <span
                             class="unit-label">ft</span></label>
                     <input id="cliffHeight" type="range" min="20" max="1000" step="10" value="200" autocomplete="off" />
                 </div>
                 <div class="row checkbox-row">
-                    <label><input id="canyonToggle" type="checkbox" autocomplete="off" /> Add a canyon</label>
+                    <label><input id="canyonToggle" type="checkbox" autocomplete="off" /> <span data-plot-type="topographic">Add a canyon</span><span data-plot-type="depth">Add a channel</span></label>
                 </div>
                 <div class="row" id="canyonDepthRow" hidden>
-                    <label for="canyonDepth">Canyon depth: <span id="canyonDepthVal">250</span> <span
+                    <label for="canyonDepth"><span data-plot-type="topographic">Canyon</span><span data-plot-type="depth">Channel</span> depth: <span id="canyonDepthVal">250</span> <span
                             class="unit-label">ft</span></label>
                     <input id="canyonDepth" type="range" min="20" max="1000" step="10" value="250" autocomplete="off" />
                 </div>
                 <div class="row" id="canyonWidthRow" hidden>
-                    <label for="canyonWidth">Canyon width: <span id="canyonWidthVal">100</span>%</label>
+                    <label for="canyonWidth"><span data-plot-type="topographic">Canyon</span><span data-plot-type="depth">Channel</span> width: <span id="canyonWidthVal">100</span>%</label>
                     <input id="canyonWidth" type="range" min="40" max="300" step="10" value="100" autocomplete="off" />
                 </div>
-                <div class="row checkbox-row">
+                <div class="row checkbox-row" data-plot-type="topographic">
                     <label><input id="passToggle" type="checkbox" autocomplete="off" /> Add a mountain pass</label>
                 </div>
                 <div class="row" id="passHeightRow" hidden>
@@ -156,7 +193,7 @@
                     <label><input id="volcanoToggle" type="checkbox" autocomplete="off" /> Add a volcano</label>
                 </div>
                 <div class="row" id="volcanoHeightRow" hidden>
-                    <label for="volcanoHeight">Volcano height: <span id="volcanoHeightVal">500</span> <span
+                    <label for="volcanoHeight">Volcano height<span data-plot-type="depth"> above the bottom</span>: <span id="volcanoHeightVal">500</span> <span
                             class="unit-label">ft</span></label>
                     <input id="volcanoHeight" type="range" min="50" max="3000" step="10" value="500" autocomplete="off" />
                 </div>
@@ -240,7 +277,7 @@
     <!-- Settings popover (gear icon) -->
     <div id="settingsPopover" class="popover" hidden>
         <div class="popover-header"><strong>Settings</strong></div>
-        <div class="popover-group" data-plot-type="topographic" hidden>
+        <div class="popover-group" data-plot-type="topographic depth" hidden>
             <h3>Contour lines</h3>
             <div class="row">
                 <label for="interval">Contour interval (<span class="unit-label">ft</span>)</label>
@@ -274,7 +311,7 @@
                     note</label>
             </div>
         </div>
-        <div class="popover-group" data-plot-type="topographic" hidden>
+        <div class="popover-group" data-plot-type="topographic depth" hidden>
             <h3>Map scale</h3>
             <div class="row">
                 <label for="mapWidth">Map width (left edge to right edge)</label>
@@ -294,9 +331,9 @@
                     bar</label>
             </div>
         </div>
-        <div class="popover-group" data-plot-type="topographic" hidden>
+        <div class="popover-group" data-plot-type="topographic depth" hidden>
             <h3>Display</h3>
-            <div class="row">
+            <div class="row" data-plot-type="topographic">
                 <label for="colorStyle">Color style</label>
                 <select id="colorStyle" autocomplete="off">
                     <option value="classic">Classic (brown lines)</option>
@@ -304,15 +341,13 @@
                 </select>
             </div>
             <div class="row checkbox-row">
-                <label><input id="peaksToggle" type="checkbox" checked autocomplete="off" /> Mark peaks (&#9650; with
-                    heights)</label>
+                <label><input id="peaksToggle" type="checkbox" checked autocomplete="off" /> <span data-plot-type="topographic">Mark peaks (&#9650; with heights)</span><span data-plot-type="depth">Mark deepest spots (&#9661; with depths)</span></label>
             </div>
             <div class="row checkbox-row">
-                <label><input id="pitsToggle" type="checkbox" checked autocomplete="off" /> Mark pits (&#9661; with
-                    heights)</label>
+                <label><input id="pitsToggle" type="checkbox" checked autocomplete="off" /> <span data-plot-type="topographic">Mark pits (&#9661; with heights)</span><span data-plot-type="depth">Mark shoals (&#9650; with depths)</span></label>
             </div>
         </div>
-        <h3 class="popover-subhead-general" data-plot-type="topographic" hidden>General</h3>
+        <h3 class="popover-subhead-general" data-plot-type="topographic depth" hidden>General</h3>
         <div class="row">
             <label for="labelSpacing" id="labelSpacingLabel">Temperature label spacing</label>
             <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />

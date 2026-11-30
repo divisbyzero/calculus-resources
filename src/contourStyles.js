@@ -109,3 +109,64 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle, show
 export function topographicPaperColor({ colorStyle, bwMode }) {
     return bwMode ? "#fff" : (TOPO_COLORS[colorStyle] || TOPO_COLORS.classic).paper;
 }
+
+// ---- Depth maps (lakes and coasts) ----
+
+// Water gets darker with depth; land is a plain sandy fill (light gray in black and white)
+export const DEPTH_COLORS = {
+    shallow: "#dcf0f8", // the paper: water between the shore and the first contour
+    deep: "#5f95c4", // the deepest band (kept light enough for labels to read on it)
+    minor: "#3b6e98", index: "#1c466e", label: "#1c466e", halo: "#e8f4fa",
+    shore: "#1c466e", land: "#efe6cf", landBW: "#e4e4e4",
+};
+const DEPTH_RAMP = d3.interpolateRgb(DEPTH_COLORS.shallow, DEPTH_COLORS.deep);
+
+// Contours of depth (the values are depths: positive in the water, negative on land).
+// Only depths of one interval and more are contoured; depth 0, the shoreline, is drawn
+// as its own heavier line along with the land fill. Every contour is labeled, as on
+// lake and nautical charts, and every indexEvery-th one is drawn darker.
+export function depthContourStyle({ interval, indexEvery }) {
+    const isIndex = d => isIndexLevel(d.t, interval, indexEvery);
+    return {
+        thresholds: (step, kmin, kmax) => {
+            const levels = kmax / step;
+            const s = levels > MAX_CONTOUR_LEVELS && indexEvery > 0 ? step * indexEvery : step;
+            return levelsEvery(s, s, Math.max(s, kmax));
+        },
+        bandColor: (kmin, kmax) => t => DEPTH_RAMP(kmax > 0 ? Math.min(1, Math.max(0, t / kmax)) : 0),
+        bandOpacity: 1,
+        strictLayering: true,
+        levelOffset: step => step * 1e-3,
+        omitBorderStrokes: true,
+        line: {
+            className: d => (isIndex(d) ? "index" : "minor"),
+            stroke: (d, bwMode) => (bwMode ? "#000" : isIndex(d) ? DEPTH_COLORS.index : DEPTH_COLORS.minor),
+            width: (d, bwMode) => (isIndex(d) ? (bwMode ? 1.5 : 1.4) : (bwMode ? 0.5 : 0.7)),
+            opacity: () => 1,
+        },
+        label: {
+            isLabeled: () => true,
+            minSameLevelSpacing: labelSpacing => labelSpacing * 0.3,
+            fontSize: 12,
+            fill: bwMode => (bwMode ? "#000" : DEPTH_COLORS.label),
+            stroke: bwMode => (bwMode ? "#fff" : DEPTH_COLORS.halo),
+            strokeWidth: () => 3,
+            keepFillOnExport: true,
+        },
+        // The "water" machinery fills everything at or below a level and outlines it. Here
+        // that level is depth 0, so it fills the land and draws the shoreline.
+        water: {
+            level: 0,
+            fill: bwMode => (bwMode ? DEPTH_COLORS.landBW : DEPTH_COLORS.land),
+            shore: bwMode => (bwMode ? "#000" : DEPTH_COLORS.shore),
+            shoreWidth: 1.6,
+            lakes: null,
+            hideUnderwater: false,
+        },
+    };
+}
+
+// The paper is the shallowest water (white in black and white)
+export function depthPaperColor({ bwMode }) {
+    return bwMode ? "#fff" : DEPTH_COLORS.shallow;
+}

@@ -191,12 +191,6 @@ function mapKey(state) {
     return [pt.basemap, !!state.bwMode, pt.paperColor ? pt.paperColor(state) : ""].join("|");
 }
 
-// "CONTOUR INTERVAL 20 FEET", as printed along the bottom of topographic maps
-function intervalNote(state) {
-    const unit = state.units === "m" ? (state.interval === 1 ? "METER" : "METERS") : (state.interval === 1 ? "FOOT" : "FEET");
-    return `CONTOUR INTERVAL ${state.interval} ${unit}`;
-}
-
 // Grid cells represent more ground on the half-resolution grid: river and pond sizes,
 // counted in cells, scale by this factor
 function cellScale(grid) {
@@ -212,12 +206,21 @@ function updateElevationRangeHint(values, units) {
     hint.textContent = `Elevations on this map: ${Math.round(lo)}–${Math.round(hi)} ${units}.`;
 }
 
+// "Deepest point on this map: 112 ft" (depth maps)
+function updateDepthHint(values, units) {
+    const hint = document.getElementById("depthHint");
+    if (!hint) return;
+    let hi = 0;
+    for (let k = 0; k < values.length; k++) if (values[k] > hi) hi = values[k];
+    hint.textContent = `Deepest point on this map: ${Math.round(hi)} ${units}.`;
+}
+
 // Bottom-center legend for topographic maps: scale bar and contour interval note
 function buildLegend(plotType, state) {
-    if (plotType.id !== "topographic") return null;
+    if (!plotType.legendNote) return null;
     const bar = state.showScaleBar ? niceScaleBar(state.mapWidth, frame.width) : null;
     return {
-        note: state.showIntervalNote ? intervalNote(state) : null,
+        note: state.showIntervalNote ? plotType.legendNote(state) : null,
         scaleBar: bar ? { bar, unitName: (DISTANCE_UNITS[state.mapWidthUnit] || DISTANCE_UNITS.mi).name } : null,
         paper: plotType.paperColor(state),
     };
@@ -239,8 +242,8 @@ async function recomputeAndRender() {
         lastMapKey = key;
     }
 
-    // Quick, half-resolution redraws while dragging on topographic maps (they are the slow ones)
-    const grid = interactionActive && plotType.id === "topographic" ? gridQuick : gridFull;
+    // Quick, half-resolution redraws while dragging on topographic and depth maps (they are the slow ones)
+    const grid = interactionActive && plotType.quickRedraw ? gridQuick : gridFull;
 
     // 2) Base field
     baseValues = plotType.computeBaseField(frame, grid, uiState);
@@ -248,7 +251,9 @@ async function recomputeAndRender() {
     // 3) Add influencers
     currentValues = baseValues.slice();
     applyInfluencers(currentValues, grid, influencers, { cutoff: plotType.influencerCutoff || null });
+    if (plotType.finishField) plotType.finishField(currentValues, grid, uiState);
     if (plotType.id === "topographic") updateElevationRangeHint(currentValues, uiState.units);
+    if (plotType.id === "depth") updateDepthHint(currentValues, uiState.units);
 
     // 4) Draw contours (and labels)
     const { gCities, gInfluencers, gAnnotations } = groups;
@@ -290,14 +295,19 @@ async function recomputeAndRender() {
     // one contour interval from their surroundings are marked.
     if (groups.gExtrema) {
         const items = [];
-        if (plotType.markExtrema && (uiState.showPeaks || uiState.showPits)) {
+        if ((plotType.markExtrema || plotType.spotMarkers) && (uiState.showPeaks || uiState.showPits)) {
             const { peaks, pits } = findExtrema(currentValues, grid.nx, grid.ny, { minProminence: plotType.contourStep(uiState) });
             const toItem = kind => p => ({ x: grid.xs[p.i], y: grid.ys[p.j], value: p.value, kind });
-            // With underwater features hidden, skip markers below the main water or a lake's surface
-            const hideUnder = hydro && uiState.showUnderwater === false;
-            const dry = p => !hideUnder || !(p.value < hydro.seaLevel || hydro.levelAt[p.j * grid.nx + p.i] > p.value);
-            if (uiState.showPeaks) items.push(...peaks.filter(dry).map(toItem("peak")));
-            if (uiState.showPits) items.push(...pits.filter(dry).map(toItem("pit")));
+            // Depth maps choose their own markers (deepest spots and shoals)
+            if (plotType.spotMarkers) {
+                items.push(...plotType.spotMarkers({ peaks, pits }, uiState).map(p => toItem(p.kind)(p)));
+            } else {
+                // With underwater features hidden, skip markers below the main water or a lake's surface
+                const hideUnder = hydro && uiState.showUnderwater === false;
+                const dry = p => !hideUnder || !(p.value < hydro.seaLevel || hydro.levelAt[p.j * grid.nx + p.i] > p.value);
+                if (uiState.showPeaks) items.push(...peaks.filter(dry).map(toItem("peak")));
+                if (uiState.showPits) items.push(...pits.filter(dry).map(toItem("pit")));
+            }
         }
         renderSpotHeights(groups.gExtrema, items, layout, {
             color: plotType.annotationColor(uiState),
