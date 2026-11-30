@@ -251,24 +251,6 @@ async function recomputeAndRender() {
     // Keep contour labels off the axes, compass, and legend (topographic maps)
     if (plotType.reserveAnnotationSpace) annotationFootprints(frame, annotationOpts).forEach(box => layout.reserve(box));
 
-    // Peak and pit markers with spot heights (topographic maps). Placed before contour
-    // labels so those route around them. Only summits rising (or pits sinking) at least
-    // one contour interval from their surroundings are marked.
-    if (groups.gExtrema) {
-        const items = [];
-        if (plotType.markExtrema && (uiState.showPeaks || uiState.showPits)) {
-            const { peaks, pits } = findExtrema(currentValues, grid.nx, grid.ny, { minProminence: plotType.contourStep(uiState) });
-            const toItem = kind => p => ({ x: grid.xs[p.i], y: grid.ys[p.j], value: p.value, kind });
-            if (uiState.showPeaks) items.push(...peaks.map(toItem("peak")));
-            if (uiState.showPits) items.push(...pits.map(toItem("pit")));
-        }
-        renderSpotHeights(groups.gExtrema, items, layout, {
-            color: plotType.annotationColor(uiState),
-            paper: plotType.paperColor ? plotType.paperColor(uiState) : "#fff",
-            frame
-        });
-    }
-
     // Lakes (topographic maps, shown whenever water is on): hollows at least one contour
     // interval deep fill up to their spill point
     let lakes = null, hydro = null;
@@ -279,6 +261,27 @@ async function recomputeAndRender() {
         hydro = computeLakes(currentValues, grid.nx, grid.ny, { waterLevel: +uiState.waterLevel, minDepth, keep });
         const { lakes: list, levelAt } = hydro;
         lakes = { count: list.length, levelAt, shoreField: list.length ? lakeShoreField(currentValues, grid.nx, grid.ny, levelAt) : null };
+    }
+
+    // Peak and pit markers with spot heights (topographic maps). Placed before contour
+    // labels so those route around them. Only summits rising (or pits sinking) at least
+    // one contour interval from their surroundings are marked.
+    if (groups.gExtrema) {
+        const items = [];
+        if (plotType.markExtrema && (uiState.showPeaks || uiState.showPits)) {
+            const { peaks, pits } = findExtrema(currentValues, grid.nx, grid.ny, { minProminence: plotType.contourStep(uiState) });
+            const toItem = kind => p => ({ x: grid.xs[p.i], y: grid.ys[p.j], value: p.value, kind });
+            // With underwater features hidden, skip markers below the main water or a lake's surface
+            const hideUnder = hydro && uiState.showUnderwater === false;
+            const dry = p => !hideUnder || !(p.value < hydro.seaLevel || hydro.levelAt[p.j * grid.nx + p.i] > p.value);
+            if (uiState.showPeaks) items.push(...peaks.filter(dry).map(toItem("peak")));
+            if (uiState.showPits) items.push(...pits.filter(dry).map(toItem("pit")));
+        }
+        renderSpotHeights(groups.gExtrema, items, layout, {
+            color: plotType.annotationColor(uiState),
+            paper: plotType.paperColor ? plotType.paperColor(uiState) : "#fff",
+            frame
+        });
     }
 
     const { shorelines } = renderContours(svg, groups, frame, grid, currentValues, {

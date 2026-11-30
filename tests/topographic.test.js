@@ -194,3 +194,17 @@ describe("water level", () => {
         expect(style.water.fill(false)).toBeTruthy();
     });
 });
+
+describe("show underwater features", () => {
+    const base = { interval: 20, indexEvery: 5, colorStyle: "classic", showWater: true, waterLevel: 950 };
+
+    it("is on by default and can be turned off", () => {
+        expect(topographicContourStyle(base).water.hideUnderwater).toBe(false);
+        expect(topographicContourStyle({ ...base, showUnderwater: false }).water.hideUnderwater).toBe(true);
+    });
+
+    it("is saved with topographic maps", () => {
+        const saved = buildSettings({ plotType: "topographic", showUnderwater: false }, []);
+        expect(saved.params.showUnderwater).toBe(false);
+    });
+});

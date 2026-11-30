@@ -53,7 +53,7 @@ export const WATER_COLORS = { fill: "#bcdcee", minor: "#6b9cc4", index: "#2f6a98
 const TINT_RAMP = d3.interpolateRgbBasis(["#9dc68a", "#c8dc9c", "#ebe3a9", "#e2c591", "#c89f6f", "#a97f58", "#eee8df"]);
 
 // lakes (optional): { levelAt, shoreField, count } from computeLakes / lakeShoreField
-export function topographicContourStyle({ interval, indexEvery, colorStyle, showWater = false, waterLevel = 0 }, { lakes = null } = {}) {
+export function topographicContourStyle({ interval, indexEvery, colorStyle, showWater = false, waterLevel = 0, showUnderwater = true }, { lakes = null } = {}) {
     const colors = TOPO_COLORS[colorStyle] || TOPO_COLORS.classic;
     const isIndex = d => isIndexLevel(d.t, interval, indexEvery);
     const level = showWater && Number.isFinite(+waterLevel) ? +waterLevel : null;
@@ -100,6 +100,7 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle, show
             shore: bwMode => (bwMode ? "#000" : WATER_COLORS.shore),
             shoreWidth: 1.4,
             lakes, // lake surfaces, filled and outlined like the main water
+            hideUnderwater: !showUnderwater, // leave out contours below the water surface
         },
     };
 }

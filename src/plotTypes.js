@@ -74,7 +74,7 @@ export const PLOT_TYPES = {
             labelSpacing: "Contour label spacing",
         },
         savedParams: ["terrainStyle", "featureSize", "elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
-            "colorStyle", "showIntervalNote", "showPeaks", "showPits", "showWater", "waterLevel", "showRivers", "riverAmount", "mapWidth", "mapWidthUnit", "showScaleBar",
+            "colorStyle", "showIntervalNote", "showPeaks", "showPits", "showWater", "waterLevel", "showUnderwater", "showRivers", "riverAmount", "mapWidth", "mapWidthUnit", "showScaleBar",
             "labelSpacing", "bwMode", "showAxes", "showCompass"],
         exportBaseName: "topographic-map",
         settingsFileName: "topographic-map-settings.json",

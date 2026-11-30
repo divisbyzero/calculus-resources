@@ -169,6 +169,14 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
         d.dryLines = { type: "MultiLineString", coordinates: dry };
         d.lakeLines = wet.length ? { type: "MultiLineString", coordinates: wet } : null;
     });
+    // Underwater features hidden: drop contours below the main water level and the pieces
+    // under lakes (their labels go with them, since labels are placed along these lines)
+    if (style.water && style.water.hideUnderwater) {
+        contourData.forEach(d => {
+            d.lakeLines = null;
+            if (d.t < style.water.level) d.dryLines = { type: "MultiLineString", coordinates: [] };
+        });
+    }
 
     const lineMerge = lineEnter.merge(lineSel)
         .attr("d", d => geoPath(d.dryLines))

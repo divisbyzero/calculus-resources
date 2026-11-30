@@ -44,6 +44,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         showWater: !!doc.getElementById("waterToggle")?.checked,
         waterLevel: +doc.getElementById("waterLevel").value,
         showRivers: !!doc.getElementById("riversToggle")?.checked,
+        showUnderwater: !!doc.getElementById("underwaterToggle")?.checked,
         riverAmount: +doc.getElementById("riverAmount").value,
         showPeaks: !!doc.getElementById("peaksToggle")?.checked,
         showPits: !!doc.getElementById("pitsToggle")?.checked,
@@ -178,8 +179,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     const waterToggle = doc.getElementById("waterToggle");
     const riversToggle = doc.getElementById("riversToggle");
     // Rivers need water to flow into (and lakes to flow through), so they need "Add water"
+    const underwaterToggle = doc.getElementById("underwaterToggle");
     function updateRiversAvailability() {
         if (riversToggle) riversToggle.disabled = !state.showWater;
+        if (underwaterToggle) underwaterToggle.disabled = !state.showWater;
         const hint = doc.getElementById("riversHint");
         if (hint) hint.textContent = state.showWater
             ? "Fewer, larger rivers to the left; more, smaller streams to the right."
@@ -188,6 +191,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
     if (waterToggle) waterToggle.addEventListener("change", () => {
         state.showWater = !!waterToggle.checked;
         updateRiversAvailability();
+        onChange({ type: "params", state: { ...state } });
+    });
+    if (underwaterToggle) underwaterToggle.addEventListener("change", () => {
+        state.showUnderwater = !!underwaterToggle.checked;
         onChange({ type: "params", state: { ...state } });
     });
     if (riversToggle) riversToggle.addEventListener("change", () => {
@@ -437,6 +444,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         if ("showWater" in newState) {
             state.showWater = !!newState.showWater;
             if (waterToggle) waterToggle.checked = state.showWater;
+        }
+        if ("showUnderwater" in newState) {
+            state.showUnderwater = !!newState.showUnderwater;
+            if (underwaterToggle) underwaterToggle.checked = state.showUnderwater;
         }
         if ("showRivers" in newState) {
             state.showRivers = !!newState.showRivers;
