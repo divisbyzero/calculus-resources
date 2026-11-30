@@ -6,11 +6,11 @@ import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
-        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount"];
+        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness"];
     const spans = {
         amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
         elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal",
-        riverAmount: "riverAmountVal"
+        riverAmount: "riverAmountVal", jaggedness: "jaggednessVal"
     };
     const plotTypeSelect = doc.getElementById("plotType");
     let state = {
@@ -32,6 +32,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         // Topographic maps
         terrainStyle: doc.getElementById("terrainStyle")?.value || "rolling",
         featureSize: +doc.getElementById("featureSize").value,
+        jaggedness: +doc.getElementById("jaggedness").value,
         elevBase: +doc.getElementById("elevBase").value,
         riseNS: +doc.getElementById("riseNS").value,
         riseEW: +doc.getElementById("riseEW").value,
@@ -403,7 +404,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
             "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
-            "featureSize"];
+            "featureSize", "jaggedness"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -428,6 +429,13 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.terrainStyle = "rolling";
             if (terrainStyleSelect) terrainStyleSelect.value = "rolling";
             if (!("featureSize" in newState)) { state.featureSize = 100; if (featureSizeInput) featureSizeInput.value = 100; }
+        }
+        // Maps saved before the jaggedness slider existed had none
+        if (newState.plotType === "topographic" && !("jaggedness" in newState)) {
+            state.jaggedness = 0;
+            const j = doc.getElementById("jaggedness"), jv = doc.getElementById("jaggednessVal");
+            if (j) j.value = 0;
+            if (jv) jv.textContent = 0;
         }
         if (newState.units === "ft" || newState.units === "m") {
             state.units = newState.units;

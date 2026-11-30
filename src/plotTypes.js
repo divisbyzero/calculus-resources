@@ -45,7 +45,8 @@ export const PLOT_TYPES = {
         // Starting surface: a tilted plane (north-south and east-west rise) plus rolling terrain
         computeBaseField: (frame, grid, state) => computeTerrainField(frame, grid, {
             base: state.elevBase, riseNS: state.riseNS, riseEW: state.riseEW, noiseAmp: state.roughness, seed: state.noiseSeed,
-            style: state.terrainStyle || "rolling", scale: (state.featureSize || 100) / 100
+            style: state.terrainStyle || "rolling", scale: (state.featureSize || 100) / 100,
+            jaggedness: (state.jaggedness || 0) / 100
         }),
         contourStep: state => state.interval,
         contourStyle: (state, extras) => topographicContourStyle(state, extras),
@@ -73,7 +74,7 @@ export const PLOT_TYPES = {
             ampLabel: "Height",
             labelSpacing: "Contour label spacing",
         },
-        savedParams: ["terrainStyle", "featureSize", "elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
+        savedParams: ["terrainStyle", "featureSize", "jaggedness", "elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
             "colorStyle", "showIntervalNote", "showPeaks", "showPits", "showWater", "waterLevel", "showUnderwater", "showRivers", "riverAmount", "mapWidth", "mapWidthUnit", "showScaleBar",
             "labelSpacing", "bwMode", "showAxes", "showCompass"],
         exportBaseName: "topographic-map",

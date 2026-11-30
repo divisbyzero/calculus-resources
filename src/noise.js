@@ -138,9 +138,36 @@ function partlyFillHollows(v, nx, ny, amount) {
 }
 
 // Terrain texture for a style, in [-1, 1]. scale multiplies the feature size (1 = the
-// standard ~400 px features). "Rolling hills" is exactly the original terrain texture.
-export function terrainNoise(xs, ys, { seed = 1, style = "rolling", scale = 1 } = {}) {
-    const wavelength = 400 * scale;
+// standard ~400 px features). jaggedness (0..1) adds sharp crests and peaks on the high
+// ground of any style; 0 leaves the style as is ("Rolling hills" at 0 is exactly the
+// original terrain texture).
+export function terrainNoise(xs, ys, { seed = 1, style = "rolling", scale = 1, jaggedness = 0 } = {}) {
+    const base = styleNoise(xs, ys, seed, style, 400 * scale);
+    if (!(jaggedness > 0)) return base;
+    return addJaggedness(base, xs, ys, seed, 400 * scale, Math.min(1, jaggedness));
+}
+
+// Sharp ridged crests at a third of the feature size, weighted toward high ground (so
+// valleys stay smooth). The crests also dig small pockets that would each hold a lake, so
+// those are partly filled - but only back up to the style's own ground level, never
+// above it, so the style's own basins and lakes are left as they were.
+function addJaggedness(base, xs, ys, seed, wavelength, amount) {
+    const crests = normalize(fractalNoise2D(xs, ys, { seed: seed + 2, wavelength: wavelength / 3, octaves: 3, gain: 0.5, ridged: true }));
+    const v = Float32Array.from(base);
+    for (let k = 0; k < v.length; k++) {
+        const high = (base[k] + 1) / 2;
+        v[k] += 0.6 * amount * crests[k] * high * high;
+    }
+    const { surface } = computeLakes(v, xs.length, ys.length, { minDepth: 0 });
+    const fill = 0.85 * Math.min(1, amount / 0.3);
+    for (let k = 0; k < v.length; k++) {
+        const target = Math.min(surface[k], Math.max(base[k], v[k]));
+        if (target > v[k]) v[k] += fill * (target - v[k]);
+    }
+    return normalize(v);
+}
+
+function styleNoise(xs, ys, seed, style, wavelength) {
     switch (style) {
         case "rugged": { // broad mountain masses with sharp ridges and peaks on the high ground
             const base = normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 2, gain: 0.4 }));

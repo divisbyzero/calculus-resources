@@ -139,3 +139,31 @@ describe("terrain styles", () => {
         expect(meanSlope(terrainNoise(xs, ys, { seed: 2, scale: 2 }))).toBeLessThan(meanSlope(terrainNoise(xs, ys, { seed: 2, scale: 0.5 })));
     });
 });
+
+describe("jaggedness", () => {
+    const xs = range(160, 6), ys = range(100, 6), NXs = 160;
+    const sharp = v => {
+        let d1 = 0, d2 = 0;
+        for (let k = 1; k < v.length - 1; k++) if (k % NXs && (k + 1) % NXs) {
+            d1 += Math.abs(v[k + 1] - v[k]); d2 += Math.abs(v[k + 1] - 2 * v[k] + v[k - 1]);
+        }
+        return d2 / d1;
+    };
+
+    it("leaves every style unchanged at 0", () => {
+        for (const style of Object.keys(TERRAIN_STYLES)) {
+            expect(terrainNoise(xs, ys, { seed: 4, style, jaggedness: 0 })).toEqual(terrainNoise(xs, ys, { seed: 4, style }));
+        }
+    });
+
+    it("makes the terrain steadily sharper as it increases, staying in [-1, 1]", () => {
+        for (const style of Object.keys(TERRAIN_STYLES)) {
+            const s = [0, 0.33, 0.67, 1].map(jaggedness => {
+                const v = terrainNoise(xs, ys, { seed: 6, style, jaggedness });
+                v.forEach(x => { expect(Math.abs(x)).toBeLessThanOrEqual(1 + 1e-6); });
+                return sharp(v);
+            });
+            for (let k = 1; k < s.length; k++) expect(s[k]).toBeGreaterThan(s[k - 1]);
+        }
+    });
+});

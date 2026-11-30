@@ -115,8 +115,12 @@
                             id="featureSizeUnit">mi</span></label>
                     <input id="featureSize" type="range" min="25" max="250" step="5" value="100" autocomplete="off" />
                 </div>
+                <div class="row">
+                    <label for="jaggedness">Jaggedness: <span id="jaggednessVal">0</span>%</label>
+                    <input id="jaggedness" type="range" min="0" max="100" step="5" value="0" autocomplete="off" />
+                </div>
                 <p class="hint">Relief: how tall the terrain is. Feature size: how far apart its hills and
-                    valleys are.</p>
+                    valleys are. Jaggedness: how sharp its crests and peaks are.</p>
                 <div class="buttons">
                     <button id="randomizeTerrain" type="button">Randomize Terrain</button>
                 </div>
