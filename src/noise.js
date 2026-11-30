@@ -96,10 +96,9 @@ export function fractalNoise2D(xs, ys, {
 // ---- Terrain styles for topographic maps ----
 
 export const TERRAIN_STYLES = {
-    rolling: "Rolling hills",
-    rugged: "Rugged mountains",
+    rolling: "Hills and valleys",
     mesas: "Mesas & cliffs",
-    ridges: "Ridges & valleys",
+    ridges: "Ridges and valleys",
 };
 
 // Shift to mean 0 and scale so the largest deviation is 1 (so "Relief" means the same
@@ -127,19 +126,9 @@ function terrace(v, steps = 5, cliff = 0.18) {
     return v;
 }
 
-// Fill each closed hollow most of the way to its spill point, like sediment filling
-// mountain valleys: sharp detail otherwise leaves dozens of small pockets that would
-// all become lakes. Keeping a fraction (1 - amount) of the original shape leaves the
-// filled floors gently sloped, so rivers still find their way across.
-function partlyFillHollows(v, nx, ny, amount) {
-    const { surface } = computeLakes(v, nx, ny, { minDepth: 0 });
-    for (let k = 0; k < v.length; k++) v[k] += amount * (surface[k] - v[k]);
-    return v;
-}
-
 // Terrain texture for a style, in [-1, 1]. scale multiplies the feature size (1 = the
 // standard ~400 px features). jaggedness (0..1) adds sharp crests and peaks on the high
-// ground of any style; 0 leaves the style as is ("Rolling hills" at 0 is exactly the
+// ground of any style; 0 leaves the style as is ("Hills and valleys" at 0 is exactly the
 // original terrain texture).
 export function terrainNoise(xs, ys, { seed = 1, style = "rolling", scale = 1, jaggedness = 0 } = {}) {
     const base = styleNoise(xs, ys, seed, style, 400 * scale);
@@ -169,15 +158,6 @@ function addJaggedness(base, xs, ys, seed, wavelength, amount) {
 
 function styleNoise(xs, ys, seed, style, wavelength) {
     switch (style) {
-        case "rugged": { // broad mountain masses with sharp ridges and peaks on the high ground
-            const base = normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 2, gain: 0.4 }));
-            const crests = normalize(fractalNoise2D(xs, ys, { seed: seed + 1, wavelength: wavelength / 3, octaves: 3, gain: 0.5, ridged: true }));
-            for (let k = 0; k < base.length; k++) {
-                const high = (base[k] + 1) / 2; // 0 in the lowest valleys .. 1 on the highest ground
-                base[k] += 0.35 * crests[k] * high * high;
-            }
-            return normalize(partlyFillHollows(normalize(base), xs.length, ys.length, 0.85));
-        }
         case "mesas": { // flat-topped plateaus and steps with cliffs between them
             const smooth = normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35 }));
             const steps = terrace(Float32Array.from(smooth));
@@ -189,7 +169,7 @@ function styleNoise(xs, ys, seed, style, wavelength) {
             const stretchAngle = ((seed * 0.6180339887) % 1) * Math.PI;
             return normalize(fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35, stretch: 4, stretchAngle }));
         }
-        default: // rolling hills
+        default: // hills and valleys (id "rolling")
             return fractalNoise2D(xs, ys, { seed, wavelength, octaves: 3, gain: 0.35 });
     }
 }

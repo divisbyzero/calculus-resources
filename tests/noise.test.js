@@ -86,23 +86,6 @@ describe("terrain styles", () => {
         expect(terrainNoise(xs, ys, { seed: 9, style: "rolling" })).toEqual(fractalNoise2D(xs, ys, { seed: 9, wavelength: 400, octaves: 3, gain: 0.35 }));
     });
 
-    // Mean |second difference| relative to mean |first difference|: high for sharp crests
-    const sharpness = v => {
-        let d1 = 0, d2 = 0;
-        for (let j = 0; j < NYs; j++) for (let i = 1; i < NXs - 1; i++) {
-            d1 += Math.abs(at(v, i + 1, j) - at(v, i, j));
-            d2 += Math.abs(at(v, i + 1, j) - 2 * at(v, i, j) + at(v, i - 1, j));
-        }
-        return d2 / d1;
-    };
-
-    it("rugged mountains are sharper than rolling hills", () => {
-        for (const seed of [1, 2, 3]) {
-            expect(sharpness(terrainNoise(xs, ys, { seed, style: "rugged" })))
-                .toBeGreaterThan(1.5 * sharpness(terrainNoise(xs, ys, { seed, style: "rolling" })));
-        }
-    });
-
     it("mesas and cliffs: most ground is nearly flat, with a few very steep places", () => {
         const slopes = style => {
             const v = terrainNoise(xs, ys, { seed: 5, style }), out = [];

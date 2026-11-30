@@ -420,6 +420,15 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             if (bw) bw.checked = state.bwMode;
         }
         if ("fillBands" in newState) state.fillBands = !!newState.fillBands;
+        if (newState.terrainStyle === "rugged") {
+            // "Rugged mountains" was removed: it is close to hills and valleys at ~50% jaggedness
+            newState = { ...newState, terrainStyle: "rolling",
+                jaggedness: Math.min(100, 50 + (Number.isFinite(+newState.jaggedness) ? +newState.jaggedness / 2 : 0)) };
+            state.jaggedness = newState.jaggedness;
+            const j = doc.getElementById("jaggedness"), jv = doc.getElementById("jaggednessVal");
+            if (j) j.value = state.jaggedness;
+            if (jv) jv.textContent = state.jaggedness;
+        }
         if (typeof newState.terrainStyle === "string" && terrainStyleSelect
             && [...terrainStyleSelect.options].some(o => o.value === newState.terrainStyle)) {
             state.terrainStyle = newState.terrainStyle;
