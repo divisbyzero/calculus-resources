@@ -74,6 +74,7 @@ export function topographicContourStyle({ interval, indexEvery, colorStyle, show
         },
         bandOpacity: 1,
         strictLayering: true, // opaque tint bands: keep them ordered and under the lines
+        levelOffset: step => step * 1e-3, // trace levels a hair below nominal (see renderContours)
         omitBorderStrokes: true, // don't stroke contour pieces that just run along the map edge
         line: {
             className: d => (isIndex(d) ? "index" : "minor"),

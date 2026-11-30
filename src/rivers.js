@@ -69,6 +69,9 @@ export function flowAccumulation(order, receiver) {
     return flow;
 }
 
+// Shortest river drawn, in land cells
+const MIN_RIVER_CELLS = 3;
+
 // Smallest shallow hollow that turns into a pond when a river flows through it (cells)
 export const MIN_POND_CELLS = 20;
 
@@ -109,8 +112,13 @@ export function computeRivers(values, nx, ny, hydro, { threshold }) {
 
     const flow = flowAccumulation(order, receiver);
 
+    // A river needs ground that actually slopes downhill: on perfectly flat ground water
+    // has no direction to flow (the receivers there just follow the order the filling
+    // reached the cells, which would draw a grid of straight lines), so no river forms
+    const FLAT = 1e-4;
+    const slopes = k => receiver[k] < 0 || values[k] - values[receiver[k]] > FLAT;
     const isRiver = new Uint8Array(n);
-    for (let k = 0; k < n; k++) if (flow[k] >= threshold && !isWater(k)) isRiver[k] = 1;
+    for (let k = 0; k < n; k++) if (flow[k] >= threshold && !isWater(k) && slopes(k)) isRiver[k] = 1;
 
     // How many river cells flow into each river cell: 0 = a source, 2+ = a junction
     const inflows = new Uint8Array(n);
@@ -139,6 +147,7 @@ export function computeRivers(values, nx, ny, hydro, { threshold }) {
             const r = receiver[cur];
             if (r < 0) break;                         // ran off the map edge
             if (isWater(r)) { cells.push(r); break; } // reached a lake or the main water
+            if (!isRiver[r]) break;                   // reached flat ground: the river fades out
             cells.push(r);
             if (inflows[r] >= 2) break;               // joined another river: next segment starts here
             cur = r;
@@ -146,6 +155,10 @@ export function computeRivers(values, nx, ny, hydro, { threshold }) {
         const last = cells.length - 1;
         const startsInWater = cells.length > 1 && isWater(cells[0]);
         const endsInWater = last > 0 && isWater(cells[last]);
+        // A river needs some length on land: stand-alone stubs of one or two cells (e.g.
+        // where a flat plain spills into a lake) are left out. Segments that start at a
+        // junction are kept whatever their length: they carry the rivers above them.
+        if (inflows[s] === 0 && cells.filter(c => !isWater(c)).length < MIN_RIVER_CELLS) continue;
         segments.push({
             cells, flow: flow[cur], startsInWater, endsInWater,
             shoreStart: startsInWater ? shorePoint(cells[1], cells[0]) : null,

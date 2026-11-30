@@ -153,3 +153,17 @@ describe("river ends at water", () => {
         expect(path.d.split("L").at(-1)).toBe("115.0,50.0");
     });
 });
+
+describe("flat ground", () => {
+    it("forms no rivers on perfectly flat ground", () => {
+        const v = surface(() => 1000);
+        expect(computeRivers(v, NX, NY, computeLakes(v, NX, NY), { threshold: 30 })).toEqual([]);
+    });
+
+    it("rivers running off a hill stop where the ground goes flat", () => {
+        // A cone-shaped hill on a flat plain
+        const v = surface((i, j) => 1000 + Math.max(0, 200 - 12 * Math.hypot(i - 25, j - 20)));
+        const rivers = computeRivers(v, NX, NY, computeLakes(v, NX, NY), { threshold: 5 });
+        rivers.forEach(r => r.cells.slice(0, -1).forEach(k => expect(v[k]).toBeGreaterThan(1000)));
+    });
+});

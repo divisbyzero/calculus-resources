@@ -242,7 +242,7 @@ async function recomputeAndRender() {
 
     // 3) Add influencers
     currentValues = baseValues.slice();
-    applyInfluencers(currentValues, grid, influencers);
+    applyInfluencers(currentValues, grid, influencers, { cutoff: plotType.influencerCutoff || null });
     if (plotType.id === "topographic") updateElevationRangeHint(currentValues, uiState.units);
 
     // 4) Draw contours (and labels)

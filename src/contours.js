@@ -107,7 +107,12 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     const geoPath = d3.geoPath(planar);
 
     const contourGen = d3.contours().size([nx, ny]).smooth(true);
-    const contourData = thresholds.map(t => ({ t, geom: contourGen.contour(values, t) }));
+    // Optionally trace each level a hair below its nominal value (topographic maps): a
+    // contour at exactly the height of a perfectly flat area (e.g. a plain at 1000 ft with
+    // relief 0) has no well-defined position and follows the grid cells; just below it,
+    // the line falls where the ground has measurably dipped. Labels keep the exact level.
+    const eps = style.levelOffset ? style.levelOffset(step) : 0;
+    const contourData = thresholds.map(t => ({ t, geom: contourGen.contour(values, t - eps) }));
 
     // Optional filled bands (skip in B&W mode)
     const fill = style.bandColor(kmin, kmax);
@@ -195,11 +200,11 @@ export function renderContours(svg, groups, frame, grid, values, opts) {
     if (water) {
         const below = new Float32Array(values.length);
         for (let k = 0; k < values.length; k++) below[k] = -values[k];
-        waterGeom = contourGen.contour(below, -water.level); // where height <= level
-        shoreGeom = contourGen.contour(values, water.level);
+        waterGeom = contourGen.contour(below, -(water.level - eps)); // where height <= level
+        shoreGeom = contourGen.contour(values, water.level - eps);
     }
     // Lake surfaces: the zero line of the lakes' shore field is every lake's shoreline
-    const lakeGeom = lakes ? contourGen.contour(lakes.shoreField, 0) : null;
+    const lakeGeom = lakes ? contourGen.contour(lakes.shoreField, eps) : null;
     const waterFill = water ? water.fill(bwMode) : null;
     const waterSel = gContours.selectAll("path.water").data(waterFill ? [waterGeom, lakeGeom].filter(Boolean) : []);
     const waterMerge = waterSel.enter().append("path").attr("class", "water").attr("stroke", "none")

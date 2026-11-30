@@ -30,9 +30,18 @@ export function computeBaseField(frame, grid, params) {
     return values;
 }
 
-export function applyInfluencers(values, grid, influencers) {
+// cutoff (optional, e.g. 9): give each bump a definite edge. A Gaussian never quite
+// reaches zero, so on perfectly flat ground its faint tail would sit a hair below the
+// surrounding level for a long way (making contours at that level trace rounding noise,
+// and lakes spread over the whole tail). With a cutoff, each bump is shifted and rescaled
+// to reach exactly zero where q = cutoff (q = r^2 / 2 sigma^2, so cutoff 9 is sqrt(18),
+// about 4.24 standard deviations out), changing its shape by at most e^-9 (about 0.01%)
+// of its height.
+export function applyInfluencers(values, grid, influencers, { cutoff = null } = {}) {
     const { xs, ys, nx, ny } = grid;
     let k = 0;
+    const floorAt = cutoff ? Math.exp(-cutoff) : 0;
+    const rescale = cutoff ? 1 / (1 - floorAt) : 1;
 
     // Precompute rotation terms for each influencer
     const infs = influencers.map(d => {
@@ -51,7 +60,8 @@ export function applyInfluencers(values, grid, influencers) {
                 const xr = f.c * dx + f.s * dy;
                 const yr = -f.s * dx + f.c * dy;
                 const q = (xr * xr) / (2 * f.sigx2) + (yr * yr) / (2 * f.sigy2);
-                dt += f.amp * Math.exp(-q);
+                if (cutoff) { if (q < cutoff) dt += f.amp * (Math.exp(-q) - floorAt) * rescale; }
+                else dt += f.amp * Math.exp(-q);
             }
             values[k] += dt;
         }

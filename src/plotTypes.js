@@ -57,6 +57,8 @@ export const PLOT_TYPES = {
         annotationColor: state => (state.bwMode ? "#000" : "#4a3020"),
         // Keep contour labels from landing on the axes, compass, and legend
         reserveAnnotationSpace: true,
+        // Hills and depressions end exactly ~4.24 standard deviations out (see applyInfluencers)
+        influencerCutoff: 9,
         // Peak / pit markers with spot heights (shown when state.showPeaks / state.showPits are on)
         markExtrema: true,
         // Fallbacks when loading a saved map with missing values

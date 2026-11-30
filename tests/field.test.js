@@ -82,3 +82,26 @@ describe("applyInfluencers", () => {
         expect(at(v, 100, 100)).toBeCloseTo(10);
     });
 });
+
+describe("applyInfluencers with a cutoff", () => {
+    const g = { xs: Float32Array.from({ length: 41 }, (_, i) => i * 10), ys: Float32Array.from([0]), nx: 41, ny: 1 };
+    const bump = { x: 0, y: 0, amp: 100, sigx: 50, sigy: 50, theta: 0 };
+
+    it("reaches exactly zero sqrt(18) ≈ 4.24 standard deviations out, and stays zero beyond", () => {
+        const v = applyInfluencers(new Float32Array(41), g, [bump], { cutoff: 9 });
+        expect(v[0]).toBeCloseTo(100, 4);            // full height at the center
+        for (let i = 22; i < 41; i++) expect(v[i]).toBe(0); // x >= 220 > 4.24 * 50 = 212
+        expect(v[21]).toBeGreaterThan(0);                // x = 210, just inside
+    });
+
+    it("barely changes the bump's shape inside the cutoff", () => {
+        const plain = applyInfluencers(new Float32Array(41), g, [bump]);
+        const cut = applyInfluencers(new Float32Array(41), g, [bump], { cutoff: 9 });
+        for (let i = 0; i < 15; i++) expect(Math.abs(cut[i] - plain[i])).toBeLessThan(0.02); // of 100
+    });
+
+    it("leaves the original Gaussian unchanged without a cutoff (temperature maps)", () => {
+        const v = applyInfluencers(new Float32Array(41), g, [bump]);
+        expect(v[20]).toBeCloseTo(100 * Math.exp(-(200 * 200) / (2 * 2500)), 6);
+    });
+});
