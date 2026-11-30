@@ -7,13 +7,15 @@ import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
         "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness", "cliffHeight", "canyonDepth",
-        "canyonWidth", "volcanoHeight", "craterWidth", "passHeight", "passDepth", "maxDepth", "depthRelief"];
+        "canyonWidth", "volcanoHeight", "craterWidth", "passHeight", "passDepth", "maxDepth", "depthRelief",
+        "dropoffHeight", "channelDepth"];
     const spans = {
         amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
         elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal",
         riverAmount: "riverAmountVal", jaggedness: "jaggednessVal", cliffHeight: "cliffHeightVal", canyonDepth: "canyonDepthVal",
         canyonWidth: "canyonWidthVal", volcanoHeight: "volcanoHeightVal", craterWidth: "craterWidthVal",
-        passHeight: "passHeightVal", passDepth: "passDepthVal", maxDepth: "maxDepthVal", depthRelief: "depthReliefVal"
+        passHeight: "passHeightVal", passDepth: "passDepthVal", maxDepth: "maxDepthVal", depthRelief: "depthReliefVal",
+        dropoffHeight: "dropoffHeightVal", channelDepth: "channelDepthVal"
     };
     const plotTypeSelect = doc.getElementById("plotType");
     let state = {
@@ -77,6 +79,9 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         maxDepth: +(doc.getElementById("maxDepth")?.value ?? 100),
         depthRelief: +(doc.getElementById("depthRelief")?.value ?? 20),
         landStyle: doc.getElementById("landStyle")?.value || "lines",
+        // Depth maps size the drop-off (their cliff) and channel (their canyon) for water
+        dropoffHeight: +(doc.getElementById("dropoffHeight")?.value ?? 30),
+        channelDepth: +(doc.getElementById("channelDepth")?.value ?? 30),
         cities: [],
         noiseSeed: randomSeed(),
     };
@@ -284,18 +289,22 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         onChange({ type: "params", state: { ...state } });
     });
     // Cliff, canyon, and volcano: a checkbox each, revealing its sliders when checked
-    const landforms = [["cliffToggle", "showCliff", ["cliffHeightRow"], "cliffVariant"],
-        ["canyonToggle", "showCanyon", ["canyonDepthRow", "canyonWidthRow"], "canyonVariant"],
+    const landforms = [["cliffToggle", "showCliff", ["cliffHeightRow", "dropoffHeightRow"], "cliffVariant"],
+        ["canyonToggle", "showCanyon", ["canyonDepthRow", "channelDepthRow", "canyonWidthRow"], "canyonVariant"],
         ["passToggle", "showPass", ["passHeightRow", "passDepthRow"], "passVariant"],
         ["volcanoToggle", "showVolcano", ["volcanoHeightRow", "craterWidthRow"], "volcanoVariant"]];
-    // A landform's sliders show when it's checked, and its checkbox is shown for this plot
-    // type (depth maps have no mountain pass)
+    // A landform's sliders show when it's checked, its checkbox is shown for this plot type
+    // (depth maps have no mountain pass), and the slider is for this plot type (depth maps
+    // have their own, smaller, drop-off and channel sliders)
     function updateLandformRows() {
         landforms.forEach(([toggleId, key, rowIds]) => {
             const toggle = doc.getElementById(toggleId);
             const available = !toggle || !toggle.closest("[hidden]");
             rowIds.forEach(rowId => {
-                const row = doc.getElementById(rowId); if (row) row.hidden = !state[key] || !available;
+                const row = doc.getElementById(rowId);
+                if (!row) return;
+                const forType = !row.dataset.plotType || row.dataset.plotType.split(/\s+/).includes(state.plotType);
+                row.hidden = !state[key] || !available || !forType;
             });
         });
     }
@@ -506,7 +515,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
             "featureSize", "jaggedness", "cliffHeight", "canyonDepth", "cliffVariant", "canyonVariant",
             "canyonWidth", "volcanoHeight", "craterWidth", "volcanoVariant", "passHeight", "passDepth", "passVariant",
-            "maxDepth", "depthRelief"];
+            "maxDepth", "depthRelief", "dropoffHeight", "channelDepth"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];

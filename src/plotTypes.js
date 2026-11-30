@@ -100,13 +100,14 @@ export const PLOT_TYPES = {
         id: "depth",
         basemap: "none",
         // Shares the topographic terrain controls (style, feature size, jaggedness, cliff ->
-        // drop-off, canyon -> channel, volcano) and contour, unit, and map scale settings
+        // drop-off, canyon -> channel, volcano) and contour, unit, and map scale settings,
+        // except that the drop-off's height and the channel's depth have their own sliders
         computeBaseField: (frame, grid, state) => computeDepthField(frame, grid, {
             waterBody: state.waterBody, landSide: state.landSide, maxDepth: state.maxDepth, relief: state.depthRelief,
             seed: state.noiseSeed, style: state.terrainStyle || "rolling", scale: (state.featureSize || 100) / 100,
             jaggedness: (state.jaggedness || 0) / 100,
-            cliff: state.showCliff ? { height: state.cliffHeight, variant: state.cliffVariant || 0 } : null,
-            canyon: state.showCanyon ? { depth: state.canyonDepth, width: (state.canyonWidth || 100) / 100, variant: state.canyonVariant || 0 } : null,
+            cliff: state.showCliff ? { height: state.dropoffHeight ?? 30, variant: state.cliffVariant || 0 } : null,
+            canyon: state.showCanyon ? { depth: state.channelDepth ?? 30, width: (state.canyonWidth || 100) / 100, variant: state.canyonVariant || 0 } : null,
             volcano: state.showVolcano ? { height: state.volcanoHeight, crater: (state.craterWidth ?? 25) / 100, variant: state.volcanoVariant || 0 } : null,
         }),
         // After the points are added: only the main body of water is kept (no stray puddles on land)
@@ -142,7 +143,7 @@ export const PLOT_TYPES = {
             labelSpacing: "Depth label spacing",
         },
         savedParams: ["waterBody", "landSide", "maxDepth", "depthRelief", "landStyle", "terrainStyle", "featureSize", "jaggedness",
-            "showCliff", "cliffHeight", "cliffVariant", "showCanyon", "canyonDepth", "canyonWidth", "canyonVariant",
+            "showCliff", "dropoffHeight", "cliffVariant", "showCanyon", "channelDepth", "canyonWidth", "canyonVariant",
             "showVolcano", "volcanoHeight", "craterWidth", "volcanoVariant", "noiseSeed", "interval", "indexEvery", "units",
             "showIntervalNote", "showPeaks", "showPits", "mapWidth", "mapWidthUnit", "showScaleBar",
             "labelSpacing", "bwMode", "showAxes", "showCompass"],

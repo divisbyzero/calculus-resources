@@ -148,6 +148,20 @@ describe("depth plot type", () => {
         expect(depth.spotMarkers({ peaks, pits }, { showPeaks: false, showPits: false })).toEqual([]);
     });
 
+    it("sizes its drop-off and channel with its own sliders, not the topographic cliff and canyon", () => {
+        const state = { waterBody: "lake", maxDepth: 100, depthRelief: 0, noiseSeed: 4, featureSize: 100, interval: 10,
+            showCliff: true, cliffVariant: 1, showCanyon: true, canyonVariant: 1, canyonWidth: 100,
+            dropoffHeight: 20, channelDepth: 20, cliffHeight: 200, canyonDepth: 250 };
+        const field = st => depth.computeBaseField(frame, grid, st);
+        const base = field(state);
+        expect(Array.from(field({ ...state, cliffHeight: 900, canyonDepth: 900 }))).toEqual(Array.from(base));
+        expect(Array.from(field({ ...state, channelDepth: 60 }))).not.toEqual(Array.from(base));
+        expect(Array.from(field({ ...state, dropoffHeight: 60 }))).not.toEqual(Array.from(base));
+        expect(depth.savedParams).toContain("dropoffHeight");
+        expect(depth.savedParams).toContain("channelDepth");
+        expect(depth.savedParams).not.toContain("cliffHeight");
+    });
+
     it("saves and loads its settings", () => {
         const state = {
             plotType: "depth", waterBody: "coast", landSide: "north", maxDepth: 250, depthRelief: 30, landStyle: "shaded",

@@ -167,18 +167,28 @@
                 <div class="row checkbox-row">
                     <label><input id="cliffToggle" type="checkbox" autocomplete="off" /> <span data-plot-type="topographic">Add a cliff</span><span data-plot-type="depth">Add a drop-off</span></label>
                 </div>
-                <div class="row" id="cliffHeightRow" hidden>
-                    <label for="cliffHeight"><span data-plot-type="topographic">Cliff</span><span data-plot-type="depth">Drop-off</span> height: <span id="cliffHeightVal">200</span> <span
+                <div class="row" id="cliffHeightRow" data-plot-type="topographic" hidden>
+                    <label for="cliffHeight">Cliff height: <span id="cliffHeightVal">200</span> <span
                             class="unit-label">ft</span></label>
                     <input id="cliffHeight" type="range" min="20" max="1000" step="10" value="200" autocomplete="off" />
+                </div>
+                <div class="row" id="dropoffHeightRow" data-plot-type="depth" hidden>
+                    <label for="dropoffHeight">Drop-off height: <span id="dropoffHeightVal">30</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="dropoffHeight" type="range" min="2" max="200" step="2" value="30" autocomplete="off" />
                 </div>
                 <div class="row checkbox-row">
                     <label><input id="canyonToggle" type="checkbox" autocomplete="off" /> <span data-plot-type="topographic">Add a canyon</span><span data-plot-type="depth">Add a channel</span></label>
                 </div>
-                <div class="row" id="canyonDepthRow" hidden>
-                    <label for="canyonDepth"><span data-plot-type="topographic">Canyon</span><span data-plot-type="depth">Channel</span> depth: <span id="canyonDepthVal">250</span> <span
+                <div class="row" id="canyonDepthRow" data-plot-type="topographic" hidden>
+                    <label for="canyonDepth">Canyon depth: <span id="canyonDepthVal">250</span> <span
                             class="unit-label">ft</span></label>
                     <input id="canyonDepth" type="range" min="20" max="1000" step="10" value="250" autocomplete="off" />
+                </div>
+                <div class="row" id="channelDepthRow" data-plot-type="depth" hidden>
+                    <label for="channelDepth">Channel depth: <span id="channelDepthVal">30</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="channelDepth" type="range" min="2" max="200" step="2" value="30" autocomplete="off" />
                 </div>
                 <div class="row" id="canyonWidthRow" hidden>
                     <label for="canyonWidth"><span data-plot-type="topographic">Canyon</span><span data-plot-type="depth">Channel</span> width: <span id="canyonWidthVal">100</span>%</label>

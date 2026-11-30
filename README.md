@@ -42,7 +42,7 @@ Quick features
   - Color style (in Settings → Display): *Elevation tint* (green lowlands to brown and pale summits; the default) or *Classic* (brown lines on pale paper); Black & White mode works too
 - **Depth maps**:
   - Water body: a *Lake* (the shoreline closes up inside the map) or a *Coast* (choose which side the land is on; the water deepens offshore). Depth sets how deep the lake or sea floor gets, and Bottom relief how bumpy the bottom is (and how much the shoreline wanders); the sidebar shows the deepest point on the map
-  - The bottom shares the topographic terrain controls: terrain style, feature size, jaggedness, and three landforms, measured on the bottom: a *drop-off* (the cliff), a *channel* (the canyon), and a *volcano* (an underwater volcano, or a volcanic island if it's tall enough)
+  - The bottom shares the topographic terrain controls: terrain style, feature size, jaggedness, and three landforms, measured on the bottom: a *drop-off* (the cliff) and a *channel* (the canyon), with their own sliders sized for water (2–200 ft), and a *volcano* (an underwater volcano, or a volcanic island if it's tall enough)
   - Click in the water to add a deep spot; give it a negative depth to make a shoal, or an island if it rises past the surface
   - Every few depth contours are drawn darker and labeled with their depth (set how often in Settings). Only the main body of water is shown: separate puddles on land are left out
   - On land: *Contour lines* draws height contours in brown on plain land, with the darker ones labeled with their height above the water; *Shaded by height* tints the land from green lowlands to brown hills instead, with no lines (in Black & White mode the land is plain light gray)
