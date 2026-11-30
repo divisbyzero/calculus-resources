@@ -2,20 +2,28 @@
 // Large features that can be added on top of any terrain style: one long cliff winding
 // across the map, and a canyon.
 
-import { makeSimplexNoise } from "./noise.js";
+import { makeSimplexNoise, zoomAboutCenter } from "./noise.js";
 import { mulberry32 } from "./utils.js";
 
 // A curve winding across the map: a line through (roughly) the middle at a seeded
 // angle, displaced sideways by smooth 1D noise. Returns, for every grid point, u (its
 // position along the curve's overall direction, px) and d (its signed distance from the
 // curve, px), plus centerline(u) -> [x, y] in pixels.
-export function curveCoordinates(xs, ys, seed, { amplitude, wavelength, octaves = 3, gain = 0.5 }) {
+// scale: the feature-size zoom, about the map's center, shared with the terrain: u, d,
+// and the shape are in zoomed coordinates, so the curve's wiggles - and the widths of
+// the cliff and canyon built on it - scale with the terrain.
+export function curveCoordinates(xs0, ys0, seed, { amplitude, wavelength, octaves = 3, gain = 0.5 }, scale = 1) {
+    const [xs, ys] = scale === 1 ? [xs0, ys0] : zoomAboutCenter(xs0, ys0, scale);
+    const mx = (xs0[0] + xs0[xs0.length - 1]) / 2, my = (ys0[0] + ys0[ys0.length - 1]) / 2;
+    const unzoom = ([x, y]) => (scale === 1 ? [x, y] : [mx + (x - mx) * scale, my + (y - my) * scale]);
     const nx = xs.length, ny = ys.length;
     const rnd = mulberry32(seed >>> 0);
     const angle = rnd() * Math.PI;
-    const width = xs[nx - 1] - xs[0], height = ys[ny - 1] - ys[0];
-    const cx = xs[0] + width * (0.5 + (rnd() - 0.5) * 0.3);
-    const cy = ys[0] + height * (0.5 + (rnd() - 0.5) * 0.3);
+    // The curve passes near the map's center, offset by a random fraction of the map's
+    // (unzoomed) size - in zoomed coordinates, so the offset scales with the zoom too
+    const width = xs0[xs0.length - 1] - xs0[0], height = ys0[ys0.length - 1] - ys0[0];
+    const cx = mx + width * (rnd() - 0.5) * 0.3;
+    const cy = my + height * (rnd() - 0.5) * 0.3;
     const ca = Math.cos(angle), sa = Math.sin(angle);
     const noise = makeSimplexNoise((seed ^ 0x5bd1e995) >>> 0);
     let norm = 0;
@@ -36,7 +44,7 @@ export function curveCoordinates(xs, ys, seed, { amplitude, wavelength, octaves 
             d[k] = (vv - disp(uu)) / Math.sqrt(1 + slope * slope); // perpendicular distance, approximately
         }
     }
-    const centerline = uu => { const vv = disp(uu); return [cx + ca * uu - sa * vv, cy + sa * uu + ca * vv]; };
+    const centerline = uu => { const vv = disp(uu); return unzoom([cx + ca * uu - sa * vv, cy + sa * uu + ca * vv]); };
     return { u, d, centerline };
 }
 

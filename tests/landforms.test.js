@@ -77,3 +77,33 @@ describe("applyCanyon", () => {
         expect(lakeCellsOnFloor).toBe(0);
     });
 });
+
+import { terrainNoise, zoomAboutCenter } from "../src/noise.js";
+
+describe("feature size zooms the terrain and the landforms together", () => {
+    const mx = (xs[0] + xs[NX - 1]) / 2, my = (ys[0] + ys[NY - 1]) / 2;
+
+    it("terrain at scale s equals scale-1 terrain sampled at points pulled toward the center", () => {
+        const [zx, zy] = zoomAboutCenter(xs, ys, 2);
+        expect(terrainNoise(xs, ys, { seed: 5, scale: 2 })).toEqual(terrainNoise(zx, zy, { seed: 5, scale: 1 }));
+    });
+
+    it("the cliff's course is scaled about the center by the same factor", () => {
+        const one = curveCoordinates(xs, ys, 3, CLIFF_CURVE, 1), two = curveCoordinates(xs, ys, 3, CLIFF_CURVE, 2);
+        for (const u of [-200, -50, 0, 80, 250]) {
+            const [x1, y1] = one.centerline(u), [x2, y2] = two.centerline(u);
+            expect(x2 - mx).toBeCloseTo(2 * (x1 - mx), 2);
+            expect(y2 - my).toBeCloseTo(2 * (y1 - my), 2);
+        }
+    });
+
+    it("the cliff gets wider with the zoom", () => {
+        const steepWidth = scale => {
+            const c = curveCoordinates(xs, ys, 3, CLIFF_CURVE, scale), v = applyCliff(flat(1000), c, 200);
+            let n = 0; // cells within the steep part (middle 90% of the rise)
+            for (let k = 0; k < v.length; k++) if (Math.abs(v[k] - 1000) < 90) n++;
+            return n;
+        };
+        expect(steepWidth(2)).toBeGreaterThan(1.5 * steepWidth(1));
+    });
+});

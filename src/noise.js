@@ -163,11 +163,21 @@ function mesaProfile(g) {
 // ground of any style; 0 leaves the style as is ("Hills and valleys" at 0 is exactly the
 // original terrain texture).
 export function terrainNoise(xs, ys, { seed = 1, style = "rolling", scale = 1, jaggedness = 0 } = {}) {
+    // Feature size zooms the terrain about the map's center (so the cliff and canyon, which
+    // use the same zoom, scale along with it); at scale 1 the coordinates are used as is
+    if (scale !== 1) [xs, ys] = zoomAboutCenter(xs, ys, scale);
     // Mesas keep flat caprock tops: for them, jaggedness means more ragged edges and buttes
-    if (style === "mesas") return mesaNoise(xs, ys, seed, 400 * scale, Math.min(1, Math.max(0, jaggedness)));
-    const base = styleNoise(xs, ys, seed, style, 400 * scale);
+    if (style === "mesas") return mesaNoise(xs, ys, seed, 400, Math.min(1, Math.max(0, jaggedness)));
+    const base = styleNoise(xs, ys, seed, style, 400);
     if (!(jaggedness > 0)) return base;
-    return addJaggedness(base, xs, ys, seed, 400 * scale, Math.min(1, jaggedness));
+    return addJaggedness(base, xs, ys, seed, 400, Math.min(1, jaggedness));
+}
+
+// Coordinates as seen when zoomed by `scale` about the center of the grid: features
+// that are 400 px across in zoomed coordinates are 400 * scale px across on the map
+export function zoomAboutCenter(xs, ys, scale) {
+    const mx = (xs[0] + xs[xs.length - 1]) / 2, my = (ys[0] + ys[ys.length - 1]) / 2;
+    return [Float32Array.from(xs, x => mx + (x - mx) / scale), Float32Array.from(ys, y => my + (y - my) / scale)];
 }
 
 // Sharp ridged crests at a third of the feature size, weighted toward high ground (so

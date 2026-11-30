@@ -85,11 +85,11 @@ function cachedTerrainNoise(grid, seed, style, scale, jaggedness) {
 
 // The courses of the cliff and canyon depend only on the seed and grid: cache them too
 const curveCache = new Map();
-function cachedCurve(grid, seed, shape) {
-    const key = `${seed}|${shape.amplitude}|${grid.nx}|${grid.ny}|${grid.xs[0]}|${grid.ys[0]}`;
+function cachedCurve(grid, seed, shape, scale) {
+    const key = `${seed}|${shape.amplitude}|${scale}|${grid.nx}|${grid.ny}|${grid.xs[0]}|${grid.ys[0]}`;
     if (!curveCache.has(key)) {
         if (curveCache.size > 8) curveCache.clear();
-        curveCache.set(key, curveCoordinates(grid.xs, grid.ys, seed, shape));
+        curveCache.set(key, curveCoordinates(grid.xs, grid.ys, seed, shape, scale));
     }
     return curveCache.get(key);
 }
@@ -116,7 +116,7 @@ export function computeTerrainField(frame, grid, params) {
             values[k] = base + riseNS * (0.5 - v) + riseEW * (u - 0.5) + noiseAmp * (noise[j * nx + i] || 0);
         }
     }
-    if (cliff && cliff.height) applyCliff(values, cachedCurve(grid, cliffSeed(seed), CLIFF_CURVE), cliff.height);
-    if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed), CANYON_CURVE), canyon.depth);
+    if (cliff && cliff.height) applyCliff(values, cachedCurve(grid, cliffSeed(seed), CLIFF_CURVE, scale), cliff.height);
+    if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed), CANYON_CURVE, scale), canyon.depth);
     return values;
 }
