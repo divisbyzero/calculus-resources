@@ -114,6 +114,8 @@ export function applyCanyon(values, xs, ys, curve, depth, { halfFloor = 4, rimHa
 // Curve shapes: a cliff zigs and zags; a canyon meanders more broadly
 export const CLIFF_CURVE = { amplitude: 75, wavelength: 220, octaves: 4, gain: 0.55 };
 export const CANYON_CURVE = { amplitude: 110, wavelength: 260, octaves: 3, gain: 0.5 };
-// Different random courses for the cliff and the canyon from the same terrain seed
-export const cliffSeed = seed => (Math.imul(seed, 7) + 101) >>> 0;
-export const canyonSeed = seed => (Math.imul(seed, 13) + 202) >>> 0;
+// Different random courses for the cliff and the canyon from the same terrain seed.
+// variant (an integer, re-rolled each time the feature is switched on) picks a new
+// course; variant 0 gives the original course for that seed.
+export const cliffSeed = (seed, variant = 0) => (Math.imul(seed, 7) + 101 + Math.imul(variant, 0x9e3779b1)) >>> 0;
+export const canyonSeed = (seed, variant = 0) => (Math.imul(seed, 13) + 202 + Math.imul(variant, 0x85ebca6b)) >>> 0;

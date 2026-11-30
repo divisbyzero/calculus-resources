@@ -47,8 +47,8 @@ export const PLOT_TYPES = {
             base: state.elevBase, riseNS: state.riseNS, riseEW: state.riseEW, noiseAmp: state.roughness, seed: state.noiseSeed,
             style: state.terrainStyle || "rolling", scale: (state.featureSize || 100) / 100,
             jaggedness: (state.jaggedness || 0) / 100,
-            cliff: state.showCliff ? { height: state.cliffHeight } : null,
-            canyon: state.showCanyon ? { depth: state.canyonDepth } : null
+            cliff: state.showCliff ? { height: state.cliffHeight, variant: state.cliffVariant || 0 } : null,
+            canyon: state.showCanyon ? { depth: state.canyonDepth, variant: state.canyonVariant || 0 } : null
         }),
         contourStep: state => state.interval,
         contourStyle: (state, extras) => topographicContourStyle(state, extras),
@@ -78,7 +78,7 @@ export const PLOT_TYPES = {
             ampLabel: "Height",
             labelSpacing: "Contour label spacing",
         },
-        savedParams: ["terrainStyle", "featureSize", "jaggedness", "showCliff", "cliffHeight", "showCanyon", "canyonDepth", "elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
+        savedParams: ["terrainStyle", "featureSize", "jaggedness", "showCliff", "cliffHeight", "cliffVariant", "showCanyon", "canyonDepth", "canyonVariant", "elevBase", "riseNS", "riseEW", "roughness", "noiseSeed", "interval", "indexEvery", "units",
             "colorStyle", "showIntervalNote", "showPeaks", "showPits", "showWater", "waterLevel", "showUnderwater", "showRivers", "riverAmount", "mapWidth", "mapWidthUnit", "showScaleBar",
             "labelSpacing", "bwMode", "showAxes", "showCompass"],
         exportBaseName: "topographic-map",

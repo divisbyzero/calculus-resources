@@ -107,3 +107,18 @@ describe("feature size zooms the terrain and the landforms together", () => {
         expect(steepWidth(2)).toBeGreaterThan(1.5 * steepWidth(1));
     });
 });
+
+import { cliffSeed, canyonSeed } from "../src/landforms.js";
+
+describe("landform variants", () => {
+    it("variant 0 keeps the original course for a terrain seed", () => {
+        expect(cliffSeed(42, 0)).toBe(cliffSeed(42));
+        expect(canyonSeed(42, 0)).toBe(canyonSeed(42));
+    });
+
+    it("different variants give different courses", () => {
+        const a = curveCoordinates(xs, ys, cliffSeed(42, 0), CLIFF_CURVE), b = curveCoordinates(xs, ys, cliffSeed(42, 12345), CLIFF_CURVE);
+        expect(a.d).not.toEqual(b.d);
+        expect(canyonSeed(42, 1)).not.toBe(canyonSeed(42, 2));
+    });
+});

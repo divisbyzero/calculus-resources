@@ -97,7 +97,8 @@ function cachedCurve(grid, seed, shape, scale) {
 // Topographic starting surface: a tilted plane plus natural-looking random terrain.
 // style / scale / jaggedness: the terrain style (see TERRAIN_STYLES), feature-size
 // multiplier, and how much sharp crest detail to add (0..1).
-// cliff / canyon (optional): { height } / { depth } to add a cliff / cut a canyon.
+// cliff / canyon (optional): { height, variant } / { depth, variant } to add a cliff / cut a
+// canyon; variant picks a different course for the same terrain seed.
 // `base` is the elevation at the map's center; the plane rises by `riseNS` from the
 // south edge to the north edge and by `riseEW` from the west edge to the east edge
 // (negative values fall instead), so together they give any tilt direction.
@@ -116,7 +117,7 @@ export function computeTerrainField(frame, grid, params) {
             values[k] = base + riseNS * (0.5 - v) + riseEW * (u - 0.5) + noiseAmp * (noise[j * nx + i] || 0);
         }
     }
-    if (cliff && cliff.height) applyCliff(values, cachedCurve(grid, cliffSeed(seed), CLIFF_CURVE, scale), cliff.height);
-    if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed), CANYON_CURVE, scale), canyon.depth);
+    if (cliff && cliff.height) applyCliff(values, cachedCurve(grid, cliffSeed(seed, cliff.variant || 0), CLIFF_CURVE, scale), cliff.height);
+    if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed, canyon.variant || 0), CANYON_CURVE, scale), canyon.depth);
     return values;
 }

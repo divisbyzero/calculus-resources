@@ -36,6 +36,8 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         showCliff: !!doc.getElementById("cliffToggle")?.checked,
         cliffHeight: +doc.getElementById("cliffHeight").value,
         showCanyon: !!doc.getElementById("canyonToggle")?.checked,
+        cliffVariant: 0,
+        canyonVariant: 0,
         canyonDepth: +doc.getElementById("canyonDepth").value,
         elevBase: +doc.getElementById("elevBase").value,
         riseNS: +doc.getElementById("riseNS").value,
@@ -252,14 +254,16 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         onChange({ type: "params", state: { ...state } });
     });
     // Cliff and canyon: a checkbox each, revealing its height / depth slider when checked
-    const landforms = [["cliffToggle", "showCliff", "cliffHeightRow"], ["canyonToggle", "showCanyon", "canyonDepthRow"]];
+    const landforms = [["cliffToggle", "showCliff", "cliffHeightRow", "cliffVariant"], ["canyonToggle", "showCanyon", "canyonDepthRow", "canyonVariant"]];
     function updateLandformRows() {
         landforms.forEach(([, key, rowId]) => { const row = doc.getElementById(rowId); if (row) row.hidden = !state[key]; });
     }
-    landforms.forEach(([toggleId, key]) => {
+    landforms.forEach(([toggleId, key, , variantKey]) => {
         const el = doc.getElementById(toggleId);
         if (el) el.addEventListener("change", () => {
             state[key] = !!el.checked;
+            // Each time it's switched on, the feature takes a new random course
+            if (state[key]) state[variantKey] = 1 + Math.floor(Math.random() * 1000000);
             updateLandformRows();
             onChange({ type: "params", state: { ...state } });
         });
@@ -438,7 +442,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
             "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
-            "featureSize", "jaggedness", "cliffHeight", "canyonDepth"];
+            "featureSize", "jaggedness", "cliffHeight", "canyonDepth", "cliffVariant", "canyonVariant"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -500,6 +504,9 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             // Topographic maps saved before cliffs and canyons existed have neither
             if (!(key in newState) && newState.plotType !== "topographic") return;
             state[key] = !!newState[key];
+            // Maps saved before variants existed used the original course (variant 0)
+            const variantKey = key === "showCliff" ? "cliffVariant" : "canyonVariant";
+            if (newState.plotType === "topographic" && !(variantKey in newState)) state[variantKey] = 0;
             const el = doc.getElementById(toggleId);
             if (el) el.checked = state[key];
         });
