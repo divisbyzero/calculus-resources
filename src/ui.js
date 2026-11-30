@@ -6,11 +6,11 @@ import { DISTANCE_UNITS, MATCHING_DISTANCE_UNIT } from "./scaleBar.js";
 
 export function setupUI(doc, onChange, getSelectedInfluencer) {
     const ids = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise",
-        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness"];
+        "elevBase", "riseNS", "riseEW", "roughness", "indexEvery", "riverAmount", "jaggedness", "cliffHeight", "canyonDepth"];
     const spans = {
         amp: "ampVal", sigx: "sigxVal", sigy: "sigyVal", theta: "thetaVal", step: "stepVal", beta: "betaVal", tmin: "tminVal", noise: "noiseVal",
         elevBase: "elevBaseVal", riseNS: "riseNSVal", riseEW: "riseEWVal", roughness: "roughnessVal", indexEvery: "indexEveryVal",
-        riverAmount: "riverAmountVal", jaggedness: "jaggednessVal"
+        riverAmount: "riverAmountVal", jaggedness: "jaggednessVal", cliffHeight: "cliffHeightVal", canyonDepth: "canyonDepthVal"
     };
     const plotTypeSelect = doc.getElementById("plotType");
     let state = {
@@ -33,6 +33,10 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         terrainStyle: doc.getElementById("terrainStyle")?.value || "rolling",
         featureSize: +doc.getElementById("featureSize").value,
         jaggedness: +doc.getElementById("jaggedness").value,
+        showCliff: !!doc.getElementById("cliffToggle")?.checked,
+        cliffHeight: +doc.getElementById("cliffHeight").value,
+        showCanyon: !!doc.getElementById("canyonToggle")?.checked,
+        canyonDepth: +doc.getElementById("canyonDepth").value,
         elevBase: +doc.getElementById("elevBase").value,
         riseNS: +doc.getElementById("riseNS").value,
         riseEW: +doc.getElementById("riseEW").value,
@@ -230,6 +234,19 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         updateFeatureSizeLabel();
         onChange({ type: "params", state: { ...state } });
     });
+    // Cliff and canyon: a checkbox each, revealing its height / depth slider when checked
+    const landforms = [["cliffToggle", "showCliff", "cliffHeightRow"], ["canyonToggle", "showCanyon", "canyonDepthRow"]];
+    function updateLandformRows() {
+        landforms.forEach(([, key, rowId]) => { const row = doc.getElementById(rowId); if (row) row.hidden = !state[key]; });
+    }
+    landforms.forEach(([toggleId, key]) => {
+        const el = doc.getElementById(toggleId);
+        if (el) el.addEventListener("change", () => {
+            state[key] = !!el.checked;
+            updateLandformRows();
+            onChange({ type: "params", state: { ...state } });
+        });
+    });
     const randomizeTerrainBtn = doc.getElementById("randomizeTerrain");
     if (randomizeTerrainBtn) randomizeTerrainBtn.addEventListener("click", randomizeNoise);
     ids.forEach(id => {
@@ -404,7 +421,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
         }
         const numericKeys = ["amp", "sigx", "sigy", "theta", "step", "beta", "tmin", "noise", "labelSpacing", "noiseSeed",
             "elevBase", "riseNS", "riseEW", "roughness", "interval", "indexEvery", "mapWidth", "waterLevel", "riverAmount",
-            "featureSize", "jaggedness"];
+            "featureSize", "jaggedness", "cliffHeight", "canyonDepth"];
         numericKeys.forEach(k => {
             if (!(k in newState) || !Number.isFinite(+newState[k])) return;
             state[k] = +newState[k];
@@ -462,6 +479,14 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.showWater = !!newState.showWater;
             if (waterToggle) waterToggle.checked = state.showWater;
         }
+        [["cliffToggle", "showCliff"], ["canyonToggle", "showCanyon"]].forEach(([toggleId, key]) => {
+            // Topographic maps saved before cliffs and canyons existed have neither
+            if (!(key in newState) && newState.plotType !== "topographic") return;
+            state[key] = !!newState[key];
+            const el = doc.getElementById(toggleId);
+            if (el) el.checked = state[key];
+        });
+        updateLandformRows();
         if ("showUnderwater" in newState) {
             state.showUnderwater = !!newState.showUnderwater;
             if (underwaterToggle) underwaterToggle.checked = state.showUnderwater;

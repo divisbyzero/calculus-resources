@@ -120,6 +120,22 @@
                 </div>
                 <p class="hint">Relief: how tall the terrain is. Feature size: how far apart its hills and
                     valleys are. Jaggedness: how sharp its crests and peaks are.</p>
+                <div class="row checkbox-row">
+                    <label><input id="cliffToggle" type="checkbox" autocomplete="off" /> Add a cliff</label>
+                </div>
+                <div class="row" id="cliffHeightRow" hidden>
+                    <label for="cliffHeight">Cliff height: <span id="cliffHeightVal">200</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="cliffHeight" type="range" min="20" max="1000" step="10" value="200" autocomplete="off" />
+                </div>
+                <div class="row checkbox-row">
+                    <label><input id="canyonToggle" type="checkbox" autocomplete="off" /> Add a canyon</label>
+                </div>
+                <div class="row" id="canyonDepthRow" hidden>
+                    <label for="canyonDepth">Canyon depth: <span id="canyonDepthVal">250</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="canyonDepth" type="range" min="20" max="1000" step="10" value="250" autocomplete="off" />
+                </div>
                 <div class="buttons">
                     <button id="randomizeTerrain" type="button">Randomize Terrain</button>
                 </div>

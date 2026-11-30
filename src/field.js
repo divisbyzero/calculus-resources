@@ -1,5 +1,6 @@
 import { valueNoise2D, deg2rad } from "./utils.js";
 import { terrainNoise } from "./noise.js";
+import { curveCoordinates, applyCliff, applyCanyon, CLIFF_CURVE, CANYON_CURVE, cliffSeed, canyonSeed } from "./landforms.js";
 
 export function createGrid(frame, nx = 320, ny = 200) {
     // Regular grid over the frame (screen-space px)
@@ -69,15 +70,28 @@ function cachedTerrainNoise(grid, seed, style, scale, jaggedness) {
     return terrainNoiseCache.noise;
 }
 
+// The courses of the cliff and canyon depend only on the seed and grid: cache them too
+const curveCache = new Map();
+function cachedCurve(grid, seed, shape) {
+    const key = `${seed}|${shape.amplitude}|${grid.nx}|${grid.ny}|${grid.xs[0]}|${grid.ys[0]}`;
+    if (!curveCache.has(key)) {
+        if (curveCache.size > 8) curveCache.clear();
+        curveCache.set(key, curveCoordinates(grid.xs, grid.ys, seed, shape));
+    }
+    return curveCache.get(key);
+}
+
 // Topographic starting surface: a tilted plane plus natural-looking random terrain.
 // style / scale / jaggedness: the terrain style (see TERRAIN_STYLES), feature-size
 // multiplier, and how much sharp crest detail to add (0..1).
+// cliff / canyon (optional): { height } / { depth } to add a cliff / cut a canyon.
 // `base` is the elevation at the map's center; the plane rises by `riseNS` from the
 // south edge to the north edge and by `riseEW` from the west edge to the east edge
 // (negative values fall instead), so together they give any tilt direction.
 export function computeTerrainField(frame, grid, params) {
     const { xs, ys, nx, ny } = grid;
-    const { base = 1000, riseNS = 0, riseEW = 0, noiseAmp = 0, seed = 1337, style = "rolling", scale = 1, jaggedness = 0 } = params;
+    const { base = 1000, riseNS = 0, riseEW = 0, noiseAmp = 0, seed = 1337, style = "rolling", scale = 1, jaggedness = 0,
+        cliff = null, canyon = null } = params;
     const noise = cachedTerrainNoise(grid, seed, style, scale, jaggedness);
 
     const values = new Float32Array(nx * ny);
@@ -89,5 +103,7 @@ export function computeTerrainField(frame, grid, params) {
             values[k] = base + riseNS * (0.5 - v) + riseEW * (u - 0.5) + noiseAmp * (noise[j * nx + i] || 0);
         }
     }
+    if (cliff && cliff.height) applyCliff(values, cachedCurve(grid, cliffSeed(seed), CLIFF_CURVE), cliff.height);
+    if (canyon && canyon.depth) applyCanyon(values, xs, ys, cachedCurve(grid, canyonSeed(seed), CANYON_CURVE), canyon.depth);
     return values;
 }
