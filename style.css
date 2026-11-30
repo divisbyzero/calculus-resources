@@ -324,6 +324,36 @@ svg {
   bottom: 24px;
 }
 
+/* The settings menu can be taller than the window on topographic maps: let it scroll */
+#settingsPopover {
+  width: 250px;
+  max-height: calc(100vh - 70px);
+  overflow-y: auto;
+}
+
+/* Titled groups inside the settings menu (topographic maps) */
+.popover-group {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+.popover-group h3,
+.popover-subhead-general {
+  margin: 2px 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.popover-subhead-general {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
 .popover-header {
   display: flex;
   align-items: center;

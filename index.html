@@ -129,57 +129,6 @@
                     right.</p>
             </section>
 
-            <section class="panel-section" data-plot-type="topographic" hidden>
-                <h2>Contour Lines</h2>
-                <div class="row">
-                    <label for="interval">Contour interval (<span class="unit-label">ft</span>)</label>
-                    <select id="interval" autocomplete="off">
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="5">5</option>
-                        <option value="10">10</option>
-                        <option value="20" selected>20</option>
-                        <option value="25">25</option>
-                        <option value="40">40</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-                        <option value="200">200</option>
-                        <option value="250">250</option>
-                        <option value="500">500</option>
-                    </select>
-                </div>
-                <div class="row">
-                    <label for="indexEvery">Darker index contour every <span id="indexEveryVal">5</span>
-                        lines</label>
-                    <input id="indexEvery" type="range" min="2" max="10" step="1" value="5" autocomplete="off" />
-                </div>
-                <fieldset class="row unit-toggle">
-                    <legend>Units</legend>
-                    <label><input type="radio" name="units" value="ft" checked autocomplete="off" /> Feet</label>
-                    <label><input type="radio" name="units" value="m" autocomplete="off" /> Meters</label>
-                </fieldset>
-            </section>
-
-            <section class="panel-section" data-plot-type="topographic" hidden>
-                <h2>Map Scale</h2>
-                <div class="row">
-                    <label for="mapWidth">Map width (left edge to right edge)</label>
-                    <div class="inline-inputs">
-                        <input id="mapWidth" type="number" min="0.01" step="any" value="10" autocomplete="off" />
-                        <select id="mapWidthUnit" aria-label="Map width unit" autocomplete="off">
-                            <option value="mi" selected>miles</option>
-                            <option value="km">kilometers</option>
-                            <option value="ft">feet</option>
-                            <option value="m">meters</option>
-                        </select>
-                    </div>
-                </div>
-                <p class="hint" id="mapSizeHint"></p>
-                <div class="row checkbox-row">
-                    <label><input id="scaleBarToggle" type="checkbox" checked autocomplete="off" /> Show scale
-                        bar</label>
-                </div>
-            </section>
         </aside>
         <main class="stage">
             <!-- SVG workspace -->
@@ -224,6 +173,79 @@
     <!-- Settings popover (gear icon) -->
     <div id="settingsPopover" class="popover" hidden>
         <div class="popover-header"><strong>Settings</strong></div>
+        <div class="popover-group" data-plot-type="topographic" hidden>
+            <h3>Contour lines</h3>
+            <div class="row">
+                <label for="interval">Contour interval (<span class="unit-label">ft</span>)</label>
+                <select id="interval" autocomplete="off">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                    <option value="40">40</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                    <option value="250">250</option>
+                    <option value="500">500</option>
+                </select>
+            </div>
+            <div class="row">
+                <label for="indexEvery">Darker index contour every <span id="indexEveryVal">5</span>
+                    lines</label>
+                <input id="indexEvery" type="range" min="2" max="10" step="1" value="5" autocomplete="off" />
+            </div>
+            <fieldset class="row unit-toggle">
+                <legend>Units</legend>
+                <label><input type="radio" name="units" value="ft" checked autocomplete="off" /> Feet</label>
+                <label><input type="radio" name="units" value="m" autocomplete="off" /> Meters</label>
+            </fieldset>
+            <div class="row checkbox-row">
+                <label><input id="intervalNoteToggle" type="checkbox" autocomplete="off" /> Show contour interval
+                    note</label>
+            </div>
+        </div>
+        <div class="popover-group" data-plot-type="topographic" hidden>
+            <h3>Map scale</h3>
+            <div class="row">
+                <label for="mapWidth">Map width (left edge to right edge)</label>
+                <div class="inline-inputs">
+                    <input id="mapWidth" type="number" min="0.01" step="any" value="10" autocomplete="off" />
+                    <select id="mapWidthUnit" aria-label="Map width unit" autocomplete="off">
+                        <option value="mi" selected>miles</option>
+                        <option value="km">kilometers</option>
+                        <option value="ft">feet</option>
+                        <option value="m">meters</option>
+                    </select>
+                </div>
+            </div>
+            <p class="hint" id="mapSizeHint"></p>
+            <div class="row checkbox-row">
+                <label><input id="scaleBarToggle" type="checkbox" autocomplete="off" /> Show scale
+                    bar</label>
+            </div>
+        </div>
+        <div class="popover-group" data-plot-type="topographic" hidden>
+            <h3>Display</h3>
+            <div class="row">
+                <label for="colorStyle">Color style</label>
+                <select id="colorStyle" autocomplete="off">
+                    <option value="classic">Classic (brown lines)</option>
+                    <option value="tint" selected>Elevation tint</option>
+                </select>
+            </div>
+            <div class="row checkbox-row">
+                <label><input id="peaksToggle" type="checkbox" checked autocomplete="off" /> Mark peaks (&#9650; with
+                    heights)</label>
+            </div>
+            <div class="row checkbox-row">
+                <label><input id="pitsToggle" type="checkbox" checked autocomplete="off" /> Mark pits (&#9661; with
+                    heights)</label>
+            </div>
+        </div>
+        <h3 class="popover-subhead-general" data-plot-type="topographic" hidden>General</h3>
         <div class="row">
             <label for="labelSpacing" id="labelSpacingLabel">Temperature label spacing</label>
             <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
@@ -236,25 +258,6 @@
         </div>
         <div class="row checkbox-row">
             <label><input id="bwToggle" type="checkbox" /> Black &amp; white map</label>
-        </div>
-        <div class="row" data-plot-type="topographic" hidden>
-            <label for="colorStyle">Color style</label>
-            <select id="colorStyle" autocomplete="off">
-                <option value="classic" selected>Classic (brown lines)</option>
-                <option value="tint">Elevation tint</option>
-            </select>
-        </div>
-        <div class="row checkbox-row" data-plot-type="topographic" hidden>
-            <label><input id="intervalNoteToggle" type="checkbox" checked autocomplete="off" /> Show contour
-                interval note</label>
-        </div>
-        <div class="row checkbox-row" data-plot-type="topographic" hidden>
-            <label><input id="peaksToggle" type="checkbox" checked autocomplete="off" /> Mark peaks (&#9650; with
-                heights)</label>
-        </div>
-        <div class="row checkbox-row" data-plot-type="topographic" hidden>
-            <label><input id="pitsToggle" type="checkbox" checked autocomplete="off" /> Mark pits (&#9661; with
-                heights)</label>
         </div>
     </div>
 
