@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quadric Surfaces</title>
+  <title>Surfaces in 3-Dimensional Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='14' ry='9' fill='%235b8fd9'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='3' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
@@ -21,7 +21,7 @@
 </head>
 <body>
   <header class="site-header">
-    <h1>Quadric Surfaces</h1>
+    <h1>Surfaces in 3-Dimensional Space</h1>
   </header>
 
   <nav class="picker" id="picker" aria-label="Get a new problem">
@@ -30,13 +30,17 @@
         <span class="mode-title">Random question</span>
         <span class="mode-sub">A mix of every kind of question</span>
       </button>
-      <label class="switch" title="Leave out cylinders and planes">
+      <a class="mode-card overview-card" id="overview-btn" href="#overview">
+        <span class="mode-title">Overview of surfaces</span>
+        <span class="mode-sub">Explore each surface and its traces</span>
+      </a>
+      <label class="switch practice-only" title="Leave out cylinders and planes">
         <input type="checkbox" id="quadric-only">
         <span class="switch-track" aria-hidden="true"></span>
         Quadric surfaces only
       </label>
     </div>
-    <details class="focus" id="focus">
+    <details class="focus practice-only" id="focus">
       <summary>Or focus on one kind of question <span id="focus-status" class="focus-status"></span></summary>
       <div id="focus-groups" class="focus-groups"></div>
     </details>
@@ -62,11 +66,6 @@
 
       <div id="hint" class="msg info" hidden></div>
       <div id="feedback" class="feedback" aria-live="polite"></div>
-
-      <details class="help">
-        <summary>Quadric surfaces at a glance</summary>
-        <div id="glance"></div>
-      </details>
     </section>
 
     <section class="panel plot-panel">
@@ -113,7 +112,56 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  <main class="overview" id="overview-view" hidden>
+    <div id="ov-gallery" class="ov-gallery"></div>
+    <div id="ov-detail" hidden>
+      <nav id="ov-chips" class="ov-chips" aria-label="Surfaces"></nav>
+      <div class="ov-layout">
+        <section class="panel">
+          <h2 id="ov-name" class="ov-name"></h2>
+          <div id="ov-equation" class="ov-equation"></div>
+          <div id="ov-controls" class="ov-controls"></div>
+          <div id="ov-about" class="ov-about"></div>
+        </section>
+        <section class="panel plot-panel">
+          <div class="graph-toolbar" role="toolbar" aria-label="Graph">
+            <span class="graph-label">Graph</span>
+            <button id="ov-reset" class="btn small">Reset view</button>
+            <label class="switch" title="Make the surface partly transparent">
+              <input type="checkbox" id="ov-see-through">
+              <span class="switch-track" aria-hidden="true"></span>
+              See-through
+            </label>
+          </div>
+          <div id="ov-graph" class="graph-host"></div>
+          <p class="drag-note">Drag to turn the graph. Scroll or pinch to zoom.</p>
+          <div class="slice-bar">
+            <fieldset class="slice-choice" id="ov-slice">
+              <legend>Slice</legend>
+              <label><input type="radio" name="ov-slice" value="" checked> Off</label>
+              <label><input type="radio" name="ov-slice" value="x"> <span class="tex" data-tex="x = k"></span></label>
+              <label><input type="radio" name="ov-slice" value="y"> <span class="tex" data-tex="y = k"></span></label>
+              <label><input type="radio" name="ov-slice" value="z"> <span class="tex" data-tex="z = k"></span></label>
+            </fieldset>
+            <div id="ov-slice-controls" class="slice-controls" hidden>
+              <input type="range" id="ov-k" min="-40" max="40" value="0" step="1" aria-label="Move the plane">
+              <span id="ov-k-label" class="slice-label"></span>
+            </div>
+          </div>
+          <figure id="ov-trace" class="trace-figure" hidden>
+            <svg id="ov-trace-svg" class="trace-plot" role="img" aria-label="The trace in the slicing plane"></svg>
+            <figcaption id="ov-trace-caption"></figcaption>
+          </figure>
+        </section>
+      </div>
+      <section class="panel ov-traces">
+        <h3>Traces</h3>
+        <div id="ov-families" class="families"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer practice-only">
     <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
     · To share this problem, copy the page’s link.
   </footer>

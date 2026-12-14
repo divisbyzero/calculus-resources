@@ -158,6 +158,20 @@ export function randomSpec(r, type = r.pick(TYPES), w = r.pick(AXES)) {
   return { type, w, u, v, a, b, c, s };
 }
 
+// A surface with chosen parameters (for the overview pages). For a plane,
+// pass n = { x, y, z } and d instead of a, b, c; swap exchanges u and v
+// (for a parabolic cylinder: which variable is squared).
+export function makeSpec(type, w, { a = 1, b = 1, c = 1, s = 1, swap = false, n, d = 0 } = {}) {
+  if (type === 'plane') {
+    const top = [...AXES].sort((p, q) => Math.abs(n[q]) - Math.abs(n[p]))[0];
+    const [u, v] = OTHERS[top];
+    return { type, w: top, u, v, n: { ...n }, d, a: 1, b: 1, c: 1, s: 1 };
+  }
+  let [u, v] = OTHERS[w];
+  if (swap) [u, v] = [v, u];
+  return { type, w, u, v, a, b, c, s };
+}
+
 // A plane through the box: x = 2, 2x + y = 4, x - 2y + 3z = 6, ...
 function randomPlane(r) {
   for (;;) {

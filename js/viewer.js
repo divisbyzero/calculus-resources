@@ -252,6 +252,12 @@ export class Viewer {
     });
   }
 
+  // A picture of the current view (for thumbnails), as a data URL.
+  snapshot() {
+    this.renderer.render(this.scene, this.camera);
+    return this.renderer.domElement.toDataURL('image/png');
+  }
+
   dispose() {
     this.ro.disconnect();
     this.controls.dispose();

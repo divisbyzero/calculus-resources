@@ -4,6 +4,7 @@ import { MODES, GROUPS, generate, LETTERS } from './problems.js';
 import { Viewer } from './viewer.js';
 import { drawTrace, drawFamily } from './trace2d.js';
 import { PLANE_AXES } from './conics.js';
+import { initOverview, showOverview } from './overview.js';
 import { specCoefs, BOX } from './surfaces.js';
 
 const $ = (id) => document.getElementById(id);
@@ -54,7 +55,7 @@ function buildPicker() {
     }
     groups.appendChild(box);
   }
-  document.querySelectorAll('.mode-card').forEach((b) =>
+  document.querySelectorAll('.mode-card[data-mode]').forEach((b) =>
     b.addEventListener('click', () => {
       state.mode = b.dataset.mode;
       newProblem();
@@ -64,7 +65,7 @@ function buildPicker() {
 }
 
 function markPicker() {
-  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+  document.querySelectorAll('.mode-card[data-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
   const m = MODES[state.mode];
   $('focus-status').innerHTML = m ? `· now: ${GROUPS[m.group].title} › ${m.title}` : '';
   if (m) $('focus').open = true;
@@ -77,6 +78,7 @@ function newProblem(seed) {
   const mode = state.mode === 'random' ? modes[Math.floor(Math.random() * modes.length)] : state.mode;
   seed ??= 1 + Math.floor(Math.random() * 99999);
   const p = generate(mode, seed, quadricOnly());
+  setView('practice');
   show(p);
   history.replaceState(null, '', `#${p.code}`);
 }
@@ -398,46 +400,14 @@ function showHint() {
   renderMath($('hint'));
 }
 
-// ---------- reference ----------
-
-function buildGlance() {
-  const k = (v) => `<i>${v}</i> = <i>k</i>`;
-  const xy = `<i>x</i>, <i>y</i> = <i>k</i>`;
-  const rows = [
-    ['Ellipsoid', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}+\\frac{z^2}{c^2}=1', 'all ellipses (or a point or nothing)'],
-    ['Cone', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=\\frac{z^2}{c^2}', `${k('z')}: ellipses (or a point)<br>${xy}: hyperbolas (or a pair of lines)`],
-    ['Hyperboloid of one sheet', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}-\\frac{z^2}{c^2}=1', `${k('z')}: ellipses<br>${xy}: hyperbolas (or a pair of lines)`],
-    ['Hyperboloid of two sheets', '\\frac{z^2}{c^2}-\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1', `${k('z')}: ellipses (or a point or nothing)<br>${xy}: hyperbolas`],
-    ['Elliptic paraboloid', '\\frac{z}{c}=\\frac{x^2}{a^2}+\\frac{y^2}{b^2}', `${k('z')}: ellipses (or a point or nothing)<br>${xy}: parabolas`],
-    ['Hyperbolic paraboloid', '\\frac{z}{c}=\\frac{x^2}{a^2}-\\frac{y^2}{b^2}', `${k('z')}: hyperbolas (or a pair of lines)<br>${xy}: parabolas`],
-  ];
-  const extras = [
-    ['Elliptic cylinder', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1', `${k('z')}: ellipses<br>${xy}: pairs of parallel lines (or a line or nothing)`],
-    ['Hyperbolic cylinder', '\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1', `${k('z')}: hyperbolas<br>${xy}: pairs of parallel lines (or a line or nothing)`],
-    ['Parabolic cylinder', '\\frac{y}{b}=\\frac{x^2}{a^2}', `${k('z')}: parabolas<br>${k('x')}: lines<br>${k('y')}: pairs of parallel lines (or a line or nothing)`],
-    ['Plane', 'ax+by+cz=d', 'lines (or nothing, or the whole plane)'],
-  ];
-  const tr = (cls) => ([n, t, traces]) =>
-    `<tr class="${cls}"><td>${n}</td><td>${katex.renderToString(t, { throwOnError: false })}</td><td>${traces}</td></tr>`;
-  $('glance').innerHTML =
-    '<table class="glance"><tr><th>Surface</th><th>Standard form</th><th>Traces</th></tr>' +
-    rows.map(tr('')).join('') +
-    '<tr class="extra-row glance-sub"><th colspan="3">Cylinders and planes</th></tr>' +
-    extras.map(tr('extra-row')).join('') +
-    '</table><p>The roles of <i>x</i>, <i>y</i> and <i>z</i> can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power.</p>' +
-    '<p class="extra-row">A cylinder’s equation is missing one variable. That variable can be anything, so the cylinder runs parallel to its axis.</p>';
-}
-
 // ---------- wiring ----------
 
 function init() {
   $('quadric-only').checked = localStorage.getItem('quadricOnly') === '1';
   buildPicker();
-  buildGlance();
-  showExtras();
+  initOverview();
   $('quadric-only').addEventListener('change', () => {
     localStorage.setItem('quadricOnly', quadricOnly() ? '1' : '0');
-    showExtras();
     newProblem();
   });
   renderTexSpans(document.body);
@@ -463,18 +433,31 @@ function init() {
   if (!loadFromHash()) newProblem();
 }
 
-function showExtras() {
-  document.querySelectorAll('.extra-row').forEach((el) => (el.hidden = quadricOnly()));
+// Practice questions, or the overview of surfaces.
+function setView(view) {
+  const ov = view === 'overview';
+  $('overview-view').hidden = !ov;
+  $('layout').hidden = ov;
+  document.querySelectorAll('.practice-only').forEach((el) => (el.hidden = ov));
+  $('overview-btn').classList.toggle('active', ov);
+  if (ov) document.querySelectorAll('.mode-card[data-mode]').forEach((b) => b.classList.remove('active'));
+  else markPicker();
 }
 
 // A link such as #trace-4821 (or #trace-4821q, quadric surfaces only)
 // opens that exact problem.
+// #overview and #overview/<surface> open the overview.
 function loadFromHash() {
+  if (location.hash.startsWith('#overview')) {
+    setView('overview');
+    showOverview(location.hash);
+    return true;
+  }
   const m = location.hash.match(/^#([a-z-]+)-(\d+)(q?)$/);
   if (!m || !MODES[m[1]]) return false;
+  setView('practice');
   if (state.p && state.p.code === location.hash.slice(1)) return true;
   $('quadric-only').checked = m[3] === 'q';
-  showExtras();
   show(generate(m[1], +m[2], m[3] === 'q'));
   return true;
 }
