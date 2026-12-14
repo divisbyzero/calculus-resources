@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quadric Surfaces</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='14' ry='9' fill='%235b8fd9'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='3' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Quadric Surfaces</h1>
+  </header>
+
+  <nav class="picker" id="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a problem type</h2>
+  </nav>
+
+  <main class="layout" id="layout">
+    <section class="panel work-panel">
+      <p id="problem-kind" class="problem-kind"></p>
+      <p id="prompt" class="prompt"></p>
+      <div id="given" class="given"></div>
+
+      <div id="choices" class="choices"></div>
+      <ol id="match" class="match-rows" hidden></ol>
+
+      <div class="actions">
+        <button id="check-btn" class="btn primary" hidden>Check</button>
+        <button id="hint-btn" class="btn">Show a hint</button>
+        <button id="answer-btn" class="btn last-resort">Show answer</button>
+      </div>
+
+      <div id="hint" class="msg info" hidden></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div class="next-row">
+        <button id="next-btn" class="btn">Next problem</button>
+      </div>
+
+      <details class="help">
+        <summary>Quadric surfaces at a glance</summary>
+        <div id="glance"></div>
+      </details>
+    </section>
+
+    <section class="panel plot-panel">
+      <div class="graph-toolbar" role="toolbar" aria-label="Graph">
+        <span class="graph-label" id="graph-label">Graph</span>
+        <button id="reset-btn" class="btn small">Reset view</button>
+        <label class="switch" title="Make the surface partly transparent">
+          <input type="checkbox" id="see-through">
+          <span class="switch-track" aria-hidden="true"></span>
+          See-through
+        </label>
+      </div>
+
+      <div id="single" class="single">
+        <div id="graph-placeholder" class="graph-placeholder">
+          <p>Picture the surface yourself first.</p>
+          <p class="placeholder-sub">Then check your picture.</p>
+          <button id="show-graph-btn" class="btn primary">Show graph</button>
+        </div>
+        <div id="graph-view" hidden>
+          <div id="graph-host" class="graph-host"></div>
+          <p class="drag-note">Drag to turn the graph. Scroll or pinch to zoom.</p>
+          <div class="slice-bar">
+            <fieldset class="slice-choice">
+              <legend>Slice</legend>
+              <label><input type="radio" name="slice" value="" checked> Off</label>
+              <label><input type="radio" name="slice" value="x"> <span class="tex" data-tex="x = k"></span></label>
+              <label><input type="radio" name="slice" value="y"> <span class="tex" data-tex="y = k"></span></label>
+              <label><input type="radio" name="slice" value="z"> <span class="tex" data-tex="z = k"></span></label>
+            </fieldset>
+            <div id="slice-controls" class="slice-controls" hidden>
+              <input type="range" id="slice-k" min="-40" max="40" value="0" step="1" aria-label="Move the plane">
+              <span id="slice-label" class="slice-label"></span>
+            </div>
+          </div>
+          <figure id="trace-figure" class="trace-figure" hidden>
+            <svg id="trace-svg" role="img" aria-label="The trace in the slicing plane"></svg>
+            <figcaption id="trace-caption"></figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div id="grid" class="graph-grid" hidden></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+  </footer>
+</body>
+</html>
