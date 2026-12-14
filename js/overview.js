@@ -223,6 +223,7 @@ function makeThumbs() {
 function showGallery() {
   $('ov-gallery').hidden = false;
   $('ov-detail').hidden = true;
+  $('ov-summary').hidden = true;
   if (!thumbs) thumbs = makeThumbs();
   const card = (t) => {
     const s = gallerySpec(t);
@@ -233,7 +234,8 @@ function showGallery() {
     </a>`;
   };
   $('ov-gallery').innerHTML =
-    '<p class="ov-intro">Click a surface to explore it: change its shape and axis, turn it, and slice it to see its traces.</p>' +
+    '<div class="ov-intro-row"><p class="ov-intro">Click a surface to explore it: change its shape and axis, turn it, and slice it to see its traces.</p>' +
+    '<a class="btn" href="#overview/summary">Summary sheet (printable)</a></div>' +
     '<h2 class="ov-heading">Quadric surfaces</h2>' +
     `<div class="ov-grid">${QUADRICS.map(card).join('')}</div>` +
     '<h2 class="ov-heading">Cylinders and planes</h2>' +
@@ -241,11 +243,45 @@ function showGallery() {
     '<p class="ov-note">The roles of <i>x</i>, <i>y</i> and <i>z</i> can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power. A cylinder’s equation is missing one variable, and the cylinder runs parallel to that variable’s axis.</p>';
 }
 
+// ---------- summary sheet ----------
+
+// Every surface on one page (one printed sheet): its picture, standard form,
+// how to recognize the equation, and its traces, each opening along the z-axis.
+function showSummary() {
+  $('ov-gallery').hidden = true;
+  $('ov-detail').hidden = true;
+  $('ov-summary').hidden = false;
+  if (!thumbs) thumbs = makeThumbs();
+  const row = (t) => {
+    const s = gallerySpec(t);
+    const co = specCoefs(s);
+    const traces = ['z', 'x', 'y']
+      .map((axis) => `<div>${tex(`${axis} = k`)}: ${traceFamily(co, axis).text}</div>`)
+      .join('');
+    return `<tr>
+      <th scope="row"><img src="${thumbs[t]}" alt=""><span>${INFO[t].name}</span></th>
+      <td class="sum-eq">${tex(`\\displaystyle ${letterForm(s)}`)}</td>
+      <td data-label="How to recognize the equation">${cap(INFO[t].algebra)}.</td>
+      <td class="sum-traces" data-label="Traces">${traces}</td>
+    </tr>`;
+  };
+  $('ov-summary').innerHTML =
+    '<div class="sum-bar"><a class="ov-back" href="#overview">← All surfaces</a>' +
+    '<button class="btn primary" type="button" id="sum-print">Print</button></div>' +
+    '<h2 class="sum-title">Surfaces in 3-Dimensional Space: Summary</h2>' +
+    '<table class="sum-table"><thead><tr><th>Surface</th><th>Standard form</th><th>How to recognize the equation</th><th>Traces</th></tr></thead>' +
+    `<tbody>${[...QUADRICS, ...EXTRAS].map(row).join('')}</tbody></table>` +
+    '<p class="sum-note">Each surface is shown opening along (or, for a cylinder, running parallel to) the $z$-axis; the roles of $x$, $y$ and $z$ can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power. A cylinder’s equation is missing one variable, and it runs parallel to that variable’s axis. When the two squared terms of the cross-sections have the same coefficient ($a = b$), the cross-sections are circles: a circular cone, paraboloid or cylinder.</p>';
+  renderMath($('ov-summary'));
+  $('sum-print').addEventListener('click', () => window.print());
+}
+
 // ---------- one surface ----------
 
 function openSurface(type) {
   $('ov-gallery').hidden = true;
   $('ov-detail').hidden = false;
+  $('ov-summary').hidden = true;
   if (state.type !== type) {
     const st = SETUP[type];
     Object.assign(state, {
@@ -430,7 +466,8 @@ export function initOverview() {
 // Show the overview for a hash like "#overview" or "#overview/cone".
 export function showOverview(hash) {
   const type = hash.split('/')[1];
-  if (type && INFO[type]) openSurface(type);
+  if (type === 'summary') showSummary();
+  else if (type && INFO[type]) openSurface(type);
   else showGallery();
   window.scrollTo(0, 0);
 }

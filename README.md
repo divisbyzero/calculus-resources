@@ -70,6 +70,10 @@ with a row of surface names for moving between them. Each surface page has:
 - the 3D graph with **Slice**, as in the questions;
 - pictures of its traces in all three directions, updated as the controls change.
 
+The gallery also links to a **summary sheet** (link: `#overview/summary`): one table with every surface's
+picture, standard form, how to recognize its equation, and its traces. Its **Print** button prints just
+the table, on one letter-size page. On a phone, the table becomes a column of cards.
+
 ## Running it
 
 It is a static site with no build step. Three.js (for the 3D graphs) and KaTeX (for the math) are included in `vendor/`.
