@@ -1,6 +1,6 @@
 // A 2D picture (SVG) of a trace: the curve in the plane axis = k, drawn on
 // the axes of the two remaining variables.
-import { slice, classify, contour, pointOf, PLANE_AXES } from './conics.js';
+import { slice, classify, traceSegments, pointOf, PLANE_AXES } from './conics.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -42,7 +42,7 @@ export function drawTrace(svg, coefs, axis, k, L) {
     const [h, v] = pointOf(con);
     el('circle', { class: 'trace-dot', cx: sx(h), cy: sy(v), r: 4.5 });
   } else {
-    const segs = contour(con, R, 201);
+    const segs = traceSegments(con, R, 201);
     const d = segs
       .map(([h0, v0, h1, v1]) => `M${sx(h0).toFixed(1)} ${sy(v0).toFixed(1)}L${sx(h1).toFixed(1)} ${sy(v1).toFixed(1)}`)
       .join('');

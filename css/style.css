@@ -26,10 +26,18 @@ body {
 
 /* ---------- problem picker ---------- */
 .picker { max-width: 1240px; margin: 0.6rem auto 0; padding: 0 1.5rem; }
-.picker-title {
-  margin: 0 0 0.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted);
+.picker-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; }
+.random-card {
+  --g: var(--accent); --g-soft: #eff6ff; --g-hover: #f8fbff;
+  flex: 0 1 26rem; min-height: 3.8rem; padding: 0.55rem 1.1rem; border-width: 1.5px;
 }
+.random-card .mode-title { font-size: 1.12rem; }
+.mode-sub { color: var(--muted); font-size: 0.86rem; }
+.focus { margin-top: 0.6rem; }
+.focus > summary { cursor: pointer; color: var(--accent); font-size: 0.95rem; padding: 0.2rem 0; width: fit-content; }
+.focus-status { color: var(--muted); }
+.focus-groups { margin-top: 0.5rem; }
+.glance-sub th { padding-top: 0.8rem; color: var(--ink); }
 .picker-group {
   --g: var(--accent); --g-soft: #eff6ff; --g-hover: #f8fbff;
   display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; align-items: center;

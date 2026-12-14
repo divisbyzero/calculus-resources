@@ -6,7 +6,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { patches, gradientFn, specCoefs, inDrawn, BOX, REACH } from './surfaces.js';
-import { slice, classify, contour, pointOf, PLANE_AXES } from './conics.js';
+import { slice, classify, traceSegments, pointOf, PLANE_AXES } from './conics.js';
 
 
 const FRONT = 0x4a83d4; // the two sides of the surface: two shades of blue
@@ -187,7 +187,7 @@ export class Viewer {
       g.add(dot);
     } else {
       const inside = (h, v) => inDrawn(this.spec, L, ...at(h, v));
-      const segs = contour(con, L, 241).filter(([h0, v0, h1, v1]) => inside(h0, v0) && inside(h1, v1));
+      const segs = traceSegments(con, L, 241).filter(([h0, v0, h1, v1]) => inside(h0, v0) && inside(h1, v1));
       if (segs.length) {
         const pos = segs.flatMap(([h0, v0, h1, v1]) => [...at(h0, v0), ...at(h1, v1)]);
         const geo = new LineSegmentsGeometry().setPositions(pos);

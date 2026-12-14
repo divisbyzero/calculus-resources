@@ -1,5 +1,6 @@
-// The six quadric surfaces: random parameters, equations (in several
-// written forms), and parametrizations for drawing.
+// The surfaces: the six quadric surfaces, three cylinders and planes.
+// Random parameters, equations (in several written forms), words, and
+// parametrizations for drawing.
 //
 // A surface is described by a "spec":
 //   { type, w, u, v, a, b, c, s }
@@ -12,12 +13,20 @@
 //   cone        u^2/a^2 + v^2/b^2 = w^2/c^2
 //   ellpar      w = s (u^2/a^2 + v^2/b^2)       (s = ±1: opens toward ±w)
 //   hyppar      w = s (u^2/a^2 - v^2/b^2)
+// Cylinders (w is missing; the rulings are parallel to the w-axis):
+//   ellcyl      u^2/a^2 + v^2/b^2 = 1
+//   hypcyl      u^2/a^2 - v^2/b^2 = 1   (s = -1: the v term is the positive one)
+//   parcyl      v = s u^2/a^2
+// Planes: { type: 'plane', n: { x, y, z }, d } for n_x x + n_y y + n_z z = d,
+// with w the variable with the largest coefficient.
 import { F, Frac, lcm } from './frac.js';
 
 export const BOX = 4; // the axes run a little past [-BOX, BOX]
 export const REACH = 1.25 * BOX; // surfaces may be this wide; slicing planes are this big
 
-export const TYPES = ['ellipsoid', 'cone', 'hyp1', 'hyp2', 'ellpar', 'hyppar'];
+export const QUADRICS = ['ellipsoid', 'cone', 'hyp1', 'hyp2', 'ellpar', 'hyppar'];
+export const EXTRAS = ['ellcyl', 'hypcyl', 'parcyl', 'plane'];
+export const TYPES = [...QUADRICS, ...EXTRAS];
 export const AXES = ['x', 'y', 'z'];
 export const OTHERS = { x: ['y', 'z'], y: ['x', 'z'], z: ['x', 'y'] };
 
@@ -70,6 +79,37 @@ export const INFO = {
       'one variable appears only to the first power and the other two are squared; solved for the first-power variable, the two squared terms have opposite signs',
     traces: 'that are hyperbolas (or a pair of lines) in one direction and parabolas in the other two',
   },
+  ellcyl: {
+    name: 'Elliptic cylinder',
+    article: 'an',
+    looks: 'is a straight tube with elliptical (or circular) cross-sections, running parallel to one axis forever.',
+    algebra: 'only two variables appear, both squared with the same sign, and the constant is positive',
+    traces:
+      'that are ellipses in one direction and pairs of parallel lines (or a line or nothing) in the other two',
+  },
+  hypcyl: {
+    name: 'Hyperbolic cylinder',
+    article: 'a',
+    looks: 'is two separate curved walls whose cross-sections are hyperbolas, running parallel to one axis forever.',
+    algebra: 'only two variables appear, both squared with opposite signs, and the constant is not 0',
+    traces:
+      'that are hyperbolas in one direction and pairs of parallel lines (or a line or nothing) in the other two',
+  },
+  parcyl: {
+    name: 'Parabolic cylinder',
+    article: 'a',
+    looks: 'is a single curved trough whose cross-sections are parabolas, running parallel to one axis forever.',
+    algebra: 'only two variables appear: one is squared and the other appears only to the first power',
+    traces:
+      'that are parabolas in one direction, lines in another, and pairs of parallel lines (or a line or nothing) in the third',
+  },
+  plane: {
+    name: 'Plane',
+    article: 'a',
+    looks: 'is completely flat.',
+    algebra: 'no variable is squared: every variable appears only to the first power',
+    traces: 'that are lines (or nothing, or the whole plane) in every direction',
+  },
 };
 
 export const nameOf = (type) => INFO[type].name;
@@ -79,7 +119,8 @@ export const withArticle = (type) => `${INFO[type].article} ${lowerName(type)}`;
 // ---------- random parameters ----------
 
 export function randomSpec(r, type = r.pick(TYPES), w = r.pick(AXES)) {
-  const [u, v] = OTHERS[w];
+  if (type === 'plane') return randomPlane(r);
+  let [u, v] = OTHERS[w];
   const pick = (arr) => r.pick(arr);
   let a, b, c;
   let s = 1;
@@ -101,8 +142,45 @@ export function randomSpec(r, type = r.pick(TYPES), w = r.pick(AXES)) {
       [a, b, c] = [pick([1, 2, 3]), pick([1, 2, 3]), 1];
       s = r.sign();
       break;
+    case 'ellcyl':
+      [a, b, c] = [pick([1, 2, 3]), pick([1, 2, 3]), 1];
+      break;
+    case 'hypcyl':
+      [a, b, c] = [pick([1, 2]), pick([1, 2]), 1];
+      s = r.sign();
+      break;
+    case 'parcyl':
+      [a, b, c] = [pick([1, 2, 3]), 1, 1];
+      s = r.sign();
+      if (r.next() < 0.5) [u, v] = [v, u]; // which variable is squared
+      break;
   }
   return { type, w, u, v, a, b, c, s };
+}
+
+// A plane through the box: x = 2, 2x + y = 4, x - 2y + 3z = 6, ...
+function randomPlane(r) {
+  for (;;) {
+    const count = r.pick([1, 2, 3, 3]);
+    const vars = [...AXES];
+    for (let i = vars.length - 1; i > 0; i--) {
+      const j = Math.floor(r.next() * (i + 1));
+      [vars[i], vars[j]] = [vars[j], vars[i]];
+    }
+    const n = { x: 0, y: 0, z: 0 };
+    let d;
+    if (count === 1) {
+      n[vars[0]] = 1;
+      d = r.int(-3, 3);
+    } else {
+      for (const x of vars.slice(0, count)) n[x] = r.sign() * r.pick([1, 1, 2, 3]);
+      d = r.int(-6, 6);
+    }
+    if (Math.abs(d) / Math.hypot(n.x, n.y, n.z) > 3) continue;
+    const w = [...AXES].sort((p, q) => Math.abs(n[q]) - Math.abs(n[p]))[0];
+    const [u, v] = OTHERS[w];
+    return { type: 'plane', w, u, v, n, d, a: 1, b: 1, c: 1, s: 1 };
+  }
 }
 
 // ---------- equations ----------
@@ -133,12 +211,24 @@ function standardParts(spec) {
       return { lhs: [lin(w, F(1))], rhs: s > 0 ? [U, V] : [negT(U), negT(V)] };
     case 'hyppar':
       return { lhs: [lin(w, F(1))], rhs: s > 0 ? [U, negT(V)] : [negT(U), V] };
+    case 'ellcyl':
+      return { lhs: [U, V], rhs: [cst(1)] };
+    case 'hypcyl':
+      return { lhs: s > 0 ? [U, negT(V)] : [negT(U), V], rhs: [cst(1)] };
+    case 'parcyl':
+      return { lhs: [lin(v, F(1))], rhs: [s > 0 ? U : negT(U)] };
+    case 'plane':
+      return {
+        lhs: AXES.filter((x) => spec.n[x]).map((x) => lin(x, F(spec.n[x]))),
+        rhs: spec.d ? [cst(spec.d)] : [],
+      };
   }
 }
 
 // The standard form from the notes: positive terms first, then alphabetical.
 export function standardEquation(spec) {
   const { lhs, rhs } = standardParts(spec);
+  if (spec.type === 'plane') return { lhs, rhs };
   return { lhs: [...lhs].sort(posFirst), rhs: [...rhs].sort(posFirst) };
 }
 
@@ -164,7 +254,18 @@ export function randomEquation(spec, r) {
       lhs = [...lhs, negT(rhs[0])];
       rhs = [];
     }
-  } else if (type === 'ellpar' || type === 'hyppar') {
+  } else if (type === 'plane') {
+    const i = lhs.findIndex((t) => t.c.abs().eq(1));
+    if (lhs.length > 1 && i >= 0 && r.next() < 0.4) {
+      // solved for one variable: z = 6 - 2x - 3y
+      if (lhs[i].c.sign < 0) {
+        lhs = lhs.map(negT);
+        rhs = rhs.map(negT);
+      }
+      rhs = [...rhs, ...lhs.filter((_, j) => j !== i).map(negT)];
+      lhs = [lhs[i]];
+    }
+  } else if (type === 'ellpar' || type === 'hyppar' || type === 'parcyl') {
     if (r.next() < 0.2) {
       // x^2 + y^2 - z = 0
       lhs = [...rhs, negT(lhs[0])];
@@ -176,9 +277,14 @@ export function randomEquation(spec, r) {
     rhs = [...rhs, negT(lhs[i])];
     lhs = lhs.filter((_, j) => j !== i);
   }
-  lhs = order(lhs);
+  lhs = type === 'plane' ? [...lhs].sort(byVar) : order(lhs);
   if (rhs.length > 1) rhs = order(rhs);
-  if (r.next() < 0.25) [lhs, rhs] = [rhs, lhs];
+  if (type === 'plane' && lhs[0].c.sign < 0) {
+    // x - 2y + z = 6, not -x + 2y - z = -6
+    lhs = lhs.map(negT);
+    rhs = rhs.map(negT);
+  }
+  if (type !== 'plane' && r.next() < 0.25) [lhs, rhs] = [rhs, lhs];
   if (!lhs.length) [lhs, rhs] = [rhs, lhs];
   if (r.next() < 0.45) {
     // clear the fractions: 9x^2 + 4y^2 + 36z^2 = 36
@@ -231,6 +337,17 @@ export function describe(spec) {
       return `an elliptic paraboloid that opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction`;
     case 'hyppar':
       return `a hyperbolic paraboloid (a saddle) whose parabolic traces open along the $${w}$-axis`;
+    case 'ellcyl':
+      return `an elliptic cylinder${spec.a === spec.b ? ' (in fact, a circular cylinder)' : ''} parallel to the $${w}$-axis`;
+    case 'hypcyl':
+    case 'parcyl':
+      return `${withArticle(type)} parallel to the $${w}$-axis`;
+    case 'plane': {
+      const missing = AXES.filter((x) => !spec.n[x]);
+      if (missing.length === 2) return `a plane parallel to the $${missing.join('')}$-plane`;
+      if (missing.length === 1) return `a plane parallel to the $${missing[0]}$-axis`;
+      return 'a plane';
+    }
   }
 }
 
@@ -253,6 +370,24 @@ export function explainName(spec) {
       return `Only $${w}$ appears to the first power, and solved for $${w}$ the two squared terms have the same sign: an <b>elliptic paraboloid</b>. It opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction.`;
     case 'hyppar':
       return `Only $${w}$ appears to the first power, and solved for $${w}$ the two squared terms have opposite signs: a <b>hyperbolic paraboloid</b>.`;
+    case 'ellcyl':
+    case 'hypcyl':
+    case 'parcyl': {
+      const { u, v } = spec;
+      const what = {
+        ellcyl: `both squared, with the same sign: an <b>elliptic cylinder</b>${spec.a === spec.b ? ' (in fact, a circular cylinder)' : ''}`,
+        hypcyl: 'both squared, with opposite signs: a <b>hyperbolic cylinder</b>',
+        parcyl: `$${u}$ squared and $${v}$ only to the first power: a <b>parabolic cylinder</b>`,
+      }[type];
+      return `Only $${u}$ and $${v}$ appear, ${what}. Since $${w}$ is missing, it can be anything, so the surface runs parallel to the $${w}$-axis.`;
+    }
+    case 'plane': {
+      const missing = AXES.filter((x) => !spec.n[x]);
+      const note = missing.length
+        ? ` Since ${missing.map((x) => `$${x}$`).join(' and ')} ${missing.length > 1 ? 'are' : 'is'} missing, the plane is parallel to the ${missing.length > 1 ? `$${missing.join('')}$-plane` : `$${missing[0]}$-axis`}.`
+        : '';
+      return `No variable is squared: every variable appears only to the first power, so the equation is linear and its graph is a <b>plane</b>.${note}`;
+    }
   }
 }
 
@@ -283,6 +418,12 @@ export function extents(spec, L) {
       return { R2: Math.min(L, (L / m) ** 2) };
     case 'hyppar':
       return { U: Math.min(L, a * Math.sqrt(L)), V: Math.min(L, b * Math.sqrt(L)) };
+    case 'hypcyl': {
+      const [pa, na] = spec.s > 0 ? [a, b] : [b, a];
+      return { T: Math.min(Math.acosh(Math.max((1.2 * L) / pa, 1.001)), Math.asinh((1.2 * L) / na)), na };
+    }
+    case 'parcyl':
+      return { U: Math.min(1.2 * L, a * Math.sqrt(1.2 * L)) };
     default:
       return {};
   }
@@ -306,6 +447,14 @@ export function inDrawn(spec, L, x, y, z) {
       return ell <= e.R2 + tol;
     case 'hyppar':
       return Math.abs(U) <= e.U + tol && Math.abs(V) <= e.V + tol;
+    case 'ellcyl':
+      return Math.abs(W) <= L + tol;
+    case 'hypcyl':
+      return Math.abs(W) <= L + tol && Math.abs(spec.s > 0 ? V : U) <= e.na * Math.sinh(e.T) + tol;
+    case 'parcyl':
+      return Math.abs(W) <= L + tol && Math.abs(U) <= e.U + tol;
+    case 'plane':
+      return Math.abs(U) <= L + tol && Math.abs(V) <= L + tol && Math.abs(W) <= REACH + tol;
     default:
       return true;
   }
@@ -353,6 +502,33 @@ export function patches(spec, L) {
         { s0: -e.U, s1: e.U, ns: 64, ls: 8, t0: -e.V, t1: e.V, nt: 64, lt: 8,
           fn: (U, V) => P(U, V, s * ((U * U) / (a * a) - (V * V) / (b * b))) },
       ];
+    case 'ellcyl':
+      return [
+        { ...ring, s0: -L, s1: L, ns: 16, ls: 8,
+          fn: (W, th) => P(a * cos(th), b * sin(th), W) },
+      ];
+    case 'hypcyl': {
+      const [pa, na] = s > 0 ? [a, b] : [b, a];
+      return [1, -1].map((sg) => ({
+        s0: -L, s1: L, ns: 16, ls: 8, t0: -e.T, t1: e.T, nt: 64, lt: 6,
+        fn: (W, t) => {
+          const pos = sg * pa * Math.cosh(t), neg = na * Math.sinh(t);
+          return s > 0 ? P(pos, neg, W) : P(neg, pos, W);
+        },
+      }));
+    }
+    case 'parcyl':
+      return [
+        { s0: -L, s1: L, ns: 16, ls: 8, t0: -e.U, t1: e.U, nt: 64, lt: 8,
+          fn: (W, t) => P(t, (s * t * t) / (a * a), W) },
+      ];
+    case 'plane': {
+      const n = spec.n;
+      return [
+        { s0: -L, s1: L, ns: 8, ls: 8, t0: -L, t1: L, nt: 8, lt: 8,
+          fn: (h, v) => P(h, v, (spec.d - n[spec.u] * h - n[spec.v] * v) / n[spec.w]) },
+      ];
+    }
   }
 }
 
@@ -362,4 +538,5 @@ export function gradientFn(spec) {
   return (x, y, z) => [2 * m.x2 * x + m.x1, 2 * m.y2 * y + m.y1, 2 * m.z2 * z + m.z1];
 }
 
-export const sameShape = (p, q) => p.type === q.type && (p.type === 'ellipsoid' || p.w === q.w);
+export const sameShape = (p, q) =>
+  p.type === q.type && (p.type === 'ellipsoid' || p.type === 'plane' || p.w === q.w);

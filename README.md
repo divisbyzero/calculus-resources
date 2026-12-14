@@ -1,18 +1,20 @@
 # Quadric Surfaces
 
-A practice page for multivariable calculus students: recognize the six quadric surfaces
-from their equations, their graphs and their traces. All questions are multiple choice or
+A practice page for multivariable calculus students: recognize quadric surfaces, cylinders
+and planes from their equations, their graphs and their traces. All questions are multiple choice or
 matching, with no typing and no score. Every graph is a 3D picture that students can turn
 by dragging and zoom by scrolling or pinching.
 
 The surfaces and terms follow the course notes: ellipsoid, cone, hyperboloid of one sheet,
-hyperboloid of two sheets, elliptic paraboloid and hyperbolic paraboloid. Traces are
-an ellipse, a hyperbola, a parabola, a pair of lines, a point, or nothing.
+hyperboloid of two sheets, elliptic paraboloid, hyperbolic paraboloid, plus the elliptic,
+hyperbolic and parabolic cylinders (equations in two variables, such as $y = x^2$) and planes.
+Traces are an ellipse, a hyperbola, a parabola, a pair of (crossing) lines, a pair of parallel
+lines, a line, a point, or nothing.
 
 ## Question types
 
-The **Choose a problem type** panel at the top has a button for each type.
-Clicking one gives a new problem of that type.
+The main button at the top is **Random question**: a mix of every kind of question.
+Students who want to work on one kind can open **Or focus on one kind of question**:
 
 | Group | Button | The student… |
 | --- | --- | --- |
@@ -24,7 +26,10 @@ Clicking one gives a new problem of that type.
 | | Match four | matches four equations with four graphs |
 | Traces | Name the trace | says what the trace is in a given plane, such as $y = -2$ |
 | | Find the plane | picks which of four planes gives a certain kind of trace |
-| Mix it up | Random question | gets a question of any type |
+
+The **Quadric surfaces only** switch leaves out the cylinders and planes, so only the six
+quadric surfaces appear (and the trace answers are the six from the notes).
+The setting is remembered in the browser.
 
 - Equations are written in many forms. Some use fractions ($\frac{x^2}{4} + \frac{y^2}{9} - z^2 = 1$) and some use whole numbers ($9x^2 + 4y^2 - 36z^2 = 36$).
   The terms come in different orders, sometimes with one term moved to the other side.
@@ -48,7 +53,8 @@ Clicking one gives a new problem of that type.
   It also draws the trace in 2D below the graph.
 - **See-through** makes the surface partly transparent. **Reset view** returns to the starting angle.
 
-Each problem has a code such as `trace-4821` (question type and seed), which appears in the URL.
+Each problem has a code such as `trace-4821` (question type and seed), which appears in the URL;
+a `q` at the end (`trace-4821q`) means quadric surfaces only.
 A link like `…/index.html#trace-4821` always opens the same problem, so you can assign or discuss specific problems.
 
 ## Running it
@@ -63,7 +69,7 @@ It is a static site with no build step. Three.js (for the 3D graphs) and KaTeX (
 
 | File | Purpose |
 | --- | --- |
-| `js/surfaces.js` | The six surfaces: random sizes, equations in their different written forms, explanations, and the shapes to draw |
+| `js/surfaces.js` | The surfaces (six quadrics, three cylinders, planes): random sizes, equations in their different written forms, explanations, and the shapes to draw |
 | `js/conics.js` | Traces: slicing by a plane, classifying the conic, explaining it, and tracing the curve |
 | `js/problems.js` | The question types (edit this to add or change questions) |
 | `js/viewer.js` | The 3D graph (Three.js) |

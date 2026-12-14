@@ -25,7 +25,21 @@
   </header>
 
   <nav class="picker" id="picker" aria-label="Get a new problem">
-    <h2 class="picker-title">Choose a problem type</h2>
+    <div class="picker-main">
+      <button class="mode-card random-card" data-mode="random">
+        <span class="mode-title">Random question</span>
+        <span class="mode-sub">A mix of every kind of question</span>
+      </button>
+      <label class="switch" title="Leave out cylinders and planes">
+        <input type="checkbox" id="quadric-only">
+        <span class="switch-track" aria-hidden="true"></span>
+        Quadric surfaces only
+      </label>
+    </div>
+    <details class="focus" id="focus">
+      <summary>Or focus on one kind of question <span id="focus-status" class="focus-status"></span></summary>
+      <div id="focus-groups" class="focus-groups"></div>
+    </details>
   </nav>
 
   <main class="layout" id="layout">

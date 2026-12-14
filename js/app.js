@@ -19,7 +19,7 @@ const renderTexSpans = (root) =>
   root.querySelectorAll('.tex[data-tex]').forEach((el) => katex.render(el.dataset.tex, el, { throwOnError: false }));
 
 const state = {
-  mode: 'name-eq', // the selected picker card (may be 'random')
+  mode: 'random', // the selected picker card: 'random' or a focused question type
   p: null, // the current problem
   solved: false, // answered or answer shown
   asking: false, // "Show answer" clicked once; waiting for the second click
@@ -31,36 +31,42 @@ let main = null; // the single large graph
 let cells = []; // the four small graphs: { el, host, viewer, pick }
 
 // ---------- picker ----------
+// The main choice is a random question of any kind. Students who want to
+// work on one kind of question can open "Focus on one kind of question".
+
+const quadricOnly = () => $('quadric-only').checked;
 
 function buildPicker() {
-  const nav = $('picker');
-  const groups = { ...GROUPS, mix: { title: 'Mix it up', desc: 'Any kind of question.' } };
-  for (const [g, info] of Object.entries(groups)) {
+  const groups = $('focus-groups');
+  for (const [g, info] of Object.entries(GROUPS)) {
     const box = document.createElement('div');
     box.className = 'picker-group';
     box.dataset.group = g;
     box.innerHTML = `<div class="group-label"><span class="group-name">${info.title}</span><span class="group-desc">${info.desc}</span></div><div class="mode-cards"></div>`;
     const cards = box.querySelector('.mode-cards');
-    const modes =
-      g === 'mix' ? [['random', 'Random question']] : Object.entries(MODES).filter(([, m]) => m.group === g).map(([k, m]) => [k, m.title]);
-    for (const [mode, title] of modes) {
+    for (const [mode, m] of Object.entries(MODES).filter(([, x]) => x.group === g)) {
       const b = document.createElement('button');
       b.className = 'mode-card';
       b.dataset.mode = mode;
-      b.innerHTML = `<span class="mode-title">${title}</span>`;
-      b.addEventListener('click', () => {
-        state.mode = mode;
-        newProblem();
-      });
+      b.innerHTML = `<span class="mode-title">${m.title}</span>`;
       cards.appendChild(b);
     }
-    nav.appendChild(box);
+    groups.appendChild(box);
   }
-  renderTexSpans(nav);
+  document.querySelectorAll('.mode-card').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.mode = b.dataset.mode;
+      newProblem();
+    }),
+  );
+  renderTexSpans($('picker'));
 }
 
 function markPicker() {
   document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+  const m = MODES[state.mode];
+  $('focus-status').innerHTML = m ? `· now: ${GROUPS[m.group].title} › ${m.title}` : '';
+  if (m) $('focus').open = true;
 }
 
 // ---------- problems ----------
@@ -69,8 +75,9 @@ function newProblem(seed) {
   const modes = Object.keys(MODES);
   const mode = state.mode === 'random' ? modes[Math.floor(Math.random() * modes.length)] : state.mode;
   seed ??= 1 + Math.floor(Math.random() * 99999);
-  show(generate(mode, seed));
-  history.replaceState(null, '', `#${mode}-${seed}`);
+  const p = generate(mode, seed, quadricOnly());
+  show(p);
+  history.replaceState(null, '', `#${p.code}`);
 }
 
 function show(p) {
@@ -387,27 +394,45 @@ function showHint() {
 // ---------- reference ----------
 
 function buildGlance() {
+  const k = (v) => `<i>${v}</i> = <i>k</i>`;
+  const xy = `<i>x</i>, <i>y</i> = <i>k</i>`;
   const rows = [
     ['Ellipsoid', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}+\\frac{z^2}{c^2}=1', 'all ellipses (or a point or nothing)'],
-    ['Cone', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=\\frac{z^2}{c^2}', '<i>z</i> = <i>k</i>: ellipses (or a point)<br><i>x</i>, <i>y</i> = <i>k</i>: hyperbolas (or a pair of lines)'],
-    ['Hyperboloid of one sheet', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}-\\frac{z^2}{c^2}=1', '<i>z</i> = <i>k</i>: ellipses<br><i>x</i>, <i>y</i> = <i>k</i>: hyperbolas (or a pair of lines)'],
-    ['Hyperboloid of two sheets', '\\frac{z^2}{c^2}-\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1', '<i>z</i> = <i>k</i>: ellipses (or a point or nothing)<br><i>x</i>, <i>y</i> = <i>k</i>: hyperbolas'],
-    ['Elliptic paraboloid', '\\frac{z}{c}=\\frac{x^2}{a^2}+\\frac{y^2}{b^2}', '<i>z</i> = <i>k</i>: ellipses (or a point or nothing)<br><i>x</i>, <i>y</i> = <i>k</i>: parabolas'],
-    ['Hyperbolic paraboloid', '\\frac{z}{c}=\\frac{x^2}{a^2}-\\frac{y^2}{b^2}', '<i>z</i> = <i>k</i>: hyperbolas (or a pair of lines)<br><i>x</i>, <i>y</i> = <i>k</i>: parabolas'],
+    ['Cone', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=\\frac{z^2}{c^2}', `${k('z')}: ellipses (or a point)<br>${xy}: hyperbolas (or a pair of lines)`],
+    ['Hyperboloid of one sheet', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}-\\frac{z^2}{c^2}=1', `${k('z')}: ellipses<br>${xy}: hyperbolas (or a pair of lines)`],
+    ['Hyperboloid of two sheets', '\\frac{z^2}{c^2}-\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1', `${k('z')}: ellipses (or a point or nothing)<br>${xy}: hyperbolas`],
+    ['Elliptic paraboloid', '\\frac{z}{c}=\\frac{x^2}{a^2}+\\frac{y^2}{b^2}', `${k('z')}: ellipses (or a point or nothing)<br>${xy}: parabolas`],
+    ['Hyperbolic paraboloid', '\\frac{z}{c}=\\frac{x^2}{a^2}-\\frac{y^2}{b^2}', `${k('z')}: hyperbolas (or a pair of lines)<br>${xy}: parabolas`],
   ];
+  const extras = [
+    ['Elliptic cylinder', '\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1', `${k('z')}: ellipses<br>${xy}: pairs of parallel lines (or a line or nothing)`],
+    ['Hyperbolic cylinder', '\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1', `${k('z')}: hyperbolas<br>${xy}: pairs of parallel lines (or a line or nothing)`],
+    ['Parabolic cylinder', '\\frac{y}{b}=\\frac{x^2}{a^2}', `${k('z')}: parabolas<br>${k('x')}: lines<br>${k('y')}: pairs of parallel lines (or a line or nothing)`],
+    ['Plane', 'ax+by+cz=d', 'lines (or nothing, or the whole plane)'],
+  ];
+  const tr = (cls) => ([n, t, traces]) =>
+    `<tr class="${cls}"><td>${n}</td><td>${katex.renderToString(t, { throwOnError: false })}</td><td>${traces}</td></tr>`;
   $('glance').innerHTML =
     '<table class="glance"><tr><th>Surface</th><th>Standard form</th><th>Traces</th></tr>' +
-    rows
-      .map(([n, t, tr]) => `<tr><td>${n}</td><td>${katex.renderToString(t, { throwOnError: false })}</td><td>${tr}</td></tr>`)
-      .join('') +
-    '</table><p>The roles of <i>x</i>, <i>y</i> and <i>z</i> can be interchanged. The surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power.</p>';
+    rows.map(tr('')).join('') +
+    '<tr class="extra-row glance-sub"><th colspan="3">Cylinders and planes</th></tr>' +
+    extras.map(tr('extra-row')).join('') +
+    '</table><p>The roles of <i>x</i>, <i>y</i> and <i>z</i> can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power.</p>' +
+    '<p class="extra-row">A cylinder’s equation is missing one variable. That variable can be anything, so the cylinder runs parallel to its axis.</p>';
 }
 
 // ---------- wiring ----------
 
 function init() {
+  $('quadric-only').checked = localStorage.getItem('quadricOnly') === '1';
   buildPicker();
   buildGlance();
+  showExtras();
+  $('quadric-only').addEventListener('change', () => {
+    localStorage.setItem('quadricOnly', quadricOnly() ? '1' : '0');
+    showExtras();
+    newProblem();
+  });
   renderTexSpans(document.body);
   $('check-btn').addEventListener('click', checkMatch);
   $('hint-btn').addEventListener('click', showHint);
@@ -431,12 +456,19 @@ function init() {
   if (!loadFromHash()) newProblem();
 }
 
+function showExtras() {
+  document.querySelectorAll('.extra-row').forEach((el) => (el.hidden = quadricOnly()));
+}
+
+// A link such as #trace-4821 (or #trace-4821q, quadric surfaces only)
+// opens that exact problem.
 function loadFromHash() {
-  const m = location.hash.match(/^#([a-z-]+)-(\d+)$/);
+  const m = location.hash.match(/^#([a-z-]+)-(\d+)(q?)$/);
   if (!m || !MODES[m[1]]) return false;
-  if (state.p && state.p.code === `${m[1]}-${m[2]}`) return true;
-  if (state.mode !== 'random') state.mode = m[1];
-  show(generate(m[1], +m[2]));
+  if (state.p && state.p.code === location.hash.slice(1)) return true;
+  $('quadric-only').checked = m[3] === 'q';
+  showExtras();
+  show(generate(m[1], +m[2], m[3] === 'q'));
   return true;
 }
 

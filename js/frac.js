@@ -72,5 +72,6 @@ export function sqrtTex(f) {
   const rd = Math.round(Math.sqrt(f.d));
   if (rn * rn === f.n && rd * rd === f.d) return fracTex(new Frac(rn, rd));
   if (f.d === 1) return `\\sqrt{${f.n}}`;
+  if (rd * rd === f.d) return `\\frac{\\sqrt{${f.n}}}{${rd}}`;
   return `\\sqrt{${fracTex(f)}}`;
 }
