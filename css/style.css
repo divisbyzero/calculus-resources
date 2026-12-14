@@ -331,7 +331,6 @@ body {
 .ov-intro-row .btn { text-decoration: none; }
 .sum-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem; }
 .sum-title { font-size: 1.15rem; margin: 0 0 0.4rem; }
-.sum-heading { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 1rem 0 0.4rem; }
 .sum-table { width: 100%; border-collapse: collapse; table-layout: fixed; background: var(--panel); font-size: 0.86rem; line-height: 1.35; }
 .sum-table .c-name { width: 11rem; }
 .sum-table .c-eq { width: 12rem; }
@@ -364,15 +363,13 @@ body {
   .sum-table td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 }
 
-/* Print only the summary sheet: quadric surfaces on page 1, the rest on page 2. */
+/* Print only the summary sheet (two pages). */
 @media print {
   @page { size: letter portrait; margin: 0.4in; }
   body { background: #fff; margin: 0; padding: 0; font-size: 9pt; }
   body > :not(#overview-view), #overview-view > :not(#ov-summary), .sum-bar { display: none !important; }
   #overview-view { margin: 0; padding: 0; max-width: none; }
   .sum-title { font-size: 12pt; margin-bottom: 0.15rem; }
-  .sum-heading { font-size: 7.5pt; margin: 0.15rem 0 0.15rem; }
-  .sum-extras { break-before: page; }
   .sum-table { font-size: 8.5pt; line-height: 1.25; }
   .sum-table .c-name { width: 1.12in; }
   .sum-table .c-eq { width: 1.4in; }

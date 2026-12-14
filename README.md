@@ -72,8 +72,7 @@ with a row of surface names for moving between them. Each surface page has:
 
 The gallery also links to a **summary sheet** (link: `#overview/summary`): one table with every surface's
 picture, standard form, how to recognize its equation, and small pictures of its traces. Its **Print**
-button prints just the sheet on two letter-size pages: quadric surfaces on the first, cylinders and planes
-on the second. On a phone, each surface becomes a card.
+button prints just the sheet, on two letter-size pages. On a phone, each surface becomes a card.
 
 ## Running it
 

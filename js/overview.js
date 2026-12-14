@@ -248,9 +248,9 @@ function showGallery() {
 
 // ---------- summary sheet ----------
 
-// Every surface on two printed pages (quadric surfaces, then cylinders and
-// planes): its picture, standard form, how to recognize the equation, and
-// small pictures of its traces, each surface opening along the z-axis.
+// Every surface in one table (two printed pages): its picture, standard form,
+// how to recognize the equation, and small pictures of its traces, each
+// surface opening along the z-axis.
 function showSummary() {
   $('ov-gallery').hidden = true;
   $('ov-detail').hidden = true;
@@ -272,17 +272,15 @@ function showSummary() {
       <td class="sum-traces" data-label="Traces"><div class="sum-fams">${figs}</div></td>
     </tr>`;
   };
-  const table = (title, types, cls) =>
-    `<section class="sum-part ${cls}"><h3 class="sum-heading">${title}</h3>` +
+  const table =
     '<table class="sum-table"><colgroup><col class="c-name"><col class="c-eq"><col class="c-alg"><col class="c-tr"></colgroup>' +
     '<thead><tr><th>Surface</th><th>Standard form</th><th>How to recognize the equation</th><th>Traces</th></tr></thead>' +
-    `<tbody>${types.map(row).join('')}</tbody></table></section>`;
+    `<tbody>${[...QUADRICS, ...EXTRAS].map(row).join('')}</tbody></table>`;
   $('ov-summary').innerHTML =
     '<div class="sum-bar"><a class="ov-back" href="#overview">← All surfaces</a>' +
     '<button class="btn primary" type="button" id="sum-print">Print</button></div>' +
     '<h2 class="sum-title">Surfaces in 3-Dimensional Space: Summary</h2>' +
-    table('Quadric surfaces', QUADRICS, 'sum-quadrics') +
-    table('Cylinders and planes', EXTRAS, 'sum-extras') +
+    table +
     '<p class="sum-note">Each surface is shown opening along (or, for a cylinder, running parallel to) the $z$-axis; the roles of $x$, $y$ and $z$ can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power. A cylinder’s equation is missing one variable, and it runs parallel to that variable’s axis. When $a = b$, the cross-sections are circles: a circular cone, paraboloid or cylinder.</p>' +
     '<p class="sum-note">In the trace pictures, the curves get darker as $k$ (or $|k|$) gets larger, and a dot is a single point. For a cylinder, the traces in the direction it runs are the same for every $k$.</p>';
   for (const tr of $('ov-summary').querySelectorAll('tr[data-type]')) {
