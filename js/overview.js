@@ -190,6 +190,7 @@ function facts(spec) {
 const state = { type: null, axis: 'z', a: 1, b: 1, c: 1, s: 1, swap: false, n: { x: 1, y: 2, z: 3 }, d: 6 };
 let viewer = null;
 let thumbs = null;
+let bigThumbs = null;
 
 const spec = () =>
   makeSpec(state.type, state.axis, {
@@ -204,11 +205,13 @@ function gallerySpec(type) {
   return makeSpec(type, 'z', { a: st.a?.[0] ?? 1, b: st.b?.[0] ?? 1, c: st.c?.[0] ?? 1, s: 1 });
 }
 
-function makeThumbs() {
+// Pictures of every surface: for the gallery cards, or (square, closer up)
+// for the summary sheet.
+function makeThumbs({ w = 220, h = 200, distance = 25 } = {}) {
   const host = document.createElement('div');
-  host.style.cssText = 'position:fixed;left:-2000px;top:0;width:220px;height:200px;';
+  host.style.cssText = `position:fixed;left:-2000px;top:0;width:${w}px;height:${h}px;`;
   document.body.appendChild(host);
-  const v = new Viewer(host, { distance: 25 });
+  const v = new Viewer(host, { distance });
   v.resize();
   const out = {};
   for (const t of [...QUADRICS, ...EXTRAS]) {
@@ -245,33 +248,47 @@ function showGallery() {
 
 // ---------- summary sheet ----------
 
-// Every surface on one page (one printed sheet): its picture, standard form,
-// how to recognize the equation, and its traces, each opening along the z-axis.
+// Every surface on two printed pages (quadric surfaces, then cylinders and
+// planes): its picture, standard form, how to recognize the equation, and
+// small pictures of its traces, each surface opening along the z-axis.
 function showSummary() {
   $('ov-gallery').hidden = true;
   $('ov-detail').hidden = true;
   $('ov-summary').hidden = false;
-  if (!thumbs) thumbs = makeThumbs();
+  if (!bigThumbs) bigThumbs = makeThumbs({ w: 300, h: 300, distance: 23 });
   const row = (t) => {
     const s = gallerySpec(t);
     const co = specCoefs(s);
-    const traces = ['z', 'x', 'y']
-      .map((axis) => `<div>${tex(`${axis} = k`)}: ${traceFamily(co, axis).text}</div>`)
+    const figs = ['z', 'x', 'y']
+      .map((axis) => `<figure class="sum-fam" data-axis="${axis}">
+        <svg class="trace-plot" role="img" aria-label="Traces in the planes ${axis} = k"></svg>
+        <figcaption>${tex(`${axis} = k`)}: ${traceFamily(co, axis).text}</figcaption>
+      </figure>`)
       .join('');
-    return `<tr>
-      <th scope="row"><img src="${thumbs[t]}" alt=""><span>${INFO[t].name}</span></th>
+    return `<tr data-type="${t}">
+      <th scope="row"><figure class="sum-pic"><img src="${bigThumbs[t]}" alt=""><figcaption>${INFO[t].name}</figcaption></figure></th>
       <td class="sum-eq">${tex(`\\displaystyle ${letterForm(s)}`)}</td>
       <td data-label="How to recognize the equation">${cap(INFO[t].algebra)}.</td>
-      <td class="sum-traces" data-label="Traces">${traces}</td>
+      <td class="sum-traces" data-label="Traces"><div class="sum-fams">${figs}</div></td>
     </tr>`;
   };
+  const table = (title, types, cls) =>
+    `<section class="sum-part ${cls}"><h3 class="sum-heading">${title}</h3>` +
+    '<table class="sum-table"><colgroup><col class="c-name"><col class="c-eq"><col class="c-alg"><col class="c-tr"></colgroup>' +
+    '<thead><tr><th>Surface</th><th>Standard form</th><th>How to recognize the equation</th><th>Traces</th></tr></thead>' +
+    `<tbody>${types.map(row).join('')}</tbody></table></section>`;
   $('ov-summary').innerHTML =
     '<div class="sum-bar"><a class="ov-back" href="#overview">← All surfaces</a>' +
     '<button class="btn primary" type="button" id="sum-print">Print</button></div>' +
     '<h2 class="sum-title">Surfaces in 3-Dimensional Space: Summary</h2>' +
-    '<table class="sum-table"><thead><tr><th>Surface</th><th>Standard form</th><th>How to recognize the equation</th><th>Traces</th></tr></thead>' +
-    `<tbody>${[...QUADRICS, ...EXTRAS].map(row).join('')}</tbody></table>` +
-    '<p class="sum-note">Each surface is shown opening along (or, for a cylinder, running parallel to) the $z$-axis; the roles of $x$, $y$ and $z$ can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power. A cylinder’s equation is missing one variable, and it runs parallel to that variable’s axis. When the two squared terms of the cross-sections have the same coefficient ($a = b$), the cross-sections are circles: a circular cone, paraboloid or cylinder.</p>';
+    table('Quadric surfaces', QUADRICS, 'sum-quadrics') +
+    table('Cylinders and planes', EXTRAS, 'sum-extras') +
+    '<p class="sum-note">Each surface is shown opening along (or, for a cylinder, running parallel to) the $z$-axis; the roles of $x$, $y$ and $z$ can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power. A cylinder’s equation is missing one variable, and it runs parallel to that variable’s axis. When $a = b$, the cross-sections are circles: a circular cone, paraboloid or cylinder.</p>' +
+    '<p class="sum-note">In the trace pictures, the curves get darker as $k$ (or $|k|$) gets larger, and a dot is a single point. For a cylinder, the traces in the direction it runs are the same for every $k$.</p>';
+  for (const tr of $('ov-summary').querySelectorAll('tr[data-type]')) {
+    const co = specCoefs(gallerySpec(tr.dataset.type));
+    for (const fig of tr.querySelectorAll('.sum-fam')) drawFamily(fig.querySelector('svg'), co, fig.dataset.axis, BOX);
+  }
   renderMath($('ov-summary'));
   $('sum-print').addEventListener('click', () => window.print());
 }
