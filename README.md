@@ -74,6 +74,27 @@ The gallery also links to a **summary sheet** (link: `#overview/summary`): one t
 picture, standard form, how to recognize its equation, and small pictures of its traces. Its **Print**
 button prints just the sheet, on two letter-size pages. On a phone, each surface becomes a card.
 
+## Embedding in course notes
+
+Add `?embed` to the address to show just the question (no title, picker or footer), for putting in a
+frame, for example a PreTeXt `<interactive iframe="...">`. A small link at the bottom opens the full app.
+
+| Address | Shows |
+| --- | --- |
+| `index.html?embed` | random questions of every kind |
+| `index.html?embed&types=trace,trace-which` | random questions of these kinds only |
+| `index.html?embed&types=name-graph&quadric` | one kind, quadric surfaces only |
+| `index.html?embed#trace-4821` | that exact problem; **Next problem** gives more of the same kind |
+| `index.html?embed#overview/cone` | the cone's overview page (any surface name from the overview links) |
+
+The kinds of question for `types=`: `name-eq`, `name-graph`, `name-traces` (name the surface from an
+equation, a graph, or its traces); `eq-for-graph`, `graph-for-eq`, `match` (pick the equation, pick the
+graph, match four); `trace`, `trace-which` (name the trace, find the plane).
+
+When the frame is at least 560 pixels wide, a question and its graph sit side by side. While a frame is
+scrolled out of view its 3D graphs are released, so a page can hold many embedded copies without
+running into the browser's limit of about 16 live 3D graphs.
+
 ## Running it
 
 It is a static site with no build step. Three.js (for the 3D graphs) and KaTeX (for the math) are included in `vendor/`.

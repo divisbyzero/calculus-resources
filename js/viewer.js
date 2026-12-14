@@ -15,19 +15,32 @@ const INK = 0x334155;
 const TRACE = 0xd61f69;
 const VIEW = new THREE.Vector3(1, 0.42, 0.52).normalize();
 
+// Every live viewer, so that all of them can sleep and wake together.
+const ALL = new Set();
+
 export class Viewer {
+  // A browser allows only about 16 WebGL contexts on a page. When the app is
+  // embedded several times in one page (e.g. in course notes), each copy lets
+  // its graphs sleep (giving up their contexts) while it is scrolled out of
+  // view. Viewers made while asleep start out asleep.
+  static asleep = false;
+
+  static sleepAll() {
+    Viewer.asleep = true;
+    ALL.forEach((v) => v.sleep());
+  }
+
+  static wakeAll() {
+    Viewer.asleep = false;
+    ALL.forEach((v) => v.wake());
+  }
+
   constructor(host, { distance = 27 } = {}) {
     this.host = host;
     this.L = BOX;
     this.distance = distance;
     this.lineMats = new Set();
     this.seeThrough = false;
-
-    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }));
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    r.localClippingEnabled = true;
-    r.domElement.className = 'gl';
-    host.appendChild(r.domElement);
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(30, 1, 1, 200);
@@ -43,16 +56,54 @@ export class Viewer {
       [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1],
     ].map(([x, y, z]) => new THREE.Plane(new THREE.Vector3(x, y, z), REACH)); // a safety net only
 
-    this.controls = new OrbitControls(this.camera, r.domElement);
-    this.controls.enablePan = false;
-    this.controls.minDistance = 10;
-    this.controls.maxDistance = 70;
-    this.controls.addEventListener('change', () => this.render());
+    this.camera.position.copy(VIEW).multiplyScalar(this.distance);
+    if (!Viewer.asleep) this.makeRenderer();
 
     this.scene.add(this.buildAxes());
     this.resetView();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(host);
+    this.resize();
+    ALL.add(this);
+  }
+
+  // The canvas, its WebGL context and the mouse/touch controls. The scene and
+  // the camera stay, so a viewer that sleeps and wakes looks the same.
+  makeRenderer() {
+    const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }));
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    r.localClippingEnabled = true;
+    r.domElement.className = 'gl';
+    // if the browser takes the context away anyway, make a new one next time we wake
+    r.domElement.addEventListener('webglcontextlost', () => (this.lost = true));
+    this.host.appendChild(r.domElement);
+    this.controls = new OrbitControls(this.camera, r.domElement);
+    this.controls.enablePan = false;
+    this.controls.minDistance = 10;
+    this.controls.maxDistance = 70;
+    this.controls.addEventListener('change', () => this.render());
+  }
+
+  dropRenderer() {
+    if (!this.renderer) return;
+    this.controls.dispose();
+    this.renderer.dispose();
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
+    this.renderer = null;
+    this.controls = null;
+  }
+
+  sleep() {
+    this.dropRenderer();
+  }
+
+  wake() {
+    if (this.renderer && !this.lost) return;
+    this.dropRenderer();
+    this.lost = false;
+    this.makeRenderer();
+    this.w = 0;
     this.resize();
   }
 
@@ -225,8 +276,11 @@ export class Viewer {
 
   resetView() {
     this.camera.position.copy(VIEW).multiplyScalar(this.distance);
-    this.controls.target.set(0, 0, 0);
-    this.controls.update();
+    this.camera.lookAt(0, 0, 0);
+    if (this.controls) {
+      this.controls.target.set(0, 0, 0);
+      this.controls.update();
+    }
     this.render();
   }
 
@@ -236,7 +290,7 @@ export class Viewer {
     if (!w || !h) return;
     this.w = w;
     this.h = h;
-    this.renderer.setSize(w, h, false);
+    this.renderer?.setSize(w, h, false);
     this.camera.aspect = w / h;
     // keep the whole picture in view in a tall, narrow box too
     this.camera.zoom = Math.min(1, w / h);
@@ -249,25 +303,28 @@ export class Viewer {
     if (this.frame) return;
     this.frame = requestAnimationFrame(() => {
       this.frame = 0;
-      if (this.w) this.renderer.render(this.scene, this.camera);
+      if (this.w && this.renderer) this.renderer.render(this.scene, this.camera);
     });
   }
 
   // A picture of the current view (for thumbnails), as a data URL.
   snapshot() {
+    if (!this.renderer) {
+      this.makeRenderer();
+      this.w = 0;
+      this.resize();
+    }
     this.renderer.render(this.scene, this.camera);
     return this.renderer.domElement.toDataURL('image/png');
   }
 
   dispose() {
+    ALL.delete(this);
     this.ro.disconnect();
-    this.controls.dispose();
     this.clearGroup('surfaceGroup');
     this.clearGroup('sliceGroup');
     if (this.mats) Object.values(this.mats).forEach((m) => m.dispose());
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
-    this.renderer.domElement.remove();
+    this.dropRenderer();
   }
 }
 

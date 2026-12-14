@@ -325,6 +325,23 @@ body {
 .ov-traces .family .axis-label { font-size: 16px; }
 .ov-traces .family .ticks text { font-size: 11px; }
 
+/* ---------- embedded (index.html?embed) ---------- */
+.embed-foot { display: none; }
+body.embed { background: #fff; }
+body.embed .site-header, body.embed #picker, body.embed .site-footer, body.embed #ov-chips { display: none !important; }
+body.embed .layout, body.embed .overview { padding: 0.4rem; max-width: none; }
+body.embed .layout { gap: 0.8rem; }
+/* side by side when the frame is wide enough (a question with one graph and
+   no trace pictures) */
+@media (min-width: 560px) {
+  body.embed .layout:not(.multi):not(.traces-given) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body.embed .layout:not(.multi):not(.traces-given) .choices { grid-template-columns: 1fr; }
+  body.embed .ov-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.8rem; }
+  body.embed .ov-traces .families { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+}
+body.embed .embed-foot { display: block; margin: 0 0.4rem 0.6rem; text-align: right; font-size: 0.82rem; }
+body.embed .embed-foot a { color: var(--muted); }
+
 /* ---------- summary sheet ---------- */
 .ov-intro-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
 .ov-intro-row .ov-intro { margin: 0; }

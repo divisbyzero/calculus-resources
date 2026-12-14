@@ -29,6 +29,18 @@ const state = {
   graphShown: false,
 };
 
+// ---------- embedding ----------
+// index.html?embed shows just the question (or just the surface, with
+// ?embed#overview/cone), for putting in a frame in course notes.
+//   types=trace,trace-which   only these kinds of question (see MODES)
+//   quadric                   quadric surfaces only
+// A problem code (#trace-4821) still opens that problem; Next problem then
+// gives another of the same kind.
+const params = new URLSearchParams(location.search);
+const EMBED = params.has('embed');
+const TYPES = (params.get('types') ?? '').split(',').map((t) => t.trim()).filter((t) => MODES[t]);
+const QUADRIC = params.has('quadric');
+
 let main = null; // the single large graph
 let cells = []; // the four small graphs: { el, host, viewer, pick }
 
@@ -36,7 +48,7 @@ let cells = []; // the four small graphs: { el, host, viewer, pick }
 // The main choice is a random question of any kind. Students who want to
 // work on one kind of question can open "Focus on one kind of question".
 
-const quadricOnly = () => $('quadric-only').checked;
+const quadricOnly = () => QUADRIC || $('quadric-only').checked;
 
 function buildPicker() {
   const groups = $('focus-groups');
@@ -74,7 +86,7 @@ function markPicker() {
 // ---------- problems ----------
 
 function newProblem(seed) {
-  const modes = Object.keys(MODES);
+  const modes = TYPES.length ? TYPES : Object.keys(MODES);
   const mode = state.mode === 'random' ? modes[Math.floor(Math.random() * modes.length)] : state.mode;
   seed ??= 1 + Math.floor(Math.random() * 99999);
   const p = generate(mode, seed, quadricOnly());
@@ -99,6 +111,7 @@ function show(p) {
   renderMath($('prompt'));
 
   // what we're given
+  $('layout').classList.toggle('traces-given', !!p.given?.families);
   const given = $('given');
   given.replaceChildren();
   if (p.given?.equation) {
@@ -403,7 +416,8 @@ function showHint() {
 // ---------- wiring ----------
 
 function init() {
-  $('quadric-only').checked = localStorage.getItem('quadricOnly') === '1';
+  if (EMBED) setUpEmbed();
+  $('quadric-only').checked = QUADRIC || (!EMBED && localStorage.getItem('quadricOnly') === '1');
   buildPicker();
   initOverview();
   $('quadric-only').addEventListener('change', () => {
@@ -458,8 +472,22 @@ function loadFromHash() {
   setView('practice');
   if (state.p && state.p.code === location.hash.slice(1)) return true;
   $('quadric-only').checked = m[3] === 'q';
+  if (EMBED && !TYPES.length) state.mode = m[1];
   show(generate(m[1], +m[2], m[3] === 'q'));
   return true;
+}
+
+function setUpEmbed() {
+  document.body.classList.add('embed');
+  if (TYPES.length === 1) state.mode = TYPES[0];
+  // The 3D graphs sleep while this frame is scrolled out of view, so that a
+  // page with many copies stays under the browser's limit on 3D graphs.
+  Viewer.asleep = true;
+  new IntersectionObserver(([e]) => (e.isIntersecting ? Viewer.wakeAll() : Viewer.sleepAll())).observe(document.body);
+  // "Open the full app": the same problem or surface, in a new tab
+  $('embed-open').addEventListener('click', (e) => {
+    e.currentTarget.href = location.pathname + location.hash;
+  });
 }
 
 init();
