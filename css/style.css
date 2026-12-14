@@ -152,11 +152,11 @@ body {
 .btn:disabled, .btn:disabled:hover { opacity: 0.4; cursor: not-allowed; background: #fff; color: var(--ink); border-color: #cbd5e1; }
 .btn.small { font-size: 0.88rem; padding: 0.3rem 0.7rem; }
 /* "Show answer": a last resort, set apart and outlined in amber */
-.btn.last-resort { margin-left: auto; color: #92400e; border-color: #f59e0b; background: #fffbeb; }
+.end-buttons { margin-left: auto; display: flex; gap: 0.5rem; }
+.btn.last-resort { color: #92400e; border-color: #f59e0b; background: #fffbeb; }
 .btn.last-resort:hover { background: #fef3c7; }
 .btn.last-resort.confirming { color: #fff; background: #d97706; border-color: #d97706; }
 .btn.last-resort.confirming:hover { background: #b45309; }
-.next-row { display: flex; justify-content: flex-end; margin-top: 0.2rem; }
 
 .msg { padding: 0.55rem 0.8rem; border-radius: 8px; margin-bottom: 0.45rem; border-left: 4px solid; overflow-x: auto; }
 .msg p { margin: 0.25rem 0; }
