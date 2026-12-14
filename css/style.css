@@ -308,7 +308,7 @@ body {
 .ov-eq-label { color: var(--muted); font-size: 0.88rem; }
 .ov-warn { color: var(--warn); }
 .ov-controls { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.6rem 0 0.8rem; padding: 0.7rem 0.8rem; background: #f8fafc; border-radius: 10px; }
-.ov-slider { display: grid; grid-template-columns: 2rem 1fr 1.6rem; align-items: center; gap: 0.6rem; }
+.ov-slider { display: grid; grid-template-columns: 2rem 1fr 2.2rem; align-items: center; gap: 0.6rem; }
 .ov-slider input { accent-color: #0f766e; }
 .ov-slider output { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
 .ov-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; }

@@ -6,7 +6,6 @@
 import { Viewer } from './viewer.js';
 import { drawTrace, drawFamily } from './trace2d.js';
 import { PLANE_AXES, traceFamily } from './conics.js';
-import { F } from './frac.js';
 import {
   QUADRICS, EXTRAS, INFO, AXES, BOX, makeSpec, standardEquation, eqTex, specCoefs, withArticle,
 } from './surfaces.js';
@@ -25,16 +24,17 @@ const renderMath = (node) =>
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
 // What each surface's controls are, and where they start.
+// Every slider moves in tenths.
 const SETUP = {
-  ellipsoid: { a: [3, 1, 4], b: [2, 1, 4], c: [2, 1, 4], axis: 'Axis' },
-  cone: { a: [1, 1, 4], b: [1, 1, 4], c: [1, 1, 4], axis: 'Opens along the' },
-  hyp1: { a: [1, 1, 3], b: [1, 1, 3], c: [2, 1, 4], axis: 'Opens along the' },
-  hyp2: { a: [1, 1, 3], b: [1, 1, 3], c: [1, 1, 3], axis: 'Opens along the' },
-  ellpar: { a: [2, 1, 4], b: [2, 1, 4], sign: ['Opens toward', 'positive', 'negative'], axis: 'Opens along the' },
-  hyppar: { a: [2, 1, 4], b: [2, 1, 4], sign: ['Positive squared term', 'first', 'second'], axis: 'First-power variable:' },
-  ellcyl: { a: [2, 1, 4], b: [1, 1, 4], axis: 'Parallel to the' },
-  hypcyl: { a: [1, 1, 3], b: [1, 1, 3], sign: ['Positive squared term', 'first', 'second'], axis: 'Parallel to the' },
-  parcyl: { a: [2, 1, 4], sign: ['Opens toward', 'positive', 'negative'], swap: true, axis: 'Parallel to the' },
+  ellipsoid: { a: [3, 0.5, 4], b: [2, 0.5, 4], c: [2, 0.5, 4], axis: 'Axis' },
+  cone: { a: [1, 0.5, 4], b: [1, 0.5, 4], c: [1, 0.5, 4], axis: 'Opens along the' },
+  hyp1: { a: [1, 0.5, 3], b: [1, 0.5, 3], c: [2, 0.5, 4], axis: 'Opens along the' },
+  hyp2: { a: [1, 0.5, 3], b: [1, 0.5, 3], c: [1, 0.5, 3], axis: 'Opens along the' },
+  ellpar: { a: [2, 0.5, 4], b: [2, 0.5, 4], sign: ['Opens toward', 'positive', 'negative'], axis: 'Opens along the' },
+  hyppar: { a: [2, 0.5, 4], b: [2, 0.5, 4], sign: ['Positive squared term', 'first', 'second'], axis: 'First-power variable:' },
+  ellcyl: { a: [2, 0.5, 4], b: [1, 0.5, 4], axis: 'Parallel to the' },
+  hypcyl: { a: [1, 0.5, 3], b: [1, 0.5, 3], sign: ['Positive squared term', 'first', 'second'], axis: 'Parallel to the' },
+  parcyl: { a: [2, 0.5, 4], sign: ['Opens toward', 'positive', 'negative'], swap: true, axis: 'Parallel to the' },
   plane: { plane: true },
 };
 
@@ -53,6 +53,37 @@ function letterForm(spec) {
     case 'hypcyl': return s > 0 ? `${U} - ${V} = 1` : `${V} - ${U} = 1`;
     case 'parcyl': return `${v} = ${s > 0 ? '' : '-'}${U}`;
     case 'plane': return 'Ax + By + Cz = D';
+  }
+}
+
+// A number with at most two decimals, without trailing zeros.
+const num = (t) => String(Math.round(t * 100) / 100);
+
+// The standard form with the numbers filled in: a = 1.5 gives x^2/2.25.
+function numberForm(spec) {
+  const { type, u, v, w, a, b, c, s } = spec;
+  const q = (x, t) => (num(t * t) === '1' ? `${x}^2` : `\\frac{${x}^2}{${num(t * t)}}`);
+  const U = q(u, a), V = q(v, b), W = q(w, c);
+  switch (type) {
+    case 'ellipsoid': return `${U} + ${V} + ${W} = 1`;
+    case 'cone': return `${U} + ${V} = ${W}`;
+    case 'hyp1': return `${U} + ${V} - ${W} = 1`;
+    case 'hyp2': return `${W} - ${U} - ${V} = 1`;
+    case 'ellpar': return s > 0 ? `${w} = ${U} + ${V}` : `${w} = -${U} - ${V}`;
+    case 'hyppar': return s > 0 ? `${w} = ${U} - ${V}` : `${w} = ${V} - ${U}`;
+    case 'ellcyl': return `${U} + ${V} = 1`;
+    case 'hypcyl': return s > 0 ? `${U} - ${V} = 1` : `${V} - ${U} = 1`;
+    case 'parcyl': return `${v} = ${s > 0 ? '' : '-'}${U}`;
+    case 'plane': {
+      // decimals, not fractions: 1.5x - y + 0.3z = 6
+      const terms = AXES.filter((x) => spec.n[x]).map((x, i) => {
+        const t = spec.n[x];
+        const mag = Math.abs(t) === 1 ? '' : num(Math.abs(t));
+        const sign = t < 0 ? (i ? ' - ' : '-') : (i ? ' + ' : '');
+        return `${sign}${mag}${x}`;
+      });
+      return `${terms.join('')} = ${num(spec.d)}`;
+    }
   }
 }
 
@@ -79,12 +110,15 @@ function facts(spec) {
         `Its vertex is at the origin, where the two halves meet.`,
         `It opens along ${ax(w)}: $${w}^2$ is the squared term alone on one side.`,
         `The traces $${w} = k$ are ellipses that grow as $|k|$ grows; $${w} = 0$ gives just the vertex.`,
+        a === b
+          ? `Since $a = b$, the traces $${w} = k$ are circles: it is a circular cone.`
+          : `When $a = b$, the traces $${w} = k$ are circles and it is a circular cone. Try it!`,
         `Its sides are made of straight lines through the vertex: the traces $${u} = 0$ and $${v} = 0$ are pairs of crossing lines.`,
       ];
     case 'hyp1':
       return [
         `It opens along ${ax(w)}, the axis of the variable with the minus sign.`,
-        `Its narrowest ellipse, the “waist,” is the trace $${w} = 0$: $${eqTex({ lhs: standardEquation(spec).lhs.filter((t) => t.v !== w), rhs: [{ v: null, p: 0, c: F(1) }] })}$.`,
+        `Its narrowest ellipse, the “waist,” is the trace $${w} = 0$: $${numberForm({ ...spec, type: 'ellcyl' })}$.`,
         `It is one connected piece. Although it is curved, it contains straight lines: the traces $${u} = \\pm ${a}$ are pairs of crossing lines.`,
       ];
     case 'hyp2':
@@ -98,6 +132,9 @@ function facts(spec) {
         `Its vertex is the origin, and it opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction: $${w}$ is the variable to the first power.`,
         `The traces $${w} = k$ are ellipses for $k ${s > 0 ? '>' : '<'} 0$, a point for $k = 0$, and nothing for $k ${s > 0 ? '<' : '>'} 0$.`,
         `The traces $${u} = k$ and $${v} = k$ are parabolas, all opening the same way.`,
+        a === b
+          ? `Since $a = b$, the traces $${w} = k$ are circles: it is a circular paraboloid.`
+          : `When $a = b$, the traces $${w} = k$ are circles and it is a circular paraboloid. Try it!`,
       ];
     case 'hyppar': {
       const [up, down] = s > 0 ? [u, v] : [v, u];
@@ -110,7 +147,10 @@ function facts(spec) {
     case 'ellcyl':
       return [
         `$${w}$ is missing from the equation, so $${w}$ can be anything: the cylinder runs parallel to ${ax(w)}.`,
-        `Every trace $${w} = k$ is the same ellipse${a === b ? ` (here a circle of radius ${a})` : ''}. It is circular when $a = b$.`,
+        `Every trace $${w} = k$ is the same ellipse.`,
+        a === b
+          ? `Since $a = b$, that ellipse is a circle of radius ${a}: it is a circular cylinder.`
+          : 'When $a = b$, the cross-sections are circles and it is a circular cylinder. Try it!',
         `The traces $${u} = k$ are pairs of parallel lines (the rulings), a single line where the plane just touches it, or nothing.`,
       ];
     case 'hypcyl':
@@ -128,7 +168,7 @@ function facts(spec) {
     case 'plane': {
       const { n, d } = spec;
       const missing = AXES.filter((x) => !n[x]);
-      const out = [`A normal vector is $\\langle ${n.x}, ${n.y}, ${n.z} \\rangle$.`];
+      const out = [`A normal vector is $\\langle ${num(n.x)}, ${num(n.y)}, ${num(n.z)} \\rangle$.`];
       const ints = AXES.filter((x) => n[x]).map((x) => {
         const p = { x: 0, y: 0, z: 0 };
         p[x] = d / n[x];
@@ -223,9 +263,9 @@ function openSurface(type) {
   update();
 }
 
-function slider(key, label, [, lo, hi], value) {
+function slider(key, label, [, lo, hi], value, step = 0.1) {
   return `<label class="ov-slider"><span class="ov-slider-name">${label}</span>
-    <input type="range" min="${lo}" max="${hi}" step="1" value="${value}" data-key="${key}">
+    <input type="range" min="${lo}" max="${hi}" step="${step}" value="${value}" data-key="${key}">
     <output>${value}</output></label>`;
 }
 
@@ -267,7 +307,7 @@ function buildControls() {
       if (k === 'd') state.d = val;
       else if (k.startsWith('n')) state.n = { ...state.n, [k[1]]: val };
       else state[k] = val;
-      update();
+      scheduleUpdate();
     }),
   );
   box.querySelectorAll('input[name=ov-axis]').forEach((r) =>
@@ -309,6 +349,17 @@ function relabel(sp) {
   }
 }
 
+// Dragging a slider fires many input events; redraw at most once per frame.
+let pending = false;
+function scheduleUpdate() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    update();
+  });
+}
+
 function update() {
   const t = state.type;
   if (t === 'plane' && !state.n.x && !state.n.y && !state.n.z) {
@@ -321,7 +372,7 @@ function update() {
   $('ov-name').textContent = INFO[t].name;
   $('ov-equation').innerHTML =
     `<div class="ov-eq-row"><span class="ov-eq-label">Standard form</span>${tex(letterForm(sp), true)}</div>` +
-    `<div class="ov-eq-row"><span class="ov-eq-label">This one</span>${tex(eqTex(standardEquation(sp)), true)}</div>`;
+    `<div class="ov-eq-row"><span class="ov-eq-label">This one</span>${tex(numberForm(sp), true)}</div>`;
   $('ov-about').innerHTML =
     `<p>${cap(withArticle(t))} ${INFO[t].looks}</p>` +
     `<p><b>How to recognize the equation:</b> ${INFO[t].algebra}.</p>` +

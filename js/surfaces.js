@@ -42,7 +42,7 @@ export const INFO = {
   cone: {
     name: 'Cone',
     article: 'a',
-    looks: 'has two halves that meet at a single sharp point, the vertex, and its sides are made of straight lines.',
+    looks: 'has two halves that meet at a single sharp point, the vertex, and its sides are made of straight lines. When its cross-sections are circles, it is a circular cone.',
     algebra:
       'all three variables are squared and there is no constant term: one squared term is on one side by itself and the other two are on the other side',
     traces: 'that are ellipses (or a point) in one direction and hyperbolas (or a pair of lines) in the other two',
@@ -66,7 +66,7 @@ export const INFO = {
   ellpar: {
     name: 'Elliptic paraboloid',
     article: 'an',
-    looks: 'is a single bowl that opens in one direction and has no top.',
+    looks: 'is a single bowl that opens in one direction and has no top. When its cross-sections are circles, it is a circular paraboloid.',
     algebra:
       'one variable appears only to the first power and the other two are squared; solved for the first-power variable, the two squared terms have the same sign',
     traces: 'that are ellipses (or a point or nothing) in one direction and parabolas in the other two',
@@ -82,7 +82,7 @@ export const INFO = {
   ellcyl: {
     name: 'Elliptic cylinder',
     article: 'an',
-    looks: 'is a straight tube with elliptical (or circular) cross-sections, running parallel to one axis forever.',
+    looks: 'is a straight tube with elliptical cross-sections, running parallel to one axis forever. When its cross-sections are circles, it is a circular cylinder.',
     algebra: 'only two variables appear, both squared with the same sign, and the constant is positive',
     traces:
       'that are ellipses in one direction and pairs of parallel lines (or a line or nothing) in the other two',
@@ -207,11 +207,20 @@ const negT = (t) => ({ ...t, c: t.c.neg() });
 const byVar = (s, t) => (s.v ?? '~').localeCompare(t.v ?? '~');
 const posFirst = (s, t) => t.c.sign - s.c.sign || byVar(s, t);
 
+// t as an exact fraction, for t a whole number or a number of tenths.
+const tenths = (t) => F(Math.round(t * 10), 10);
+
+// 1/t^2 as an exact fraction, for t a whole number or a number of tenths.
+const inv2 = (t) => {
+  const n = Math.round(t * 10);
+  return F(100, n * n);
+};
+
 function standardParts(spec) {
   const { type, u, v, w, a, b, c, s } = spec;
-  const U = sq(u, F(1, a * a));
-  const V = sq(v, F(1, b * b));
-  const W = sq(w, F(1, c * c));
+  const U = sq(u, inv2(a));
+  const V = sq(v, inv2(b));
+  const W = sq(w, inv2(c));
   switch (type) {
     case 'ellipsoid':
       return { lhs: [U, V, W], rhs: [cst(1)] };
@@ -233,8 +242,8 @@ function standardParts(spec) {
       return { lhs: [lin(v, F(1))], rhs: [s > 0 ? U : negT(U)] };
     case 'plane':
       return {
-        lhs: AXES.filter((x) => spec.n[x]).map((x) => lin(x, F(spec.n[x]))),
-        rhs: spec.d ? [cst(spec.d)] : [],
+        lhs: AXES.filter((x) => spec.n[x]).map((x) => lin(x, tenths(spec.n[x]))),
+        rhs: spec.d ? [{ v: null, p: 0, c: tenths(spec.d) }] : [],
       };
   }
 }
@@ -344,11 +353,12 @@ export function describe(spec) {
     case 'ellipsoid':
       return spec.a === spec.b && spec.b === spec.c ? 'an ellipsoid (in fact, a sphere)' : 'an ellipsoid';
     case 'cone':
+      return `a cone${spec.a === spec.b ? ' (in fact, a circular cone)' : ''} that opens along the $${w}$-axis`;
     case 'hyp1':
     case 'hyp2':
       return `${withArticle(type)} that opens along the $${w}$-axis`;
     case 'ellpar':
-      return `an elliptic paraboloid that opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction`;
+      return `an elliptic paraboloid${spec.a === spec.b ? ' (in fact, a circular paraboloid)' : ''} that opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction`;
     case 'hyppar':
       return `a hyperbolic paraboloid (a saddle) whose parabolic traces open along the $${w}$-axis`;
     case 'ellcyl':
@@ -375,13 +385,13 @@ export function explainName(spec) {
         (spec.a === spec.b && spec.b === spec.c ? ' All three denominators are equal, so it is in fact a sphere.' : '')
       );
     case 'cone':
-      return `All three variables are squared and there is no constant term, with $${w}^2$ on one side by itself: a <b>cone</b>. It opens along the $${w}$-axis.`;
+      return `All three variables are squared and there is no constant term, with $${w}^2$ on one side by itself: a <b>cone</b>. It opens along the $${w}$-axis.${spec.a === spec.b ? ' The other two squared terms have the same coefficient, so its cross-sections are circles: it is a circular cone.' : ''}`;
     case 'hyp1':
       return `All three variables are squared, and in standard form (equal to 1) exactly one squared term, $${w}^2$, is negative: a <b>hyperboloid of one sheet</b>. It opens along the $${w}$-axis, the axis of the variable with the negative sign.`;
     case 'hyp2':
       return `All three variables are squared, and in standard form (equal to 1) exactly two squared terms are negative: a <b>hyperboloid of two sheets</b>. It opens along the $${w}$-axis, the axis of the variable whose term is positive.`;
     case 'ellpar':
-      return `Only $${w}$ appears to the first power, and solved for $${w}$ the two squared terms have the same sign: an <b>elliptic paraboloid</b>. It opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction.`;
+      return `Only $${w}$ appears to the first power, and solved for $${w}$ the two squared terms have the same sign: an <b>elliptic paraboloid</b>. It opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction.${spec.a === spec.b ? ' The two squared terms have the same coefficient, so its cross-sections are circles: it is a circular paraboloid.' : ''}`;
     case 'hyppar':
       return `Only $${w}$ appears to the first power, and solved for $${w}$ the two squared terms have opposite signs: a <b>hyperbolic paraboloid</b>.`;
     case 'ellcyl':
@@ -389,7 +399,7 @@ export function explainName(spec) {
     case 'parcyl': {
       const { u, v } = spec;
       const what = {
-        ellcyl: `both squared, with the same sign: an <b>elliptic cylinder</b>${spec.a === spec.b ? ' (in fact, a circular cylinder)' : ''}`,
+        ellcyl: `both squared, with the same sign: an <b>elliptic cylinder</b>${spec.a === spec.b ? '. The two squared terms have the same coefficient, so its cross-sections are circles: it is a circular cylinder' : ''}`,
         hypcyl: 'both squared, with opposite signs: a <b>hyperbolic cylinder</b>',
         parcyl: `$${u}$ squared and $${v}$ only to the first power: a <b>parabolic cylinder</b>`,
       }[type];

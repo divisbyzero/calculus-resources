@@ -63,6 +63,37 @@ export class Viewer {
     return m;
   }
 
+  // Materials are made once and reused. Making new ones on every redraw would
+  // make the GPU recompile its shaders each time a slider moves, which is slow.
+  materials() {
+    if (this.mats) return this.mats;
+    const common = {
+      shininess: 40,
+      specular: 0x262626,
+      clippingPlanes: this.clip,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    };
+    this.mats = {
+      front: new THREE.MeshPhongMaterial({ ...common, color: FRONT, side: THREE.FrontSide }),
+      back: new THREE.MeshPhongMaterial({ ...common, color: BACK, side: THREE.BackSide }),
+      mesh: new THREE.LineBasicMaterial({
+        color: 0x0f172a, transparent: true, opacity: 0.2, clippingPlanes: this.clip,
+      }),
+      sliceFill: new THREE.MeshBasicMaterial({
+        color: 0x64748b, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false,
+      }),
+      sliceEdge: this.lineMat({ color: 0x64748b, linewidth: 1.2, transparent: true, opacity: 0.7 }),
+      trace: this.lineMat({ color: TRACE, linewidth: 3.5 }),
+      traceGhost: this.lineMat({ color: TRACE, linewidth: 2, transparent: true, opacity: 0.35, depthTest: false }),
+      dot: new THREE.MeshBasicMaterial({ color: TRACE, depthTest: false }),
+    };
+    this.front = this.mats.front;
+    this.back = this.mats.back;
+    return this.mats;
+  }
+
   buildAxes() {
     const E = this.L * 1.3;
     const g = new THREE.Group();
@@ -99,19 +130,7 @@ export class Viewer {
     if (spec) {
       const g = new THREE.Group();
       const grad = gradientFn(spec);
-      const common = {
-        shininess: 40,
-        specular: 0x262626,
-        clippingPlanes: this.clip,
-        polygonOffset: true,
-        polygonOffsetFactor: 1,
-        polygonOffsetUnits: 1,
-      };
-      this.front = new THREE.MeshPhongMaterial({ ...common, color: FRONT, side: THREE.FrontSide });
-      this.back = new THREE.MeshPhongMaterial({ ...common, color: BACK, side: THREE.BackSide });
-      const mesh = new THREE.LineBasicMaterial({
-        color: 0x0f172a, transparent: true, opacity: 0.2, clippingPlanes: this.clip,
-      });
+      const { mesh } = this.materials();
       for (const p of patches(spec, this.L)) {
         const geo = gridGeometry(p, grad);
         g.add(new THREE.Mesh(geo, this.front), new THREE.Mesh(geo, this.back));
@@ -128,7 +147,7 @@ export class Viewer {
   setSeeThrough(on) {
     this.seeThrough = on;
     for (const m of [this.front, this.back]) {
-      if (!m) continue;
+      if (!m || m.transparent === on) continue;
       m.transparent = on;
       m.opacity = on ? 0.55 : 1;
       m.depthWrite = !on;
@@ -150,6 +169,7 @@ export class Viewer {
     if (!s || !this.spec) return;
     const L = REACH;
     const g = new THREE.Group();
+    const M = this.materials();
     const at = (h, v) => {
       const p = { [s.axis]: s.k, [PLANE_AXES[s.axis][0]]: h, [PLANE_AXES[s.axis][1]]: v };
       return [p.x, p.y, p.z];
@@ -160,28 +180,17 @@ export class Viewer {
     const plane = new THREE.BufferGeometry();
     plane.setAttribute('position', new THREE.Float32BufferAttribute(corners.flat(), 3));
     plane.setIndex([0, 1, 2, 0, 2, 3]);
-    const fill = new THREE.Mesh(
-      plane,
-      new THREE.MeshBasicMaterial({
-        color: 0x64748b, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false,
-      }),
-    );
+    const fill = new THREE.Mesh(plane, M.sliceFill);
     fill.renderOrder = 2;
     g.add(fill);
     const edge = [0, 1, 1, 2, 2, 3, 3, 0].flatMap((i) => corners[i]);
-    g.add(new LineSegments2(
-      new LineSegmentsGeometry().setPositions(edge),
-      this.lineMat({ color: 0x64748b, linewidth: 1.2, transparent: true, opacity: 0.7 }),
-    ));
+    g.add(new LineSegments2(new LineSegmentsGeometry().setPositions(edge), M.sliceEdge));
 
     // the trace
     const con = slice(this.coefs, s.axis, s.k);
     const cls = classify(con);
     if (cls === 'point' && inDrawn(this.spec, L, ...at(...pointOf(con)))) {
-      const dot = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11, 20, 12),
-        new THREE.MeshBasicMaterial({ color: TRACE, depthTest: false }),
-      );
+      const dot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 12), M.dot);
       dot.position.set(...at(...pointOf(con)));
       dot.renderOrder = 12;
       g.add(dot);
@@ -191,11 +200,8 @@ export class Viewer {
       if (segs.length) {
         const pos = segs.flatMap(([h0, v0, h1, v1]) => [...at(h0, v0), ...at(h1, v1)]);
         const geo = new LineSegmentsGeometry().setPositions(pos);
-        g.add(new LineSegments2(geo, this.lineMat({ color: TRACE, linewidth: 3.5 })));
-        const ghost = new LineSegments2(
-          geo,
-          this.lineMat({ color: TRACE, linewidth: 2, transparent: true, opacity: 0.35, depthTest: false }),
-        );
+        g.add(new LineSegments2(geo, M.trace));
+        const ghost = new LineSegments2(geo, M.traceGhost);
         ghost.renderOrder = 11;
         g.add(ghost);
       }
@@ -208,17 +214,12 @@ export class Viewer {
     const g = this[key];
     if (!g) return;
     this.scene.remove(g);
+    // only the geometry: the materials are shared and kept (see materials())
     const geos = new Set();
-    const mats = new Set();
     g.traverse((o) => {
       if (o.geometry) geos.add(o.geometry);
-      if (o.material) mats.add(o.material);
     });
     geos.forEach((x) => x.dispose());
-    mats.forEach((m) => {
-      m.dispose();
-      this.lineMats.delete(m);
-    });
     this[key] = null;
   }
 
@@ -263,6 +264,7 @@ export class Viewer {
     this.controls.dispose();
     this.clearGroup('surfaceGroup');
     this.clearGroup('sliceGroup');
+    if (this.mats) Object.values(this.mats).forEach((m) => m.dispose());
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();

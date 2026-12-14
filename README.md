@@ -63,7 +63,7 @@ each with a picture and its standard form. Clicking one opens its own page (link
 with a row of surface names for moving between them. Each surface page has:
 
 - the standard form with letters, and the equation for the current settings;
-- controls: sliders for $a$, $b$, $c$ (for a plane, $A$, $B$, $C$, $D$), the axis it opens along or runs parallel to,
+- controls: sliders in steps of 0.1 for $a$, $b$, $c$ (for a plane, $A$, $B$, $C$, $D$), the axis it opens along or runs parallel to,
   and where it applies, the direction it opens or which squared term is positive;
 - what it looks like, how to recognize its equation, and key facts for the current settings
   (intercepts, vertices, the waist, the saddle point, a normal vector, ...);
