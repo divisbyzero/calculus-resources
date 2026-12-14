@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Double Integrals over General Regions</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-size='28' font-family='serif'%3E%E2%88%AC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Double Integrals over General Regions</h1>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a problem type</h2>
+    <div class="picker-group" data-activity="setup">
+      <div class="group-label">
+        <span class="group-name">Set up the integral</span>
+        <span class="group-desc">You’re given a region; write <span class="tex" data-tex="\iint_R f\,dA"></span> as an iterated integral.</span>
+      </div>
+      <div class="mode-cards">
+        <button class="mode-card" data-mode="dydx">
+          <span class="mode-title">Practice <span class="tex" data-tex="dy\,dx"></span></span>
+        </button>
+        <button class="mode-card" data-mode="dxdy">
+          <span class="mode-title">Practice <span class="tex" data-tex="dx\,dy"></span></span>
+        </button>
+        <button class="mode-card" data-mode="both">
+          <span class="mode-title">Set up in both orders</span>
+        </button>
+        <button class="mode-card" data-mode="one">
+          <span class="mode-title">Find the order that works</span>
+        </button>
+        <button class="mode-card" data-mode="any">
+          <span class="mode-title">Random region</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="reverse">
+      <div class="group-label">
+        <span class="group-name">Reverse the order</span>
+        <span class="group-desc">You’re given an iterated integral; rewrite it in the other order.</span>
+      </div>
+      <div class="mode-cards">
+        <button class="mode-card" data-mode="from-dydx">
+          <span class="mode-title">Change <span class="tex" data-tex="dy\,dx"></span> to <span class="tex" data-tex="dx\,dy"></span></span>
+        </button>
+        <button class="mode-card" data-mode="from-dxdy">
+          <span class="mode-title">Change <span class="tex" data-tex="dx\,dy"></span> to <span class="tex" data-tex="dy\,dx"></span></span>
+        </button>
+        <button class="mode-card" data-mode="reverse">
+          <span class="mode-title">Random</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel">
+      <p id="problem-kind" class="problem-kind"></p>
+      <p id="statement" class="statement"></p>
+
+      <fieldset class="order-choice" id="order-choice">
+        <legend>Which order will you use?</legend>
+        <label><input type="radio" name="order" value="dydx"> <span class="tex" data-tex="dy\,dx"></span></label>
+        <label><input type="radio" name="order" value="dxdy"> <span class="tex" data-tex="dx\,dy"></span></label>
+      </fieldset>
+
+      <div class="entry-bar">
+        <label class="switch" title="Type limits as typeset math, with an on-screen keyboard">
+          <input type="checkbox" id="mathkb-toggle">
+          <span class="switch-track" aria-hidden="true"></span>
+          Math keyboard
+        </label>
+      </div>
+      <div id="builders"></div>
+      <p id="pick-prompt" class="pick-prompt" hidden>Click the limit you want to see.</p>
+
+      <div class="actions">
+        <button id="check-btn" class="btn primary">Check</button>
+        <button id="reveal-btn" class="btn">Show a limit</button>
+        <button id="answer-btn" class="btn last-resort">Show answer</button>
+      </div>
+
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="answer" class="answer" hidden></div>
+
+      <details class="help">
+        <summary>How to type math</summary>
+        <table>
+          <tr><td><code>x^2</code></td><td class="tex" data-tex="x^2"></td><td><code>sqrt(4 - x^2)</code></td><td class="tex" data-tex="\sqrt{4-x^2}"></td></tr>
+          <tr><td><code>e^x</code></td><td class="tex" data-tex="e^x"></td><td><code>ln(y)</code></td><td class="tex" data-tex="\ln y"></td></tr>
+          <tr><td><code>2*x</code> or <code>2x</code></td><td class="tex" data-tex="2x"></td><td><code>x/2</code></td><td class="tex" data-tex="\tfrac{x}{2}"></td></tr>
+          <tr><td><code>pi</code></td><td class="tex" data-tex="\pi"></td><td><code>arcsin(y)</code></td><td class="tex" data-tex="\arcsin y"></td></tr>
+          <tr><td><code>cbrt(y)</code></td><td class="tex" data-tex="\sqrt[3]{y}"></td><td><code>y^(1/3)</code></td><td class="tex" data-tex="y^{1/3}"></td></tr>
+        </table>
+        <p>Any equivalent form is accepted. Press <kbd>Enter</kbd> in any box to check.</p>
+        <p>Prefer to see the math as you type? Turn on <b>Math keyboard</b> above the limit boxes.</p>
+      </details>
+    </section>
+    <section class="panel plot-panel">
+      <div class="graph-toolbar" role="toolbar" aria-label="Graph">
+        <span class="graph-label">Graph</span>
+        <button id="strip-btn" class="btn small">Show strips</button>
+        <button id="points-btn" class="btn small">Show intersection points</button>
+      </div>
+      <div id="region-placeholder" class="region-placeholder">
+        <p>Sketch the region of integration yourself first.</p>
+        <p class="placeholder-sub">Then check your sketch.</p>
+        <button id="region-btn" class="btn primary">Show region</button>
+      </div>
+      <div id="region-view" hidden>
+      <svg id="plot" role="img" aria-label="Graph of the region R"></svg>
+      <div id="legend" class="legend"></div>
+      <div id="strip-controls" class="strip-controls" hidden>
+        <div id="strip-orient" class="strip-orient" hidden>
+          <label><input type="radio" name="strip-orient" value="v" checked> vertical strips</label>
+          <label><input type="radio" name="strip-orient" value="h"> horizontal strips</label>
+        </div>
+        <input type="range" id="strip-slider" min="0" max="1000" value="0" aria-label="Move the strip">
+        <p id="strip-caption" class="strip-caption"></p>
+      </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+  </footer>
+</body>
+</html>

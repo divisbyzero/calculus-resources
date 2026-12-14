@@ -78,6 +78,7 @@ button prints just the sheet, on two letter-size pages. On a phone, each surface
 
 Add `?embed` to the address to show just the question (no title, picker or footer), for putting in a
 frame, for example a PreTeXt `<interactive iframe="...">`. A small link at the bottom opens the full app.
+Each address below starts with `https://divisbyzero.github.io/mv-calc/surfaces/`.
 
 | Address | Shows |
 | --- | --- |
@@ -99,8 +100,10 @@ running into the browser's limit of about 16 live 3D graphs.
 
 It is a static site with no build step. Three.js (for the 3D graphs) and KaTeX (for the math) are included in `vendor/`.
 
-- **GitHub Pages:** push to GitHub, then go to *Settings → Pages* and deploy from the `main` branch, root folder.
-- **Locally:** run `python3 -m http.server --bind 127.0.0.1` in this folder and open <http://localhost:8000>.
+- **On the web:** it is part of the [mv-calc](https://github.com/divisbyzero/mv-calc) site, at
+  <https://divisbyzero.github.io/mv-calc/surfaces/>.
+- **Locally:** run `python3 -m http.server --bind 127.0.0.1` in the top folder of the repo and open
+  <http://localhost:8000/surfaces/>.
   Opening `index.html` directly as a file does not work, because browsers block JavaScript modules on `file://` pages.
 
 ## Files

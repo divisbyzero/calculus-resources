@@ -1,0 +1,26 @@
+# Multivariable Calculus Resources
+
+Practice pages and tools for multivariable calculus, served with GitHub Pages at
+<https://divisbyzero.github.io/mv-calc/>. The top page lists them all.
+
+| Folder | Resource | Address |
+| --- | --- | --- |
+| [`surfaces/`](surfaces/) | Surfaces in 3-Dimensional Space: name and match surfaces, traces, an overview of every surface, a printable summary | <https://divisbyzero.github.io/mv-calc/surfaces/> |
+| [`double-integrals/`](double-integrals/) | Double Integrals over General Regions: set up and reverse iterated integrals | <https://divisbyzero.github.io/mv-calc/double-integrals/> |
+
+Each folder is a self-contained static site with its own `README.md`, code and `vendor/` libraries,
+so any folder can be copied elsewhere and still work.
+
+Before the folders existed, the surfaces app was the whole site. Old links to it
+(`mv-calc/index.html?embed…` or `mv-calc/#overview/cone`) are forwarded to `surfaces/` by the
+top page.
+
+## Adding a resource
+
+1. Put it in a new folder, using only relative paths (`css/style.css`, not `/css/style.css`).
+2. Add a card for it to `index.html`, and a row to the table above.
+
+## Running it locally
+
+Run `python3 -m http.server --bind 127.0.0.1` in this folder and open <http://localhost:8000>.
+Opening the files directly does not work, because browsers block JavaScript modules on `file://` pages.
