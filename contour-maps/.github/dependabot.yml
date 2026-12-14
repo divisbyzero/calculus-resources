@@ -1,0 +1,12 @@
+# Dependabot keeps the SHA-pinned GitHub Actions in .github/workflows up to date
+# by opening pull requests (it updates both the SHA and the version comment).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="Make contour maps (level curves) to use as examples in a multivariable calculus course." />
+    <title>Contour Map Generator</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Where the browser finds the libraries the app imports by name (copied into vendor/
+         by scripts/vendor.mjs; the tests get the same versions from node_modules) -->
+    <script type="importmap">
+        {
+            "imports": {
+                "d3": "./vendor/d3.js",
+                "topojson-client": "./vendor/topojson-client.js"
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <header class="topbar" role="banner">
+        <div class="topbar-title">
+            <h1><a href="./" title="Back to the list of map types">Contour Map Generator</a></h1>
+            <p>Level curves for a multivariable calculus course</p>
+        </div>
+    </header>
+
+    <div id="app">
+        <aside class="panel">
+            <div class="panel-topbar">
+                <div class="buttons">
+                    <button id="newMap" type="button"
+                        title="Clear all points and generate a new random noise pattern">New Map</button>
+                    <button id="addCitiesBtn" type="button" data-plot-type="temperature">Add Cities</button>
+                </div>
+                <div class="panel-icon-actions">
+                    <button id="settingsBtn" class="icon-btn" type="button" aria-label="Settings" title="Settings">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z">
+                            </path>
+                        </svg>
+                    </button>
+                    <button id="fileBtn" class="icon-btn" type="button" aria-label="File" title="File">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row plot-type-row">
+                <label for="plotType">Map type</label>
+                <select id="plotType" autocomplete="off">
+                    <option value="temperature" selected>Temperature</option>
+                    <option value="topographic">Topographic</option>
+                    <option value="depth">Depth (lake or coast)</option>
+                </select>
+            </div>
+
+            <section class="panel-section" data-plot-type="temperature">
+                <h2>Contour Lines</h2>
+                <div class="row">
+                    <label for="step">Isotherm step size: <span id="stepVal">5</span>°</label>
+                    <input id="step" type="range" min="1" max="15" step="1" value="5" />
+                </div>
+                <div class="row">
+                    <label for="tmin">Minimum temperature: <span id="tminVal">50</span>°</label>
+                    <input id="tmin" type="range" min="-20" max="90" step="1" value="50" />
+                </div>
+                <div class="row">
+                    <label for="beta">North-south temperature range: <span id="betaVal">35</span>°</label>
+                    <input id="beta" type="range" min="5" max="60" step="1" value="35" />
+                </div>
+                <div class="row">
+                    <label for="noise">Noise</label>
+                    <input id="noise" type="range" min="0" max="5" step="0.5" value="1.5" />
+                </div>
+                <div class="buttons">
+                    <button id="randomizeNoise" type="button">Randomize Noise</button>
+                </div>
+            </section>
+
+            <section class="panel-section" data-plot-type="depth" hidden>
+                <h2>Water</h2>
+                <div class="row">
+                    <label for="waterBody">Water body</label>
+                    <select id="waterBody" autocomplete="off">
+                        <option value="lake" selected>Lake</option>
+                        <option value="coast">Coast</option>
+                    </select>
+                </div>
+                <div class="row" id="landSideRow" hidden>
+                    <label for="landSide">Land on the</label>
+                    <select id="landSide" autocomplete="off">
+                        <option value="west" selected>West</option>
+                        <option value="north">North</option>
+                        <option value="east">East</option>
+                        <option value="south">South</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label for="maxDepth">Depth: <span id="maxDepthVal">100</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="maxDepth" type="range" min="10" max="1000" step="5" value="100" autocomplete="off" />
+                </div>
+                <div class="row">
+                    <label for="depthRelief">Bottom relief: <span id="depthReliefVal">20</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="depthRelief" type="range" min="0" max="300" step="5" value="20" autocomplete="off" />
+                </div>
+                <p class="hint">Depth: how deep the lake or the sea floor gets, before the bottom's own bumps
+                    and features. Bottom relief: how bumpy the bottom is (and how much the shoreline wanders).</p>
+                <p class="hint" id="depthHint"></p>
+                <div class="row">
+                    <label for="landStyle">On land</label>
+                    <select id="landStyle" autocomplete="off">
+                        <option value="lines" selected>Contour lines</option>
+                        <option value="shaded">Shaded by height (no lines)</option>
+                    </select>
+                </div>
+            </section>
+
+            <section class="panel-section" data-plot-type="topographic depth" hidden>
+                <h2><span data-plot-type="topographic">Terrain</span><span data-plot-type="depth">Bottom</span></h2>
+                <div class="row">
+                    <label for="terrainStyle">Terrain style</label>
+                    <select id="terrainStyle" autocomplete="off">
+                        <option value="rolling" selected>Hills and valleys</option>
+                        <option value="ridges">Ridges and valleys</option>
+                        <option value="mesas">Mesas and buttes</option>
+                    </select>
+                </div>
+                <div class="row" data-plot-type="topographic">
+                    <label for="elevBase">Base elevation: <span id="elevBaseVal">1000</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="elevBase" type="range" min="0" max="10000" step="5" value="1000" autocomplete="off" />
+                </div>
+                <div class="row" data-plot-type="topographic">
+                    <label for="riseNS">North-south rise: <span id="riseNSVal">0</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="riseNS" type="range" min="-3000" max="3000" step="50" value="0" autocomplete="off" />
+                </div>
+                <div class="row" data-plot-type="topographic">
+                    <label for="riseEW">East-west rise: <span id="riseEWVal">0</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="riseEW" type="range" min="-3000" max="3000" step="50" value="0" autocomplete="off" />
+                </div>
+                <p class="hint" data-plot-type="topographic">Positive rise climbs toward the north / east; negative falls. Base elevation is
+                    the height at the center.</p>
+                <div class="row" data-plot-type="topographic">
+                    <label for="roughness">Relief: <span id="roughnessVal">120</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="roughness" type="range" min="0" max="1000" step="10" value="120" autocomplete="off" />
+                </div>
+                <div class="row">
+                    <label for="featureSize">Feature size: <span id="featureSizeVal">4.26</span> <span
+                            id="featureSizeUnit">mi</span></label>
+                    <input id="featureSize" type="range" min="25" max="250" step="5" value="100" autocomplete="off" />
+                </div>
+                <div class="row">
+                    <label for="jaggedness">Jaggedness: <span id="jaggednessVal">0</span>%</label>
+                    <input id="jaggedness" type="range" min="0" max="100" step="5" value="0" autocomplete="off" />
+                </div>
+                <p class="hint" data-plot-type="topographic">Relief: how tall the terrain is. Feature size: how far apart its hills and
+                    valleys are. Jaggedness: how sharp its crests and peaks are.</p>
+                <p class="hint" data-plot-type="depth">Feature size: how far apart the bottom's bumps and hollows
+                    are. Jaggedness: how sharp its crests are. Features below are measured on the bottom: a taller
+                    one makes the water shallower.</p>
+                <div class="row checkbox-row">
+                    <label><input id="cliffToggle" type="checkbox" autocomplete="off" /> <span data-plot-type="topographic">Add a cliff</span><span data-plot-type="depth">Add a drop-off</span></label>
+                </div>
+                <div class="row" id="cliffHeightRow" data-plot-type="topographic" hidden>
+                    <label for="cliffHeight">Cliff height: <span id="cliffHeightVal">200</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="cliffHeight" type="range" min="20" max="1000" step="10" value="200" autocomplete="off" />
+                </div>
+                <div class="row" id="dropoffHeightRow" data-plot-type="depth" hidden>
+                    <label for="dropoffHeight">Drop-off height: <span id="dropoffHeightVal">30</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="dropoffHeight" type="range" min="2" max="200" step="2" value="30" autocomplete="off" />
+                </div>
+                <div class="row checkbox-row">
+                    <label><input id="canyonToggle" type="checkbox" autocomplete="off" /> <span data-plot-type="topographic">Add a canyon</span><span data-plot-type="depth">Add a channel</span></label>
+                </div>
+                <div class="row" id="canyonDepthRow" data-plot-type="topographic" hidden>
+                    <label for="canyonDepth">Canyon depth: <span id="canyonDepthVal">250</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="canyonDepth" type="range" min="20" max="1000" step="10" value="250" autocomplete="off" />
+                </div>
+                <div class="row" id="channelDepthRow" data-plot-type="depth" hidden>
+                    <label for="channelDepth">Channel depth: <span id="channelDepthVal">30</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="channelDepth" type="range" min="2" max="200" step="2" value="30" autocomplete="off" />
+                </div>
+                <div class="row" id="canyonWidthRow" hidden>
+                    <label for="canyonWidth"><span data-plot-type="topographic">Canyon</span><span data-plot-type="depth">Channel</span> width: <span id="canyonWidthVal">100</span>%</label>
+                    <input id="canyonWidth" type="range" min="40" max="300" step="10" value="100" autocomplete="off" />
+                </div>
+                <div class="row checkbox-row" data-plot-type="topographic">
+                    <label><input id="passToggle" type="checkbox" autocomplete="off" /> Add a mountain pass</label>
+                </div>
+                <div class="row" id="passHeightRow" hidden>
+                    <label for="passHeight">Peak height: <span id="passHeightVal">500</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="passHeight" type="range" min="50" max="3000" step="10" value="500" autocomplete="off" />
+                </div>
+                <div class="row" id="passDepthRow" hidden>
+                    <label for="passDepth">Pass depth: <span id="passDepthVal">40</span>% of peak height</label>
+                    <input id="passDepth" type="range" min="10" max="90" step="5" value="40" autocomplete="off" />
+                </div>
+                <div class="row checkbox-row">
+                    <label><input id="volcanoToggle" type="checkbox" autocomplete="off" /> Add a volcano</label>
+                </div>
+                <div class="row" id="volcanoHeightRow" hidden>
+                    <label for="volcanoHeight">Volcano height<span data-plot-type="depth"> above the bottom</span>: <span id="volcanoHeightVal">500</span> <span
+                            class="unit-label">ft</span></label>
+                    <input id="volcanoHeight" type="range" min="50" max="3000" step="10" value="500" autocomplete="off" />
+                </div>
+                <div class="row" id="craterWidthRow" hidden>
+                    <label for="craterWidth">Crater width: <span id="craterWidthVal">25</span>%</label>
+                    <input id="craterWidth" type="range" min="0" max="60" step="5" value="25" autocomplete="off" />
+                </div>
+                <div class="buttons">
+                    <button id="randomizeTerrain" type="button">Randomize Terrain</button>
+                </div>
+            </section>
+
+            <section class="panel-section" data-plot-type="topographic" hidden>
+                <h2>Water</h2>
+                <div class="row checkbox-row">
+                    <label><input id="waterToggle" type="checkbox" checked autocomplete="off" /> Add water</label>
+                </div>
+                <div class="row">
+                    <label for="waterLevel">Water level (<span class="unit-label">ft</span>)</label>
+                    <input id="waterLevel" type="number" step="10" value="0" autocomplete="off" />
+                </div>
+                <p class="hint">Everything below this elevation is under water: use 0 for sea level, or the
+                    surface height of a lake.</p>
+                <p class="hint" id="elevRangeHint"></p>
+                <div class="row">
+                    <label for="underwaterStyle">Under the water</label>
+                    <select id="underwaterStyle" autocomplete="off">
+                        <option value="lines" selected>Contour lines</option>
+                        <option value="shaded">Shaded by depth (no lines)</option>
+                    </select>
+                </div>
+                <div class="row checkbox-row">
+                    <label><input id="riversToggle" type="checkbox" checked autocomplete="off" /> Show rivers</label>
+                </div>
+                <div class="row">
+                    <label for="riverAmount">River amount: <span id="riverAmountVal">5</span></label>
+                    <input id="riverAmount" type="range" min="1" max="10" step="1" value="5" autocomplete="off" />
+                </div>
+                <p class="hint" id="riversHint">Fewer, larger rivers to the left; more, smaller streams to the
+                    right.</p>
+            </section>
+
+        </aside>
+        <main class="stage">
+            <!-- SVG workspace -->
+            <svg id="svgRoot" width="1000" height="650" viewBox="0 20 1000 650" role="img"
+                aria-label="Contour map">
+                <!-- defs for clipping and text paths will be inserted here -->
+            </svg>
+            <p id="mapHint" class="map-hint">Click anywhere on the map to add a point of extreme
+                temperature.</p>
+        </main>
+    </div>
+
+    <!-- Contextual popover for the selected point of extreme temperature -->
+    <div id="extremaPopover" class="popover" hidden>
+        <div class="popover-header">
+            <strong id="extremaTitle">Point of Extreme Temperature</strong>
+            <button id="extremaClose" class="icon-btn small" type="button" aria-label="Close">&times;</button>
+        </div>
+        <p class="hint">Drag the point to move it.</p>
+        <div class="row">
+            <label for="amp"><span id="ampLabelText">Amplitude</span>: <span id="ampVal">+10</span><span
+                    id="ampUnit"></span></label>
+            <input id="amp" type="range" min="-30" max="30" step="1" value="10" />
+        </div>
+        <div class="row">
+            <label for="sigx">&sigma;<sub>x</sub>: <span id="sigxVal">50</span></label>
+            <input id="sigx" type="range" min="10" max="120" step="1" value="50" />
+        </div>
+        <div class="row">
+            <label for="sigy">&sigma;<sub>y</sub>: <span id="sigyVal">50</span></label>
+            <input id="sigy" type="range" min="10" max="120" step="1" value="50" />
+        </div>
+        <div class="row">
+            <label for="theta">&theta;: <span id="thetaVal">0</span></label>
+            <input id="theta" type="range" min="-90" max="90" step="1" value="0" />
+        </div>
+        <div class="buttons">
+            <button id="deletePoint" type="button">Delete Point</button>
+        </div>
+    </div>
+
+    <!-- Settings popover (gear icon) -->
+    <div id="settingsPopover" class="popover" hidden>
+        <div class="popover-header"><strong>Settings</strong></div>
+        <div class="popover-group" data-plot-type="topographic depth" hidden>
+            <h3>Contour lines</h3>
+            <div class="row">
+                <label for="interval">Contour interval (<span class="unit-label">ft</span>)</label>
+                <select id="interval" autocomplete="off">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="20">20</option>
+                    <option value="25">25</option>
+                    <option value="40">40</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                    <option value="250">250</option>
+                    <option value="500">500</option>
+                </select>
+            </div>
+            <div class="row">
+                <label for="indexEvery">Darker index contour every <span id="indexEveryVal">5</span>
+                    lines</label>
+                <input id="indexEvery" type="range" min="2" max="10" step="1" value="5" autocomplete="off" />
+            </div>
+            <fieldset class="row unit-toggle">
+                <legend>Units</legend>
+                <label><input type="radio" name="units" value="ft" checked autocomplete="off" /> Feet</label>
+                <label><input type="radio" name="units" value="m" autocomplete="off" /> Meters</label>
+            </fieldset>
+            <div class="row checkbox-row">
+                <label><input id="intervalNoteToggle" type="checkbox" autocomplete="off" /> Show contour interval
+                    note</label>
+            </div>
+        </div>
+        <div class="popover-group" data-plot-type="topographic depth" hidden>
+            <h3>Map scale</h3>
+            <div class="row">
+                <label for="mapWidth">Map width (left edge to right edge)</label>
+                <div class="inline-inputs">
+                    <input id="mapWidth" type="number" min="0.01" step="any" value="10" autocomplete="off" />
+                    <select id="mapWidthUnit" aria-label="Map width unit" autocomplete="off">
+                        <option value="mi" selected>miles</option>
+                        <option value="km">kilometers</option>
+                        <option value="ft">feet</option>
+                        <option value="m">meters</option>
+                    </select>
+                </div>
+            </div>
+            <p class="hint" id="mapSizeHint"></p>
+            <div class="row checkbox-row">
+                <label><input id="scaleBarToggle" type="checkbox" autocomplete="off" /> Show scale
+                    bar</label>
+            </div>
+        </div>
+        <div class="popover-group" data-plot-type="topographic depth" hidden>
+            <h3>Display</h3>
+            <div class="row" data-plot-type="topographic">
+                <label for="colorStyle">Color style</label>
+                <select id="colorStyle" autocomplete="off">
+                    <option value="classic">Classic (brown lines)</option>
+                    <option value="tint" selected>Elevation tint</option>
+                </select>
+            </div>
+            <div class="row checkbox-row">
+                <label><input id="peaksToggle" type="checkbox" checked autocomplete="off" /> <span data-plot-type="topographic">Mark peaks (&#9650; with heights)</span><span data-plot-type="depth">Mark deepest spots (&#9661; with depths)</span></label>
+            </div>
+            <div class="row checkbox-row">
+                <label><input id="pitsToggle" type="checkbox" checked autocomplete="off" /> <span data-plot-type="topographic">Mark pits (&#9661; with heights)</span><span data-plot-type="depth">Mark shoals (&#9650; with depths)</span></label>
+            </div>
+        </div>
+        <h3 class="popover-subhead-general" data-plot-type="topographic depth" hidden>General</h3>
+        <div class="row">
+            <label for="labelSpacing" id="labelSpacingLabel">Temperature label spacing</label>
+            <input id="labelSpacing" type="range" min="500" max="1200" step="10" value="700" />
+        </div>
+        <div class="row checkbox-row">
+            <label><input id="axesToggle" type="checkbox" checked /> Show <i>x</i> and <i>y</i> axes</label>
+        </div>
+        <div class="row checkbox-row">
+            <label><input id="compassToggle" type="checkbox" checked /> Show compass (N/S/E/W)</label>
+        </div>
+        <div class="row checkbox-row">
+            <label><input id="bwToggle" type="checkbox" /> Black &amp; white map</label>
+        </div>
+    </div>
+
+    <!-- File menu popover (file icon) -->
+    <div id="fileMenu" class="popover" hidden>
+        <div class="popover-header"><strong>File</strong></div>
+        <div class="menu-group">
+            <button id="exportSettings" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                    <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                    <polyline points="7 3 7 8 15 8"></polyline>
+                </svg>
+                Save map&hellip;
+            </button>
+            <button id="importSettings" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                        d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                    </path>
+                </svg>
+                Load map&hellip;
+            </button>
+            <input id="importSettingsFile" type="file" accept="application/json,.json" hidden />
+        </div>
+        <div class="menu-group">
+            <button id="download" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download SVG&hellip;
+            </button>
+            <button id="downloadImage" class="menu-item" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download PNG&hellip;
+            </button>
+        </div>
+    </div>
+
+    <dialog id="citiesDialog">
+        <h2>Select Cities</h2>
+        <div class="row checkbox-row">
+            <label><input id="showCityNames" type="checkbox" /> Show city names on map</label>
+        </div>
+        <input id="citySearch" type="text" placeholder="Search cities…" aria-label="Search cities" autocomplete="off" />
+        <div id="cityChecklist"></div>
+        <div class="buttons">
+            <button id="citiesSelectAll" type="button">Select All</button>
+            <button id="citiesClear" type="button">Clear All</button>
+            <button id="citiesDone" type="button">Done</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+
+</html>

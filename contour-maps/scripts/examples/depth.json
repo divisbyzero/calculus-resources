@@ -1,0 +1,51 @@
+{
+    "type": "isotherm-generator-settings",
+    "version": 2,
+    "params": {
+        "plotType": "depth",
+        "waterBody": "lake",
+        "landSide": "west",
+        "maxDepth": 100,
+        "depthRelief": 20,
+        "terrainStyle": "rolling",
+        "featureSize": 100,
+        "jaggedness": 0,
+        "showCliff": false,
+        "showCanyon": false,
+        "showVolcano": false,
+        "noiseSeed": 20261130,
+        "interval": 10,
+        "indexEvery": 5,
+        "units": "ft",
+        "showIntervalNote": true,
+        "showPeaks": true,
+        "showPits": true,
+        "mapWidth": 2,
+        "mapWidthUnit": "mi",
+        "showScaleBar": true,
+        "labelSpacing": 700,
+        "bwMode": false,
+        "showAxes": false,
+        "showCompass": true
+    },
+    "influencers": [
+        {
+            "id": "island",
+            "x": 640,
+            "y": 300,
+            "amp": -130,
+            "sigx": 45,
+            "sigy": 32,
+            "theta": 25
+        },
+        {
+            "id": "shoal",
+            "x": 330,
+            "y": 420,
+            "amp": -65,
+            "sigx": 40,
+            "sigy": 30,
+            "theta": -15
+        }
+    ]
+}
