@@ -15,7 +15,7 @@ Live demo
 ---------
 The site is published at:
 
-https://divisbyzero.github.io/contour-map-generator/
+https://divisbyzero.github.io/mv-calc/contour-maps/
 
 Quick features
 --------------
@@ -76,7 +76,7 @@ Tests
 npm test
 ```
 
-This runs the unit tests in `tests/` with [Vitest](https://vitest.dev/). They cover the pure logic (temperature field, terrain and depth fields, noise, lakes and rivers, label collision layout, contour styles, saved maps, city data); the deploy workflow runs them before every deploy.
+This runs the unit tests in `tests/` with [Vitest](https://vitest.dev/). They cover the pure logic (temperature field, terrain and depth fields, noise, lakes and rivers, label collision layout, contour styles, saved maps, city data); the CI workflow runs them on every push and pull request.
 
 Lint
 
@@ -84,7 +84,7 @@ Lint
 npm run lint
 ```
 
-This checks the code with [ESLint](https://eslint.org/) using its recommended rules (configured in `eslint.config.js`); the deploy workflow also runs it.
+This checks the code with [ESLint](https://eslint.org/) using its recommended rules (configured in `eslint.config.js`); the CI workflow also runs it.
 
 Updating D3, topojson-client, or the map outlines
 
@@ -117,11 +117,11 @@ Export notes
 - "Save map…" writes a JSON file with everything needed to reopen and keep editing the same map later ("Load map…" reads it back in).
 - Both save and download actions try to open your browser's native file-save dialog first (Chromium-based browsers); if that API isn't available, the file downloads normally instead.
 
-Publishing to GitHub Pages (automated)
--------------------------------------
-The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It runs lint and the tests, then copies the site's files (`index.html`, `map.html`, `style.css`, `src/`, `vendor/`, `data/`, `images/`) as they are to the `gh-pages` branch, which GitHub Pages serves at https://divisbyzero.github.io/contour-map-generator/. Nothing is built, so the published files are exactly the ones in the repository. A new top-level file or folder that the site uses must be added to the workflow's list. It can also be run by hand from the Actions tab ("Run workflow").
+Publishing to GitHub Pages
+--------------------------
+This folder is part of the [mv-calc](https://github.com/divisbyzero/mv-calc) repository, which GitHub Pages serves as it is from the `main` branch, so a push to `main` publishes the generator at https://divisbyzero.github.io/mv-calc/contour-maps/. Nothing is built. The development files (`tests/`, `scripts/`, npm and lint configuration) are published too, but the site doesn't use them.
 
-One-time setup (already done for this repository): in Settings → Pages, set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+The workflow in `.github/workflows/contour-maps.yml` at the top of the repository runs lint and the tests on every push to `main` and every pull request that changes this folder.
 
 After an update, a browser that visited recently may show the old version for a few minutes (GitHub Pages lets browsers cache files for up to 10 minutes); a hard reload (Shift+Reload) shows the new one.
 

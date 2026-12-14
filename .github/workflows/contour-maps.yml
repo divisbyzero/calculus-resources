@@ -1,10 +1,14 @@
-name: CI
+name: Contour maps CI
 
-# Checks every pull request (including Dependabot's) with the same Lint / Test steps
-# the deploy workflow runs on main - but read-only and without deploying - and checks
-# that vendor/ and data/ match the package versions the tests use.
+# Lints and tests contour-maps/ on every push to main and every pull request that
+# changes it, and checks that its vendor/ and data/ match the package versions the
+# tests use. (The site itself needs no build: GitHub Pages serves main as it is.)
 on:
+  push:
+    branches: [ main ]
+    paths: [ 'contour-maps/**', '.github/workflows/contour-maps.yml' ]
   pull_request:
+    paths: [ 'contour-maps/**', '.github/workflows/contour-maps.yml' ]
 
 permissions:
   contents: read
@@ -12,6 +16,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contour-maps
 
     steps:
       - name: Checkout
