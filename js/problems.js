@@ -159,14 +159,17 @@ function nameFromTraces(r) {
   const traces = AXES.map((axis) => ({ axis, text: traceFamily(co, axis).text }));
   return {
     kind: 'choice',
-    prompt: `A ${surfaceWord()} has the traces below. Which surface is it?`,
-    given: { traces },
+    prompt: `A ${surfaceWord()} has the traces drawn below, in planes parallel to the three coordinate planes. Which surface is it?`,
+    given: { families: { coefs: co, axes: AXES } },
     graph: { spec, hidden: true },
     choices: nameChoices(),
     answer: spec.type,
     wrong: (k) => `Not quite. ${cap(withArticle(k))} has traces ${INFO[k].traces}.`,
     hint: 'Look for the one direction whose traces differ from the other two. What kind of curve do the other two directions give?',
     explain:
+      '<ul class="plane-list">' +
+      traces.map((t) => `<li>In the planes $${t.axis} = k$: ${t.text}</li>`).join('') +
+      '</ul>' +
       `<p>${cap(withArticle(spec.type))} has traces ${INFO[spec.type].traces}.</p>` +
       `<p>One surface with these traces is ${display(eqTex(standardEquation(spec)))}</p>`,
   };

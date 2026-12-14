@@ -2,8 +2,9 @@
 // and the graphs.
 import { MODES, GROUPS, generate, LETTERS } from './problems.js';
 import { Viewer } from './viewer.js';
-import { drawTrace } from './trace2d.js';
-import { specCoefs } from './surfaces.js';
+import { drawTrace, drawFamily } from './trace2d.js';
+import { PLANE_AXES } from './conics.js';
+import { specCoefs, BOX } from './surfaces.js';
 
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
@@ -100,14 +101,20 @@ function show(p) {
   given.replaceChildren();
   if (p.given?.equation) {
     given.innerHTML = katex.renderToString(p.given.equation, { displayMode: true, throwOnError: false });
-  } else if (p.given?.traces) {
-    const t = p.given.traces;
-    given.innerHTML =
-      '<table class="trace-table"><tr>' +
-      t.map((r) => `<th>Traces in the planes $${r.axis} = k$</th>`).join('') +
-      '</tr><tr>' +
-      t.map((r) => `<td>${r.text}</td>`).join('') +
-      '</tr></table>';
+  } else if (p.given?.families) {
+    const { coefs, axes } = p.given.families;
+    given.innerHTML = '<div class="families"></div>';
+    const box = given.firstChild;
+    for (const axis of axes) {
+      const [h, v] = PLANE_AXES[axis];
+      const fig = document.createElement('figure');
+      fig.className = 'family';
+      fig.innerHTML =
+        `<figcaption>Planes $${axis} = k$<span class="sub">drawn in the $${h}${v}$-plane</span></figcaption>` +
+        `<svg class="trace-plot" role="img" aria-label="Traces in the planes ${axis} = k"></svg><div class="legend"></div>`;
+      box.appendChild(fig);
+      fig.querySelector('.legend').innerHTML = drawFamily(fig.querySelector('svg'), coefs, axis, BOX);
+    }
     renderMath(given);
   }
 

@@ -20,7 +20,7 @@ Students who want to work on one kind can open **Or focus on one kind of questio
 | --- | --- | --- |
 | Name the surface | From an equation | names the surface given by an equation |
 | | From a graph | names the surface shown in a 3D graph |
-| | From its traces | names the surface from a table of its traces in the planes $x = k$, $y = k$, $z = k$ |
+| | From its traces | names the surface from pictures of its traces in the planes $x = k$, $y = k$, $z = k$ (for $k = 0, \pm1, \pm2, \pm3$, shaded light to dark, with the values of $k$ that give no trace listed) |
 | Match equations and graphs | Pick the equation | picks which of four equations has the graph shown |
 | | Pick the graph | picks which of four graphs belongs to the equation shown |
 | | Match four | matches four equations with four graphs |
