@@ -2,7 +2,7 @@
 
 Interactive contour map (level curve) generator, built for making examples for a multivariable calculus course (in class, on exams, and for homework). It was originally called Isotherm Generator.
 
-This is a small Vite + D3 app. The landing page (`index.html`) shows an example of each map type; clicking one opens the generator (`map.html?type=<type>`). The **Map type** selector at the top of the generator's sidebar switches between them:
+This is a static website built with [D3](https://d3js.org/): plain HTML, CSS, and JavaScript modules, with no build step. The landing page (`index.html`) shows an example of each map type; clicking one opens the generator (`map.html?type=<type>`). The **Map type** selector at the top of the generator's sidebar switches between them:
 
 - **Temperature**: temperature contours (isotherms) over a US map, with "points of extreme temperature" (local highs/lows) that reshape the contours around them.
 - **Topographic**: elevation contours on a plain rectangle, like a topographic map, built from a tilted base surface plus hills and depressions you place.
@@ -51,31 +51,24 @@ Quick features
 
 Local development
 -----------------
-Prerequisites: Node 20.19+ or 22.12+ (required by Vite 7) and npm.
-
-1. Install dependencies
+The site is static: edit the files and reload the page. It does need to be opened through a web server, since browsers won't run JavaScript modules from a page opened as a file (`file://`). Any static server works, for example VS Code's Live Server extension, `python3 -m http.server --bind 127.0.0.1` in the repository folder, or the one included here:
 
 ```bash
-npm ci
+npm ci      # once: installs the local server's and the tests' tools
+npm start   # then open http://127.0.0.1:8000/
 ```
 
-2. Start dev server
+`npm start` listens on 127.0.0.1 only (this computer), and tells the browser not to cache files, so a reload always shows your latest edits. Use `npm start -- 8080` for another port.
 
-```bash
-npm run dev
-```
+How the files fit together:
+- `index.html` (the landing page), `map.html` (the generator), `style.css`, and the app's modules in `src/`
+- `vendor/`: the two libraries the app uses, D3 and topojson-client, each as one browser-ready module. `map.html`'s import map tells the browser where they are, so the code imports them by name (`import * as d3 from "d3"`), the same way the tests do
+- `data/`: the US state and world country outlines for the temperature map (from the us-atlas and world-atlas packages)
+- `images/examples/`: the landing page's example maps
 
-Open http://localhost:5173/contour-map-generator/ and interact.
+Every link and path in the site is relative, so it works from any folder of any website.
 
-> Use `npm run dev` for local development, not a static file server (e.g. VS Code's "Go Live" / Live Server). This app's JavaScript uses module imports that only resolve through Vite's bundler — opening it with a plain static server will load the page shell but leave the map area blank.
-
-Build (produce production assets)
-
-```bash
-npm run build
-```
-
-The production build output will be in `dist/`. To check it locally, run `npm run preview` and open http://localhost:4173/contour-map-generator/.
+Node 22.12+ and npm are only needed for the tools below: the local server, tests, lint, updating `vendor/` and `data/`, and making the landing page examples.
 
 Tests
 
@@ -83,7 +76,7 @@ Tests
 npm test
 ```
 
-This runs the unit tests in `tests/` with [Vitest](https://vitest.dev/) (requires Node 22.12+). They cover the pure logic (temperature field, noise, label collision layout, contour path measurement, city data); the deploy workflow runs them before every build.
+This runs the unit tests in `tests/` with [Vitest](https://vitest.dev/). They cover the pure logic (temperature field, terrain and depth fields, noise, lakes and rivers, label collision layout, contour styles, saved maps, city data); the deploy workflow runs them before every deploy.
 
 Lint
 
@@ -92,6 +85,17 @@ npm run lint
 ```
 
 This checks the code with [ESLint](https://eslint.org/) using its recommended rules (configured in `eslint.config.js`); the deploy workflow also runs it.
+
+Updating D3, topojson-client, or the map outlines
+
+`vendor/` and `data/` are copied from npm packages (versions listed in `vendor/README.md`). To update them, change the versions in `package.json`, then run
+
+```bash
+npm install
+npm run vendor
+```
+
+and commit the changed files. The tests use the packages in `node_modules`, so `npm run vendor` keeps the browser on the same versions; the pull request check fails if they differ.
 
 Landing page examples
 ---------------------
@@ -102,7 +106,7 @@ npm run examples                 # all of them
 npm run examples -- topographic  # just one
 ```
 
-This needs Node 22+ and Google Chrome (set `CHROME_PATH` if Chrome isn't in the usual place). It starts a temporary Vite server and headless Chrome, both on 127.0.0.1 only, loads each saved map into the generator, and saves a screenshot of the map. To change an example, edit its JSON file, or make the map in the generator, use "Save map…", and save over the file.
+This needs Node 22+ and Google Chrome (set `CHROME_PATH` if Chrome isn't in the usual place). It starts a temporary local web server and headless Chrome, both on 127.0.0.1 only, loads each saved map into the generator, and saves a screenshot of the map. To change an example, edit its JSON file, or make the map in the generator, use "Save map…", and save over the file.
 
 Adding a map type: add it to `PLOT_TYPES` in `src/plotTypes.js` and to the **Map type** selector in `map.html`, save an example map as `scripts/examples/<type>.json`, run `npm run examples -- <type>`, and add a card for it to `index.html`.
 
@@ -115,15 +119,11 @@ Export notes
 
 Publishing to GitHub Pages (automated)
 -------------------------------------
-The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It installs dependencies with `npm ci` on Node 22, builds the site, and publishes the `dist/` output to the `gh-pages` branch, which GitHub Pages serves at https://divisbyzero.github.io/contour-map-generator/. It can also be run by hand from the Actions tab ("Run workflow"), e.g. to redeploy after renaming the repository.
+The workflow in `.github/workflows/deploy.yml` runs on every push to `main`. It runs lint and the tests, then copies the site's files (`index.html`, `map.html`, `style.css`, `src/`, `vendor/`, `data/`, `images/`) as they are to the `gh-pages` branch, which GitHub Pages serves at https://divisbyzero.github.io/contour-map-generator/. Nothing is built, so the published files are exactly the ones in the repository. A new top-level file or folder that the site uses must be added to the workflow's list. It can also be run by hand from the Actions tab ("Run workflow").
 
 One-time setup (already done for this repository): in Settings → Pages, set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
 
-About the base path: GitHub Pages serves the site under `/<repository-name>/`. `vite.config.js` sets `base: '/contour-map-generator/'`, which is what `npm run dev`, `npm run build`, and `npm run preview` use locally. The workflow overrides it with `--base "/<repository-name>/"`, so the deployed site keeps working even if the repository is renamed.
-
-Manual deploy (alternative)
----------------------------
-If you prefer not to use Actions, run `npm run deploy`. It builds the site and pushes `dist/` to the `gh-pages` branch using the `gh-pages` package. GitHub Pages must be set up as described above.
+After an update, a browser that visited recently may show the old version for a few minutes (GitHub Pages lets browsers cache files for up to 10 minutes); a hard reload (Shift+Reload) shows the new one.
 
 License
 -------

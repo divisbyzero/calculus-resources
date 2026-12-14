@@ -1,4 +1,4 @@
-name: Build and deploy to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -32,13 +32,17 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Build
-        # Build with repo-aware base so GitHub Pages serves assets correctly under /<repo>/
-        run: npm run build -- --base "/${{ github.event.repository.name }}/"
+      # The site is static and needs no build: publish its files as they are, leaving out
+      # the development files (tests, scripts, npm and lint configuration).
+      # A new top-level file or folder the site uses must be added here.
+      - name: Collect the site's files
+        run: |
+          mkdir _site
+          cp -R index.html map.html style.css src vendor data images _site/
 
       - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
-          publish_dir: ./dist
+          publish_dir: ./_site
           publish_branch: gh-pages
           github_token: ${{ secrets.GITHUB_TOKEN }}

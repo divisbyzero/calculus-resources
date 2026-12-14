@@ -1,19 +1,24 @@
 import * as d3 from "d3";
 import * as topojson from "topojson-client";
-import states10 from "us-atlas/states-10m.json" with { type: "json" };
-
-// World country outlines (for the Canada/Mexico fragments around the US), from the
-// world-atlas package. Loaded on demand as a separate chunk served from this site, so
-// it doesn't bloat the main bundle. Cached across calls so toggling B&W mode (which
-// redraws the whole map) doesn't reload it; the projection-based selection below
-// still re-runs per draw.
+// US state outlines (us-atlas) and world country outlines (world-atlas, for the
+// Canada/Mexico fragments around the US), copied into data/ by scripts/vendor.mjs.
+// Each is fetched once, when a US map is first drawn, and cached across calls so
+// toggling B&W mode (which redraws the whole map) doesn't reload it.
+const STATES_URL = new URL("../data/states-10m.json", import.meta.url);
+const COUNTRIES_URL = new URL("../data/countries-50m.json", import.meta.url);
+const fetchJSON = url => fetch(url).then(r => {
+    if (!r.ok) throw new Error(`${url}: ${r.status} ${r.statusText}`);
+    return r.json();
+});
+let statesPromise = null;
+function fetchStates() {
+    if (!statesPromise) statesPromise = fetchJSON(STATES_URL);
+    return statesPromise;
+}
+// The countries are only decoration: if they fail to load, the map is drawn without them
 let worldCountriesPromise = null;
 function fetchWorldCountries() {
-    if (!worldCountriesPromise) {
-        worldCountriesPromise = import("world-atlas/countries-50m.json")
-            .then(mod => mod.default)
-            .catch(() => null);
-    }
+    if (!worldCountriesPromise) worldCountriesPromise = fetchJSON(COUNTRIES_URL).catch(() => null);
     return worldCountriesPromise;
 }
 
@@ -31,6 +36,7 @@ export async function drawMap(svg, opts) {
     ]);
 
     // Create a merged contiguous geometry (useful for fitting and for drawing a single land polygon)
+    const states10 = await fetchStates();
     const contiguousGeoms = states10.objects.states.geometries.filter(g => contiguousFips.has(+g.id));
     const mergedContiguousGeom = topojson.merge(states10, contiguousGeoms);
     const mergedContiguous = { type: 'Feature', properties: {}, geometry: mergedContiguousGeom };

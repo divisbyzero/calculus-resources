@@ -8,6 +8,16 @@
         content="Make contour maps (level curves) to use as examples in a multivariable calculus course." />
     <title>Contour Map Generator</title>
     <link rel="stylesheet" href="style.css" />
+    <!-- Where the browser finds the libraries the app imports by name (copied into vendor/
+         by scripts/vendor.mjs; the tests get the same versions from node_modules) -->
+    <script type="importmap">
+        {
+            "imports": {
+                "d3": "./vendor/d3.js",
+                "topojson-client": "./vendor/topojson-client.js"
+            }
+        }
+    </script>
 </head>
 
 <body>
@@ -443,7 +453,7 @@
         </div>
     </dialog>
 
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="./src/main.js"></script>
 </body>
 
 </html>

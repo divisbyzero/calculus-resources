@@ -11,7 +11,7 @@
 // Needs Node 22+ and Google Chrome (set CHROME_PATH if it isn't in the usual place).
 // Everything listens on 127.0.0.1 only and is shut down when the script ends.
 
-import { createServer } from "vite";
+import { serve } from "./serve.mjs";
 import { spawn } from "node:child_process";
 import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -44,9 +44,7 @@ async function main() {
     if (!chromePath) throw new Error("Google Chrome not found; set CHROME_PATH to its executable");
 
     await mkdir(outDir, { recursive: true });
-    const server = await createServer({ root, logLevel: "error", server: { host: "127.0.0.1", port: 0 } });
-    await server.listen();
-    const appUrl = server.resolvedUrls.local[0]; // e.g. http://127.0.0.1:5174/contour-map-generator/
+    const { server, url: appUrl } = await serve(root, { port: 0 }); // e.g. http://127.0.0.1:53124/
 
     const profile = await mkdtemp(join(tmpdir(), "contour-examples-"));
     const chrome = spawn(chromePath, [
@@ -73,7 +71,7 @@ async function main() {
         cdp.close();
     } finally {
         chrome.kill();
-        await server.close();
+        await new Promise(r => server.close(r));
         await wait(200);
         await rm(profile, { recursive: true, force: true });
     }

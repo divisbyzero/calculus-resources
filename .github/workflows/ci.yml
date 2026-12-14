@@ -1,7 +1,8 @@
 name: CI
 
-# Checks every pull request (including Dependabot's) with the same Lint / Test /
-# Build steps the deploy workflow runs on main - but read-only and without deploying.
+# Checks every pull request (including Dependabot's) with the same Lint / Test steps
+# the deploy workflow runs on main - but read-only and without deploying - and checks
+# that vendor/ and data/ match the package versions the tests use.
 on:
   pull_request:
 
@@ -30,5 +31,9 @@ jobs:
       - name: Test
         run: npm test
 
-      - name: Build
-        run: npm run build
+      # The browser loads vendor/ and data/; the tests use node_modules. If a dependency
+      # was updated (e.g. by Dependabot) without re-running `npm run vendor`, they differ.
+      - name: Vendored files are up to date
+        run: |
+          npm run vendor
+          git diff --exit-code -- vendor data || { echo "::error::vendor/ or data/ is out of date: run npm run vendor and commit the result"; exit 1; }
