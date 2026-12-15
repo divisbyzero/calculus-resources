@@ -102,6 +102,18 @@ body {
 .given { overflow-x: auto; }
 .given .katex-display { margin: 0.5rem 0 0.9rem; font-size: 1.15em; }
 
+/* Basic rules, step by step: the derivative built up term by term */
+.build { border: 1px solid #99f6e4; background: #f8fffd; border-radius: 12px; padding: 0.5rem 1rem 0.3rem; margin: 0 0 0.6rem; }
+.build-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--guided); }
+.build-math { overflow-x: auto; overflow-y: hidden; }
+.build-math .katex-display { margin: 0.4rem 0; font-size: 1.12em; }
+.build-math .arraycolsep { width: 0.3em !important; }  /* KaTeX sets 0.5em inline */
+@media (max-width: 600px) {
+  .build { padding: 0.5rem 0.6rem 0.3rem; }
+  .build-math .katex-display { font-size: 0.95em; }
+  .build-math .arraycolsep { width: 0.15em !important; }
+}
+
 .row { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; margin: 0.35rem 0; }
 .row.big { font-size: 1.08rem; margin: 0.6rem 0; }
 .row .katex { font-size: 1.12em; }

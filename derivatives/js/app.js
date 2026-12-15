@@ -12,7 +12,7 @@
 // A problem code is "<mode>-<seed>", or "<mode>-<flags>-<seed>" when a toggle is on
 // (flags: i for inverse trig, b for other bases), e.g. steps-chain-i-4821.
 import { generate, parseFlags, flagsCode, samples } from './problems.js';
-import { d, tex, subst } from './expr.js';
+import { d, tex, subst, isNeg, neg } from './expr.js';
 import { ruleTex, TABLE, COMBINE_SHORT } from './rules.js';
 import { checkDerivative, checkFinal, checkOuter, checkProductParts, checkChainParts } from './check.js';
 import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, productPlugged, quotientPlugged, chainPlugged } from './explain.js';
@@ -212,7 +212,12 @@ function buildSteps(p) {
     case 'basic':
       return p.terms.map((t, i) => ({
         title: `Differentiate $${tex(t)}$`,
-        prompt: i === 0 ? 'Differentiate the function one term at a time. Start with this term.' : 'Now this term.',
+        prompt:
+          i === 0
+            ? 'By the sum rule, the derivative is the sum of the derivatives of the terms. Build it up one term at a time: differentiate the boxed term.'
+            : i === p.terms.length - 1
+              ? 'The box has moved to the last term. Differentiate it to finish the derivative.'
+              : 'The box has moved to the next term. Differentiate it.',
         rows: [{ lead: `\\displaystyle ${ddx(t)} =`, key: 'd', vars: ['x'] }],
         preview: (v) => `${ddx(t)} = ${v.d}`,
         check: (v) => checkDerivative(t, v.d, xs, { fallback: 'Not quite. Try the hint.' }),
@@ -292,6 +297,36 @@ function buildSteps(p) {
   return [];
 }
 
+// Basic rules, step by step: the derivative built up one term at a time, under
+// the function written term by term, with a box on the term being differentiated.
+const BOX = (t) => `\\fcolorbox{#0f766e}{#f0fdfa}{$${t}$}`;
+const signed = (t, i) => (isNeg(t) ? ['-', tex(neg(t))] : [i ? '+' : '', tex(t)]);
+function renderBuild() {
+  const host = $('build');
+  if (!host) return;
+  const ts = state.p.terms;
+  const cur = state.current;
+  const done = cur >= ts.length;
+  // The box takes a minus sign in with the term: it is part of what to differentiate.
+  const top = ts.flatMap((t, i) => {
+    const [sg, body] = signed(t, i);
+    if (i !== cur) return [sg, body];
+    return sg === '-' ? ['', BOX(`-${body}`)] : [sg, BOX(body)];
+  });
+  const bot = ts.flatMap((t, i) => {
+    if (i < cur) return signed(d(t), i);
+    return [i ? '+' : '', i === cur ? BOX('\\;?\\;') : '\\square'];
+  });
+  const row = (cells) => cells.map((c) => (c ? `\\displaystyle ${c}` : '')).join(' & ');
+  const arr = `\\begin{array}{rc${'cc'.repeat(ts.length)}} y &=& ${row(top)} \\\\[0.6em] y' &=& ${row(bot)} \\end{array}`;
+  const simple = tex(d(state.p.h));
+  const final = done && simple.replace(/\s+/g, '') !== bot.join('').replace(/\s+/g, '');
+  host.innerHTML =
+    `<div class="build-label">${done ? 'The derivative' : 'The derivative so far'}</div>` +
+    `<div class="build-math">${texHtml(arr, true)}</div>` +
+    (final ? `<div class="build-math">${texHtml(`y' = ${simple}`, true)}</div>` : '');
+}
+
 function fieldHtml(key, label, size) {
   return `<input class="ans${size ? ' ' + size : ''}" data-key="${key}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
 }
@@ -350,7 +385,8 @@ function wireStep(li) {
 function renderSteps() {
   state.current = 0;
   state.steps = buildSteps(state.p);
-  $('work').innerHTML = `<ol class="steps">${state.steps.map(stepHtml).join('')}</ol>`;
+  const build = state.p.kind === 'basic' ? '<div id="build" class="build"></div>' : '';
+  $('work').innerHTML = `${build}<ol class="steps">${state.steps.map(stepHtml).join('')}</ol>`;
   renderMath($('work'));
   $('work').querySelectorAll('.step').forEach(wireStep);
   refreshMathInput();
@@ -388,6 +424,7 @@ function activate(i, focus = true) {
     li.querySelector('.step-body').hidden = j !== i;
   });
   renderMethod();
+  renderBuild();
   if (focus) {
     const first = stepEl(i).querySelector('input.ans');
     if (first) focusBox(first);
@@ -434,6 +471,7 @@ function finishSteps() {
   state.solved = true;
   state.current = state.steps.length;
   renderMethod();
+  renderBuild();
   const shown = $('work').querySelectorAll('.step.shown').length;
   const lead = shown
     ? '<b>Done.</b> Here is the whole solution. Try another one, and see if you can do every step yourself.'

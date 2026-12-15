@@ -9,7 +9,7 @@ The **Choose a problem type** panel at the top has two groups of buttons, and tw
 
 | Button | Steps |
 | --- | --- |
-| Basic rules | differentiate each term of a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ |
+| Basic rules | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and the derivative is built up under the function as each term is done |
 | Product rule | write the function as $f(x)\,g(x)$, find $f'$, find $g'$, put together $f'g + fg'$ |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), put together $\frac{f'g - fg'}{g^2}$ |
 | Chain rule | name the inside function $u = g(x)$ and the outside function $f(u)$, find $f'(u)$, find $g'(x)$, put together $f'(g(x))\,g'(x)$ |
