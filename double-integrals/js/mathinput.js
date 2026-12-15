@@ -68,7 +68,7 @@ export function latexToPlain(s) {
     if (SPACES.has(cmd)) return ' ';
     if (TIMES.has(cmd)) return '*';
     if (cmd in DELIMS) return DELIMS[cmd];
-    if (cmd === 'left' || cmd === 'right' || cmd === 'bigl' || cmd === 'bigr') {
+    if (['left', 'right', 'mleft', 'mright', 'bigl', 'bigr'].includes(cmd)) {
       space();
       const d = s[i] === '\\' ? (i++, name()) : s[i++];
       return d === '.' ? '' : DELIMS[d] ?? d;
@@ -103,6 +103,12 @@ export function latexToPlain(s) {
     if (cmd in NAMES) {
       if (NAMES[cmd]) return NAMES[cmd];
       return ` ${group()} `;
+    }
+    // A power on a function, \sin^{2}x: written sin^2 x, the way it is typed as text.
+    if (s[i] === '^' && /^(sin|cos|tan|sec|csc|cot|ln)$/.test(cmd)) {
+      i++;
+      const e = group().trim();
+      return /^-?\d+$/.test(e) ? ` ${cmd}^${e} ` : ` ${cmd}^(${e}) `;
     }
     // \pi, \sin, \ln, \arcsin, ...: keep the name, padded so "2\pi x" stays readable.
     return ` ${cmd} `;

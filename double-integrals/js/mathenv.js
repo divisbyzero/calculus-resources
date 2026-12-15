@@ -9,14 +9,26 @@ const ALLOWED_FUNCTIONS = new Set([
   'asin', 'acos', 'atan',
 ]);
 
-// Turn common calculus notation into math.js syntax.
+// A function name standing alone, as in "sin" or "sin + 1"
+const FN_NAMES = /^(ln|log|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|asin|acos|atan)$/;
 const FN_WORDS = 'ln|log|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|asin|acos|atan';
+const POWERED = 'sin|cos|tan|sec|csc|cot|ln';
+
+// Turn common calculus notation into math.js syntax.
 export function preprocess(str) {
-  return str
+  let s = str
     .replace(/[−–]/g, '-')
     .replace(/π/g, 'pi')
     .replace(/√/g, 'sqrt')
     .replace(/\*\*/g, '^')
+    // sin^-1 x, tan^(-1)(x): the inverse functions
+    .replace(/\b(sin|cos|tan)\s*\^\s*(?:-\s*1|\(\s*-\s*1\s*\))(?![0-9])/g, 'arc$1');
+  // |x| -> abs(x)
+  for (let i = 0; i < 4 && /\|/.test(s); i++) s = s.replace(/\|([^|]*)\|/g, '(abs($1))');
+  return s
+    // sin^2(x), sin^2 x -> (sin(x))^2
+    .replace(new RegExp(`(?<![a-z])(${POWERED})\\s*\\^\\s*(\\d+|\\([^()]*\\))\\s*\\(([^()]*)\\)`, 'g'), '($1($3))^$2')
+    .replace(new RegExp(`(?<![a-z])(${POWERED})\\s*\\^\\s*(\\d+)\\s*([a-z]|\\d+)(?![a-z0-9(])`, 'g'), '($1($3))^$2')
     // "ln 4", "sin x", "lnx" -> "ln(4)", "sin(x)", "ln(x)"
     .replace(new RegExp(`(?<![a-z])(${FN_WORDS})\\s*(\\d+(?:\\.\\d+)?|pi|[xye])(?![a-z0-9.(])`, 'g'), '$1($2)')
     .replace(/(?<![a-z])ln(?![a-z])/g, 'log')
@@ -56,6 +68,8 @@ export function parseExpr(str) {
   }
   if (unknown.size) {
     const names = [...unknown];
+    const fnName = names.find((n) => FN_NAMES.test(n));
+    if (fnName) return { error: `${fnName} needs something to act on, in parentheses: for example ${fnName}(x).` };
     let msg = `Unknown symbol: ${names.join(', ')}.`;
     if (names.some((n) => /[xy]/.test(n))) {
       msg += ' Use * between variables, e.g. 2*x*y.';

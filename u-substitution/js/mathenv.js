@@ -10,6 +10,8 @@ const FUNCTIONS = new Set([
 ]);
 
 const TRIG = 'sin|cos|tan|sec|csc|cot|ln';
+// A function name standing alone, as in "sin" or "sin + 1"
+const FN_NAMES = /^(ln|log|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|asin|acos|atan)$/;
 const FN_WORDS = 'ln|log|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|asin|acos|atan';
 
 // Turn common calculus notation into math.js syntax.
@@ -77,6 +79,8 @@ export function parseExpr(str, allowed = ['x']) {
   const allowedVars = allowed.filter((v) => v === 'x' || v === 'u');
   if (unknown.size) {
     const names = [...unknown];
+    const fnName = names.find((n) => FN_NAMES.test(n));
+    if (fnName) return { error: `${fnName} needs something to act on, in parentheses: for example ${fnName}(x).` };
     let msg = `Unknown symbol: ${names.join(', ')}.`;
     if (names.includes('c') && allowed.includes('C')) msg = 'Write the constant of integration as a capital $C$.';
     else if (names.includes('d')) msg = 'Write the differential as $dx$ or $du$, with nothing between the $d$ and the variable.';

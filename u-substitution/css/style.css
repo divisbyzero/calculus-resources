@@ -249,6 +249,10 @@ math-field.ans {
   display: inline-block; min-height: 2.2rem; padding: 0.1rem 0.4rem; font-size: 1.08rem;
   --caret-color: var(--accent); --selection-background-color: #bfdbfe; --contains-highlight-background-color: transparent;
 }
+/* Typeset boxes fill the rest of their line (up to a limit), with room for the keyboard icon. */
+.row math-field.ans:not(.short):not(.lim) { flex: 1 1 18rem; width: auto; min-width: 16rem; max-width: 34rem; }
+.row math-field.ans.short { width: 12rem; }
+@media (max-width: 600px) { .row math-field.ans:not(.short):not(.lim) { flex-basis: 100%; min-width: 0; max-width: 100%; } }
 math-field.ans:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #bfdbfe; }
 math-field.ans::part(menu-toggle) { display: none; }
 /* the keyboard icon: the on-screen keyboard opens only from here */

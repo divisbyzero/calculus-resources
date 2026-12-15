@@ -17,6 +17,8 @@ const FUNCTIONS = new Set([
 ]);
 
 const POWERED = 'sin|cos|tan|sec|csc|cot|ln';
+// A function name standing alone, as in "sin" or "sin + 1"
+const FN_NAMES = /^(ln|log|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|asin|acos|atan)$/;
 const FN_WORDS = 'ln|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|asin|acos|atan';
 
 const NO_BARE_LOG =
@@ -93,6 +95,8 @@ export function parseExpr(str, allowed = ['x']) {
   }
   if (unknown.size) {
     const names = [...unknown];
+    const fnName = names.find((n) => FN_NAMES.test(n));
+    if (fnName) return { error: `${fnName} needs something to act on, in parentheses: for example ${fnName}(x).` };
     let msg = `Unknown symbol: ${names.join(', ')}.`;
     if (names.some((n) => /[xu]/.test(n))) msg += ' Use * between variables and functions, e.g. x*sin(x), and parentheses for functions, e.g. sin(x).';
     else msg += allowed.length ? ` The only variable here is ${list(allowed)} (plus the constants e and pi).` : '';
