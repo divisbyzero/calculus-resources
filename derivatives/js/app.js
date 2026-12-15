@@ -20,6 +20,7 @@ import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlu
 import { buildTex, productOptions, pieces, chainOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
+import { makeRng } from './rng.js';
 
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
@@ -104,6 +105,31 @@ const showMsgs = (host, msgs) => {
   renderMath(host);
 };
 const ddx = (h) => `\\frac{d}{dx}${grouped(tex(h))}`;
+// How a problem is asked: d/dx(h); y = h, asking for dy/dx, y' or "the derivative";
+// or f(x) = h, asking for f'(x) or "the derivative". Chosen from the seed, so a
+// problem code always reads the same. The product, quotient and chain rules use f
+// and g for the pieces, so there (and in mixed problems) the function is h(x).
+//   given  what is shown ("y = ...", or d/dx(...))
+//   ask    the instruction, e.g. "Find $f'(x)$"
+//   lhs    the left side of the answer box
+//   y, dy  the function and its derivative in the basic rules' build-up
+function notation(p, seed) {
+  const r = makeRng((seed * 48271 + 11) >>> 0);
+  const way = ['ddx', 'dydx', 'yprime', 'fprime'][Math.floor(r.next() * 4)];
+  const plain = r.next() < 0.5; // "Find the derivative" rather than the symbol
+  const h = tex(p.h);
+  const F = (p.from || p.kind) === 'basic' ? 'f' : 'h';
+  switch (way) {
+    case 'dydx':
+      return { given: `y = ${h}`, ask: 'Find $\\dfrac{dy}{dx}$', lhs: '\\frac{dy}{dx}', y: 'y', dy: '\\frac{dy}{dx}', named: true };
+    case 'yprime':
+      return { given: `y = ${h}`, ask: plain ? 'Find the derivative' : "Find $y'$", lhs: "y'", y: 'y', dy: "y'", named: true };
+    case 'fprime':
+      return { given: `${F}(x) = ${h}`, ask: plain ? 'Find the derivative' : `Find $${F}'(x)$`, lhs: `${F}'(x)`, y: `${F}(x)`, dy: `${F}'(x)`, named: true };
+  }
+  return { given: ddx(p.h), ask: 'Find the derivative', lhs: ddx(p.h), y: 'y', dy: "y'", named: false };
+}
+
 // "plugged = simplified", or just one when they're the same
 const andThen = (plugged, h) => {
   const t = tex(d(h));
@@ -200,6 +226,7 @@ function partTex(str, vars) {
 }
 
 function buildSteps(p) {
+  const nt = state.nt;
   const xs = samples(p.domain);
   const deriv = (n, v = 'x') => tex(d(n, v));
   const derivStep = (title, prompt, lead, n, v = 'x') => ({
@@ -249,14 +276,14 @@ function buildSteps(p) {
         {
           title: 'Use the product rule',
           desc: "put $f$, $g$, $f'$ and $g'$ together",
-          prompt: "Here are the four pieces. Use the product rule to put them together and write $y'$. There’s no need to simplify.",
+          prompt: `Here are the four pieces. Use the product rule to put them together and write $${nt.lhs}$. There’s no need to simplify.`,
           pieces: pieces(p),
-          rows: [{ lead: "y' =", key: 'd', vars: ['x'] }],
-          preview: (v) => `y' = ${v.d}`,
+          rows: [{ lead: `\\displaystyle ${nt.lhs} =`, key: 'd', vars: ['x'] }],
+          preview: (v) => `${nt.lhs} = ${v.d}`,
           check: (v) => checkProductRule(p, v.d),
           hint: "Here is the product rule: $\\dfrac{d}{dx}\\bigl(f(x)\\,g(x)\\bigr) = f'(x)\\,g(x) + f(x)\\,g'(x)$. Put in the four pieces.",
           reveals: true,
-          summary: `y' = ${andThen(productPlugged(p.f, p.g), p.h)}`,
+          summary: `${nt.lhs} = ${andThen(productPlugged(p.f, p.g), p.h)}`,
         },
       ];
     case 'quotient':
@@ -266,14 +293,14 @@ function buildSteps(p) {
         {
           title: 'Use the quotient rule',
           desc: "put $f$, $g$, $f'$ and $g'$ together",
-          prompt: "Here are the four pieces. Use the quotient rule to put them together and write $y'$. There’s no need to simplify.",
+          prompt: `Here are the four pieces. Use the quotient rule to put them together and write $${nt.lhs}$. There’s no need to simplify.`,
           pieces: pieces(p),
-          rows: [{ lead: "y' =", key: 'd', vars: ['x'] }],
-          preview: (v) => `y' = ${v.d}`,
+          rows: [{ lead: `\\displaystyle ${nt.lhs} =`, key: 'd', vars: ['x'] }],
+          preview: (v) => `${nt.lhs} = ${v.d}`,
           check: (v) => checkQuotientRule(p, v.d),
           hint: "Here is the quotient rule: $\\dfrac{d}{dx}\\left(\\dfrac{f(x)}{g(x)}\\right) = \\dfrac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl(g(x)\\bigr)^2}$. Put in the four pieces.",
           reveals: true,
-          summary: `y' = ${andThen(quotientPlugged(p.f, p.g), p.h)}`,
+          summary: `${nt.lhs} = ${andThen(quotientPlugged(p.f, p.g), p.h)}`,
         },
       ];
     case 'chain': {
@@ -308,15 +335,15 @@ function buildSteps(p) {
         {
           title: 'Use the chain rule',
           desc: 'put the pieces together, in terms of $x$',
-          prompt: "Here are the four pieces. Use the chain rule to put them together and write $y'$ in terms of $x$. There’s no need to simplify.",
+          prompt: `Here are the four pieces. Use the chain rule to put them together and write $${nt.lhs}$ in terms of $x$. There’s no need to simplify.`,
           pieces: pieces(p),
           // u is allowed in the box so that the preview shows it; the check asks for it to be replaced
-          rows: [{ lead: "y' =", key: 'd', vars: ['x', 'u'] }],
-          preview: (v) => `y' = ${v.d}`,
+          rows: [{ lead: `\\displaystyle ${nt.lhs} =`, key: 'd', vars: ['x', 'u'] }],
+          preview: (v) => `${nt.lhs} = ${v.d}`,
           check: (v) => checkChainRule(p, v.d),
           hint: `Here is the chain rule: $\\dfrac{d}{dx}\\,f\\bigl(g(x)\\bigr) = f'\\bigl(g(x)\\bigr)\\,g'(x)$. Put $u = ${tex(p.g)}$ into $f'(u)$, and use the other pieces.`,
           reveals: true,
-          summary: `y' = ${andThen(chainPlugged(p.F, p.g), p.h)}`,
+          summary: `${nt.lhs} = ${andThen(chainPlugged(p.F, p.g), p.h)}`,
         },
       ];
     }
@@ -328,7 +355,7 @@ function buildSteps(p) {
 function renderBuild() {
   const host = $('build');
   if (!host) return;
-  const { label, lines } = buildTex(state.p, state.current);
+  const { label, lines } = buildTex(state.p, state.current, state.nt);
   host.hidden = !lines.length;
   host.innerHTML = `<div class="build-label">${label}</div>` + lines.map((t) => `<div class="build-math">${texHtml(t, true)}</div>`).join('');
 }
@@ -545,7 +572,7 @@ function renderTyped(host) {
   const p = state.p;
   host.insertAdjacentHTML(
     'beforeend',
-    `<div class="row big">${texHtml(`\\displaystyle ${ddx(p.h)} =`)}${fieldHtml('d', 'The derivative')}</div>
+    `<div class="row big">${texHtml(`\\displaystyle ${state.nt.lhs} =`)}${fieldHtml('d', 'The derivative')}</div>
      <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`
   );
   const el = host.querySelector('input.ans');
@@ -553,7 +580,7 @@ function renderTyped(host) {
     el.classList.remove('ok', 'bad', 'error');
     const row = host.querySelector('.preview-row');
     row.hidden = !el.value.trim();
-    row.querySelector('.preview').innerHTML = texHtml(`${ddx(p.h)} = ${partTex(el.value, ['x'])}`, true);
+    row.querySelector('.preview').innerHTML = texHtml(`${state.nt.lhs} = ${partTex(el.value, ['x'])}`, true);
     withdraw();
   });
   el.addEventListener('keydown', (e) => {
@@ -711,9 +738,9 @@ function withdraw() {
 // ---------- loading a problem ----------
 
 const PROMPTS = {
-  guided: 'Find the derivative, one step at a time.',
-  own: 'Find the derivative. Any correct form is accepted, so there’s no need to simplify.',
-  which: 'Which rule should you use first to find the derivative of this function?',
+  guided: (ask) => `${ask}, one step at a time.`,
+  own: (ask) => `${ask}. Any correct form is accepted, so there’s no need to simplify.`,
+  which: () => 'Which rule should you use first to find the derivative of this function?',
 };
 
 function load(code) {
@@ -732,6 +759,7 @@ function load(code) {
     seed: c.seed,
     flags: c.flags,
     p,
+    nt: notation(p, c.seed),
     current: 0,
     steps: [],
     solved: false,
@@ -752,8 +780,12 @@ function load(code) {
   const chip = $('problem-kind');
   chip.className = `problem-kind ${M.group}`;
   chip.innerHTML = `${guided ? 'Step by step' : 'On your own'}<span class="sep">·</span>${M.title}`;
-  $('prompt').innerHTML = PROMPTS[guided ? 'guided' : which ? 'which' : 'own'];
-  $('given').innerHTML = guided || which ? texHtml(which ? `y = ${tex(p.h)}` : ddx(p.h), true) : '';
+  const nt = state.nt;
+  $('prompt').innerHTML = PROMPTS[guided ? 'guided' : which ? 'which' : 'own'](nt.ask);
+  renderMath($('prompt'));
+  // On your own, d/dx(...) is the box's own label; otherwise the function is shown (y = ..., f(x) = ...).
+  const given = which && !nt.named ? `y = ${tex(p.h)}` : guided || nt.named || which ? nt.given : '';
+  $('given').innerHTML = given ? texHtml(given, true) : '';
   ['hints', 'feedback'].forEach((id) => ($(id).innerHTML = ''));
   $('solution').hidden = true;
 

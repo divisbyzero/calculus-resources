@@ -5,6 +5,12 @@ product, quotient and chain rules. Nothing is graded or recorded.
 
 The **Choose a problem type** panel at the top has two groups of buttons, and two switches.
 
+**How a problem is asked.** Each problem is posed in one of four ways, chosen from its seed (so a problem code
+always reads the same): $\frac{d}{dx}(\ldots)$; $y = \ldots$, asking for $\frac{dy}{dx}$; $y = \ldots$, asking for $y'$ or
+"the derivative"; or $f(x) = \ldots$, asking for $f'(x)$ or "the derivative". The answer box and the steps use the same
+notation. In the product, quotient and chain rules (and mixed problems), $f$ and $g$ name the pieces, so the function
+is called $h(x)$ there.
+
 **Step by step.** The derivative is found one step at a time, and each step is checked before the next one opens.
 For the basic rules, the derivative is built up above the steps as the student goes. For the product, quotient and
 chain rules, the steps find the pieces, and the last step shows all four together and asks the student to use the rule

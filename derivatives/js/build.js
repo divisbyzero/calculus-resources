@@ -21,10 +21,11 @@ export const STEP_COUNT = { product: 4, quotient: 3, chain: 4 };
 
 // { label, lines: [display LaTeX] }: lines is empty for the product, quotient and
 // chain rules, which show their pieces in the last step instead (pieces).
-export function buildTex(p, cur) {
+// names: how the function and its derivative are written (y and y', f(x) and f'(x), ...).
+export function buildTex(p, cur, names = { y: 'y', dy: "y'" }) {
   if (p.kind !== 'basic') return { label: '', lines: [] };
   const done = cur >= p.terms.length;
-  return { label: done ? 'The derivative' : 'The derivative so far', lines: basicLines(p, cur, done, tex(d(p.h))) };
+  return { label: done ? 'The derivative' : 'The derivative so far', lines: basicLines(p, cur, done, tex(d(p.h)), names) };
 }
 
 // The last step of the product, quotient and chain rules: the four pieces found in
@@ -45,7 +46,7 @@ const aligned = (rows) => `\\begin{aligned} ${rows.join(' \\\\[0.35em] ')} \\end
 
 // Basic rules: y and y' term by term, each derivative under its term.
 const signed = (t, i) => (isNeg(t) ? ['-', tex(neg(t))] : [i ? '+' : '', tex(t)]);
-function basicLines(p, cur, done, simple) {
+function basicLines(p, cur, done, simple, { y, dy }) {
   const ts = p.terms;
   // The box takes a minus sign in with the term: it is part of what to differentiate.
   const top = ts.flatMap((t, i) => {
@@ -55,8 +56,8 @@ function basicLines(p, cur, done, simple) {
   });
   const bot = ts.flatMap((t, i) => (i < cur ? signed(d(t), i) : [i ? '+' : '', i === cur ? ASK : EMPTY]));
   const row = (cells) => cells.map((c) => (c ? `\\displaystyle ${c}` : '')).join(' & ');
-  const lines = [`\\begin{array}{rc${'cc'.repeat(ts.length)}} y &=& ${row(top)} \\\\[0.6em] y' &=& ${row(bot)} \\end{array}`];
-  if (done && flat(simple) !== flat(bot.join(''))) lines.push(`y' = ${simple}`);
+  const lines = [`\\begin{array}{rc${'cc'.repeat(ts.length)}} ${y} &=& ${row(top)} \\\\[0.6em] ${dy} &=& ${row(bot)} \\end{array}`];
+  if (done && flat(simple) !== flat(bot.join(''))) lines.push(`${dy} = ${simple}`);
   return lines;
 }
 

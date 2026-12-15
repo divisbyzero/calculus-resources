@@ -137,7 +137,7 @@ export function checkProductPick(p, picked) {
 // y' from f, g, f' and g', all shown above. Instead of the rule itself, the
 // feedback names the mistake: the point is to remember how the pieces fit.
 export function checkProductRule(p, str) {
-  const r = read(str, ['x'], "Enter $y'$, using $f$, $g$, $f'$ and $g'$ from above.");
+  const r = read(str, ['x'], "Enter the derivative, using $f$, $g$, $f'$ and $g'$ from above.");
   if (r.fail) return r.fail;
   const xs = samples(p.domain);
   const S = xs.map((t) => r.f({ x: t }));
@@ -240,7 +240,7 @@ export const QUOTIENT_SLIPS = [
 ];
 
 export function checkQuotientRule(p, str) {
-  const r = read(str, ['x'], "Enter $y'$, using $f$, $g$, $f'$ and $g'$.");
+  const r = read(str, ['x'], "Enter the derivative, using $f$, $g$, $f'$ and $g'$.");
   if (r.fail) return r.fail;
   const xs = samples(p.domain);
   const [F, G, A, B] = [p.f, p.g, d(p.f), d(p.g)].map((e) => values(e, 'x', xs));
@@ -265,7 +265,7 @@ export const CHAIN_SLIPS = [
 ];
 
 export function checkChainRule(p, str) {
-  const r = read(str, ['x'], "Enter $y'$ in terms of $x$, using the four pieces.");
+  const r = read(str, ['x'], "Enter the derivative in terms of $x$, using the four pieces.");
   if (r.fail) {
     // still has u in it: f'(u) g'(x) with u not yet replaced
     const withU = parseExpr(str, ['x', 'u']);
