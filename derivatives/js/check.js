@@ -299,8 +299,8 @@ export function checkOuter(p, str) {
 
 export const OUTSIDE_SLIPS = [
   ['whole', `That’s the whole derivative: you’ve already multiplied by $g'(x)$. That’s the last step. For now, write only $${FG}$.`],
-  ['changed', "You put $g'(x)$ in place of $x$. Put $g(x) = INSIDE$ there instead."],
-  ['atX', "That’s $f'(x)$, from the step before. Now put $g(x) = INSIDE$ in place of $x$."],
+  ['changed', "You plugged in $g'(x)$ in place of $x$. Plug in $g(x) = INSIDE$ instead."],
+  ['atX', "That’s $f'(x)$, from the step before. Now plug $g(x) = INSIDE$ into it in place of $x$."],
   ['same', `That’s $f\\bigl(g(x)\\bigr)$, the function itself. Use $f'$, not $f$.`],
 ];
 
@@ -323,7 +323,7 @@ export function checkOuterAt(p, str) {
     ...OUTSIDE_SLIPS.map(([k, why]) => [k, why.replace('INSIDE', inside)]),
     ...ws.map((w, j) => [`w${j}`, `Check the derivative of $f(x) = ${inX(p.F)}$. ${w.why}`]),
   ];
-  return checkAssembled(r, xs, pt, slips, `Not quite. Start from $f'(x) = ${fp}$, and put $\\left(${inside}\\right)$ in place of $x$ everywhere it appears.`);
+  return checkAssembled(r, xs, pt, slips, `Not quite. Plug $\\left(${inside}\\right)$ into $f'(x) = ${fp}$ in place of $x$, everywhere $x$ appears.`);
 }
 
 export const CHAIN_SLIPS = [

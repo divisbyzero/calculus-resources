@@ -23,7 +23,7 @@ then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
 | Basic derivatives | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
 | Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$, then write $y'$ from the four pieces |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), then write $y'$ from the four pieces |
-| Chain rule | choose the "outside" function $f(x)$, such as $x^3$, and the "inside" function $g(x)$, such as $5x^2 + 4$, so that $f\bigl(g(x)\bigr)$ is the function (one from each of two lists); find $f'(x) = 3x^2$; find $f'\bigl(g(x)\bigr) = 3(5x^2 + 4)^2$ by putting $g(x)$ in place of $x$; find $g'(x)$; then write $y'$ from the pieces |
+| Chain rule | choose the "outside" function $f(x)$, such as $x^3$, and the "inside" function $g(x)$, such as $5x^2 + 4$, so that $f\bigl(g(x)\bigr)$ is the function (one from each of two lists); find $f'(x) = 3x^2$; find $f'\bigl(g(x)\bigr) = 3(5x^2 + 4)^2$ by plugging $g(x)$ into $f'(x)$ in place of $x$; find $g'(x)$; then write $y'$ from the pieces |
 
 - Each step has **Hint** and **Show this step** (fills it in so the student can go on). A finished step stays on the
   page as one line of the solution, and the panel on the right shows where the student is in the method.
@@ -40,7 +40,7 @@ then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
     product rule;
   - chain rule, $f'(x)$: a step ahead, with $f'\bigl(g(x)\bigr)$ or the whole derivative, or a slip in the basic
     derivative;
-  - chain rule, $f'\bigl(g(x)\bigr)$: $f'(x)$ left as it is, $g'(x)$ put in place of $x$, already multiplied by
+  - chain rule, $f'\bigl(g(x)\bigr)$: $f'(x)$ left as it is, $g'(x)$ plugged in in place of $x$, already multiplied by
     $g'(x)$, the function itself, or a slip in the derivative of $f$;
   - chain rule, last step: $g'(x)$ not multiplied, multiplied by $g(x)$ instead, $g'(x)$ added, $f'(x)$ or
     $f'\bigl(g'(x)\bigr)$ or $f\bigl(g(x)\bigr)$ as the first factor, or a slip in $g'(x)$.

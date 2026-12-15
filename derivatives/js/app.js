@@ -325,7 +325,7 @@ function buildSteps(p) {
             { key: 'g', lead: 'g(x) =', options: chainOpts.inside, max: 1 },
           ],
           check: (v) => checkChainPick(p, v.g[0] || null, v.F[0] || null),
-          hint: 'The “outside” function $f$ is the last thing you would do to compute a value of the function. The “inside” function $g$ is what $f$ is applied to: put $g(x)$ in place of $x$ in $f(x)$, and you get the function back.',
+          hint: 'The “outside” function $f$ is the last thing you would do to compute a value of the function. The “inside” function $g$ is what $f$ is applied to: plug $g(x)$ into $f(x)$ in place of $x$, and you get the function back.',
           summary: `f(x) = ${inX(p.F)}, \\qquad g(x) = ${g}`,
         },
         {
@@ -336,7 +336,7 @@ function buildSteps(p) {
         {
           title: `Find $${FG}$`,
           desc: "$f'$ evaluated at the “inside” function",
-          prompt: `Now evaluate $f'$ at the “inside” function: in $f'(x) = ${fp}$, put $g(x) = ${g}$ in place of $x$.`,
+          prompt: `Now evaluate $f'$ at the “inside” function: plug $g(x) = ${g}$ into $f'(x) = ${fp}$ in place of $x$.`,
           rows: [{ lead: `${FG} =`, key: 'd', vars: ['x'] }],
           preview: (v) => `${FG} = ${v.d}`,
           check: (v) => checkOuterAt(p, v.d),
