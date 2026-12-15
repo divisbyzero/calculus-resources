@@ -109,7 +109,7 @@ body {
 /* Limits typed on an integral sign or on an evaluation bar: upper on top, lower below. */
 .limits { display: inline-flex; flex-direction: column-reverse; justify-content: space-between; gap: 1.1rem; align-self: center; }
 .limits .ans.lim, .limits math-field.ans.lim {
-  width: 3.6rem; min-height: 0; padding: 0.12rem 0.3rem; font-size: 0.82rem; text-align: center;
+  width: 4.6rem; min-height: 0; padding: 0.12rem 0.3rem; font-size: 0.82rem; text-align: center;
 }
 .limits.int-limits { margin-left: -0.15rem; margin-right: 0.2rem; }
 .limits.eval-bar { border-left: 1.8px solid var(--ink); padding-left: 0.3rem; margin-left: 0.15rem; gap: 1.5rem; }
@@ -155,7 +155,7 @@ body {
 @media (max-width: 600px) {
   .step-body, .step-summary { padding-left: 0.9rem; }
   .ans { width: 100%; }
-  .limits .ans.lim, .limits math-field.ans.lim { width: 3.2rem; }
+  .limits .ans.lim, .limits math-field.ans.lim { width: 4.2rem; }
 }
 
 /* ---------- the method for the limits (definite, step by step) ---------- */
@@ -163,8 +163,13 @@ body {
 .how-opt { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
 .how-title { font-weight: 650; }
 .how-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.35; }
-.summary-text { margin: 0.1rem 0 0.2rem; }
+.method-choice { margin: 0.2rem 0 0.6rem; }
+.method-chosen {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+  margin: 0.2rem 0 0.6rem; padding: 0.45rem 0.8rem; border-radius: 10px; background: #f0fdfa; color: #134e4a; font-size: 0.92rem;
+}
 .method li.later { opacity: 0.6; }
+.nw { white-space: nowrap; }
 .way-title { margin: 0.9rem 0 0.2rem; font-size: 0.92rem; }
 .way-title.other { margin-top: 1.2rem; padding-top: 0.8rem; border-top: 1px dashed var(--line); color: var(--muted); }
 

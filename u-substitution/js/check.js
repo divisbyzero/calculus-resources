@@ -237,21 +237,39 @@ export function checkLimit(p, which, str) {
 
 // ---------- definite: the limits written on an integral or an evaluation bar ----------
 
-// lo and hi are what the student wrote; loKey and hiKey name their boxes.
-// With the u-limits method the limits are u-values; with the other method,
-// once the antiderivative is back in x, they are the original x-limits.
+// lo and hi are what the student wrote; loKey and hiKey name their boxes. A limit may
+// carry a label, as in "x = 0". The kinds of limits:
+//   'u'   u-values (changing the limits): a label, if any, must be u
+//   'xl'  x-values on an integral in u (keeping the x-limits): the label x = is required
+//   'x'   x-values once the antiderivative is back in x: a label, if any, must be x
 export const checkULimits = (p, lo, hi, loKey, hiKey) => checkLimitsOn(p, lo, hi, loKey, hiKey, 'u');
+export const checkLabeledXLimits = (p, lo, hi, loKey, hiKey) => checkLimitsOn(p, lo, hi, loKey, hiKey, 'xl');
 export const checkXLimits = (p, lo, hi, loKey, hiKey) => checkLimitsOn(p, lo, hi, loKey, hiKey, 'x');
 
-function checkLimitsOn(p, lo, hi, loKey, hiKey, v) {
+function splitLabel(str) {
+  const m = /^\s*([a-zA-Z]+)\s*=(.*)$/.exec(str || '');
+  return m ? { label: m[1], rest: m[2] } : { label: null, rest: str || '' };
+}
+
+function checkLimitsOn(p, lo, hi, loKey, hiKey, kind) {
   const D = p.def;
   const n = (e) => compile(e.s)({});
   const [a, b, ua, ub] = [n(D.a), n(D.b), n(D.ua), n(D.ub)];
-  const [wantLo, wantHi, otherLo, otherHi] = v === 'u' ? [ua, ub, a, b] : [a, b, ua, ub];
+  const inU = kind === 'u';
+  const [wantLo, wantHi, otherLo, otherHi] = inU ? [ua, ub, a, b] : [a, b, ua, ub];
+  const xa = `x = ${D.a.tex}`;
+  const xb = `x = ${D.b.tex}`;
   const fields = {};
   const parsed = {};
+  const labels = {};
   for (const [k, str] of [[loKey, lo], [hiKey, hi]]) {
-    const r = parseExpr(str, []);
+    const { label, rest } = splitLabel(str);
+    labels[k] = label;
+    if (label && label !== 'x' && label !== 'u') {
+      fields[k] = 'error';
+      return { status: 'error', messages: [msg('warn', `<b>Limits:</b> label a limit with $x =$ or $u =$, as in $${xa}$.`)], fields };
+    }
+    const r = parseExpr(rest, []);
     if (r.empty) fields[k] = 'empty';
     else if (r.error) {
       fields[k] = 'error';
@@ -266,30 +284,50 @@ function checkLimitsOn(p, lo, hi, loKey, hiKey, v) {
   }
   if (fields[loKey] === 'empty' || fields[hiKey] === 'empty') {
     for (const k of [loKey, hiKey]) fields[k] = fields[k] === 'empty' ? 'error' : 'empty';
-    const which =
-      v === 'u'
-        ? 'a definite integral in $u$ needs its $u$-limits, the values you found in step 4.'
-        : `the answer is back in terms of $x$, so these are the original limits, $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`;
+    const which = {
+      u: 'a definite integral in $u$ needs its $u$-limits, the values you found in step 3.',
+      xl: `keep the original limits, written as $${xa}$ and $${xb}$.`,
+      x: `the answer is back in terms of $x$, so these are the original limits, $${D.a.tex}$ and $${D.b.tex}$.`,
+    }[kind];
     return { status: 'error', messages: [msg('warn', `Write the limits too: ${which}`)], fields };
   }
   const [vlo, vhi] = [parsed[loKey], parsed[hiKey]];
   const is = (s, t) => close(s, t, 1e-9);
-  const both = (status, html) => ({ status, messages: [msg('bad', `<b>Limits:</b> ${html}`)], fields: { [loKey]: 'wrong', [hiKey]: 'wrong' } });
-  if (is(vlo, wantLo) && is(vhi, wantHi)) return { status: 'correct', messages: [], fields: { [loKey]: 'correct', [hiKey]: 'correct' } };
-  if (is(vlo, wantHi) && is(vhi, wantLo)) {
+  const both = (status, html) => ({
+    status,
+    messages: [msg(status === 'wrong' ? 'bad' : 'warn', `<b>Limits:</b> ${html}`)],
+    fields: { [loKey]: status, [hiKey]: status },
+  });
+  const anyLabel = (l) => labels[loKey] === l || labels[hiKey] === l;
+  const sameLimits = is(a, ua) && is(b, ub); // when u-values equal the x-values, only the label tells them apart
+
+  if (is(vlo, wantLo) && is(vhi, wantHi)) {
+    if (kind === 'xl' && anyLabel('u')) {
+      return both('wrong', `these are values of $x$, not $u$: write $${xa}$ and $${xb}$.`);
+    }
+    if (kind === 'xl' && (!labels[loKey] || !labels[hiKey])) {
+      return both('form', `right values. Since the integral is now in terms of $u$, write them as $${xa}$ and $${xb}$, to show they are still values of $x$.`);
+    }
+    if (inU && anyLabel('x')) return both('form', `these are values of $u$, so label them $u =$, or leave the label off.`);
+    if (kind === 'x' && anyLabel('u')) return both('form', `these are values of $x$, so label them $x =$, or leave the label off.`);
+    return { status: 'correct', messages: [], fields: { [loKey]: 'correct', [hiKey]: 'correct' } };
+  }
+  if (is(vlo, wantHi) && is(vhi, wantLo) && !sameLimits) {
     return both(
       'wrong',
-      v === 'u'
-        ? `these are the right values in the wrong places. The lower limit comes from the lower $x$-limit: $x = ${D.a.tex}$ gives $u = ${D.ua.tex}$${ub < ua ? ', even though it is the larger number' : ''}.`
-        : `these are the right values in the wrong places. The lower limit is $x = ${D.a.tex}$, as in the original integral.`
+      inU
+        ? `these are the right values in the wrong places. The lower limit comes from the lower $x$-limit: $${xa}$ gives $u = ${D.ua.tex}$${ub < ua ? ', even though it is the larger number' : ''}.`
+        : `these are the right values in the wrong places. The lower limit is $${xa}$, as in the original integral.`
     );
   }
   if (is(vlo, otherLo) && is(vhi, otherHi)) {
     return both(
       'wrong',
-      v === 'u'
-        ? `those are the $x$-limits. After substituting, the limits must be values of $u$: $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`
-        : `those are the $u$-limits. Now that the antiderivative is back in terms of $x$, use the original $x$-limits.`
+      {
+        u: `those are the $x$-limits. After substituting, the limits must be values of $u$: $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`,
+        xl: `those are the $u$-limits. With this method the limits stay the same: write $${xa}$ and $${xb}$.`,
+        x: `those are the $u$-limits. Now that the antiderivative is back in terms of $x$, use the original limits, $${D.a.tex}$ and $${D.b.tex}$.`,
+      }[kind]
     );
   }
   const messages = [];
@@ -298,7 +336,7 @@ function checkLimitsOn(p, lo, hi, loKey, hiKey, v) {
     out[k] = is(val, want) ? 'correct' : 'wrong';
     if (out[k] === 'wrong') {
       messages.push(
-        msg('bad', v === 'u' ? `<b>The ${which} limit</b> should be the value of $u$ when $x = ${x.tex}$.` : `<b>The ${which} limit</b> should be $x = ${x.tex}$, from the original integral.`)
+        msg('bad', inU ? `<b>The ${which} limit</b> should be the value of $u$ when $x = ${x.tex}$.` : `<b>The ${which} limit</b> should be $x = ${x.tex}$, from the original integral.`)
       );
     }
   }

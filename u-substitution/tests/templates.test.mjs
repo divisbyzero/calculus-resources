@@ -12,7 +12,7 @@ const katex = require('../vendor/katex/katex.min.js');
 const { TEMPLATES, RULES } = await import('../js/templates.js');
 const { makeRng } = await import('../js/rng.js');
 const { compile, close, parseExpr } = await import('../js/mathenv.js');
-const { checkDu, checkG, checkGanti, checkF, checkValue, checkULimits, checkXLimits } = await import('../js/check.js');
+const { checkDu, checkG, checkGanti, checkF, checkValue, checkULimits, checkXLimits, checkLabeledXLimits } = await import('../js/check.js');
 
 let failures = 0;
 const fail = (where, msg) => {
@@ -121,6 +121,13 @@ for (const [ti, T] of TEMPLATES.entries()) {
         // keeping the x-limits: F on the bar with the x-limits, no + C, then the value
         expect('x-limits', checkXLimits(p, L.a.s, L.b.s, 'lo', 'hi'), 'correct');
         if (!(same(L.a, L.ua) && same(L.b, L.ub)) && checkXLimits(p, L.ua.s, L.ub.s, 'lo', 'hi').status !== 'wrong') fail(where, 'the u-limits are accepted as x-limits');
+        // limits written as x = a, x = b on the integral in u
+        expect('labelled x-limits', checkLabeledXLimits(p, `x=${L.a.s}`, `x = ${L.b.s}`, 'lo', 'hi'), 'correct');
+        expect('x-limits without labels', checkLabeledXLimits(p, L.a.s, L.b.s, 'lo', 'hi'), 'form');
+        expect('x-limits labelled u', checkLabeledXLimits(p, `u=${L.a.s}`, `u=${L.b.s}`, 'lo', 'hi'), 'wrong');
+        expect('x-limits back in x, labelled', checkXLimits(p, `x=${L.a.s}`, `x=${L.b.s}`, 'lo', 'hi'), 'correct');
+        expect('u-limits labelled u', checkULimits(p, `u=${L.ua.s}`, `u=${L.ub.s}`, 'lo', 'hi'), 'correct');
+        expect('u-limits labelled x', checkULimits(p, `x=${L.ua.s}`, `x=${L.ub.s}`, 'lo', 'hi'), 'form');
         expect('F (definite)', checkF(p, p.F.s, true), 'correct');
         expect('F (definite) with C', checkF(p, `${p.F.s} + C`, true), 'error');
         expect('value (x-limits)', checkValue(p, p.def.value.s, 'x'), 'correct');

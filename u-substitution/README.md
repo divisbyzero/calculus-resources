@@ -16,13 +16,15 @@ The **Choose a problem type** panel at the top has two groups of buttons.
   A finished step stays on the page as one line of the solution, and the panel on the right shows where the student is in the method.
 - In step 1, any $u$ that differs from the intended one by a constant or a constant factor ($x^2$ instead of $x^2 + 4$, or $2x^2 + 8$) is accepted, with a note.
   Substitutions that also work but lead somewhere else (such as $u = e^{x^2}$ for $\int x e^{x^2}\,dx$) are explained, and the student is asked for the intended one.
-- A definite integral can be done either of the two usual ways, and the student chooses which after finding $du$:
+- A definite integral starts by asking how the student likes to handle the limits. Then all the steps for that method are shown:
   - **Change to $u$-limits:** find the $u$-limits, rewrite the integral in $u$ with them, integrate, and evaluate at the $u$-limits.
-  - **Keep the $x$-limits:** rewrite as an indefinite integral in $u$, integrate (with $+ C$), return to $x$ and write the
-    $x$-limits on the evaluation bar, then evaluate.
+  - **Keep the $x$-limits:** it stays a definite integral throughout. While it is in terms of $u$, the limits are written
+    as $x = a$ and $x = b$, on the integral and on the evaluation bar: $\int_{x=0}^{x=1} \tfrac32 u^2\,du = \left. \tfrac12 u^3 \right|_{x=0}^{x=1}$.
+    Then back-substitute (the limits are plain $x$-values again) and evaluate. Unlabelled limits on an integral in $u$ get a reminder to write $x =$.
 
-  The worked solution at the end shows the chosen method, then the other one for comparison. Mixing the methods gets its own message:
-  $x$-limits in the antiderivative in $u$, or $u$-limits in the antiderivative in $x$.
+  The choice is remembered for the next problems, and **Change method** switches. The worked solution at the end shows the chosen
+  method, then the other one for comparison. Mixing the methods gets its own message: $x$-limits in the antiderivative in $u$,
+  or $u$-limits in the antiderivative in $x$.
 - When the new $u$-limits go downward (as in $\int_0^{\pi/2} \cos^4 x \sin x\,dx$, from $u = 1$ to $u = 0$), a note says that's fine.
 
 **Quick practice.**
