@@ -1,69 +1,44 @@
-// Step by step: the derivative built up as the steps are done, and the choices
-// for "Choose f and g" in the product rule.
+// Step by step: the derivative built up above the basic-rules steps, the pieces
+// shown in the last step of the other rules, and the choices
+// for the product rule's and chain rule's first steps.
 //
-// buildTex(p, cur) is the display above the steps when step cur is the current
-// one (cur = the number of steps once they are all done). A box marks where the
-// current step's answer goes; pieces not found yet are empty squares.
-//   basic     y and y' term by term, the box moving along the terms
-//   product   f, g, f', g' as they are found, then y' (no formula: writing it is the last step)
-//   quotient  the same for (f'g - fg')/g^2
-//   chain     u = g(x) and f(u), then y' = f'(u) g'(x), then with u = g(x) put back
+// buildTex(p, cur) is the display above the steps of the basic rules when step
+// cur is the current one (cur = the number of terms once they are all done): y
+// and y' term by term, with a box on the term being differentiated and empty
+// squares for the derivatives not found yet.
 import { N, X, U, add, mul, pow, fn, d, tex, isNeg, neg, subst, code, hasVar } from './expr.js';
 import { compile, close } from './mathenv.js';
 import { samples } from './problems.js';
-import { productPlugged } from './explain.js';
 import { makeRng } from './rng.js';
 
 export const BOX = (t) => `\\fcolorbox{#0f766e}{#f0fdfa}{$${t}$}`;
 const ASK = BOX('\\;?\\;');
 const EMPTY = '\\square';
-const P = (t) => `\\left(${t}\\right)`;
 const flat = (t) => t.replace(/\s+/g, '');
 
 // The steps of each kind, in order (see buildSteps in app.js).
-export const STEP_COUNT = { product: 4, quotient: 2, chain: 4 };
+export const STEP_COUNT = { product: 4, quotient: 3, chain: 4 };
 
-// { label, lines: [display LaTeX] }
+// { label, lines: [display LaTeX] }: lines is empty for the product, quotient and
+// chain rules, which show their pieces in the last step instead (pieces).
 export function buildTex(p, cur) {
-  const done = cur >= (p.kind === 'basic' ? p.terms.length : STEP_COUNT[p.kind]);
-  const label = done ? 'The derivative' : 'The derivative so far';
-  const simple = tex(d(p.h));
-  // a slot: filled once its step (k) is done, boxed while it is the current one
-  const slot = (k, value) => (cur > k ? P(value) : cur === k ? P(ASK) : P(EMPTY));
+  if (p.kind !== 'basic') return { label: '', lines: [] };
+  const done = cur >= p.terms.length;
+  return { label: done ? 'The derivative' : 'The derivative so far', lines: basicLines(p, cur, done, tex(d(p.h))) };
+}
+
+// The last step of the product, quotient and chain rules: the four pieces found in
+// the steps before, with no formula. Putting them together is the point.
+export function pieces(p) {
+  const row = (a, A, b, B) => `${a} &= ${A} &\\qquad ${b} &= ${B}`;
   switch (p.kind) {
-    case 'basic':
-      return { label, lines: basicLines(p, cur, done, simple) };
-    case 'product': {
-      // The pieces, found one by one, with no formula: putting them together is the
-      // last step, and the point of the problem.
-      const piece = (k, value) => (cur > k ? value : cur === k ? ASK : EMPTY);
-      const table = aligned([
-        `f(x) &= ${piece(0, tex(p.f))} &\\qquad f'(x) &= ${piece(1, tex(d(p.f)))}`,
-        `g(x) &= ${piece(0, tex(p.g))} &\\qquad g'(x) &= ${piece(2, tex(d(p.g)))}`,
-      ]);
-      const plugged = productPlugged(p.f, p.g);
-      const rows = [`y' &= ${done ? plugged : cur === 3 ? ASK : EMPTY}`];
-      if (done && flat(simple) !== flat(plugged)) rows.push(`&= ${simple}`);
-      return { label: done ? label : cur === 3 ? 'Put the pieces together' : 'The pieces', lines: [table, aligned(rows)] };
-    }
-    case 'quotient': {
-      const [f, g] = [tex(p.f), tex(p.g)];
-      const plugged = `\\frac{${slot(0, tex(d(p.f)))}${P(g)} - ${P(f)}${slot(1, tex(d(p.g)))}}{${P(g)}^2}`;
-      const rows = [`y' &= \\frac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl[g(x)\\bigr]^2}`, `&= ${plugged}`];
-      if (done && flat(simple) !== flat(plugged)) rows.push(`&= ${simple}`);
-      return { label, lines: [`f(x) = ${f}, \\qquad g(x) = ${g}`, aligned(rows)] };
-    }
-    case 'chain': {
-      const part = (value) => (cur > 0 ? value : cur === 0 ? ASK : EMPTY);
-      const parts = `u = g(x) = ${part(tex(p.g))}, \\qquad f(u) = ${part(tex(p.F))}`;
-      const rows = [`y' &= f'(u)\\,g'(x)`, `&= ${slot(1, tex(d(p.F, 'u')))}${slot(2, tex(d(p.g)))}`];
-      const back = `${tex(subst(d(p.F, 'u'), 'u', p.g))} \\cdot ${P(tex(d(p.g)))}`;
-      rows.push(`&= ${cur > 3 ? back : cur === 3 ? ASK : EMPTY}`);
-      if (done && flat(simple) !== flat(back)) rows.push(`&= ${simple}`);
-      return { label, lines: [parts, aligned(rows)] };
-    }
+    case 'product':
+    case 'quotient':
+      return aligned([row('f(x)', tex(p.f), "f'(x)", tex(d(p.f))), row('g(x)', tex(p.g), "g'(x)", tex(d(p.g)))]);
+    case 'chain':
+      return aligned([row('u = g(x)', tex(p.g), "g'(x)", tex(d(p.g))), row('f(u)', tex(p.F), "f'(u)", tex(d(p.F, 'u')))]);
   }
-  return { label, lines: [] };
+  return '';
 }
 
 const aligned = (rows) => `\\begin{aligned} ${rows.join(' \\\\[0.35em] ')} \\end{aligned}`;

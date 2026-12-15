@@ -3,20 +3,21 @@
 // Step by step (four modes): the derivative is found one step at a time, each
 // step checked before the next opens.
 //   steps-basic     differentiate each term of a sum
-//   steps-product   f and g, f', g', then y' from them (the rule itself is hidden until asked for)
-//   steps-quotient  f', g', then (f'g - fg')/g^2
-//   steps-chain     inside and outside functions, f'(u), g'(x), then f'(g(x)) g'(x)
+//   steps-product   f and g, f', g', then y' from them
+//   steps-quotient  f', g', then y' from f, g, f', g'
+//   steps-chain     inside and outside functions, f'(u), g'(x), then y' from them
+// In the last three, the rule itself is hidden until asked for: using it is the point.
 // On your own (six modes): basic, product, quotient, chain and mixed (type the
 // derivative), and which (choose the rule to start with, then find the derivative).
 //
 // A problem code is "<mode>-<seed>", or "<mode>-<flags>-<seed>" when a toggle is on
 // (flags: i for inverse trig, b for other bases), e.g. steps-chain-i-4821.
 import { generate, parseFlags, flagsCode, samples } from './problems.js';
-import { d, tex, subst } from './expr.js';
+import { d, tex } from './expr.js';
 import { ruleTex, TABLE, COMBINE_SHORT } from './rules.js';
-import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkChainPick } from './check.js';
-import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged, productPlugged } from './explain.js';
-import { buildTex, productOptions, chainOptions } from './build.js';
+import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule } from './check.js';
+import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged, productPlugged, quotientPlugged, grouped } from './explain.js';
+import { buildTex, productOptions, pieces, chainOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
 import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
 
@@ -102,7 +103,7 @@ const showMsgs = (host, msgs) => {
   host.innerHTML = msgs.map((m) => `<div class="msg ${m.kind}">${m.html}</div>`).join('');
   renderMath(host);
 };
-const ddx = (h) => `\\frac{d}{dx}\\left[${tex(h)}\\right]`;
+const ddx = (h) => `\\frac{d}{dx}${grouped(tex(h))}`;
 // "plugged = simplified", or just one when they're the same
 const andThen = (plugged, h) => {
   const t = tex(d(h));
@@ -145,7 +146,7 @@ const METHOD = {
   ],
 };
 
-// In the guided product rule, writing y' from the pieces is the point, so the
+// In the guided product, quotient and chain rules, writing y' from the pieces is the point, so the
 // rule stays hidden until the student asks for it (the button, or the last
 // step's hint) or the steps are done.
 function revealRule() {
@@ -232,55 +233,56 @@ function buildSteps(p) {
         {
           title: 'Choose $f$ and $g$',
           desc: 'two functions of $x$, multiplied',
-          prompt: `Which two of these functions multiply to give $${tex(p.h)}$? Choose two. They are $f(x)$ and $g(x)$, in either order, and they go in the boxes above.`,
+          prompt: `Which two of these functions multiply to give $${tex(p.h)}$? Choose two. They are $f(x)$ and $g(x)$, in either order.`,
           pick: [{ key: 'fg', options: productOptions(p, state.seed), max: 2 }],
           check: (v) => checkProductPick(p, v.fg),
           hint: `Multiply two of them together. You want the two whose product is $${tex(p.h)}$.`,
           summary: `f(x) = ${tex(p.f)}, \\qquad g(x) = ${tex(p.g)}`,
         },
-        derivStep("Find $f'(x)$", `Differentiate $f(x) = ${tex(p.f)}$. It goes in the box above.`, "f'(x) =", p.f),
+        derivStep("Find $f'(x)$", `Differentiate $f(x) = ${tex(p.f)}$.`, "f'(x) =", p.f),
         derivStep(
           "Find $g'(x)$",
-          `Differentiate $g(x) = ${tex(p.g)}$. It goes in the box above.`,
+          `Differentiate $g(x) = ${tex(p.g)}$.`,
           "g'(x) =",
           p.g
         ),
         {
           title: 'Use the product rule',
           desc: "put $f$, $g$, $f'$ and $g'$ together",
-          prompt: "Now put the four pieces above together: use the product rule to write $y'$. There’s no need to simplify.",
+          prompt: "Here are the four pieces. Use the product rule to put them together and write $y'$. There’s no need to simplify.",
+          pieces: pieces(p),
           rows: [{ lead: "y' =", key: 'd', vars: ['x'] }],
           preview: (v) => `y' = ${v.d}`,
           check: (v) => checkProductRule(p, v.d),
-          hint: "Here is the product rule: $\\dfrac{d}{dx}\\bigl[f(x)\\,g(x)\\bigr] = f'(x)\\,g(x) + f(x)\\,g'(x)$. Put in the four pieces above.",
+          hint: "Here is the product rule: $\\dfrac{d}{dx}\\bigl(f(x)\\,g(x)\\bigr) = f'(x)\\,g(x) + f(x)\\,g'(x)$. Put in the four pieces.",
           reveals: true,
           summary: `y' = ${andThen(productPlugged(p.f, p.g), p.h)}`,
         },
       ];
     case 'quotient':
       return [
+        { ...derivStep("Find $f'(x)$", `The numerator is $f(x) = ${tex(p.f)}$. Find its derivative.`, "f'(x) =", p.f), desc: 'the derivative of the numerator' },
+        { ...derivStep("Find $g'(x)$", `The denominator is $g(x) = ${tex(p.g)}$. Find its derivative.`, "g'(x) =", p.g), desc: 'the derivative of the denominator' },
         {
-          ...derivStep("Find $f'(x)$", `The numerator is $f(x) = ${tex(p.f)}$. Find its derivative: it goes in the box above.`, "f'(x) =", p.f),
-          desc: 'the derivative of the numerator',
-        },
-        {
-          ...derivStep(
-            "Find $g'(x)$",
-            `The denominator is $g(x) = ${tex(p.g)}$. Find its derivative: it goes in the last box, and then the quotient rule is complete.`,
-            "g'(x) =",
-            p.g
-          ),
-          desc: 'the derivative of the denominator',
+          title: 'Use the quotient rule',
+          desc: "put $f$, $g$, $f'$ and $g'$ together",
+          prompt: "Here are the four pieces. Use the quotient rule to put them together and write $y'$. There’s no need to simplify.",
+          pieces: pieces(p),
+          rows: [{ lead: "y' =", key: 'd', vars: ['x'] }],
+          preview: (v) => `y' = ${v.d}`,
+          check: (v) => checkQuotientRule(p, v.d),
+          hint: "Here is the quotient rule: $\\dfrac{d}{dx}\\left(\\dfrac{f(x)}{g(x)}\\right) = \\dfrac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl(g(x)\\bigr)^2}$. Put in the four pieces.",
+          reveals: true,
+          summary: `y' = ${andThen(quotientPlugged(p.f, p.g), p.h)}`,
         },
       ];
     case 'chain': {
-      const dF = d(p.F, 'u');
       const chainOpts = chainOptions(p, state.seed);
       return [
         {
           title: 'Identify the inside and outside',
           desc: 'the inside function $u = g(x)$, and the outside function $f(u)$',
-          prompt: 'Write the function as $f\\bigl(g(x)\\bigr)$: choose the inside function, $u = g(x)$, and the outside function $f(u)$, in terms of $u$. They go in the boxes above.',
+          prompt: 'Write the function as $f\\bigl(g(x)\\bigr)$: choose the inside function, $u = g(x)$, and the outside function $f(u)$, in terms of $u$.',
           pick: [
             { key: 'g', lead: 'u = g(x) =', options: chainOpts.inside, max: 1 },
             { key: 'F', lead: 'f(u) =', options: chainOpts.outside, max: 1 },
@@ -292,7 +294,7 @@ function buildSteps(p) {
         {
           ...derivStep(
             "Find $f'(u)$",
-            `Differentiate the outside function, $f(u) = ${tex(p.F)}$, with respect to $u$. It goes in the box above.`,
+            `Differentiate the outside function, $f(u) = ${tex(p.F)}$, with respect to $u$.`,
             "f'(u) =",
             p.F,
             'u'
@@ -300,18 +302,21 @@ function buildSteps(p) {
           desc: 'differentiate the outside function',
         },
         {
-          ...derivStep("Find $g'(x)$", `Differentiate the inside function, $g(x) = ${tex(p.g)}$. It goes in the next box.`, "g'(x) =", p.g),
+          ...derivStep("Find $g'(x)$", `Differentiate the inside function, $g(x) = ${tex(p.g)}$.`, "g'(x) =", p.g),
           desc: 'differentiate the inside function',
         },
         {
-          title: 'Put $u = g(x)$ back in',
-          desc: "$f'\\bigl(g(x)\\bigr)\\,g'(x)$",
-          prompt: `The derivative above is still partly in terms of $u$. Replace $u$ with $${tex(p.g)}$ to write it in terms of $x$. There’s no need to simplify.`,
-          rows: [{ lead: `\\displaystyle ${ddx(p.h)} =`, key: 'd', vars: ['x'] }],
-          preview: (v) => `${ddx(p.h)} = ${v.d}`,
-          check: (v) => checkFinal(p, v.d),
-          hint: `In $f'(u) = ${tex(dF)}$, put $u = ${tex(p.g)}$: that gives $${tex(subst(dF, 'u', p.g))}$. Keep the factor $g'(x) = ${deriv(p.g)}$.`,
-          summary: `${ddx(p.h)} = ${andThen(chainPlugged(p.F, p.g), p.h)}`,
+          title: 'Use the chain rule',
+          desc: 'put the pieces together, in terms of $x$',
+          prompt: "Here are the four pieces. Use the chain rule to put them together and write $y'$ in terms of $x$. There’s no need to simplify.",
+          pieces: pieces(p),
+          // u is allowed in the box so that the preview shows it; the check asks for it to be replaced
+          rows: [{ lead: "y' =", key: 'd', vars: ['x', 'u'] }],
+          preview: (v) => `y' = ${v.d}`,
+          check: (v) => checkChainRule(p, v.d),
+          hint: `Here is the chain rule: $\\dfrac{d}{dx}\\,f\\bigl(g(x)\\bigr) = f'\\bigl(g(x)\\bigr)\\,g'(x)$. Put $u = ${tex(p.g)}$ into $f'(u)$, and use the other pieces.`,
+          reveals: true,
+          summary: `y' = ${andThen(chainPlugged(p.F, p.g), p.h)}`,
         },
       ];
     }
@@ -324,6 +329,7 @@ function renderBuild() {
   const host = $('build');
   if (!host) return;
   const { label, lines } = buildTex(state.p, state.current);
+  host.hidden = !lines.length;
   host.innerHTML = `<div class="build-label">${label}</div>` + lines.map((t) => `<div class="build-math">${texHtml(t, true)}</div>`).join('');
 }
 
@@ -345,7 +351,9 @@ function stepHtml(s, i) {
         .join('')
     : `${s.rows.map(rowHtml).join('')}
         <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
+  const pieces = s.pieces ? `<div class="build pieces"><div class="build-math">${texHtml(s.pieces, true)}</div></div>` : '';
   const body = `<p class="step-prompt">${s.prompt}</p>
+        ${pieces}
         ${inputs}
         <div class="step-actions">
           <button class="btn primary small" data-act="check">Check</button>
@@ -728,7 +736,7 @@ function load(code) {
     current: 0,
     steps: [],
     solved: false,
-    ruleHidden: c.mode === 'steps-product',
+    ruleHidden: ['steps-product', 'steps-quotient', 'steps-chain'].includes(c.mode),
     phase: M.kind === 'which' ? 'choose' : null,
     hintsShown: 0,
     answerAsked: false,

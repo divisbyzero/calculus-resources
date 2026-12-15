@@ -114,7 +114,7 @@ export const COMBINE_SHORT = {
   sum: "(f \\pm g)' = f' \\pm g'",
   product: "(fg)' = f'g + fg'",
   quotient: "\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2}",
-  chain: "\\bigl[f\\bigl(g(x)\\bigr)\\bigr]' = f'\\bigl(g(x)\\bigr)\\,g'(x)",
+  chain: "\\Bigl(f\\bigl(g(x)\\bigr)\\Bigr)' = f'\\bigl(g(x)\\bigr)\\,g'(x)",
 };
 
 // ---------- common wrong derivatives ----------
@@ -130,7 +130,7 @@ export function wrongs(n, v = 'x', depth = 0) {
   if (!isOne(k)) {
     const out = wrongs(r, v, depth).map((w) => ({ e: mul(k, w.e), why: w.why }));
     if (k.k === 'n' && Math.abs(k.q.p) !== k.q.q) {
-      out.push({ e: d(r, v), why: `Keep the constant factor $${tex(k)}$: $${D(v)}\\bigl[c\\,f\\bigr] = c\\,f'$.` });
+      out.push({ e: d(r, v), why: `Keep the constant factor $${tex(k)}$: $${D(v)}\\bigl(c\\,f\\bigr) = c\\,f'$.` });
     }
     return out;
   }

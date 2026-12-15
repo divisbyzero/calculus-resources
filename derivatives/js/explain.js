@@ -6,7 +6,24 @@ import { split, needsRewrite, ruleTex, D } from './rules.js';
 import { Q, qmul, qadd } from './q.js';
 
 const P = (t) => `\\left(${t}\\right)`;
-const dd = (h, v = 'x') => `${D(v)}\\left[${tex(h)}\\right]`;
+// What d/dx applies to, in parentheses: none are added when it is already one
+// group in parentheses raised to a power, as in (5x^2 + 4)^3.
+export function grouped(t) {
+  const m = /^\\left\(/.exec(t);
+  if (m) {
+    let depth = 0;
+    for (const k of t.matchAll(/\\(left|right)\b/g)) {
+      depth += k[1] === 'left' ? 1 : -1;
+      if (depth === 0) {
+        const rest = t.slice(k.index + '\\right)'.length);
+        if (/^\^(\{[^{}]*\}|[0-9a-z])$/.test(rest)) return t;
+        break;
+      }
+    }
+  }
+  return `\\left(${t}\\right)`;
+}
+const dd = (h, v = 'x') => `${D(v)}${grouped(tex(h))}`;
 const coefQ = (s) => (s.c && s.c.k === 'n' ? s.c.q : Q(1));
 
 export const RULE_NAMES = { basic: 'basic rules', product: 'product rule', quotient: 'quotient rule', chain: 'chain rule' };
@@ -87,7 +104,7 @@ function termLine(t) {
     const c = coefQ(s);
     const form = powerForm(c, s.r);
     const dform = powerForm(qmul(c, s.r), qadd(s.r, Q(-1)));
-    return `${dd(t)} &= ${D()}\\left[${form}\\right] = ${dform}${dform === dt ? '' : ` = ${dt}`}`;
+    return `${dd(t)} &= ${D()}${grouped(form)} = ${dform}${dform === dt ? '' : ` = ${dt}`}`;
   }
   return `${dd(t)} &= ${dt}`;
 }
@@ -117,7 +134,7 @@ function explainNode(h) {
       return (
         `<p>This is a quotient, with numerator $f(x) = ${tex(f)}$ and denominator $g(x) = ${tex(g)}$. ` +
         `Their derivatives are $f'(x) = ${dt(f)}$${viaNote(f)} and $g'(x) = ${dt(g)}$${viaNote(g)}. By the quotient rule,</p>` +
-        show(`${dd(h)} &= \\frac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl[g(x)\\bigr]^2} \\\\ &= ${pl}${thenEq(pl, h)}`)
+        show(`${dd(h)} &= \\frac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl(g(x)\\bigr)^2} \\\\ &= ${pl}${thenEq(pl, h)}`)
       );
     }
     case 'chain': {
@@ -139,7 +156,7 @@ function explainNode(h) {
 }
 
 function trickSolution(p) {
-  return `<p>${p.why}</p>$$${dd(p.h)} = ${D()}\\left[${p.simple}\\right] = ${tex(p.dh)}.$$`;
+  return `<p>${p.why}</p>$$${dd(p.h)} = ${D()}${grouped(p.simple)} = ${tex(p.dh)}.$$`;
 }
 
 // ---------- hints for "On your own" ----------

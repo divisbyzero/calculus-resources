@@ -204,6 +204,94 @@ export function checkChainPick(p, g, F) {
   return { status: 'wrong', messages, fields };
 }
 
+// The last step of the quotient and chain rules is checked the same way: against
+// the derivative, then against the usual ways of misremembering the rule, each
+// with a message that names the mistake without stating the rule.
+// at(x, i) gives, at the i-th point, W (the derivative) and the value of each mistake by name.
+function checkAssembled(r, xs, at, MISTAKES, fallback) {
+  const S = xs.map((t) => r.f({ x: t }));
+  const vals = xs.map(at);
+  const W = vals.map((v) => v.W);
+  if (allClose(S, W)) return result('correct');
+  if (S.some((s) => !Number.isFinite(s))) {
+    return result('wrong', msg('bad', 'Your answer isn’t defined at some of the points where the derivative is. Check it for a missing or extra piece.'));
+  }
+  for (const [key, why] of MISTAKES) {
+    const E = vals.map((v) => v[key]);
+    if (!E.every(Number.isFinite) || allClose(E, W)) continue; // not actually wrong here
+    if (allClose(S, E)) return result('wrong', msg('bad', why));
+  }
+  const c = ratio(S, W);
+  if (c !== null && close(c, -1)) return result('wrong', msg('bad', 'Check the signs: your answer is the negative of the derivative.'));
+  if (c !== null && !close(c, 0)) return result('wrong', msg('bad', `Your answer is $${numTex(c)}$ times the derivative. Check the constants.`));
+  return result('wrong', msg('bad', fallback));
+}
+
+// ---------- quotient rule, last step ----------
+
+export const QUOTIENT_SLIPS = [
+  ['swap', 'Your numerator has its two terms in the opposite order, which makes your answer the negative of the derivative. Check which term comes first.'],
+  ['plus', 'Check the sign between the two terms in the numerator: the quotient rule subtracts them. (It’s the product rule that adds.)'],
+  ['unsquared', 'Check the denominator. In the quotient rule, $g(x)$ is squared.'],
+  ['ratio', "That’s $\\dfrac{f'(x)}{g'(x)}$, the quotient of the derivatives. The derivative of a quotient isn’t the quotient of the derivatives."],
+  ['top', 'That’s the numerator of the quotient rule, but there’s a denominator too.'],
+  ['product', 'That’s the product rule for $f(x)\\,g(x)$. This function is a quotient.'],
+  ['same', 'That’s the function itself. Differentiate it.'],
+];
+
+export function checkQuotientRule(p, str) {
+  const r = read(str, ['x'], "Enter $y'$, using $f$, $g$, $f'$ and $g'$.");
+  if (r.fail) return r.fail;
+  const xs = samples(p.domain);
+  const [F, G, A, B] = [p.f, p.g, d(p.f), d(p.g)].map((e) => values(e, 'x', xs));
+  const at = (_, i) => {
+    const [f, g, a, b] = [F[i], G[i], A[i], B[i]];
+    const top = a * g - f * b;
+    return { W: top / (g * g), swap: -top / (g * g), plus: (a * g + f * b) / (g * g), unsquared: top / g, ratio: a / b, top, product: a * g + f * b, same: f / g };
+  };
+  return checkAssembled(r, xs, at, QUOTIENT_SLIPS, 'Not quite. Check that you’ve copied $f$, $g$, $f\'$ and $g\'$ correctly, and how they combine. The hint has a reminder of the quotient rule.');
+}
+
+// ---------- chain rule, last step ----------
+
+export const CHAIN_SLIPS = [
+  ['outer', "You have $f'\\bigl(g(x)\\bigr)$, which is one of the two factors. The inside function changes too: account for how fast."],
+  ['atX', "You put $x$ into $f'(u)$. Put in $u = g(x)$ instead."],
+  ['atDg', "You put $g'(x)$ into $f'(u)$. Put in $u = g(x)$ instead."],
+  ['undiff', 'The outside function hasn’t been differentiated: your answer has $f$ where it needs $f\'$.'],
+  ['sum', 'You added the two derivatives. In the chain rule they’re multiplied.'],
+  ['timesG', "You multiplied by $g(x)$. Check that factor: it should be a derivative."],
+  ['same', 'That’s the function itself. Differentiate it.'],
+];
+
+export function checkChainRule(p, str) {
+  const r = read(str, ['x'], "Enter $y'$ in terms of $x$, using the four pieces.");
+  if (r.fail) {
+    // still has u in it: f'(u) g'(x) with u not yet replaced
+    const withU = parseExpr(str, ['x', 'u']);
+    if (r.fail.status === 'error' && !withU.error && !withU.empty) {
+      return result('error', msg('warn', `Your answer still has $u$ in it. Write it in terms of $x$: put $u = ${tex(p.g)}$ back in.`));
+    }
+    return r.fail;
+  }
+  const xs = samples(p.domain);
+  const dF = d(p.F, 'u');
+  const [G, B] = [p.g, d(p.g)].map((e) => values(e, 'x', xs));
+  const Fu = (n, pts) => values(n, 'u', pts);
+  const [Fp, FpX, FpB, FG] = [Fu(dF, G), Fu(dF, xs), Fu(dF, B), Fu(p.F, G)];
+  const at = (_, i) => ({
+    W: Fp[i] * B[i],
+    outer: Fp[i],
+    atX: FpX[i] * B[i],
+    atDg: FpB[i] * B[i],
+    undiff: FG[i] * B[i],
+    sum: Fp[i] + B[i],
+    timesG: Fp[i] * G[i],
+    same: FG[i],
+  });
+  return checkAssembled(r, xs, at, CHAIN_SLIPS, 'Not quite. Check that you’ve copied the pieces correctly, and how they combine. The hint has a reminder of the chain rule.');
+}
+
 // ---------- chain rule, step 2; and the whole derivative ----------
 
 // The derivative of the outside function, in u (step 2 of the chain rule).

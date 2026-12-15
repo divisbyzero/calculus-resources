@@ -108,6 +108,7 @@ body {
 .build-math { overflow-x: auto; overflow-y: hidden; }
 .build-math .katex-display { margin: 0.4rem 0; font-size: 1.12em; }
 .build-math .arraycolsep { width: 0.3em !important; }  /* KaTeX sets 0.5em inline */
+.build.pieces { padding: 0.15rem 1rem; margin: 0.2rem 0 0.7rem; }
 
 /* Product rule, step by step: choose f and g */
 .choices.math.pick { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0.4rem 0 0.6rem; }

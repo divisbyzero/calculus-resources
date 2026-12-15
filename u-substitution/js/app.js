@@ -105,7 +105,7 @@ function solutionHtml(p, definite, limits = 'u') {
       `\\begin{aligned} ${intTex(p, false)} &= \\int ${p.g.tex}\\,du \\\\ &= ${p.G.tex} + C \\\\ &= ${p.F.tex} + C \\end{aligned}`,
       true
     );
-    html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big[ ${p.F.tex} \\Big] = ${p.f.tex}$.</p>`;
+    html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big( ${p.F.tex} \\Big) = ${p.f.tex}$.</p>`;
     return html;
   }
   const v = compile(D.value.s)({});

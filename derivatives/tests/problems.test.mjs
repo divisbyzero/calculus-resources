@@ -13,12 +13,27 @@ globalThis.math = require('../vendor/math.js');
 const katex = require('../vendor/katex/katex.min.js');
 
 const { generate, KINDS, samples, ruleOf } = await import('../js/problems.js');
-const { d, code, tex, subst, add, mul, N } = await import('../js/expr.js');
+const { d, code, tex, subst, add, mul, pow, N, X } = await import('../js/expr.js');
 const { compile, close, parseExpr } = await import('../js/mathenv.js');
 const { wrongs, split, ruleTex, TABLE, COMBINE_SHORT } = await import('../js/rules.js');
-const { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkChainPick, pointsFor } = await import('../js/check.js');
-const { buildTex, productOptions, chainOptions, STEP_COUNT } = await import('../js/build.js');
+const { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule, pointsFor } = await import('../js/check.js');
+const { buildTex, productOptions, pieces, chainOptions, STEP_COUNT } = await import('../js/build.js');
 const { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT } = await import('../js/explain.js');
+
+// Each usual slip in putting the pieces together is rejected with its own message
+// (not the catch-all), unless it happens to equal the derivative for this problem.
+function slipsCaught(p, check, slips, where) {
+  const xs = samples(p.domain);
+  const W = val(d(p.h), 'x', xs);
+  for (const [name, e] of Object.entries(slips)) {
+    const E = val(e, 'x', xs);
+    if (!E.every(Number.isFinite) || allClose(E, W)) continue;
+    const res = check(p, typed(e));
+    expect(`slip ${name}`, res, 'wrong', where);
+    if (/Not quite/.test(res.messages[0]?.html || '')) fail(where, `slip ${name} not recognized: ${tex(e)}`);
+    for (const m of res.messages) htmlTexOk(m.html, `${where} slip ${name}`);
+  }
+}
 
 let failures = 0;
 let checked = 0;
@@ -138,25 +153,31 @@ for (const flags of FLAGS) {
           expect('product rule', checkProductRule(p, typed(add(mul(fp, g), mul(f, gp)))), 'correct', where);
           expect('product rule, other order', checkProductRule(p, typed(add(mul(g, fp), mul(gp, f)))), 'correct', where);
           expect('product rule, empty', checkProductRule(p, ''), 'empty', where);
-          const W = val(d(p.h), 'x', xs);
-          const slips = {
+          slipsCaught(p, checkProductRule, {
             "f'g'": mul(fp, gp),
             "f'+g'": add(fp, gp),
             "f'g-fg'": add(mul(fp, g), mul(N(-1), f, gp)),
             "f'g": mul(fp, g),
             "fg'": mul(f, gp),
             "fg+f'g'": add(mul(f, g), mul(fp, gp)),
-          };
-          for (const [name, e] of Object.entries(slips)) {
-            const E = val(e, 'x', xs);
-            if (!E.every(Number.isFinite) || allClose(E, W)) continue;
-            const res = checkProductRule(p, typed(e));
-            expect(`product rule slip ${name}`, res, 'wrong', where);
-            if (/Not quite/.test(res.messages[0]?.html || '')) fail(where, `slip ${name} not recognized`);
-            for (const m of res.messages) htmlTexOk(m.html, `${where} slip`);
-          }
+          }, where);
         }
       }
+      if (p.kind === 'quotient') {
+        const [f, g, fp, gp] = [p.f, p.g, d(p.f), d(p.g)];
+        const top = add(mul(fp, g), mul(N(-1), f, gp));
+        expect('quotient rule', checkQuotientRule(p, typed(mul(top, pow(g, -2)))), 'correct', where);
+        expect('quotient rule, empty', checkQuotientRule(p, ''), 'empty', where);
+        slipsCaught(p, checkQuotientRule, {
+          swap: mul(N(-1), top, pow(g, -2)),
+          plus: mul(add(mul(fp, g), mul(f, gp)), pow(g, -2)),
+          unsquared: mul(top, pow(g, -1)),
+          ratio: mul(fp, pow(gp, -1)),
+          top,
+          product: add(mul(fp, g), mul(f, gp)),
+        }, where);
+      }
+      if (STEP_COUNT[p.kind]) texOk(pieces(p), `${where} pieces`);
       // the derivative built up, at every step
       if (STEP_COUNT[p.kind] || p.kind === 'basic') {
         const n = p.kind === 'basic' ? p.terms.length : STEP_COUNT[p.kind];
@@ -194,6 +215,22 @@ for (const flags of FLAGS) {
         expect('chain pick', checkChainPick(p, p.g, p.F), 'correct', where);
         expect('chain pick u = x', checkChainPick(p, co.inside.find((g) => tex(g) === 'x'), subst(p.h, 'x', { k: 'v', name: 'u' })), 'wrong', where);
         expect('chain pick none', checkChainPick(p, p.g, null), 'empty', where);
+        // the last step: y' from the pieces
+        const dF = d(p.F, 'u');
+        const at = (e) => subst(dF, 'u', e);
+        const gp = d(p.g);
+        expect('chain rule', checkChainRule(p, typed(mul(at(p.g), gp))), 'correct', where);
+        expect('chain rule, empty', checkChainRule(p, ''), 'empty', where);
+        const stillU = checkChainRule(p, typed(mul(dF, gp)));
+        if (!/still has \$u\$/.test(stillU.messages[0]?.html || '')) fail(where, `u left in: ${stillU.status} ${stillU.messages[0]?.html}`);
+        slipsCaught(p, checkChainRule, {
+          outer: at(p.g),
+          atX: mul(at(X), gp),
+          atDg: mul(at(gp), gp),
+          undiff: mul(p.h, gp),
+          sum: add(at(p.g), gp),
+          timesG: mul(at(p.g), p.g),
+        }, where);
         expect('outer', checkOuter(p, typed(d(p.F, 'u'))), 'correct', where);
         expect('outer in x', checkOuter(p, typed(subst(d(p.F, 'u'), 'u', p.g))), 'error', where);
         expect('inner', checkDerivative(p.g, typed(d(p.g)), xs), 'correct', where);

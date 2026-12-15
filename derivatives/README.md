@@ -6,15 +6,16 @@ product, quotient and chain rules. Nothing is graded or recorded.
 The **Choose a problem type** panel at the top has two groups of buttons, and two switches.
 
 **Step by step.** The derivative is found one step at a time, and each step is checked before the next one opens.
-Above the steps, the derivative is built up as the student goes: the rule is written out with a box where the current
-step's answer goes, and each piece fills in when its step is done, so the derivative is complete at the end.
+For the basic rules, the derivative is built up above the steps as the student goes. For the product, quotient and
+chain rules, the steps find the pieces, and the last step shows all four together and asks the student to use the rule
+to write $y'$.
 
 | Button | Steps |
 | --- | --- |
 | Basic rules | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
-| Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$ (a table of the four pieces fills in), then write $y'$ from them |
-| Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's); each fills its place in $\frac{f'g - fg'}{g^2}$ |
-| Chain rule | choose the inside function $u = g(x)$ and the outside function $f(u)$ (one from each of two lists), find $f'(u)$, find $g'(x)$ (they fill in $f'(u)\,g'(x)$), then put $u = g(x)$ back in |
+| Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$, then write $y'$ from the four pieces |
+| Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), then write $y'$ from the four pieces |
+| Chain rule | choose the inside function $u = g(x)$ and the outside function $f(u)$ (one from each of two lists), find $f'(u)$, find $g'(x)$, then write $y'$ in terms of $x$ from the four pieces |
 
 - Each step has **Hint** and **Show this step** (fills it in so the student can go on). A finished step stays on the
   page as one line of the solution, and the panel on the right shows where the student is in the method.
@@ -22,15 +23,20 @@ step's answer goes, and each piece fills in when its step is done, so the deriva
   their derivatives (the mix-up to catch), the other trig function, another power, a binomial with the other sign.
   No other two of them multiply to give the function. A wrong pair is marked, with what the two multiply to, and a
   note if one of them is a derivative.
-- The product rule's formula is not shown, since writing $y'$ from $f$, $g$, $f'$ and $g'$ is the point. The panel on the
-  right has **Remind me of the rule** in its place, and the last step's hint states the rule; either shows it, and it
-  appears once the steps are done. A wrong $y'$ gets a message naming the mistake, not the formula: $f'g'$, $f' + g'$,
-  a minus sign, only one of the two terms, or $fg + f'g'$.
+- In the product, quotient and chain rules, the rule's formula is not shown, since putting the pieces together is the
+  point. The panel on the right has **Remind me of the rule** in its place, and the last step's hint states the rule;
+  either shows it, and it appears once the steps are done. A wrong $y'$ gets a message naming the mistake rather than
+  the formula:
+  - product rule: $f'g'$, $f' + g'$, a minus sign, only one of the two terms, or $fg + f'g'$;
+  - quotient rule: the numerator in the wrong order, a plus sign, $g$ not squared, $f'/g'$, no denominator, or the
+    product rule;
+  - chain rule: $u$ not replaced, $f'(g(x))$ alone, $x$ or $g'(x)$ put into $f'$, $f$ not differentiated, the two
+    derivatives added, or $g$ in place of $g'$.
 - In the chain rule, the four inside functions are $g$, $x$, $g'$ and a look-alike of $g$; the four outside functions
   are $f$, the whole function written in $u$, $f'$ and a look-alike of $f$. The only other pair that composes to give the
   function is $u = x$ with the whole function, which is explained (it leaves the chain rule nothing to do). Otherwise the
   feedback says which of the two is right, or what the two compose to, and notes a derivative chosen by mistake.
-- At the end, the derivative shows the rule with the pieces put in (for the product rule, below the table), then the simplified form:
+- When the last step is done, it shows the rule with the pieces put in, then the simplified form:
   $y' = (e^x)(\sin x) + (e^x)(\cos x) = e^x \sin x + e^x \cos x$.
 
 **On your own.** The student does the whole problem, then checks.
@@ -115,7 +121,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/expr.js` | Expressions: building them (tidying as they go), differentiating them, and writing them as LaTeX and math.js code |
 | `js/rules.js` | Which rule a function needs and its parts, the basic derivatives, and the common wrong derivatives with their explanations |
 | `js/explain.js` | Worked solutions, hints, and the reasons for "Which rule?" |
-| `js/build.js` | Step by step: the derivative built up above the steps, and the choices for the product rule's and chain rule's first steps |
+| `js/build.js` | Step by step: the derivative built up above the basic-rules steps, the four pieces in the last step of the other rules, and the choices for the product rule's and chain rule's first steps |
 | `js/check.js` | Checks each kind of answer and writes the feedback |
 | `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `log_2(x)` to base 2, `sin^2 x` to `sin(x)^2`, `2x(x+1)` to a product |
 | `js/mathinput.js` | The optional Math keyboard: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
@@ -134,7 +140,7 @@ node derivatives/tests/problems.test.mjs
 from the top folder of the repo. For 120 seeds of every kind, with each setting of the two switches, it checks that the
 derivative is right (against a numerical derivative), that the parts give back the function, that the switches are
 respected, that the right answers are accepted and every wrong answer the feedback knows about is rejected, that
-"Which rule?" has the right rule, that exactly one pair of the product-rule choices multiplies to give the function, that each product-rule slip in the last step is recognized (and, for the chain rule, that only the
+"Which rule?" has the right rule, that exactly one pair of the product-rule choices multiplies to give the function, that each slip in the last step of the product, quotient and chain rules is recognized (and, for the chain rule, that only the
 intended inside and outside functions compose to give it, apart from $u = x$),
 that a problem code always gives the same problem, and that all the LaTeX renders, including the built-up derivative at every step.
 It needs only Node.
