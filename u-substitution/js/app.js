@@ -169,19 +169,14 @@ const METHOD = {
   Fx: ['Back-substitute', 'replace $u$ with its formula in $x$'],
   valx: ['Evaluate', 'at the $x$-limits'],
 };
-// The two methods for a definite integral, offered before step 1.
+// The two methods for a definite integral. Each problem picks one (from its code, so a
+// shared link gets the same one), and the student can switch before finishing step 1.
 const LIMIT_METHODS = {
-  u: {
-    title: 'Change to $u$-limits',
-    desc: 'Find the values of $u$ that go with the $x$-limits, and use them from then on.',
-  },
-  x: {
-    title: 'Keep the $x$-limits',
-    desc: 'While the integral is in terms of $u$, write the limits as $x = a$ and $x = b$. Go back to $x$ before evaluating.',
-  },
+  u: { title: 'Change to $u$-limits', switchTo: 'Switch to changing the limits to $u$-values' },
+  x: { title: 'Keep the $x$-limits', switchTo: 'Switch to keeping the $x$-limits' },
 };
-// The steps. For a definite integral they depend on the method for the limits
-// (limits: 'u' or 'x'), which the student chooses before step 1.
+const methodFor = (t, seed) => ((seed * 7 + t * 3) % 2 ? 'x' : 'u');
+// The steps. For a definite integral they depend on the method for the limits (limits: 'u' or 'x').
 const stepKeys = (definite, limits = 'u') => {
   if (!definite) return ['u', 'du', 'g', 'G', 'F'];
   return limits === 'x' ? ['u', 'du', 'gx', 'Gx', 'Fx', 'valx'] : ['u', 'du', 'lim', 'g', 'G', 'val'];
@@ -195,13 +190,6 @@ function renderMethod() {
   const guided = MODES[state.mode].kind === 'steps';
   // Quick practice shows the u-limits method; step by step shows the chosen one.
   const limits = guided ? state.limits : 'u';
-  if (definite && !limits) {
-    $('method').innerHTML =
-      noBreak('<li class="current"><span class="m-title">Choose a method for the limits</span><span class="m-desc">change them to $u$-limits, or keep the $x$-limits</span></li>') +
-      '<li class="later"><span class="m-title">Then the steps</span><span class="m-desc">they depend on the method you choose</span></li>';
-    renderMath($('method'));
-    return;
-  }
   const keys = stepKeys(definite, limits);
   $('method').innerHTML = keys
     .map((k, i) => {
@@ -248,7 +236,7 @@ function buildSteps(p, definite, limits = 'u') {
       summary: `du = ${p.du.tex}\\,dx`,
     },
     gx: definite && {
-      prompt: `Rewrite the integral in terms of $u$. Keep the limits, but write them as $x = ${D.a.tex}$ and $x = ${D.b.tex}$: they are still values of $x$.`,
+      prompt: 'Rewrite the integral in terms of $u$. We’re keeping the $x$-limits, so write them in the form $x = a$ and $x = b$: they are still values of $x$, not of $u$.',
       rows: [{ lead: `\\displaystyle ${intTex(p, true)} =`, bigInt: true, limits: ['gxa', 'gxb'], key: 'gx' }],
       preview: (v) => `\\int_{${v.gxa}}^{${v.gxb}} ${v.gx}`,
       check: (v) => withLimits(checkG(p, v.gx), 'gx', checkLabeledXLimits(p, v.gxa, v.gxb, 'gxa', 'gxb')),
@@ -423,44 +411,20 @@ function wireStep(li) {
 function renderSteps() {
   const definite = MODES[state.mode].definite;
   state.current = 0;
-  // A definite integral: first ask how the student handles the limits.
-  if (definite && !state.limits) {
-    const D = state.p.def;
-    $('work').innerHTML = `
-      <div class="method-choice">
-        <p class="step-prompt">Before you start: how do you like to handle the limits, $x = ${D.a.tex}$ and $x = ${D.b.tex}$?</p>
-        <div class="choices how">${Object.entries(LIMIT_METHODS)
-          .map(([k, m]) => `<button class="choice how-opt" data-limits="${k}"><span class="how-title">${m.title}</span><span class="how-desc">${m.desc}</span></button>`)
-          .join('')}</div>
-      </div>`;
-    renderMath($('work'));
-    $('work').querySelectorAll('.how-opt').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        state.limits = btn.dataset.limits;
-        state.preferredLimits = state.limits; // used for the next problems too, until changed
-        renderSteps();
-        activate(0);
-      })
-    );
-    renderMethod();
-    return;
-  }
   state.steps = buildSteps(state.p, definite, state.limits || 'u');
+  const other = state.limits === 'x' ? 'u' : 'x';
   const chosen = definite
-    ? `<div class="method-chosen"><span>Method: <b>${LIMIT_METHODS[state.limits].title}</b></span><button class="btn small" id="change-method">Change method</button></div>`
+    ? `<div class="method-chosen"><span>Method: <b>${LIMIT_METHODS[state.limits].title}</b></span>` +
+      `<button class="btn small" id="switch-method">${LIMIT_METHODS[other].switchTo}</button></div>`
     : '';
   $('work').innerHTML = `${chosen}<ol class="steps">${state.steps.map(stepHtml).join('')}</ol>`;
-  const steps = [...$('work').querySelectorAll('.step')];
   renderMath($('work'));
-  steps.forEach(wireStep);
+  $('work').querySelectorAll('.step').forEach(wireStep);
   if (definite) {
-    $('change-method').addEventListener('click', () => {
-      state.limits = null;
-      state.solved = false;
-      $('feedback').innerHTML = '';
-      $('solution').hidden = true;
-      $('next-btn').classList.remove('primary');
+    $('switch-method').addEventListener('click', () => {
+      state.limits = other;
       renderSteps();
+      activate(0);
     });
   }
   refreshMathInput();
@@ -534,6 +498,8 @@ function completeStep(i, how, notes = []) {
   li.classList.add('done', how);
   li.querySelector('.step-body').hidden = true;
   li.querySelector('.step-badge').textContent = how === 'shown' ? 'shown' : '✓';
+  const sw = $('switch-method');
+  if (sw) sw.remove();
   const sum = li.querySelector('.step-summary');
   sum.innerHTML = tex(s.summary, true) + notes.map((m) => `<div class="msg ${m.kind} small">${m.html}</div>`).join('');
   renderMath(sum);
@@ -762,7 +728,7 @@ function load(code, picker = state.picker) {
     seed: parsed.seed,
     p,
     current: 0,
-    limits: state.preferredLimits || null,
+    limits: M.definite ? methodFor(parsed.t, parsed.seed) : null,
     solved: false,
     hintsShown: 0,
     answerAsked: false,
