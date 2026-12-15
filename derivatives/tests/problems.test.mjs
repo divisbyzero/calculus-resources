@@ -16,7 +16,8 @@ const { generate, KINDS, samples, ruleOf } = await import('../js/problems.js');
 const { d, code, tex, subst } = await import('../js/expr.js');
 const { compile, close, parseExpr } = await import('../js/mathenv.js');
 const { wrongs, split, ruleTex, TABLE, COMBINE_SHORT } = await import('../js/rules.js');
-const { checkDerivative, checkFinal, checkOuter, checkProductParts, checkChainParts, pointsFor } = await import('../js/check.js');
+const { checkDerivative, checkFinal, checkOuter, checkProductPick, checkChainParts, pointsFor } = await import('../js/check.js');
+const { buildTex, productOptions, STEP_COUNT } = await import('../js/build.js');
 const { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT } = await import('../js/explain.js');
 
 let failures = 0;
@@ -108,10 +109,36 @@ for (const flags of FLAGS) {
           expect(`part ${tex(e)}`, checkDerivative(e, typed(d(e)), xs), 'correct', where);
         }
         if (p.kind === 'product') {
-          expect('parts', checkProductParts(p, typed(p.f), typed(p.g)), 'correct', where);
-          expect('parts swapped', checkProductParts(p, typed(p.g), typed(p.f)), 'alt', where);
-          expect('parts wrong', checkProductParts(p, typed(p.f), typed(p.f)), 'wrong', where);
+          // "Choose f and g": f and g are among the choices, and no other two multiply to give h
+          const opts = productOptions(p, seed);
+          const again2 = productOptions(p, seed);
+          if (opts.map(tex).join('|') !== again2.map(tex).join('|')) fail(where, 'choices not reproducible');
+          if (opts.length < 5) fail(where, `only ${opts.length} choices`);
+          const has = (e) => opts.some((o) => allClose(val(o, 'x', xs), val(e, 'x', xs)));
+          if (!has(p.f) || !has(p.g)) fail(where, 'f or g missing from the choices');
+          const V = opts.map((o) => val(o, 'x', xs));
+          const H = val(p.h, 'x', xs);
+          let pairs = 0;
+          for (let a = 0; a < opts.length; a++) {
+            texOk(tex(opts[a]), `${where} choice`);
+            for (let b = a + 1; b < opts.length; b++) {
+              if (allClose(V[a].map((v, i) => v * V[b][i]), H)) pairs++;
+              const res = checkProductPick(p, [opts[a], opts[b]]);
+              for (const m of res.messages) htmlTexOk(m.html, `${where} pick`);
+            }
+          }
+          if (pairs !== 1) fail(where, `${pairs} pairs of choices multiply to h: ${opts.map(tex).join(', ')}`);
+          expect('pick', checkProductPick(p, [p.f, p.g]), 'correct', where);
+          expect('pick swapped', checkProductPick(p, [p.g, p.f]), 'alt', where);
+          expect('pick one', checkProductPick(p, [p.f]), 'empty', where);
+          // (unless f' is g, as in sin x cos x)
+          if (!allClose(val(d(p.f), 'x', xs), val(p.g, 'x', xs))) expect("pick f and f'", checkProductPick(p, [p.f, d(p.f)]), 'wrong', where);
         }
+      }
+      // the derivative built up, at every step
+      if (STEP_COUNT[p.kind] || p.kind === 'basic') {
+        const n = p.kind === 'basic' ? p.terms.length : STEP_COUNT[p.kind];
+        for (let cur = 0; cur <= n; cur++) for (const t of buildTex(p, cur).lines) texOk(t, `${where} build ${cur}`);
       }
       if (p.kind === 'chain') {
         const back = val(subst(p.F, 'u', p.g), 'x', xs);

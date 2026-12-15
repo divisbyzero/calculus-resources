@@ -5,7 +5,7 @@
 // where 'alt' is a right answer in another form (with a note), 'redo' is an answer
 // that works but isn't the one the steps use, and fields gives a status per box.
 import { parseExpr, compile, close } from './mathenv.js';
-import { d, code, tex } from './expr.js';
+import { d, code, tex, mul } from './expr.js';
 import { wrongs } from './rules.js';
 import { samples } from './problems.js';
 
@@ -102,41 +102,35 @@ export function checkDerivative(n, str, pts, { v = 'x', empty = 'Enter the deriv
   return result('wrong', msg('bad', fallback || 'Not quite.'));
 }
 
-// ---------- product rule, step 1: the two factors ----------
+// ---------- product rule, step 1: choose the two factors ----------
 
-export function checkProductParts(p, fStr, gStr) {
+// picked: the functions chosen (expressions), in the order they were chosen.
+// fields gives each one's status, by its position in picked.
+export function checkProductPick(p, picked) {
+  if (picked.length < 2) {
+    return { status: 'empty', messages: [msg('info', picked.length ? 'Choose one more function.' : 'Choose two of the functions.')], fields: {} };
+  }
   const xs = samples(p.domain);
-  const rf = read(fStr, ['x'], 'Enter $f(x)$.');
-  const rg = read(gStr, ['x'], 'Enter $g(x)$.');
-  if (rf.fail || rg.fail) {
-    const fails = [rf.fail, rg.fail].filter(Boolean);
-    const status = fails.some((f) => f.status === 'error') ? 'error' : 'empty';
-    return {
-      status,
-      messages: fails.flatMap((f) => f.messages),
-      fields: { f: rf.fail ? rf.fail.status : 'correct', g: rg.fail ? rg.fail.status : 'correct' },
-    };
+  const [A, B] = picked.map((n) => values(n, 'x', xs));
+  const [F0, G0, H, dF, dG] = [p.f, p.g, p.h, d(p.f), d(p.g)].map((e) => values(e, 'x', xs));
+  const isF = (V) => allClose(V, F0);
+  const isG = (V) => allClose(V, G0);
+  if (isF(A) && isG(B)) return { status: 'correct', messages: [], fields: { 0: 'correct', 1: 'correct' } };
+  if (allClose(A.map((a, i) => a * B[i]), H)) {
+    const note = `That works: the order doesn’t matter. To match the steps, we’ll call $f(x) = ${tex(p.f)}$ and $g(x) = ${tex(p.g)}$.`;
+    return { status: 'alt', messages: [msg('good', note)], fields: { 0: 'correct', 1: 'correct' } };
   }
-  const F = xs.map((x) => rf.f({ x }));
-  const G = xs.map((x) => rg.f({ x }));
-  const [F0, G0, H] = [p.f, p.g, p.h].map((e) => values(e, 'x', xs));
-  const both = (status, kind, html) => ({ status, messages: [msg(kind, html)], fields: { f: status, g: status } });
-  if (allClose(F, F0) && allClose(G, G0)) return both('correct', 'good', '');
-  const product = F.map((v, i) => v * G[i]);
-  if (!allClose(product, H)) {
-    return both('wrong', 'bad', `$f(x)\\,g(x)$ should give back the function, $${tex(p.h)}$. Look for two functions of $x$ multiplied together.`);
-  }
-  if (allClose(F, G0) && allClose(G, F0)) {
-    return both('alt', 'good', `That works: the order doesn’t matter. To match the steps, we’ll call $f(x) = ${tex(p.f)}$ and $g(x) = ${tex(p.g)}$.`);
-  }
-  const constant = (vs) => vs.every((v) => close(v, vs[0]));
-  if (constant(F) || constant(G)) {
-    return both('wrong', 'bad', 'Both factors should depend on $x$. A constant factor is handled by the constant multiple rule; it doesn’t need the product rule.');
-  }
-  if (ratio(F, F0) !== null || ratio(F, G0) !== null) {
-    return both('alt', 'good', `That works: it only moves a constant from one factor to the other. To keep the numbers simple, we’ll use $f(x) = ${tex(p.f)}$ and $g(x) = ${tex(p.g)}$.`);
-  }
-  return both('redo', 'warn', 'That’s a correct way to write it as a product, but not the simplest one. Choose $f$ and $g$ so that each is a single function you know how to differentiate.');
+  const fields = { 0: isF(A) || isG(A) ? 'correct' : 'wrong', 1: isF(B) || isG(B) ? 'correct' : 'wrong' };
+  const prod = tex(mul(picked[0], picked[1]));
+  const messages = [msg('bad', `Multiplied together, these give $${prod}$, not $${tex(p.h)}$.`)];
+  picked.forEach((n, i) => {
+    const V = i ? B : A;
+    const of = allClose(V, dF) ? p.f : allClose(V, dG) ? p.g : null;
+    if (of && fields[i] === 'wrong') {
+      messages.push(msg('info', `$${tex(n)}$ is the derivative of $${tex(of)}$. You’ll need it soon, but first choose the functions themselves: the two that multiply to give $${tex(p.h)}$.`));
+    }
+  });
+  return { status: 'wrong', messages, fields };
 }
 
 // ---------- chain rule, step 1: inside and outside ----------

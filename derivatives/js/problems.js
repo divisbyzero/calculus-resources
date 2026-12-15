@@ -192,7 +192,7 @@ function genBasic(r, flags) {
 // ---------- product: two factors ----------
 
 // Products that simplify (tan x cos x = sin x) or are trivial.
-const BAD_PAIRS = ['sec cos', 'csc sin', 'tan cot', 'tan cos', 'cot sin', 'sec cot', 'csc tan', 'expb expb', 'logb logb'];
+const BAD_PAIRS = ['sec cos', 'csc sin', 'csc cos', 'sec sin', 'tan cot', 'tan cos', 'cot sin', 'sec cot', 'csc tan', 'expb expb', 'logb logb'];
 const badPair = (a, b) => BAD_PAIRS.includes(`${a} ${b}`) || BAD_PAIRS.includes(`${b} ${a}`) || a === b;
 
 function genProduct(r, flags) {

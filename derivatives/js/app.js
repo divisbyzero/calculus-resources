@@ -12,10 +12,11 @@
 // A problem code is "<mode>-<seed>", or "<mode>-<flags>-<seed>" when a toggle is on
 // (flags: i for inverse trig, b for other bases), e.g. steps-chain-i-4821.
 import { generate, parseFlags, flagsCode, samples } from './problems.js';
-import { d, tex, subst, isNeg, neg } from './expr.js';
+import { d, tex, subst } from './expr.js';
 import { ruleTex, TABLE, COMBINE_SHORT } from './rules.js';
-import { checkDerivative, checkFinal, checkOuter, checkProductParts, checkChainParts } from './check.js';
-import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, productPlugged, quotientPlugged, chainPlugged } from './explain.js';
+import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkChainParts } from './check.js';
+import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged } from './explain.js';
+import { buildTex, productOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
 import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
 
@@ -190,14 +191,6 @@ function partTex(str, vars) {
 function buildSteps(p) {
   const xs = samples(p.domain);
   const deriv = (n, v = 'x') => tex(d(n, v));
-  const final = (hint, summary) => ({
-    title: 'Put it together',
-    rows: [{ lead: `\\displaystyle ${ddx(p.h)} =`, key: 'd', vars: ['x'] }],
-    preview: (v) => `${ddx(p.h)} = ${v.d}`,
-    check: (v) => checkFinal(p, v.d),
-    hint,
-    summary: `${ddx(p.h)} = ${summary}`,
-  });
   const derivStep = (title, prompt, lead, n, v = 'x') => ({
     title,
     prompt,
@@ -227,41 +220,36 @@ function buildSteps(p) {
     case 'product':
       return [
         {
-          title: 'Identify $f$ and $g$',
+          title: 'Choose $f$ and $g$',
           desc: 'two functions of $x$, multiplied',
-          prompt: 'Write the function as a product, $f(x)\\,g(x)$, of two functions you know how to differentiate.',
-          rows: [
-            { lead: 'f(x) =', key: 'f', vars: ['x'] },
-            { lead: 'g(x) =', key: 'g', vars: ['x'] },
-          ],
-          preview: (v) => `f(x) = ${v.f}, \\qquad g(x) = ${v.g}`,
-          check: (v) => checkProductParts(p, v.f, v.g),
-          hint: 'Look for two functions of $x$ multiplied together. Keep a constant factor with the function it multiplies.',
+          prompt: `Which two of these functions multiply to give $${tex(p.h)}$? Choose two: they are $f(x)$ and $g(x)$, and they go in the boxes in the product rule above.`,
+          pick: productOptions(p, state.seed),
+          check: (v) => checkProductPick(p, v.sel),
+          hint: `Multiply two of them together. You want the two whose product is $${tex(p.h)}$.`,
           summary: `f(x) = ${tex(p.f)}, \\qquad g(x) = ${tex(p.g)}`,
         },
-        derivStep("Find $f'(x)$", `Differentiate $f(x) = ${tex(p.f)}$.`, "f'(x) =", p.f),
-        derivStep("Find $g'(x)$", `Differentiate $g(x) = ${tex(p.g)}$.`, "g'(x) =", p.g),
-        {
-          ...final(
-            `Put $f = ${tex(p.f)}$, $f' = ${deriv(p.f)}$, $g = ${tex(p.g)}$ and $g' = ${deriv(p.g)}$ into $f'g + fg'$.`,
-            andThen(productPlugged(p.f, p.g), p.h)
-          ),
-          desc: "$f'g + fg'$",
-          prompt: "Use the product rule: $\\dfrac{d}{dx}\\bigl[f(x)\\,g(x)\\bigr] = f'(x)\\,g(x) + f(x)\\,g'(x)$. There’s no need to simplify.",
-        },
+        derivStep("Find $f'(x)$", `Differentiate $f(x) = ${tex(p.f)}$. It goes in the box above.`, "f'(x) =", p.f),
+        derivStep(
+          "Find $g'(x)$",
+          `Differentiate $g(x) = ${tex(p.g)}$. It goes in the last box, and then the product rule is complete.`,
+          "g'(x) =",
+          p.g
+        ),
       ];
     case 'quotient':
       return [
-        { ...derivStep("Find $f'(x)$", `The numerator is $f(x) = ${tex(p.f)}$. Find its derivative.`, "f'(x) =", p.f), desc: 'the derivative of the numerator' },
-        { ...derivStep("Find $g'(x)$", `The denominator is $g(x) = ${tex(p.g)}$. Find its derivative.`, "g'(x) =", p.g), desc: 'the derivative of the denominator' },
         {
-          ...final(
-            `Put $f = ${tex(p.f)}$, $f' = ${deriv(p.f)}$, $g = ${tex(p.g)}$ and $g' = ${deriv(p.g)}$ into $\\dfrac{f'g - fg'}{g^2}$.`,
-            andThen(quotientPlugged(p.f, p.g), p.h)
+          ...derivStep("Find $f'(x)$", `The numerator is $f(x) = ${tex(p.f)}$. Find its derivative: it goes in the box above.`, "f'(x) =", p.f),
+          desc: 'the derivative of the numerator',
+        },
+        {
+          ...derivStep(
+            "Find $g'(x)$",
+            `The denominator is $g(x) = ${tex(p.g)}$. Find its derivative: it goes in the last box, and then the quotient rule is complete.`,
+            "g'(x) =",
+            p.g
           ),
-          desc: "$\\dfrac{f'g - fg'}{g^2}$",
-          prompt:
-            "Use the quotient rule: $\\dfrac{d}{dx}\\left[\\dfrac{f(x)}{g(x)}\\right] = \\dfrac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl[g(x)\\bigr]^2}$. There’s no need to simplify.",
+          desc: 'the derivative of the denominator',
         },
       ];
     case 'chain': {
@@ -280,16 +268,29 @@ function buildSteps(p) {
           hint: 'The outside function is the last thing you would do to compute the value. The inside function is what it is applied to.',
           summary: `u = g(x) = ${tex(p.g)}, \\qquad f(u) = ${tex(p.F)}`,
         },
-        { ...derivStep("Find $f'(u)$", `Differentiate the outside function, $f(u) = ${tex(p.F)}$, with respect to $u$.`, "f'(u) =", p.F, 'u'), desc: 'differentiate the outside function' },
-        { ...derivStep("Find $g'(x)$", `Differentiate the inside function, $g(x) = ${tex(p.g)}$.`, "g'(x) =", p.g), desc: 'differentiate the inside function' },
         {
-          ...final(
-            `In $f'(u) = ${tex(dF)}$, put $u = ${tex(p.g)}$: that gives $f'\\bigl(g(x)\\bigr) = ${tex(subst(dF, 'u', p.g))}$. Then multiply by $g'(x) = ${deriv(p.g)}$.`,
-            andThen(chainPlugged(p.F, p.g), p.h)
+          ...derivStep(
+            "Find $f'(u)$",
+            `Differentiate the outside function, $f(u) = ${tex(p.F)}$, with respect to $u$. It goes in the box above.`,
+            "f'(u) =",
+            p.F,
+            'u'
           ),
+          desc: 'differentiate the outside function',
+        },
+        {
+          ...derivStep("Find $g'(x)$", `Differentiate the inside function, $g(x) = ${tex(p.g)}$. It goes in the next box.`, "g'(x) =", p.g),
+          desc: 'differentiate the inside function',
+        },
+        {
+          title: 'Put $u = g(x)$ back in',
           desc: "$f'\\bigl(g(x)\\bigr)\\,g'(x)$",
-          prompt:
-            "Use the chain rule: $\\dfrac{d}{dx}\\,f\\bigl(g(x)\\bigr) = f'\\bigl(g(x)\\bigr)\\,g'(x)$. In $f'(u)$, replace $u$ with $g(x)$, then multiply by $g'(x)$. There’s no need to simplify.",
+          prompt: `The derivative above is still partly in terms of $u$. Replace $u$ with $${tex(p.g)}$ to write it in terms of $x$. There’s no need to simplify.`,
+          rows: [{ lead: `\\displaystyle ${ddx(p.h)} =`, key: 'd', vars: ['x'] }],
+          preview: (v) => `${ddx(p.h)} = ${v.d}`,
+          check: (v) => checkFinal(p, v.d),
+          hint: `In $f'(u) = ${tex(dF)}$, put $u = ${tex(p.g)}$: that gives $${tex(subst(dF, 'u', p.g))}$. Keep the factor $g'(x) = ${deriv(p.g)}$.`,
+          summary: `${ddx(p.h)} = ${andThen(chainPlugged(p.F, p.g), p.h)}`,
         },
       ];
     }
@@ -297,34 +298,12 @@ function buildSteps(p) {
   return [];
 }
 
-// Basic rules, step by step: the derivative built up one term at a time, under
-// the function written term by term, with a box on the term being differentiated.
-const BOX = (t) => `\\fcolorbox{#0f766e}{#f0fdfa}{$${t}$}`;
-const signed = (t, i) => (isNeg(t) ? ['-', tex(neg(t))] : [i ? '+' : '', tex(t)]);
+// The derivative built up as the steps are done (see build.js).
 function renderBuild() {
   const host = $('build');
   if (!host) return;
-  const ts = state.p.terms;
-  const cur = state.current;
-  const done = cur >= ts.length;
-  // The box takes a minus sign in with the term: it is part of what to differentiate.
-  const top = ts.flatMap((t, i) => {
-    const [sg, body] = signed(t, i);
-    if (i !== cur) return [sg, body];
-    return sg === '-' ? ['', BOX(`-${body}`)] : [sg, BOX(body)];
-  });
-  const bot = ts.flatMap((t, i) => {
-    if (i < cur) return signed(d(t), i);
-    return [i ? '+' : '', i === cur ? BOX('\\;?\\;') : '\\square'];
-  });
-  const row = (cells) => cells.map((c) => (c ? `\\displaystyle ${c}` : '')).join(' & ');
-  const arr = `\\begin{array}{rc${'cc'.repeat(ts.length)}} y &=& ${row(top)} \\\\[0.6em] y' &=& ${row(bot)} \\end{array}`;
-  const simple = tex(d(state.p.h));
-  const final = done && simple.replace(/\s+/g, '') !== bot.join('').replace(/\s+/g, '');
-  host.innerHTML =
-    `<div class="build-label">${done ? 'The derivative' : 'The derivative so far'}</div>` +
-    `<div class="build-math">${texHtml(arr, true)}</div>` +
-    (final ? `<div class="build-math">${texHtml(`y' = ${simple}`, true)}</div>` : '');
+  const { label, lines } = buildTex(state.p, state.current);
+  host.innerHTML = `<div class="build-label">${label}</div>` + lines.map((t) => `<div class="build-math">${texHtml(t, true)}</div>`).join('');
 }
 
 function fieldHtml(key, label, size) {
@@ -334,9 +313,14 @@ function fieldHtml(key, label, size) {
 const rowHtml = (r) => `<div class="row">${texHtml(r.lead)}${fieldHtml(r.key, r.lead, r.size)}</div>`;
 
 function stepHtml(s, i) {
+  const inputs = s.pick
+    ? `<div class="choices math pick">${s.pick
+        .map((n, k) => `<button class="choice" data-k="${k}"><span class="pick-tag"></span>${texHtml(tex(n))}</button>`)
+        .join('')}</div>`
+    : `${s.rows.map(rowHtml).join('')}
+        <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
   const body = `<p class="step-prompt">${s.prompt}</p>
-        ${s.rows.map(rowHtml).join('')}
-        <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>
+        ${inputs}
         <div class="step-actions">
           <button class="btn primary small" data-act="check">Check</button>
           <button class="btn small" data-act="hint">Hint</button>
@@ -372,6 +356,7 @@ function wireStep(li) {
       else checkStep(i);
     });
   });
+  if (s.pick) wirePick(li, s);
   li.querySelector('[data-act=check]').addEventListener('click', () => checkStep(i));
   li.querySelector('[data-act=hint]').addEventListener('click', () => {
     const h = li.querySelector('.hint');
@@ -382,10 +367,40 @@ function wireStep(li) {
   li.querySelector('[data-act=show]').addEventListener('click', () => completeStep(i, 'shown'));
 }
 
+// "Choose f and g": click two of the functions. The first chosen is f and the
+// second g; a third click replaces the earlier of the two.
+function wirePick(li, s) {
+  s.sel = [];
+  const chips = [...li.querySelectorAll('.pick .choice')];
+  const show = () =>
+    chips.forEach((b, k) => {
+      const at = s.sel.indexOf(k);
+      b.classList.toggle('selected', at >= 0);
+      b.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false');
+      b.querySelector('.pick-tag').textContent = at === 0 ? 'f(x)' : at === 1 ? 'g(x)' : '';
+    });
+  chips.forEach((b, k) =>
+    b.addEventListener('click', () => {
+      if (s.done) return;
+      const at = s.sel.indexOf(k);
+      if (at >= 0) s.sel.splice(at, 1);
+      else {
+        if (s.sel.length === 2) s.sel.shift();
+        s.sel.push(k);
+      }
+      chips.forEach((c) => c.classList.remove('correct', 'wrong'));
+      li.querySelector('.feedback').innerHTML = '';
+      show();
+      withdraw();
+    })
+  );
+  show();
+}
+
 function renderSteps() {
   state.current = 0;
   state.steps = buildSteps(state.p);
-  const build = state.p.kind === 'basic' ? '<div id="build" class="build"></div>' : '';
+  const build = '<div id="build" class="build"></div>';
   $('work').innerHTML = `${build}<ol class="steps">${state.steps.map(stepHtml).join('')}</ol>`;
   renderMath($('work'));
   $('work').querySelectorAll('.step').forEach(wireStep);
@@ -396,6 +411,8 @@ function renderSteps() {
 const stepEl = (i) => $('work').querySelector(`.step[data-i="${i}"]`);
 
 function values(li) {
+  const s = state.steps[+li.dataset.i];
+  if (s.pick) return { sel: s.sel.map((k) => s.pick[k]) };
   const v = {};
   li.querySelectorAll('input.ans').forEach((el) => {
     v[el.dataset.key] = el.value;
@@ -428,6 +445,7 @@ function activate(i, focus = true) {
   if (focus) {
     const first = stepEl(i).querySelector('input.ans');
     if (first) focusBox(first);
+    else stepEl(i).querySelector('.pick .choice')?.focus({ preventScroll: true });
     stepEl(i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }
@@ -439,6 +457,10 @@ function checkStep(i) {
   const li = stepEl(i);
   const s = state.steps[i];
   const res = s.check(values(li));
+  if (s.pick) {
+    const chips = li.querySelectorAll('.pick .choice');
+    s.sel.forEach((k, j) => chips[k].classList.toggle('wrong', res.fields[j] === 'wrong'));
+  }
   const fields = res.fields || { [s.rows[0].key]: res.status };
   li.querySelectorAll('input.ans').forEach((el) => {
     el.classList.remove('ok', 'bad', 'error');
