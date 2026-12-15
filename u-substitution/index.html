@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>u-Substitution Review</title>
+  <meta name="description" content="Review integration by substitution: step-by-step problems, quick practice, and multiple choice.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='3' y='27' font-size='30' font-family='serif' font-style='italic' fill='%230f766e'%3E%E2%88%AB%3C/text%3E%3Ctext x='15' y='22' font-size='16' font-family='serif' font-style='italic' fill='%230f766e'%3Eu%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1><i>u</i>-Substitution Review</h1>
+    <a class="home" href="../">Multivariable Calculus Resources</a>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a problem type</h2>
+    <div class="picker-group" data-activity="guided">
+      <div class="group-label">
+        <span class="group-name">Step by step</span>
+        <span class="group-desc">Work through a substitution one step at a time, with feedback on each step.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="steps">
+          <span class="mode-title">Indefinite integral</span>
+          <span class="mode-sub">Choose <i>u</i>, find <i>du</i>, rewrite, integrate, back-substitute</span>
+        </button>
+        <button class="mode-card" data-mode="steps-def">
+          <span class="mode-title">Definite integral</span>
+          <span class="mode-sub">The same, but change the limits to <i>u</i>-values</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="quick">
+      <div class="group-label">
+        <span class="group-name">Quick practice</span>
+        <span class="group-desc">Answer in one go. Hints are there if you need them.</span>
+      </div>
+      <div class="mode-cards">
+        <button class="mode-card" data-mode="choose-u">
+          <span class="mode-title">Choose <i>u</i></span>
+        </button>
+        <button class="mode-card" data-mode="anti">
+          <span class="mode-title">Find the antiderivative</span>
+        </button>
+        <button class="mode-card" data-mode="def">
+          <span class="mode-title">Evaluate a definite integral</span>
+        </button>
+        <button class="mode-card" data-mode="mc">
+          <span class="mode-title">Multiple choice</span>
+        </button>
+        <button class="mode-card" data-mode="mix">
+          <span class="mode-title">Random mix</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel" data-feedback-host>
+      <div class="work-top">
+        <p id="problem-kind" class="problem-kind"></p>
+        <label class="switch" id="mathkb" title="Type answers as typeset math, with an on-screen keyboard">
+          <input type="checkbox" id="mathkb-toggle">
+          <span class="switch-track" aria-hidden="true"></span>
+          Math keyboard
+        </label>
+      </div>
+      <p id="prompt" class="prompt"></p>
+      <div id="given" class="given"></div>
+
+      <div id="work"></div>
+
+      <div id="actions" class="actions">
+        <button id="check-btn" class="btn primary">Check</button>
+        <button id="hint-btn" class="btn">Show a hint</button>
+        <button id="steps-btn" class="btn" title="Open this problem in Step by step mode">Do it step by step</button>
+        <span class="end-buttons">
+          <button id="answer-btn" class="btn last-resort">Show answer</button>
+          <button id="next-btn" class="btn">Next problem</button>
+        </span>
+      </div>
+      <div id="hints" class="hints"></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="solution" class="solution" hidden></div>
+
+      <details class="help" id="help">
+        <summary>How to type math</summary>
+        <table>
+          <tr><td><code>x^2</code></td><td class="tex" data-tex="x^2"></td><td><code>sqrt(x^2 + 1)</code></td><td class="tex" data-tex="\sqrt{x^2+1}"></td></tr>
+          <tr><td><code>e^(x^2)</code></td><td class="tex" data-tex="e^{x^2}"></td><td><code>ln|u|</code></td><td class="tex" data-tex="\ln|u|"></td></tr>
+          <tr><td><code>(x^2+1)^6/12</code></td><td class="tex" data-tex="\tfrac{(x^2+1)^6}{12}"></td><td><code>1/2 sin(u)</code></td><td class="tex" data-tex="\tfrac12\sin u"></td></tr>
+          <tr><td><code>sin^3(x)</code></td><td class="tex" data-tex="\sin^3 x"></td><td><code>arctan(u)</code></td><td class="tex" data-tex="\arctan u"></td></tr>
+          <tr><td><code>pi/4</code></td><td class="tex" data-tex="\tfrac{\pi}{4}"></td><td><code>u^(3/2)</code></td><td class="tex" data-tex="u^{3/2}"></td></tr>
+        </table>
+        <p>Any equivalent form is accepted, and you don’t need to type <i>+ C</i>. Press <kbd>Enter</kbd> to check.</p>
+        <p>Prefer to see the math as you type? Turn on <b>Math keyboard</b>.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="The method">
+      <h2 class="method-title">The substitution method</h2>
+      <ol id="method" class="method"></ol>
+      <h3 class="rules-title">Basic integrals</h3>
+      <div id="rules" class="rules"></div>
+      <p class="tip">Check an antiderivative by differentiating it: you should get the integrand back.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+  </footer>
+</body>
+</html>

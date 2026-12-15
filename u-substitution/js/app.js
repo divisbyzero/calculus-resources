@@ -1,0 +1,715 @@
+// u-substitution review.
+//
+// Step by step (two modes): the integral is done one step at a time, each step
+// checked before the next opens.
+//   steps      indefinite: choose u, find du, rewrite, integrate, back-substitute
+//   steps-def  definite:   choose u, find du, change the limits, rewrite, integrate, evaluate
+// Quick practice (four modes, plus a random mix of them):
+//   choose-u   multiple choice: which u?
+//   anti       type the antiderivative
+//   def        type the value of a definite integral
+//   mc         multiple choice: which antiderivative? (the wrong ones are common mistakes)
+import { TEMPLATES, RULES } from './templates.js';
+import { makeRng } from './rng.js';
+import { parseExpr, compile, close } from './mathenv.js';
+import { checkU, checkDu, checkLimit, checkG, checkGanti, checkF, checkValue, whyWrong } from './check.js';
+import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
+
+const $ = (id) => document.getElementById(id);
+const katex = globalThis.katex;
+const tex = (s, display = false) => katex.renderToString(s, { throwOnError: false, displayMode: display });
+const renderMath = (node) =>
+  globalThis.renderMathInElement(node, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+
+// ---------- modes ----------
+
+const MODES = {
+  steps: { group: 'guided', definite: false, kind: 'steps' },
+  'steps-def': { group: 'guided', definite: true, kind: 'steps' },
+  'choose-u': { group: 'quick', definite: false, kind: 'choose', accepts: (p) => p.badU.length >= 2 },
+  anti: { group: 'quick', definite: false, kind: 'anti' },
+  def: { group: 'quick', definite: true, kind: 'value' },
+  mc: { group: 'quick', definite: false, kind: 'mc', accepts: (p) => wrongChoices(p).length >= 3 },
+};
+const MIX = ['choose-u', 'anti', 'def', 'mc', 'mc'];
+
+const state = {
+  picker: 'steps', // the card that is selected (may be 'mix')
+  mode: 'steps', // the mode of this problem
+  code: null,
+  t: 0,
+  seed: 0,
+  p: null,
+  steps: [],
+  current: 0,
+  solved: false,
+  hints: [],
+  hintsShown: 0,
+  answerAsked: false,
+  answerSeen: false,
+};
+
+// ---------- problem codes: "<mode>-<template#>-<seed>" ----------
+
+function generate(t, seed, definite) {
+  return TEMPLATES[t].generate(makeRng(seed * 7919 + t * 104729 + 17), definite);
+}
+
+function parseCode(str) {
+  const m = /^#?(steps|steps-def|choose-u|anti|def|mc)-(\d+)-(\d+)$/.exec((str || '').trim());
+  if (!m) return null;
+  const t = +m[2] - 1;
+  if (t < 0 || t >= TEMPLATES.length) return null;
+  return { mode: m[1], t, seed: +m[3] };
+}
+
+function newCode(picker) {
+  const mode = picker === 'mix' ? MIX[Math.floor(Math.random() * MIX.length)] : picker;
+  const M = MODES[mode];
+  for (let tries = 0; tries < 300; tries++) {
+    const t = Math.floor(Math.random() * TEMPLATES.length);
+    const seed = 1000 + Math.floor(Math.random() * 9000);
+    const code = `${mode}-${t + 1}-${seed}`;
+    if (code === state.code || (state.p && t === state.t && tries < 50)) continue; // a different kind of problem
+    if (!M.accepts || M.accepts(generate(t, seed, M.definite))) return code;
+  }
+  return `${mode}-1-1000`;
+}
+
+// ---------- helpers ----------
+
+function samplesOf(p) {
+  const [lo, hi] = p.domain;
+  return Array.from({ length: 9 }, (_, i) => lo + ((hi - lo) * (i + 0.41)) / 9);
+}
+const sameUpToConst = (p, a, b) => {
+  const ds = samplesOf(p).map((x) => compile(a)({ x }) - compile(b)({ x }));
+  return ds.every((d) => Number.isFinite(d) && close(d, ds[0], 1e-7));
+};
+// The wrong antiderivatives, leaving out any that equal an earlier one.
+function wrongChoices(p) {
+  const out = [];
+  for (const w of p.wrongF) {
+    if (sameUpToConst(p, w.F.s, p.F.s)) continue;
+    if (out.some((o) => sameUpToConst(p, o.F.s, w.F.s))) continue;
+    out.push(w);
+  }
+  return out;
+}
+function shuffle(arr, seed) {
+  const r = makeRng(seed * 31 + 7);
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r.next() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const showMsgs = (host, msgs) => {
+  host.innerHTML = msgs.map((m) => `<div class="msg ${m.kind}">${m.html}</div>`).join('');
+  renderMath(host);
+};
+const intTex = (p, definite) =>
+  definite ? `\\int_{${p.def.a.tex}}^{${p.def.b.tex}} ${p.f.tex}\\,dx` : `\\int ${p.f.tex}\\,dx`;
+const ruleTex = (p) => p.rules.map((k) => `$${RULES[k]}$`).join(' and ');
+const isExact = (t) => !/\\ln|\\pi|e|\\sqrt/.test(t);
+
+// The worked solution.
+function solutionHtml(p, definite) {
+  const D = p.def;
+  let html = `<p>Let $u = ${p.u.tex}$. Then $du = ${p.du.tex}\\,dx$, so $${p.solve}$.`;
+  if (definite) html += ` When $x = ${D.a.tex}$, $u = ${D.ua.tex}$; when $x = ${D.b.tex}$, $u = ${D.ub.tex}$.`;
+  html += '</p>';
+  if (definite) {
+    const v = compile(D.value.s)({});
+    const approx = isExact(D.value.tex) ? '' : ` \\approx ${v.toFixed(4)}`;
+    html += tex(
+      `\\begin{aligned} ${intTex(p, true)} &= \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du \\\\ ` +
+        `&= \\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}} \\\\ &= ${D.value.tex}${approx} \\end{aligned}`,
+      true
+    );
+  } else {
+    html += tex(
+      `\\begin{aligned} ${intTex(p, false)} &= \\int ${p.g.tex}\\,du \\\\ &= ${p.G.tex} + C \\\\ &= ${p.F.tex} + C \\end{aligned}`,
+      true
+    );
+    html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big[ ${p.F.tex} \\Big] = ${p.f.tex}$.</p>`;
+  }
+  return html;
+}
+
+// ---------- the method panel ----------
+
+const METHOD = {
+  u: ['Choose $u$', 'an inside function whose derivative is also in the integrand, up to a constant factor'],
+  du: ['Find $du$', "$du = u'(x)\\,dx$"],
+  lim: ['Change the limits', 'from $x$-values to $u$-values'],
+  g: ['Rewrite in terms of $u$', 'replace every $x$ and $dx$, so that only $u$ and $du$ are left'],
+  G: ['Integrate', 'with respect to $u$'],
+  F: ['Back-substitute', 'replace $u$ with its formula in $x$'],
+  val: ['Evaluate', 'at the $u$-limits: no need to go back to $x$'],
+};
+const stepKeys = (definite) => (definite ? ['u', 'du', 'lim', 'g', 'G', 'val'] : ['u', 'du', 'g', 'G', 'F']);
+
+function renderMethod() {
+  const keys = stepKeys(MODES[state.mode].definite);
+  const guided = MODES[state.mode].kind === 'steps';
+  $('method').innerHTML = keys
+    .map((k, i) => {
+      const cls = !guided ? '' : i < state.current || state.solved ? 'done' : i === state.current ? 'current' : '';
+      return `<li class="${cls}"><span class="m-title">${METHOD[k][0]}</span><span class="m-desc">${METHOD[k][1]}</span></li>`;
+    })
+    .join('');
+  renderMath($('method'));
+}
+
+// ---------- step by step ----------
+
+const square = '\\square';
+function partTex(str, vars) {
+  const r = parseExpr(str, vars);
+  if (r.empty) return square;
+  if (r.error) return '\\color{#dc2626}{?}';
+  return r.tex;
+}
+
+function buildSteps(p, definite) {
+  const D = p.def;
+  const f = { u: ['x'], du: ['x'], ua: [], ub: [], g: ['u'], G: ['u', 'C'], F: ['x', 'C'], val: [] };
+  const steps = {
+    u: {
+      prompt: 'Choose an inside function whose derivative also appears in the integrand (up to a constant factor).',
+      rows: [{ lead: 'u =', key: 'u' }],
+      preview: (v) => `u = ${v.u}`,
+      check: (v) => checkU(p, v.u),
+      hint: p.look,
+      summary: `u = ${p.u.tex}`,
+    },
+    du: {
+      prompt: `Differentiate $u = ${p.u.tex}$.`,
+      rows: [{ lead: 'du =', key: 'du', trail: '\\,dx' }],
+      preview: (v) => `du = ${v.du}\\,dx`,
+      check: (v) => checkDu(p, v.du),
+      hint: `Find $\\frac{du}{dx}$, the derivative of $${p.u.tex}$, then multiply by $dx$.`,
+      summary: `du = ${p.du.tex}\\,dx`,
+    },
+    lim: definite && {
+      prompt: `Find the values of $u$ that go with the limits $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`,
+      rows: [
+        { lead: `\\text{When } x = ${D.a.tex}\\text{:}\\quad u =`, key: 'ua', size: 'short' },
+        { lead: `\\text{When } x = ${D.b.tex}\\text{:}\\quad u =`, key: 'ub', size: 'short' },
+      ],
+      preview: (v) => `x = ${D.a.tex} \\;\\Rightarrow\\; u = ${v.ua}, \\qquad x = ${D.b.tex} \\;\\Rightarrow\\; u = ${v.ub}`,
+      check: (v) => {
+        const a = checkLimit(p, 'a', v.ua);
+        const b = checkLimit(p, 'b', v.ub);
+        const ok = (r) => r.status === 'correct';
+        const msgs = [];
+        if (!ok(a)) msgs.push(...a.messages.map((m) => ({ ...m, html: `<b>Lower limit:</b> ${m.html}` })));
+        if (!ok(b)) msgs.push(...b.messages.map((m) => ({ ...m, html: `<b>Upper limit:</b> ${m.html}` })));
+        if (ok(a) && ok(b) && compile(D.ub.s)({}) < compile(D.ua.s)({})) {
+          msgs.push({ kind: 'info', html: 'The new upper limit is smaller than the lower one. That’s fine: keep them in this order.' });
+        }
+        return { status: ok(a) && ok(b) ? 'correct' : 'wrong', messages: msgs, fields: { ua: a.status, ub: b.status } };
+      },
+      hint: `Plug each $x$-limit into $u = ${p.u.tex}$.`,
+      summary: `x = ${D.a.tex} \\;\\Rightarrow\\; u = ${D.ua.tex}, \\qquad x = ${D.b.tex} \\;\\Rightarrow\\; u = ${D.ub.tex}`,
+    },
+    g: {
+      prompt: 'Rewrite the integral in terms of $u$: replace every $x$ and $dx$, so that only $u$ and $du$ are left.',
+      rows: [
+        {
+          lead: definite
+            ? `\\displaystyle ${intTex(p, true)} = \\int_{${D.ua.tex}}^{${D.ub.tex}}`
+            : `\\displaystyle ${intTex(p, false)} = \\int`,
+          key: 'g',
+          trail: '\\,du',
+        },
+      ],
+      preview: (v) => (definite ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${v.g}\\,du` : `\\int ${v.g}\\,du`),
+      check: (v) => checkG(p, v.g),
+      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.`,
+      summary: definite
+        ? `${intTex(p, true)} = \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du`
+        : `${intTex(p, false)} = \\int ${p.g.tex}\\,du`,
+    },
+    G: {
+      prompt: 'Find an antiderivative with respect to $u$.',
+      rows: [
+        definite
+          ? { lead: `\\displaystyle \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du = \\Bigg[`, key: 'G', trail: `\\Bigg]_{${D.ua.tex}}^{${D.ub.tex}}` }
+          : { lead: `\\displaystyle \\int ${p.g.tex}\\,du =`, key: 'G', trail: '+ C' },
+      ],
+      preview: (v) => (definite ? `\\Big[ ${v.G} \\Big]_{${D.ua.tex}}^{${D.ub.tex}}` : `${v.G} + C`),
+      check: (v) => checkGanti(p, v.G),
+      hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''}`,
+      summary: definite
+        ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du = \\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}}`
+        : `\\int ${p.g.tex}\\,du = ${p.G.tex} + C`,
+    },
+    F: {
+      prompt: `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`,
+      rows: [{ lead: `\\displaystyle ${intTex(p, false)} =`, key: 'F', trail: '+ C' }],
+      preview: (v) => `${v.F} + C`,
+      check: (v) => checkF(p, v.F),
+      hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}$.`,
+      summary: `${intTex(p, false)} = ${p.F.tex} + C`,
+    },
+    val: definite && {
+      prompt: 'Evaluate: the value at the upper limit minus the value at the lower limit.',
+      rows: [{ lead: `\\displaystyle \\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}} =`, key: 'val', size: 'short' }],
+      preview: (v) => `${v.val}`,
+      check: (v) => checkValue(p, v.val),
+      hint: `Evaluate $${p.G.tex}$ at $u = ${D.ub.tex}$, then subtract its value at $u = ${D.ua.tex}$.`,
+      summary: `\\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}} = ${D.value.tex}`,
+    },
+  };
+  return stepKeys(definite).map((k) => ({ key: k, title: METHOD[k][0], vars: f, ...steps[k] }));
+}
+
+function fieldHtml(key, label, size) {
+  return `<input class="ans${size ? ' ' + size : ''}" data-key="${key}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
+}
+
+function renderSteps() {
+  const p = state.p;
+  const definite = MODES[state.mode].definite;
+  state.steps = buildSteps(p, definite);
+  state.current = 0;
+  const host = $('work');
+  host.innerHTML = `<ol class="steps">${state.steps
+    .map(
+      (s, i) => `
+    <li class="step todo" data-i="${i}">
+      <div class="step-head"><span class="step-num">${i + 1}</span><span class="step-title">${s.title}</span><span class="step-badge"></span></div>
+      <div class="step-body" data-feedback-host hidden>
+        <p class="step-prompt">${s.prompt}</p>
+        ${s.rows.map((r) => `<div class="row">${tex(r.lead)}${fieldHtml(r.key, r.key, r.size)}${r.trail ? tex(r.trail) : ''}</div>`).join('')}
+        <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>
+        <div class="step-actions">
+          <button class="btn primary small" data-act="check">Check</button>
+          <button class="btn small" data-act="hint">Hint</button>
+          <button class="btn small last-resort" data-act="show">Show this step</button>
+        </div>
+        <div class="hint msg info" hidden></div>
+        <div class="feedback" aria-live="polite"></div>
+      </div>
+      <div class="step-summary" hidden></div>
+    </li>`
+    )
+    .join('')}</ol>`;
+  renderMath(host);
+  host.querySelectorAll('.step').forEach((li) => {
+    const i = +li.dataset.i;
+    const s = state.steps[i];
+    li.querySelectorAll('input.ans').forEach((el) => {
+      el.setAttribute('aria-label', `Step ${i + 1}: ${el.dataset.key}`);
+      el.addEventListener('input', () => {
+        el.classList.remove('ok', 'bad', 'error');
+        updatePreview(i);
+        withdraw();
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkStep(i);
+      });
+    });
+    li.querySelector('[data-act=check]').addEventListener('click', () => checkStep(i));
+    li.querySelector('[data-act=hint]').addEventListener('click', () => {
+      const h = li.querySelector('.hint');
+      h.innerHTML = s.hint;
+      renderMath(h);
+      h.hidden = false;
+    });
+    li.querySelector('[data-act=show]').addEventListener('click', () => completeStep(i, 'shown'));
+  });
+  refreshMathInput();
+  activate(0, false);
+}
+
+function stepEl(i) {
+  return $('work').querySelector(`.step[data-i="${i}"]`);
+}
+
+function values(li) {
+  const v = {};
+  li.querySelectorAll('input.ans').forEach((el) => {
+    v[el.dataset.key] = el.value;
+  });
+  return v;
+}
+
+function updatePreview(i) {
+  const li = stepEl(i);
+  const s = state.steps[i];
+  const raw = values(li);
+  const any = Object.values(raw).some((x) => x.trim());
+  const row = li.querySelector('.preview-row');
+  row.hidden = !any;
+  if (!any) return;
+  const parts = Object.fromEntries(Object.entries(raw).map(([k, x]) => [k, partTex(x, s.vars[k])]));
+  row.querySelector('.preview').innerHTML = tex(s.preview(parts), true);
+}
+
+function activate(i, focus = true) {
+  state.current = i;
+  $('work').querySelectorAll('.step').forEach((li) => {
+    const j = +li.dataset.i;
+    li.classList.toggle('current', j === i);
+    li.classList.toggle('todo', j > i);
+    li.querySelector('.step-body').hidden = j !== i;
+  });
+  renderMethod();
+  if (focus) {
+    const first = stepEl(i).querySelector('input.ans');
+    if (first) focusBox(first);
+    stepEl(i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+const FIELD_CLASS = { correct: 'ok', alt: 'ok', wrong: 'bad', redo: 'error', error: 'error' };
+
+function checkStep(i) {
+  if (i !== state.current) return;
+  const li = stepEl(i);
+  const s = state.steps[i];
+  const res = s.check(values(li));
+  const fields = res.fields || { [s.rows[0].key]: res.status };
+  li.querySelectorAll('input.ans').forEach((el) => {
+    el.classList.remove('ok', 'bad', 'error');
+    const c = FIELD_CLASS[fields[el.dataset.key]];
+    if (c) el.classList.add(c);
+  });
+  if (res.status === 'correct' || res.status === 'alt') {
+    completeStep(i, 'correct', res.messages);
+    return;
+  }
+  showMsgs(li.querySelector('.feedback'), res.messages);
+}
+
+function completeStep(i, how, notes = []) {
+  const li = stepEl(i);
+  const s = state.steps[i];
+  li.classList.remove('current', 'todo');
+  li.classList.add('done', how);
+  li.querySelector('.step-body').hidden = true;
+  li.querySelector('.step-badge').textContent = how === 'shown' ? 'shown' : '✓';
+  const sum = li.querySelector('.step-summary');
+  sum.innerHTML = tex(s.summary, true) + notes.map((m) => `<div class="msg ${m.kind} small">${m.html}</div>`).join('');
+  renderMath(sum);
+  sum.hidden = false;
+  if (i + 1 < state.steps.length) activate(i + 1);
+  else finishSteps();
+}
+
+function finishSteps() {
+  state.solved = true;
+  state.current = state.steps.length;
+  renderMethod();
+  const shown = $('work').querySelectorAll('.step.shown').length;
+  const definite = MODES[state.mode].definite;
+  const lead = shown
+    ? '<b>Done.</b> Here is the whole solution. Try another one, and see if you can do every step yourself.'
+    : `<b>Well done!</b> You did every step yourself.${definite ? '' : ' Remember that you can always check an antiderivative by differentiating it.'}`;
+  showMsgs($('feedback'), [{ kind: 'good', html: lead }]);
+  showSolution();
+  $('next-btn').classList.add('primary');
+  $('feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// ---------- quick practice ----------
+
+function renderTyped(kind) {
+  const p = state.p;
+  const definite = kind === 'value';
+  const lead = `\\displaystyle ${intTex(p, definite)} =`;
+  const key = definite ? 'val' : 'F';
+  $('work').innerHTML = `
+    <div class="row big">${tex(lead)}${fieldHtml(key, definite ? 'The value of the integral' : 'An antiderivative', definite ? 'short' : '')}${definite ? '' : tex('+ C')}</div>
+    <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
+  const el = $('work').querySelector('input.ans');
+  const vars = definite ? [] : ['x', 'C'];
+  el.addEventListener('input', () => {
+    el.classList.remove('ok', 'bad', 'error');
+    const row = $('work').querySelector('.preview-row');
+    row.hidden = !el.value.trim();
+    const t = partTex(el.value, vars);
+    row.querySelector('.preview').innerHTML = tex(definite ? t : `${t} + C`, true);
+    withdraw();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkTyped();
+  });
+  refreshMathInput();
+}
+
+function checkTyped() {
+  if (state.solved) return;
+  const p = state.p;
+  const kind = MODES[state.mode].kind;
+  const el = $('work').querySelector('input.ans');
+  const res = kind === 'value' ? checkValue(p, el.value) : checkF(p, el.value);
+  el.classList.remove('ok', 'bad', 'error');
+  const c = FIELD_CLASS[res.status];
+  if (c) el.classList.add(c);
+  if (res.status === 'correct' || res.status === 'alt') {
+    succeed([{ kind: 'good', html: '<b>Correct!</b> Here is a worked solution to compare with yours.' }, ...res.messages]);
+    return;
+  }
+  showMsgs($('feedback'), res.messages);
+}
+
+function succeed(msgs) {
+  state.solved = true;
+  showMsgs($('feedback'), msgs);
+  showSolution();
+  $('next-btn').classList.add('primary');
+  $('hint-btn').disabled = true;
+  $('answer-btn').hidden = true;
+}
+
+function renderChoices(kind) {
+  const p = state.p;
+  const items =
+    kind === 'choose'
+      ? [{ tex: `u = ${p.u.tex}`, right: true }, ...p.badU.slice(0, 3).map((b) => ({ tex: `u = ${b.u.tex}`, why: b.why }))]
+      : [{ tex: `${p.F.tex} + C`, right: true }, ...wrongChoices(p).slice(0, 3).map((w) => ({ tex: `${w.F.tex} + C`, why: whyWrong(p, w) }))];
+  const order = shuffle(items, state.seed + state.t * 13);
+  $('work').innerHTML = `<div class="choices${kind === 'mc' ? ' math' : ''}">${order
+    .map((it, i) => `<button class="choice" data-i="${i}"${it.right ? ' data-right' : ''}>${tex('\\displaystyle ' + it.tex)}</button>`)
+    .join('')}</div>`;
+  $('work').querySelectorAll('.choice').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const it = order[+btn.dataset.i];
+      withdraw();
+      if (it.right) {
+        btn.classList.add('correct');
+        $('work').querySelector('.choices').classList.add('done');
+        $('work').querySelectorAll('.choice').forEach((b) => (b.disabled = true));
+        if (kind === 'choose') {
+          succeed([
+            {
+              kind: 'good',
+              html:
+                `<b>Yes!</b> With $u = ${p.u.tex}$, $du = ${p.du.tex}\\,dx$, so $${p.solve}$. ` +
+                `The integral becomes $\\int ${p.g.tex}\\,du$, which you can do with ${ruleTex(p)}.`,
+            },
+          ]);
+          $('solution').hidden = true;
+          $('steps-btn').textContent = 'Finish it step by step';
+          $('steps-btn').classList.add('primary');
+        } else {
+          succeed([{ kind: 'good', html: '<b>Correct!</b> Here is how to get it.' }]);
+        }
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        showMsgs($('feedback'), [{ kind: 'bad', html: `<b>Not this one.</b> ${it.why} Try again.` }]);
+      }
+    })
+  );
+}
+
+// ---------- hints and the answer ----------
+
+function quickHints(p, kind) {
+  if (kind === 'choose') return [p.look];
+  const D = p.def;
+  const h = [p.look, `Let $u = ${p.u.tex}$. Then $du = ${p.du.tex}\\,dx$, so $${p.solve}$.`];
+  if (kind === 'value') {
+    h.push(`When $x = ${D.a.tex}$, $u = ${D.ua.tex}$, and when $x = ${D.b.tex}$, $u = ${D.ub.tex}$. So the integral is $\\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du$.`);
+  } else {
+    h.push(`The integral becomes $\\int ${p.g.tex}\\,du$. Use ${ruleTex(p)}.`);
+  }
+  return h;
+}
+
+function showHint() {
+  if (state.hintsShown >= state.hints.length) return;
+  const n = ++state.hintsShown;
+  $('hints').innerHTML = state.hints
+    .slice(0, n)
+    .map((h, i) => `<div class="msg info"><b>Hint${state.hints.length > 1 ? ' ' + (i + 1) : ''}:</b> ${h}</div>`)
+    .join('');
+  renderMath($('hints'));
+  const left = state.hints.length - n;
+  $('hint-btn').textContent = left ? 'Another hint' : 'No more hints';
+  $('hint-btn').disabled = !left;
+}
+
+function showSolution() {
+  const box = $('solution');
+  box.innerHTML = `<h3 class="solution-title">Solution</h3>${solutionHtml(state.p, MODES[state.mode].definite)}`;
+  renderMath(box);
+  box.hidden = false;
+}
+
+function showAnswer() {
+  if (!state.answerAsked && !state.answerSeen && !state.solved) {
+    state.answerAsked = true;
+    const btn = $('answer-btn');
+    btn.textContent = 'Yes, show the answer';
+    btn.classList.add('confirming');
+    const options = [];
+    if (state.hintsShown < state.hints.length) options.push('<b>Show a hint</b>');
+    options.push('<b>Do it step by step</b>');
+    showMsgs($('feedback'), [
+      { kind: 'info nudge', html: `Before you look at the whole answer, try ${options.join(' or ')}. Still stuck? Click <b>Yes, show the answer</b>.` },
+    ]);
+    return;
+  }
+  withdraw();
+  state.answerSeen = true;
+  const kind = MODES[state.mode].kind;
+  if (kind === 'choose' || kind === 'mc') {
+    const choices = $('work').querySelector('.choices');
+    choices.classList.add('done');
+    choices.querySelectorAll('.choice').forEach((b) => (b.disabled = true));
+    choices.querySelector('.choice[data-right]').classList.add('revealed');
+  }
+  $('feedback').innerHTML = '';
+  if (kind === 'choose') {
+    showMsgs($('feedback'), [
+      {
+        kind: 'info',
+        html: `Use $u = ${state.p.u.tex}$. Then $du = ${state.p.du.tex}\\,dx$, so $${state.p.solve}$, and the integral becomes $\\int ${state.p.g.tex}\\,du$.`,
+      },
+    ]);
+  } else {
+    showSolution();
+  }
+  $('answer-btn').hidden = true;
+  $('hint-btn').disabled = true;
+  $('next-btn').classList.add('primary');
+}
+function withdraw() {
+  if (!state.answerAsked) return;
+  state.answerAsked = false;
+  $('answer-btn').textContent = 'Show answer';
+  $('answer-btn').classList.remove('confirming');
+  document.querySelectorAll('#feedback .nudge').forEach((m) => m.remove());
+}
+
+// ---------- loading a problem ----------
+
+const CARD_TITLES = {
+  steps: 'Indefinite integral',
+  'steps-def': 'Definite integral',
+  'choose-u': 'Choose <i>u</i>',
+  anti: 'Find the antiderivative',
+  def: 'Evaluate a definite integral',
+  mc: 'Multiple choice',
+};
+const PROMPTS = {
+  steps: 'Find the integral by substitution, one step at a time.',
+  'choose-u': 'Which substitution makes this integral simplest?',
+  anti: 'Find the antiderivative. Any correct form is accepted.',
+  value: 'Evaluate the definite integral. Give an exact answer if you can.',
+  mc: 'Which of these is the antiderivative?',
+};
+
+function load(code, picker = state.picker) {
+  const parsed = parseCode(code);
+  if (!parsed) return load(newCode(picker), picker);
+  const M = MODES[parsed.mode];
+  const p = generate(parsed.t, parsed.seed, M.definite);
+  if (M.accepts && !M.accepts(p)) return load(`anti-${parsed.t + 1}-${parsed.seed}`, 'anti'); // a hand-edited link
+  Object.assign(state, {
+    picker: picker === 'mix' || picker === parsed.mode ? picker : parsed.mode,
+    mode: parsed.mode,
+    code: `${parsed.mode}-${parsed.t + 1}-${parsed.seed}`,
+    t: parsed.t,
+    seed: parsed.seed,
+    p,
+    current: 0,
+    solved: false,
+    hintsShown: 0,
+    answerAsked: false,
+    answerSeen: false,
+  });
+  history.replaceState(null, '', '#' + state.code);
+  $('problem-code').textContent = state.code;
+  $('problem-code').href = '#' + state.code;
+  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.picker));
+
+  const kind = M.kind;
+  const group = M.group === 'guided' ? 'Step by step' : 'Quick practice';
+  const mix = state.picker === 'mix' ? 'Random mix<span class="sep">·</span>' : '';
+  const chip = $('problem-kind');
+  chip.className = `problem-kind ${M.group}`;
+  chip.innerHTML = `${group}<span class="sep">·</span>${mix}${CARD_TITLES[state.mode]}`;
+
+  $('prompt').innerHTML = PROMPTS[kind === 'steps' ? 'steps' : kind === 'choose' ? 'choose-u' : kind];
+  renderMath($('prompt'));
+  $('given').innerHTML = kind === 'steps' || kind === 'choose' || kind === 'mc' ? tex(intTex(p, M.definite) + (kind === 'mc' ? ' = \\;?' : ''), true) : '';
+  ['hints', 'feedback'].forEach((id) => ($(id).innerHTML = ''));
+  $('solution').hidden = true;
+
+  // buttons
+  const typed = kind === 'anti' || kind === 'value';
+  state.hints = kind === 'steps' ? [] : quickHints(p, kind);
+  $('check-btn').hidden = !typed;
+  $('hint-btn').hidden = kind === 'steps';
+  $('hint-btn').disabled = false;
+  $('hint-btn').textContent = 'Show a hint';
+  $('steps-btn').hidden = kind === 'steps';
+  $('steps-btn').textContent = 'Do it step by step';
+  $('steps-btn').classList.remove('primary');
+  $('answer-btn').hidden = kind === 'steps';
+  $('answer-btn').textContent = 'Show answer';
+  $('answer-btn').classList.remove('confirming');
+  $('next-btn').classList.remove('primary');
+  $('mathkb').hidden = kind === 'choose' || kind === 'mc';
+  $('help').hidden = kind === 'choose' || kind === 'mc';
+
+  // Step by step: the buttons (just Next problem) go after the solution.
+  if (kind === 'steps') $('solution').after($('actions'));
+  else $('hints').before($('actions'));
+
+  if (kind === 'steps') renderSteps();
+  else if (typed) renderTyped(kind);
+  else renderChoices(kind);
+  renderMethod();
+}
+
+// ---------- wiring ----------
+
+function init() {
+  document.querySelectorAll('.tex[data-tex]').forEach((n) => (n.innerHTML = tex(n.dataset.tex)));
+  $('rules').innerHTML = Object.values(RULES)
+    .map((r) => `<div class="rule">${tex(r.replace(' \\quad (n \\ne -1)', ''))}${r.includes('\\ne') ? '<span class="rule-note">(n ≠ −1)</span>' : ''}</div>`)
+    .join('');
+
+  const kb = $('mathkb-toggle');
+  kb.checked = mathInputSaved();
+  if (kb.checked) setMathInput(true);
+  kb.addEventListener('change', () => setMathInput(kb.checked));
+
+  document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode), b.dataset.mode)));
+  $('check-btn').addEventListener('click', checkTyped);
+  $('hint-btn').addEventListener('click', showHint);
+  $('answer-btn').addEventListener('click', showAnswer);
+  $('next-btn').addEventListener('click', () => load(newCode(state.picker)));
+  $('steps-btn').addEventListener('click', () => {
+    const mode = MODES[state.mode].definite ? 'steps-def' : 'steps';
+    load(`${mode}-${state.t + 1}-${state.seed}`, mode);
+  });
+  // Doing anything else withdraws the "are you sure?" about the answer.
+  document.addEventListener('click', (e) => {
+    if (state.answerAsked && !e.target.closest('#answer-btn')) withdraw();
+  }, true);
+  // A link to a problem code opens that problem; a link to a mode (#steps, #mix, …) opens a new problem of that kind.
+  const open = () => {
+    const h = location.hash.slice(1);
+    const code = parseCode(h);
+    if (code) {
+      if (h !== state.code) load(h, code.mode);
+    } else {
+      const mode = h in MODES || h === 'mix' ? h : 'steps';
+      load(newCode(mode), mode);
+    }
+  };
+  window.addEventListener('hashchange', open);
+  open();
+}
+
+init();

@@ -1,0 +1,94 @@
+# u-Substitution Review
+
+A review page for students who are rusty on integration by substitution, at the start of
+multivariable calculus (or anywhere else it's needed). Nothing is graded or recorded.
+
+The **Choose a problem type** panel at the top has two groups of buttons.
+
+**Step by step.** The integral is done one step at a time, and each step is checked before the next one opens.
+
+| Button | Steps |
+| --- | --- |
+| Indefinite integral | choose $u$, find $du$, rewrite the integral in terms of $u$, integrate, back-substitute |
+| Definite integral | choose $u$, find $du$, change the limits to $u$-values, rewrite, integrate, evaluate at the $u$-limits |
+
+- Each step has **Hint** (a nudge for that step) and **Show this step** (fills it in so the student can go on).
+  A finished step stays on the page as one line of the solution, and the panel on the right shows where the student is in the method.
+- In step 1, any $u$ that differs from the intended one by a constant or a constant factor ($x^2$ instead of $x^2 + 4$, or $2x^2 + 8$) is accepted, with a note.
+  Substitutions that also work but lead somewhere else (such as $u = e^{x^2}$ for $\int x e^{x^2}\,dx$) are explained, and the student is asked for the intended one.
+- When the new $u$-limits go downward (as in $\int_0^{\pi/2} \cos^4 x \sin x\,dx$, from $u = 1$ to $u = 0$), a note says that's fine.
+
+**Quick practice.**
+
+| Button | The student… |
+| --- | --- |
+| Choose $u$ | picks the best substitution from three or four choices |
+| Find the antiderivative | types an antiderivative (no $+ C$ needed) |
+| Evaluate a definite integral | types the value (exact, or a decimal correct to about 3 places) |
+| Multiple choice | picks the antiderivative from four choices |
+| Random mix | gets any of the four above |
+
+- The wrong choices are common mistakes: the constant from $du$ multiplied instead of divided, or left out, a sign error,
+  forgetting to divide by the new exponent, leaving part of $du$ in the answer, using the power rule on $e^u$, and so on.
+  Picking one explains the mistake; the student can then try again.
+- **Show a hint** gives up to three hints: where to look for $u$, then $u$ and $du$, then the integral in $u$.
+  **Do it step by step** opens the same problem in Step by step mode.
+  **Show answer** first suggests a hint, then shows a worked solution.
+
+Answers are checked numerically, so any equivalent form is accepted (`(x^2+1)^6/12`, `1/12 (x^2+1)^6`, …),
+and antiderivatives are accepted up to a constant. Feedback names specific mistakes: an answer off by a constant factor
+(and by how much), the wrong sign, an $x$ left in an integral in $u$, a $u$ left in the final answer,
+$u$ replaced by $x$ instead of by its formula, the $x$-limits used in the antiderivative in $u$, the limits subtracted in the wrong order,
+and the mistakes behind the multiple-choice options.
+
+Answers are typed as plain text (`sin^3(x)`, `ln|u|`, `e^(x^2)`, `sqrt(x^2+1)`). A **Math keyboard** switch turns the boxes
+into typeset math fields ([MathLive](https://mathlive.io)) with an on-screen keyboard. The setting is remembered in the browser,
+and MathLive (about 1 MB) loads only when it is first turned on.
+
+Each problem has a code such as `steps-def-9-1002` (mode, problem family, seed), which appears in the URL.
+A link like `…/index.html#steps-def-9-1002` always opens the same problem, so you can assign or discuss specific problems.
+
+## The problems
+
+There are 20 families of problems (in `js/templates.js`), each with random coefficients:
+powers of linear functions, polynomials and quadratics; $\sin(ax)$, $e^{ax}$, $\sec^2(ax)$; square roots; trig and exponential
+functions of $x^2$ or $x^3$; powers of $\sin x$, $\cos x$, $\tan x$ and $\ln x$; logarithms such as
+$\int \frac{x}{x^2 + 4}\,dx$, $\int \frac{e^x}{e^x + 3}\,dx$, $\int \frac{\cos x}{2 + \sin x}\,dx$ and $\int \tan x\,dx$;
+$\int \frac{dx}{x \ln x}$; functions of $\sqrt{x}$; and arctangents such as $\int \frac{e^x}{1 + e^{2x}}\,dx$.
+Each family also has a definite version with limits chosen so the $u$-limits and the value come out nicely.
+
+## Running it
+
+It is a static site with no build step. KaTeX, math.js and MathLive are included in `vendor/`.
+
+- **On the web:** it is part of the [mv-calc](https://github.com/divisbyzero/mv-calc) site, at
+  <https://divisbyzero.github.io/mv-calc/u-substitution/>.
+- **Locally:** run `python3 -m http.server --bind 127.0.0.1` in the top folder of the repo and open
+  <http://localhost:8000/u-substitution/>. Opening `index.html` directly as a file does not work,
+  because browsers block JavaScript modules on `file://` pages.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `js/templates.js` | The problem families (edit this to add problems) |
+| `js/check.js` | Checks each kind of answer and writes the feedback |
+| `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `sin^2 x` to `sin(x)^2`, `\|u\|` to `abs(u)` |
+| `js/mathinput.js` | The optional Math keyboard: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
+| `js/q.js` | Exact fractions, and helpers that write each expression as both math.js code and LaTeX |
+| `js/app.js` | Page logic |
+| `tests/templates.test.mjs` | Checks every problem family |
+
+## Adding a problem family
+
+Add an object `{ id, name, generate(r, definite) }` to the end of `TEMPLATES` in `js/templates.js`
+(adding at the end keeps existing problem codes the same). The comment at the top of the file lists what `generate` returns;
+the other templates are examples. Then run
+
+```sh
+node u-substitution/tests/templates.test.mjs
+```
+
+from the top folder of the repo. For 60 seeds of every family, indefinite and definite, it checks that $f = g(u)\,u'$, that $du$, $F$ and $G$ are right,
+that the $u$-limits and the exact value are right (also against Simpson's rule), that every wrong answer really is wrong,
+that at least three wrong answers are different, and that all the LaTeX renders. It needs only Node.

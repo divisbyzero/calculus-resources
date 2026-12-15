@@ -1,0 +1,274 @@
+// Checks one answer box and writes the feedback. Answers are checked numerically
+// at sample points, so any equivalent form is accepted, and antiderivatives are
+// accepted up to a constant. Each check returns
+//   { status: 'correct' | 'alt' | 'redo' | 'wrong' | 'error' | 'empty', messages: [{kind, html}] }
+// where 'alt' is a correct answer in another form (step 1: an equivalent u) and
+// 'redo' is an answer that works but isn't the one the steps use.
+import { parseExpr, compile, close } from './mathenv.js';
+import { RULES } from './templates.js';
+
+const msg = (kind, html) => ({ kind, html });
+const result = (status, ...messages) => ({ status, messages });
+
+function samples(p) {
+  const [lo, hi] = p.domain;
+  const n = 9;
+  return Array.from({ length: n }, (_, i) => lo + ((hi - lo) * (i + 0.37)) / n);
+}
+
+// Parse a box; on failure return the result to show.
+function read(str, vars, emptyText) {
+  const r = parseExpr(str, vars);
+  if (r.empty) return { fail: result('empty', msg('info', emptyText)) };
+  if (r.error) return { fail: result('error', msg('warn', r.error)) };
+  const f = (scope) => {
+    try {
+      const v = r.code.evaluate({ C: 0, ...scope });
+      return typeof v === 'number' && Number.isFinite(v) ? v : NaN;
+    } catch (e) {
+      return NaN;
+    }
+  };
+  return { f, parsed: r };
+}
+
+const allClose = (as, bs, tol = 1e-6) => as.every((a, i) => close(a, bs[i], tol));
+// The constant c with as = c·bs, if there is one.
+function ratio(as, bs) {
+  let r = null;
+  for (let i = 0; i < as.length; i++) {
+    if (Math.abs(bs[i]) < 1e-9) {
+      if (Math.abs(as[i]) > 1e-7) return null;
+      continue;
+    }
+    const q = as[i] / bs[i];
+    if (!Number.isFinite(q)) return null;
+    if (r === null) r = q;
+    else if (!close(q, r, 1e-6)) return null;
+  }
+  return r;
+}
+// Whether as - bs is constant.
+function constDiff(as, bs) {
+  const ds = as.map((a, i) => a - bs[i]);
+  return ds.every((d) => Number.isFinite(d) && close(d, ds[0], 1e-7));
+}
+const deriv = (fn, t) => {
+  const h = 1e-5 * (1 + Math.abs(t));
+  return (fn(t + h) - fn(t - h)) / (2 * h);
+};
+
+// A number as a short fraction, e.g. 0.5 -> \frac{1}{2}
+export function numTex(v) {
+  for (let q = 1; q <= 24; q++) {
+    const p = Math.round(v * q);
+    if (Math.abs(p / q - v) < 1e-6 * (1 + Math.abs(v))) {
+      if (q === 1) return `${p}`;
+      return `${p < 0 ? '-' : ''}\\frac{${Math.abs(p)}}{${q}}`;
+    }
+  }
+  return v.toPrecision(4);
+}
+
+function constMsg(p, r) {
+  if (close(r, -1)) return `Check the sign. Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.`;
+  return (
+    `Your answer is $${numTex(r)}$ times the right one, so check the constant. ` +
+    `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.`
+  );
+}
+
+// Why a common wrong antiderivative is wrong. For a wrong constant factor, say how far off it is.
+export function whyWrong(p, w) {
+  if (!w.scaled) return w.why;
+  const x = samples(p)[4];
+  const c = compile(w.F.s)({ x }) / compile(p.F.s)({ x });
+  return `This is $${numTex(c)}$ times the right answer. ${w.why}`;
+}
+
+// ---------- step 1: u ----------
+
+export function checkU(p, str) {
+  const r = read(str, ['x'], 'Enter your choice of $u$.');
+  if (r.fail) return r.fail;
+  const xs = samples(p);
+  const S = xs.map((x) => r.f({ x }));
+  const U = xs.map((x) => compile(p.u.s)({ x }));
+  if (allClose(S, U)) return result('correct');
+  // a + b·u: works just as well
+  const [i, j] = [1, 6];
+  const A = (S[j] - S[i]) / (U[j] - U[i]);
+  if (Number.isFinite(A) && Math.abs(A) > 1e-9 && S.every((s, k) => close(s, S[i] + A * (U[k] - U[i]), 1e-7))) {
+    const how = close(A, 1) ? 'only by a constant' : 'only by a constant factor' + (close(S[i], A * U[i], 1e-7) ? '' : ' and a constant');
+    return result(
+      'alt',
+      msg('good', `That works: it differs from $u = ${p.u.tex}$ ${how}. To keep the numbers simple, we’ll use $u = ${p.u.tex}$.`)
+    );
+  }
+  const matches = (e) => allClose(S, xs.map((x) => compile(e.s)({ x })), 1e-7);
+  for (const a of p.altU) if (matches(a.u)) return result('redo', msg('warn', a.why));
+  for (const b of p.badU) if (matches(b.u)) return result('wrong', msg('bad', b.why));
+  const D = xs.map((x) => compile(p.du.s)({ x }));
+  if (ratio(S, D) !== null) {
+    return result(
+      'wrong',
+      msg(
+        'bad',
+        `That’s ${close(ratio(S, D), 1) ? '' : 'a multiple of '}the derivative of the function we want, so it’s the part that should become $du$. ` +
+          'Choose $u$ to be the function whose derivative you see.'
+      )
+    );
+  }
+  if (S.every((s) => close(s, S[0]))) return result('wrong', msg('bad', '$u$ should be a function of $x$, not a constant.'));
+  return result(
+    'wrong',
+    msg('bad', 'That substitution doesn’t turn this into a simpler integral. Look for a function whose derivative also appears in the integrand, up to a constant factor.')
+  );
+}
+
+// ---------- step 2: du ----------
+
+export function checkDu(p, str) {
+  const r = read(str, ['x'], "Enter $u'(x)$, the derivative of $u$.");
+  if (r.fail) return r.fail;
+  const xs = samples(p);
+  const S = xs.map((x) => r.f({ x }));
+  const D = xs.map((x) => compile(p.du.s)({ x }));
+  if (allClose(S, D)) return result('correct');
+  const U = xs.map((x) => compile(p.u.s)({ x }));
+  if (allClose(S, U)) return result('wrong', msg('bad', `That’s $u$ itself. Differentiate it: $du = u'(x)\\,dx$.`));
+  const c = ratio(S, D);
+  if (c !== null) {
+    if (close(c, -1)) return result('wrong', msg('bad', 'Check the sign of your derivative.'));
+    return result('wrong', msg('bad', `Close: your answer is $${numTex(c)}$ times the derivative. Check the constant.`));
+  }
+  return result('wrong', msg('bad', `Not quite. Differentiate $u = ${p.u.tex}$ with respect to $x$ (with the chain rule, if $u$ has an inside function).`));
+}
+
+// ---------- definite: the u-limits ----------
+
+export function checkLimit(p, which, str) {
+  const r = read(str, [], `Enter the value of $u$ when $x = ${p.def[which].tex}$.`);
+  if (r.fail) return r.fail;
+  const v = r.f({});
+  const want = compile(p.def[which === 'a' ? 'ua' : 'ub'].s)({});
+  if (close(v, want, 1e-9)) return result('correct');
+  const xval = compile(p.def[which].s)({});
+  const otherU = compile(p.def[which === 'a' ? 'ub' : 'ua'].s)({});
+  if (close(v, xval, 1e-9)) {
+    return result('wrong', msg('bad', `That’s the $x$-value. Plug it into $u = ${p.u.tex}$ to find the matching value of $u$.`));
+  }
+  if (close(v, otherU, 1e-9)) return result('wrong', msg('bad', 'That’s the value of $u$ at the other limit.'));
+  return result('wrong', msg('bad', `Not quite. Plug $x = ${p.def[which].tex}$ into $u = ${p.u.tex}$.`));
+}
+
+// ---------- the integral in u ----------
+
+export function checkG(p, str) {
+  const r = read(str, ['u'], 'Enter the integrand in terms of $u$.');
+  if (r.fail) return r.fail;
+  const xs = samples(p);
+  const S = xs.map((x) => r.f({ u: compile(p.u.s)({ x }) }));
+  const W = xs.map((x) => compile(p.f.s)({ x }) / compile(p.du.s)({ x }));
+  if (allClose(S, W)) return result('correct');
+  const c = ratio(S, W);
+  if (c !== null) return result('wrong', msg('bad', constMsg(p, c)));
+  return result(
+    'wrong',
+    msg('bad', `Not quite. Use $${p.solve}$, and write the rest of the integrand in terms of $u = ${p.u.tex}$.`)
+  );
+}
+
+// ---------- the antiderivative in u ----------
+
+export function checkGanti(p, str) {
+  const r = read(str, ['u', 'C'], 'Enter an antiderivative in terms of $u$.');
+  if (r.fail) return r.fail;
+  const us = samples(p).map((x) => compile(p.u.s)({ x }));
+  const S = us.map((u) => r.f({ u }));
+  const Gs = us.map((u) => compile(p.G.s)({ u }));
+  if (constDiff(S, Gs)) return result('correct');
+  const dS = us.map((u) => deriv((t) => r.f({ u: t }), u));
+  const g = us.map((u) => compile(p.g.s)({ u }));
+  const c = ratio(dS, g);
+  const rule = p.rules.map((k) => `$${RULES[k]}$`).join(' and ');
+  if (c !== null && close(c, -1)) return result('wrong', msg('bad', `Check the sign. Use ${rule}.`));
+  if (c !== null) return result('wrong', msg('bad', `The derivative of your answer is $${numTex(c)}$ times $${p.g.tex}$. Check the constant: use ${rule}.`));
+  const dg = us.map((u) => deriv((t) => compile(p.g.s)({ u: t }), u));
+  if (allClose(S, dg, 1e-4)) return result('wrong', msg('bad', 'That’s the derivative of the integrand. You want an antiderivative.'));
+  return result('wrong', msg('bad', `Not quite. Use ${rule}. You can check your answer by differentiating it: you should get $${p.g.tex}$ back.`));
+}
+
+// ---------- the answer in x ----------
+
+export function checkF(p, str) {
+  const r = read(str, ['x', 'C'], 'Enter the antiderivative, in terms of $x$.');
+  if (r.fail) {
+    if (r.fail.status === 'error' && /in terms of \$x\$/.test(r.fail.messages[0].html)) {
+      return result('wrong', msg('bad', `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`));
+    }
+    return r.fail;
+  }
+  const xs = samples(p);
+  const S = xs.map((x) => r.f({ x }));
+  const Fs = xs.map((x) => compile(p.F.s)({ x }));
+  if (constDiff(S, Fs)) return result('correct');
+  // G with u replaced by x?
+  const Gx = xs.map((x) => compile(p.G.s)({ u: x }));
+  if (Gx.every(Number.isFinite) && constDiff(S, Gx)) {
+    return result('wrong', msg('bad', `It looks like you replaced $u$ with $x$. Replace it with $${p.u.tex}$ instead.`));
+  }
+  for (const w of p.wrongF) {
+    const Ws = xs.map((x) => compile(w.F.s)({ x }));
+    if (constDiff(S, Ws)) return result('wrong', msg('bad', whyWrong(p, w)));
+  }
+  const dS = xs.map((x) => deriv((t) => r.f({ x: t }), x));
+  const f = xs.map((x) => compile(p.f.s)({ x }));
+  const c = ratio(dS, f);
+  if (c !== null) return result('wrong', msg('bad', `The derivative of your answer is $${numTex(c)}$ times the integrand. ${constMsg(p, c)}`));
+  return result('wrong', msg('bad', 'Not quite. You can check an answer by differentiating it: you should get the integrand back.'));
+}
+
+// ---------- the value of a definite integral ----------
+
+export function checkValue(p, str) {
+  const r = read(str, [], 'Enter the value of the integral (an exact expression such as 7/3 or ln(2)/2, or a decimal).');
+  if (r.fail) return r.fail;
+  const v = r.f({});
+  const D = p.def;
+  const n = (e) => compile(e.s)({});
+  const want = n(D.value);
+  if (close(v, want, 1e-9)) return result('correct');
+  // a decimal, rounded
+  if (Math.abs(v - want) < 5e-4 * (1 + Math.abs(want)) && /^\s*-?\d*\.\d+\s*$/.test(str)) {
+    return result('alt', msg('good', `That rounds correctly. The exact value is $${D.value.tex}$.`));
+  }
+  const G = (u) => compile(p.G.s)({ u });
+  const F = (x) => compile(p.F.s)({ x });
+  const [a, b, ua, ub] = [n(D.a), n(D.b), n(D.ua), n(D.ub)];
+  const xLimits = G(b) - G(a);
+  if (Number.isFinite(xLimits) && !close(xLimits, want) && close(v, xLimits, 1e-9)) {
+    return result(
+      'wrong',
+      msg('bad', `It looks like you put the original $x$-limits into the antiderivative in $u$. Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, or first write the antiderivative in terms of $x$.`)
+    );
+  }
+  if (close(v, -want, 1e-9)) {
+    return result(
+      'wrong',
+      msg('bad', `Check the order: it is (value at the upper limit) $-$ (value at the lower limit). The upper limit in $u$ is $u = ${D.ub.tex}$, the one that comes from $x = ${D.b.tex}$${ub < ua ? ', even though it is the smaller number' : ''}.`)
+    );
+  }
+  if (close(v, F(b), 1e-9) || close(v, G(ub), 1e-9)) {
+    return result('wrong', msg('bad', 'Remember to subtract the value at the lower limit.'));
+  }
+  for (const w of p.wrongF) {
+    const W = (x) => compile(w.F.s)({ x });
+    if (close(v, W(b) - W(a), 1e-9)) return result('wrong', msg('bad', whyWrong(p, w)));
+  }
+  const c = Math.abs(want) > 1e-12 ? v / want : NaN;
+  if (Number.isFinite(c) && Math.abs(c - Math.round(c * 12) / 12) < 1e-9 && !close(c, 1)) {
+    return result('wrong', msg('bad', `Your answer is $${numTex(c)}$ times the right value. ${constMsg(p, c)}`));
+  }
+  return result('wrong', msg('bad', `Not quite. Substitute $u = ${p.u.tex}$, change the limits to $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, and integrate.`));
+}
