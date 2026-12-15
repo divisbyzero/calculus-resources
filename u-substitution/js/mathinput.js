@@ -279,17 +279,70 @@ function mirror(input) {
 
 const allInputs = () => document.querySelectorAll('#work input.ans');
 
-// Typeset math is the way answers are entered: MathLive loads with the page.
-// Until it has loaded, or if it can't, the plain boxes work as they are.
+function detach(input) {
+  if (!input._mf) return;
+  input._obs.disconnect();
+  input._mf.remove();
+  input._mf = null;
+  input.hidden = false;
+}
+
+// Answers are entered as typeset math: MathLive loads with the page. Until it has
+// loaded, or if it can't, the plain boxes work as they are. A switch at the bottom
+// of the page turns it off (plain text) for every app on the site, on this device.
+const PLAIN = 'mv-calc:plain-entry';
+const plainChosen = () => {
+  try {
+    return localStorage.getItem(PLAIN) === '1';
+  } catch (e) {
+    return false;
+  }
+};
+
 export async function startMathInput() {
+  wireSwitch();
+  if (plainChosen()) return;
   try {
     await loadLib();
   } catch (e) {
     console.warn('MathLive did not load, so the boxes stay plain text.', e);
     return;
   }
+  if (plainChosen()) return; // switched while loading
   on = true;
   allInputs().forEach((el) => el._mf || attach(el));
+}
+
+async function setPlain(plain) {
+  try {
+    localStorage.setItem(PLAIN, plain ? '1' : '0');
+  } catch (e) {}
+  showSwitch();
+  if (plain) {
+    on = false;
+    if (lib) window.mathVirtualKeyboard.hide();
+    allInputs().forEach(detach);
+  } else {
+    await startMathInput();
+  }
+}
+
+// The switch: <span id="entry-state"></span> <button id="entry-switch"></button>
+function showSwitch() {
+  const plain = plainChosen();
+  document.body.classList.toggle('plain-entry', plain);
+  const state = document.getElementById('entry-state');
+  const btn = document.getElementById('entry-switch');
+  if (state) state.textContent = plain ? 'Answers are typed as plain text.' : 'Answers are typed as typeset math.';
+  if (btn) btn.textContent = plain ? 'Use typeset math' : 'Use plain text instead';
+}
+function wireSwitch() {
+  const btn = document.getElementById('entry-switch');
+  if (btn && !btn.dataset.wired) {
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', () => setPlain(!plainChosen()));
+  }
+  showSwitch();
 }
 
 // Swap math fields in for any new boxes (after the page builds a problem).

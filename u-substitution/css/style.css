@@ -289,3 +289,12 @@ math-field.ans::part(content) { padding: 0; }
 .problem-code a { color: inherit; }
 
 [hidden] { display: none !important; }
+
+/* the typeset / plain text switch at the bottom of the page */
+.entry-note { margin: 0.4rem 0 0; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: #1d4ed8; }
+body.plain-entry .typeset-only, body:not(.plain-entry) .plain-only { display: none; }
+
+/* "Reads as": shown only for plain-text entry (typeset boxes show the math themselves) */
+body:not(.plain-entry) .preview-row { display: none !important; }

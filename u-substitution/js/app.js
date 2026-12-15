@@ -10,7 +10,7 @@
 //   def        type the value of a definite integral
 import { TEMPLATES, RULES } from './templates.js';
 import { makeRng } from './rng.js';
-import { compile, close } from './mathenv.js';
+import { parseExpr, compile, close } from './mathenv.js';
 import { checkU, checkDu, checkLimit, checkULimits, checkXLimits, checkLabeledXLimits, withLimits, checkG, checkGanti, checkF, checkValue } from './check.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
 
@@ -181,6 +181,16 @@ function renderMethod() {
 
 // ---------- step by step ----------
 
+const square = '\\square';
+function partTex(str, vars) {
+  const m = /^\s*([xu])\s*=(.*)$/.exec(str || '');
+  if (m) return `${m[1]} = ${partTex(m[2], vars)}`;
+  const r = parseExpr(str, vars);
+  if (r.empty) return square;
+  if (r.error) return '\\color{#dc2626}{?}';
+  return r.tex;
+}
+
 function buildSteps(p, definite, limits = 'u') {
   const D = p.def;
   const f = {
@@ -191,6 +201,7 @@ function buildSteps(p, definite, limits = 'u') {
     u: {
       prompt: 'Choose an inside function whose derivative also appears in the integrand (up to a constant factor).',
       rows: [{ lead: 'u =', key: 'u' }],
+      preview: (v) => `u = ${v.u}`,
       check: (v) => checkU(p, v.u),
       hint: p.look,
       summary: `u = ${p.u.tex}`,
@@ -198,6 +209,7 @@ function buildSteps(p, definite, limits = 'u') {
     du: {
       prompt: `Differentiate $u = ${p.u.tex}$, and write $du$ in terms of $x$ and $dx$.`,
       rows: [{ lead: 'du =', key: 'du' }],
+      preview: (v) => `du = ${v.du}`,
       check: (v) => checkDu(p, v.du),
       hint: `Find $\\frac{du}{dx}$, the derivative of $${p.u.tex}$, then multiply by $dx$.`,
       summary: `du = ${p.du.tex}\\,dx`,
@@ -205,6 +217,7 @@ function buildSteps(p, definite, limits = 'u') {
     gx: definite && {
       prompt: 'Rewrite the integral in terms of $u$. We’re keeping the $x$-limits, so write them in the form $x = a$ and $x = b$: they are still values of $x$, not of $u$.',
       rows: [{ lead: `\\displaystyle ${intTex(p, true)} =`, bigInt: true, limits: ['gxa', 'gxb'], key: 'gx' }],
+      preview: (v) => `\\int_{${v.gxa}}^{${v.gxb}} ${v.gx}`,
       check: (v) => withLimits(checkG(p, v.gx), 'gx', checkLabeledXLimits(p, v.gxa, v.gxb, 'gxa', 'gxb')),
       hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$. For the limits, write $x = ${D.a.tex}$ below and $x = ${D.b.tex}$ above.`,
       summary: `${intTex(p, true)} = \\int_{x = ${D.a.tex}}^{x = ${D.b.tex}} ${p.g.tex}\\,du`,
@@ -212,6 +225,7 @@ function buildSteps(p, definite, limits = 'u') {
     Gx: definite && {
       prompt: 'Find an antiderivative with respect to $u$, and write the limits on the evaluation bar. They are still values of $x$.',
       rows: [{ lead: `\\displaystyle \\int_{x = ${D.a.tex}}^{x = ${D.b.tex}} ${p.g.tex}\\,du =`, key: 'Gx', bar: ['Gxa', 'Gxb'] }],
+      preview: (v) => evalTex(v.Gx, v.Gxa, v.Gxb),
       check: (v) => withLimits(checkGanti(p, v.Gx, true), 'Gx', checkLabeledXLimits(p, v.Gxa, v.Gxb, 'Gxa', 'Gxb')),
       hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''} The limits on the bar are the same: $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`,
       summary: `\\int_{x = ${D.a.tex}}^{x = ${D.b.tex}} ${p.g.tex}\\,du = ${evalTex(p.G.tex, `x = ${D.a.tex}`, `x = ${D.b.tex}`)}`,
@@ -219,6 +233,7 @@ function buildSteps(p, definite, limits = 'u') {
     Fx: definite && {
       prompt: `Go back to $x$: replace $u$ with $${p.u.tex}$. Now the limits on the bar are plain $x$-values.`,
       rows: [{ lead: `\\displaystyle ${evalTex(p.G.tex, `x = ${D.a.tex}`, `x = ${D.b.tex}`)} =`, key: 'Fx', bar: ['Fa', 'Fb'] }],
+      preview: (v) => evalTex(v.Fx, v.Fa, v.Fb),
       check: (v) => withLimits(checkF(p, v.Fx, true), 'Fx', checkXLimits(p, v.Fa, v.Fb, 'Fa', 'Fb')),
       hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}$. The limits are $${D.a.tex}$ and $${D.b.tex}$.`,
       summary: `${evalTex(p.G.tex, `x = ${D.a.tex}`, `x = ${D.b.tex}`)} = ${evalTex(p.F.tex, D.a.tex, D.b.tex)}`,
@@ -226,6 +241,7 @@ function buildSteps(p, definite, limits = 'u') {
     valx: definite && {
       prompt: 'Evaluate: the value at the upper limit minus the value at the lower limit.',
       rows: [{ lead: `\\displaystyle ${evalTex(p.F.tex, D.a.tex, D.b.tex)} =`, key: 'valx', size: 'short' }],
+      preview: (v) => `${v.valx}`,
       check: (v) => checkValue(p, v.valx, 'x'),
       hint: `Evaluate $${p.F.tex}$ at $x = ${D.b.tex}$, then subtract its value at $x = ${D.a.tex}$.`,
       summary: `${evalTex(p.F.tex, D.a.tex, D.b.tex)} = ${D.value.tex}`,
@@ -236,6 +252,7 @@ function buildSteps(p, definite, limits = 'u') {
         { lead: `\\text{When } x = ${D.a.tex}\\text{:}\\quad u =`, key: 'ua', size: 'short' },
         { lead: `\\text{When } x = ${D.b.tex}\\text{:}\\quad u =`, key: 'ub', size: 'short' },
       ],
+      preview: (v) => `x = ${D.a.tex} \\;\\Rightarrow\\; u = ${v.ua}, \\qquad x = ${D.b.tex} \\;\\Rightarrow\\; u = ${v.ub}`,
       check: (v) => {
         const a = checkLimit(p, 'a', v.ua);
         const b = checkLimit(p, 'b', v.ub);
@@ -260,6 +277,7 @@ function buildSteps(p, definite, limits = 'u') {
           ? { lead: `\\displaystyle ${intTex(p, true)} =`, bigInt: true, limits: ['ga', 'gb'], key: 'g' }
           : { lead: `\\displaystyle ${intTex(p, false)} = \\int`, key: 'g' },
       ],
+      preview: (v) => (definite ? `\\int_{${v.ga}}^{${v.gb}} ${v.g}` : `\\int ${v.g}`),
       check: (v) => (definite ? withLimits(checkG(p, v.g), 'g', checkULimits(p, v.ga, v.gb, 'ga', 'gb')) : checkG(p, v.g)),
       hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.${definite ? ' The limits are the $u$-values from step 4.' : ''}`,
       summary: definite
@@ -275,6 +293,7 @@ function buildSteps(p, definite, limits = 'u') {
           ? { lead: `\\displaystyle \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du =`, key: 'G', bar: ['Ga', 'Gb'] }
           : { lead: `\\displaystyle \\int ${p.g.tex}\\,du =`, key: 'G' },
       ],
+      preview: (v) => (definite ? evalTex(v.G, v.Ga, v.Gb) : v.G),
       check: (v) => (definite ? withLimits(checkGanti(p, v.G, true), 'G', checkULimits(p, v.Ga, v.Gb, 'Ga', 'Gb')) : checkGanti(p, v.G)),
       hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''}${definite ? ' The limits on the bar are the same $u$-limits.' : ''}`,
       summary: definite
@@ -284,6 +303,7 @@ function buildSteps(p, definite, limits = 'u') {
     F: {
       prompt: `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`,
       rows: [{ lead: `\\displaystyle ${intTex(p, false)} =`, key: 'F' }],
+      preview: (v) => v.F,
       check: (v) => checkF(p, v.F),
       hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}$.`,
       summary: `${intTex(p, false)} = ${p.F.tex} + C`,
@@ -291,6 +311,7 @@ function buildSteps(p, definite, limits = 'u') {
     val: definite && {
       prompt: 'Evaluate: the value at the upper limit minus the value at the lower limit.',
       rows: [{ lead: `\\displaystyle ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} =`, key: 'val', size: 'short' }],
+      preview: (v) => `${v.val}`,
       check: (v) => checkValue(p, v.val, 'u'),
       hint: `Evaluate $${p.G.tex}$ at $u = ${D.ub.tex}$, then subtract its value at $u = ${D.ua.tex}$.`,
       summary: `${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} = ${D.value.tex}`,
@@ -320,6 +341,7 @@ function rowHtml(r) {
 function stepHtml(s, i) {
   const body = `<p class="step-prompt">${s.prompt}</p>
         ${s.rows.map(rowHtml).join('')}
+        <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>
         <div class="step-actions">
           <button class="btn primary small" data-act="check">Check</button>
           <button class="btn small" data-act="hint">Hint</button>
@@ -342,6 +364,7 @@ function wireStep(li) {
     el.setAttribute('aria-label', `Step ${i + 1}: ${el.dataset.key}`);
     el.addEventListener('input', () => {
       el.classList.remove('ok', 'bad', 'error');
+      updatePreview(i);
       withdraw();
     });
     el.addEventListener('keydown', (e) => {
@@ -397,6 +420,18 @@ function values(li) {
     v[el.dataset.key] = el.value;
   });
   return v;
+}
+
+function updatePreview(i) {
+  const li = stepEl(i);
+  const s = state.steps[i];
+  const raw = values(li);
+  const any = Object.values(raw).some((x) => x.trim());
+  const row = li.querySelector('.preview-row');
+  row.hidden = !any;
+  if (!any) return;
+  const parts = Object.fromEntries(Object.entries(raw).map(([k, x]) => [k, partTex(x, s.vars[k])]));
+  row.querySelector('.preview').innerHTML = tex(s.preview(parts), true);
 }
 
 function activate(i, focus = true) {
@@ -475,10 +510,16 @@ function renderTyped(kind) {
   const lead = `\\displaystyle ${intTex(p, definite)} =`;
   const key = definite ? 'val' : 'F';
   $('work').innerHTML = `
-    <div class="row big">${tex(lead)}${fieldHtml(key, definite ? 'The value of the integral' : 'An antiderivative', definite ? 'short' : '')}</div>`;
+    <div class="row big">${tex(lead)}${fieldHtml(key, definite ? 'The value of the integral' : 'An antiderivative', definite ? 'short' : '')}</div>
+    <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
   const el = $('work').querySelector('input.ans');
+  const vars = definite ? [] : ['x', 'C'];
   el.addEventListener('input', () => {
     el.classList.remove('ok', 'bad', 'error');
+    const row = $('work').querySelector('.preview-row');
+    row.hidden = !el.value.trim();
+    const t = partTex(el.value, vars);
+    row.querySelector('.preview').innerHTML = tex(t, true);
     withdraw();
   });
   el.addEventListener('keydown', (e) => {

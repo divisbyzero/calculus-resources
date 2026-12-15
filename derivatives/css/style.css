@@ -115,8 +115,9 @@ body {
 .choices.math.pick.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 600px) { .choices.math.pick, .choices.math.pick.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .choices.pick .choice { position: relative; justify-content: center; min-height: 3rem; }
-.choices.pick .choice:hover:not(:disabled) { border-color: var(--guided); background: #f7fefc; }
-.choices.pick .choice.selected { border-color: var(--guided); background: #f0fdfa; box-shadow: inset 0 0 0 1px var(--guided); }
+/* selected in blue, which says nothing about right or wrong (green would) */
+.choices.pick .choice:hover:not(:disabled) { border-color: #93c5fd; background: #f8fbff; }
+.choices.pick .choice.selected { border-color: var(--accent); background: #eff6ff; box-shadow: inset 0 0 0 1px var(--accent); }
 .choices.pick .choice.wrong { opacity: 1; }
 .choices.pick .choice.wrong::after { position: absolute; right: 0.6rem; top: 0.35rem; }
 .pick-lead { margin: 0.5rem 0 0; font-size: 1.05rem; }
@@ -351,3 +352,12 @@ math-field.ans::part(content) { padding: 0; }
 
 /* the step that identifies two functions has two rows of boxes */
 .row .lead-label { min-width: 0; }
+
+/* the typeset / plain text switch at the bottom of the page */
+.entry-note { margin: 0.4rem 0 0; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: #1d4ed8; }
+body.plain-entry .typeset-only, body:not(.plain-entry) .plain-only { display: none; }
+
+/* "Reads as": shown only for plain-text entry (typeset boxes show the math themselves) */
+body:not(.plain-entry) .preview-row { display: none !important; }

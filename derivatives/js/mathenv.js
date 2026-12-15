@@ -45,6 +45,8 @@ export function preprocess(str) {
   // |x| -> abs(x)
   for (let i = 0; i < 4 && /\|/.test(s); i++) s = s.replace(/\|([^|]*)\|/g, '(abs($1))');
   s = s
+    // a number right after a closing parenthesis multiplies: (x + 1)2, 6/(3x^2 + 6)^4 6x
+    .replace(/\)\s*(?=\d|\.\d)/g, ')*')
     // sin^2(x), sin^2 x -> (sin(x))^2
     .replace(new RegExp(`(?<![a-z])(${POWERED})\\s*\\^\\s*(\\d+|\\([^()]*\\))\\s*\\(([^()]*)\\)`, 'g'), '($1($3))^$2')
     .replace(new RegExp(`(?<![a-z])(${POWERED})\\s*\\^\\s*(\\d+)\\s*([a-z]|\\d+)(?![a-z0-9(])`, 'g'), '($1($3))^$2')

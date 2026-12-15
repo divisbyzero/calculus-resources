@@ -77,7 +77,9 @@ Answers are typed in typeset math fields ([MathLive](https://mathlive.io)): the 
 starts an exponent and `/` a fraction, and → or Space leaves them (Space does nothing inside parentheses or a root,
 so `1/(x ln 3)` stays together). The keyboard icon in a box opens an on-screen keyboard of the keys needed; it never
 opens by itself. Each field writes plain text back into a hidden box, which is what is checked. MathLive (about
-1 MB) loads with the page; until it has loaded, or if it can't, the plain boxes work as they are. A bare `log` is not accepted: students write `ln` for the natural log and `log_b`
+1 MB) loads with the page; until it has loaded, or if it can't, the plain boxes work as they are. A link at the bottom of
+the page switches to plain-text entry (and back); the choice applies to every app on the site and is remembered
+on the device. With plain text, a “Reads as” line under each box shows how the answer is read. A bare `log` is not accepted: students write `ln` for the natural log and `log_b`
 for base $b$. Pressing Enter checks, and moves on to the next box or step.
 
 Each problem has a code such as `steps-chain-4821`, or `steps-chain-i-4821` with a switch on (`i` for inverse trig,

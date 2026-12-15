@@ -256,3 +256,9 @@ math-field.lim::part(content) { padding: 0; }
 .site-footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 0.5rem 1rem 2rem; }
 
 [hidden] { display: none !important; }
+
+/* the typeset / plain text switch at the bottom of the page */
+.entry-note { margin: 0.4rem 0 0; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: #1d4ed8; }
+body.plain-entry .typeset-only, body:not(.plain-entry) .plain-only { display: none; }

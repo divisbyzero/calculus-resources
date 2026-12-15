@@ -36,7 +36,9 @@ A note explains that it works only because the curve can be solved for $x$ on ea
 - Limits are typed in typeset math fields ([MathLive](https://mathlive.io)); `^` starts an exponent and `/` a
   fraction, and → or Space leaves them. The keyboard icon in a box opens an on-screen keyboard of the keys needed for
   limits, including **Next** (next box) and **Check**. MathLive (about 1 MB) loads with the page; until it has
-  loaded, or if it can't, the plain boxes work as they are.
+  loaded, or if it can't, the plain boxes work as they are. A link at the
+  bottom of the page switches to plain-text entry (and back); the choice applies to every app on the site and is
+  remembered on the device.
 - **Show strips** sweeps a strip across $R$: vertical for $dy\,dx$, horizontal for $dx\,dy$. Only when setting up
   both orders, or reversing the order, can students switch between vertical and horizontal strips. The colored dots show which boundary curve the strip enters and leaves through.
 - **Show a limit** lets students click the one limit they want to see. It and **Check** are disabled until an order is chosen.
