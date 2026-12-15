@@ -1,9 +1,15 @@
 // Checks one answer box and writes the feedback. Answers are checked numerically
 // at sample points, so any equivalent form is accepted, and antiderivatives are
 // accepted up to a constant. Each check returns
-//   { status: 'correct' | 'alt' | 'redo' | 'wrong' | 'error' | 'empty', messages: [{kind, html}] }
-// where 'alt' is a correct answer in another form (step 1: an equivalent u) and
-// 'redo' is an answer that works but isn't the one the steps use.
+//   { status: 'correct' | 'alt' | 'redo' | 'form' | 'wrong' | 'error' | 'empty', messages: [{kind, html}] }
+// where 'alt' is a correct answer in another form (step 1: an equivalent u),
+// 'redo' is an answer that works but isn't the one the steps use, and 'form' is
+// the right mathematics in incomplete notation (a missing dx, du or + C).
+//
+// Notation counts: du = u'(x) dx needs its dx, the integral in u needs its du,
+// and an indefinite integral needs + C. The math is checked with dx = du = 1 and
+// C = 0; the notation is checked separately, so that a student who has the
+// mathematics right is told exactly what to add.
 import { parseExpr, compile, close } from './mathenv.js';
 import { RULES } from './templates.js';
 
@@ -23,13 +29,73 @@ function read(str, vars, emptyText) {
   if (r.error) return { fail: result('error', msg('warn', r.error)) };
   const f = (scope) => {
     try {
-      const v = r.code.evaluate({ C: 0, ...scope });
+      const v = r.code.evaluate({ C: 0, dx: 1, du: 1, ...scope });
       return typeof v === 'number' && Number.isFinite(v) ? v : NaN;
     } catch (e) {
       return NaN;
     }
   };
   return { f, parsed: r };
+}
+
+// ---------- notation ----------
+
+// Whether the answer is (something)·d, with the differential d multiplying all of it.
+function diffForm(r, d, scopes) {
+  if (!r.parsed.vars.has(d)) return 'missing';
+  let seen = 0;
+  for (const s of scopes) {
+    const [e0, e1, e2] = [0, 1, 2].map((t) => r.f({ ...s, [d]: t }));
+    if (!Number.isFinite(e1)) continue;
+    seen++;
+    if (!close(e2, 2 * e1, 1e-7) || Math.abs(e0) > 1e-9 * (1 + Math.abs(e1))) return 'split';
+  }
+  return seen ? 'ok' : 'split';
+}
+
+// Whether the answer is (something) + C, with C added on.
+function constForm(r, scopes) {
+  if (!r.parsed.vars.has('C')) return 'missing';
+  let k = null;
+  for (const s of scopes) {
+    const [e0, e1, e2] = [0, 1, 2].map((t) => r.f({ ...s, C: t }));
+    if (![e0, e1, e2].every(Number.isFinite)) continue;
+    const d = e1 - e0;
+    if (!close(e2 - e0, 2 * d, 1e-7)) return 'inside';
+    if (k === null) k = d;
+    else if (!close(d, k, 1e-7)) return 'inside';
+  }
+  return k !== null && Math.abs(k) > 1e-9 ? 'ok' : 'inside';
+}
+
+// Combine the math result with the notation. form is null (fine) or
+// { right: what to add when the math is right, also: a reminder when it isn't }.
+function withForm(res, form) {
+  if (!form) return res;
+  if (res.status === 'correct' || res.status === 'alt') return result('form', msg('warn', form.right));
+  if (res.status === 'wrong' || res.status === 'redo') return { ...res, messages: [...res.messages, msg('info', form.also)] };
+  return res;
+}
+
+const C_FORM = {
+  missing: {
+    right: 'That’s the right antiderivative, but an indefinite integral needs the constant of integration: add $+\\,C$.',
+    also: 'And remember the constant of integration, $+\\,C$.',
+  },
+  inside: {
+    right: 'That’s the right antiderivative, but the constant of integration should be added on at the end: $\\ldots + C$.',
+    also: 'Also, the constant of integration should be added on at the end: $\\ldots + C$.',
+  },
+};
+function diffFormMsg(kind, d, example) {
+  if (kind === 'missing') {
+    return {
+      right: `That’s right, but finish the notation: it should end with $${d}$, as in $${example}$.`,
+      also: `Also, remember to end with $${d}$, as in $${example}$.`,
+    };
+  }
+  const why = `The $${d}$ should multiply the whole expression, so put parentheses around a sum, as in $(${d[1]}^2 + 1)\\,${d}$.`;
+  return { right: why, also: why };
 }
 
 const allClose = (as, bs, tol = 1e-6) => as.every((a, i) => close(a, bs[i], tol));
@@ -129,9 +195,16 @@ export function checkU(p, str) {
 // ---------- step 2: du ----------
 
 export function checkDu(p, str) {
-  const r = read(str, ['x'], "Enter $u'(x)$, the derivative of $u$.");
+  const r = read(str, ['x', 'dx'], "Enter $du$ in terms of $x$ and $dx$: $du = u'(x)\\,dx$.");
   if (r.fail) return r.fail;
   const xs = samples(p);
+  const form = diffForm(r, 'dx', xs.map((x) => ({ x })));
+  const note = form === 'ok' ? null : diffFormMsg(form, 'dx', "du = u'(x)\\,dx");
+  if (form === 'split') return result('error', msg('warn', note.right));
+  return withForm(duMath(p, r, xs), note);
+}
+
+function duMath(p, r, xs) {
   const S = xs.map((x) => r.f({ x }));
   const D = xs.map((x) => compile(p.du.s)({ x }));
   if (allClose(S, D)) return result('correct');
@@ -165,9 +238,16 @@ export function checkLimit(p, which, str) {
 // ---------- the integral in u ----------
 
 export function checkG(p, str) {
-  const r = read(str, ['u'], 'Enter the integrand in terms of $u$.');
+  const r = read(str, ['u', 'du'], 'Enter the integrand in terms of $u$, followed by $du$.');
   if (r.fail) return r.fail;
   const xs = samples(p);
+  const form = diffForm(r, 'du', xs.map((x) => ({ u: compile(p.u.s)({ x }) })));
+  const note = form === 'ok' ? null : diffFormMsg(form, 'du', '\\int \\cos u\\,du');
+  if (form === 'split') return result('error', msg('warn', note.right));
+  return withForm(gMath(p, r, xs), note);
+}
+
+function gMath(p, r, xs) {
   const S = xs.map((x) => r.f({ u: compile(p.u.s)({ x }) }));
   const W = xs.map((x) => compile(p.f.s)({ x }) / compile(p.du.s)({ x }));
   if (allClose(S, W)) return result('correct');
@@ -181,10 +261,16 @@ export function checkG(p, str) {
 
 // ---------- the antiderivative in u ----------
 
-export function checkGanti(p, str) {
-  const r = read(str, ['u', 'C'], 'Enter an antiderivative in terms of $u$.');
+export function checkGanti(p, str, definite = false) {
+  const r = read(str, definite ? ['u'] : ['u', 'C'], `Enter an antiderivative in terms of $u$${definite ? '' : ', with $+\\,C$'}.`);
   if (r.fail) return r.fail;
   const us = samples(p).map((x) => compile(p.u.s)({ x }));
+  if (definite) return gAntiMath(p, r, us);
+  const form = constForm(r, us.map((u) => ({ u })));
+  return withForm(gAntiMath(p, r, us), form === 'ok' ? null : C_FORM[form]);
+}
+
+function gAntiMath(p, r, us) {
   const S = us.map((u) => r.f({ u }));
   const Gs = us.map((u) => compile(p.G.s)({ u }));
   if (constDiff(S, Gs)) return result('correct');
@@ -202,7 +288,7 @@ export function checkGanti(p, str) {
 // ---------- the answer in x ----------
 
 export function checkF(p, str) {
-  const r = read(str, ['x', 'C'], 'Enter the antiderivative, in terms of $x$.');
+  const r = read(str, ['x', 'C'], 'Enter the antiderivative in terms of $x$, with $+\\,C$.');
   if (r.fail) {
     if (r.fail.status === 'error' && /in terms of \$x\$/.test(r.fail.messages[0].html)) {
       return result('wrong', msg('bad', `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`));
@@ -210,6 +296,11 @@ export function checkF(p, str) {
     return r.fail;
   }
   const xs = samples(p);
+  const form = constForm(r, xs.map((x) => ({ x })));
+  return withForm(fMath(p, r, xs), form === 'ok' ? null : C_FORM[form]);
+}
+
+function fMath(p, r, xs) {
   const S = xs.map((x) => r.f({ x }));
   const Fs = xs.map((x) => compile(p.F.s)({ x }));
   if (constDiff(S, Fs)) return result('correct');

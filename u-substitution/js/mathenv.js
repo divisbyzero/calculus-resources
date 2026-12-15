@@ -25,8 +25,13 @@ export function preprocess(str) {
     .replace(/\bcos\s*\^\s*-1/g, 'arccos');
   // |x| -> abs(x) (innermost first, so ln|ln x| works)
   for (let i = 0; i < 4 && /\|/.test(s); i++) s = s.replace(/\|([^|]*)\|/g, '(abs($1))');
-  // A trailing "dx" or "du" (already written after the box)
-  s = s.replace(/\s*\*?\s*d[xu]\s*$/, '');
+  // Differentials: "d x" -> "dx"; "2xdx", "cos(u)du" -> "2x dx", "cos(u) du";
+  // a trailing differential multiplies everything before it in a product or
+  // quotient ("1/u du" is (1/u) du), but not a sum: "x^2 + 1 dx" needs parentheses.
+  s = s
+    .replace(/(?<![a-zA-Z])d\s+([xu])(?![a-zA-Z0-9])/g, 'd$1')
+    .replace(/([0-9a-zA-Z)\]])d([xu])(?![a-zA-Z0-9])/g, '$1 d$2')
+    .replace(/^(.*\S)\s*\*?\s*(?<![a-zA-Z])d([xu])\s*$/, '$1 * d$2');
   return (
     s
       // sin^2(x), sin^2 x -> (sin(x))^2
@@ -39,10 +44,10 @@ export function preprocess(str) {
   );
 }
 
-const list = (vars) => vars.filter((v) => v !== 'C').map((v) => v).join(' and ');
+const list = (vars) => vars.filter((v) => v === 'x' || v === 'u').join(' and ');
 
 // Parse a student-entered expression that may use only the given variables
-// (some of 'x', 'u', 'C'). Returns {empty} | {error} | {node, code, vars:Set, tex}.
+// (some of 'x', 'u', 'C', and the differentials 'dx', 'du'). Returns {empty} | {error} | {node, code, vars:Set, tex}.
 export function parseExpr(str, allowed = ['x']) {
   const s = preprocess((str || '').trim());
   if (!s) return { empty: true };
@@ -62,25 +67,32 @@ export function parseExpr(str, allowed = ['x']) {
     }
     if (n.isSymbolNode && !(parent && parent.isFunctionNode && path === 'fn')) {
       if (CONSTANTS.has(n.name)) return;
-      if (['x', 'u', 'C'].includes(n.name)) vars.add(n.name);
+      if (['x', 'u', 'C', 'dx', 'du'].includes(n.name)) vars.add(n.name);
       else unknown.add(n.name);
     }
     if (n.isAssignmentNode || n.isFunctionAssignmentNode || n.isBlockNode) unknown.add('=');
   });
   if (unknown.has('=')) return { error: 'Enter only the expression, not an equation.' };
   if (badFns.size) return { error: `Unknown function: ${[...badFns].join(', ')}. Use sqrt, ln, e^x, sin, arctan, …` };
-  const allowedVars = allowed.filter((v) => v !== 'C');
+  const allowedVars = allowed.filter((v) => v === 'x' || v === 'u');
   if (unknown.size) {
     const names = [...unknown];
     let msg = `Unknown symbol: ${names.join(', ')}.`;
-    if (names.some((n) => /^d[xu]$/.test(n))) msg = `Leave out $${names.find((n) => /^d[xu]$/.test(n))}$: it’s already written after the box.`;
+    if (names.includes('c') && allowed.includes('C')) msg = 'Write the constant of integration as a capital $C$.';
+    else if (names.includes('d')) msg = 'Write the differential as $dx$ or $du$, with nothing between the $d$ and the variable.';
     else if (names.some((n) => /[xu]/.test(n))) msg += ' Use * between variables, e.g. 2*x*u, and parentheses for functions, e.g. sin(x).';
     else msg += allowedVars.length ? ` The only variable here is ${list(allowed)} (plus the constants e and pi).` : ' This answer is a number: use only numbers, e, pi, and functions.';
     return { error: msg };
   }
   for (const v of vars) {
     if (!allowed.includes(v)) {
-      if (v === 'C') return { error: 'There is no need for + C here.' , wrongVar: v };
+      if (v === 'C') {
+        let why = '';
+        if (allowed.includes('du') || allowed.includes('dx')) why = ' The constant of integration appears only once you integrate.';
+        else if (allowed.length === 1 && allowed[0] === 'u') why = ' In a definite integral it would cancel.';
+        return { error: `Leave out $+\\,C$ here.${why}`, wrongVar: v };
+      }
+      if (v === 'dx' || v === 'du') return { error: diffMsg(v, allowed), wrongVar: v };
       return { error: wrongVarMsg(v, allowedVars), wrongVar: v };
     }
   }
@@ -96,7 +108,16 @@ export function parseExpr(str, allowed = ['x']) {
   } catch (e) {
     tex = '?';
   }
+  tex = tex.replace(/(?:~|\\cdot)?\s*(?<![a-zA-Z\\])d([xu])(?![a-zA-Z])/g, '\\,d$1').replace(/\\mathrm\{C\}/g, 'C');
   return { node, code, vars, tex };
+}
+
+// Why a differential doesn't belong in this box.
+function diffMsg(v, allowed) {
+  if (v === 'dx' && allowed.includes('du')) return 'After the substitution, no $dx$ should be left: only $u$ and $du$.';
+  if (v === 'du' && allowed.includes('dx')) return "The right side is in terms of $x$, so it ends with $dx$: $du = u'(x)\\,dx$.";
+  if (allowed.includes('C')) return `Once you integrate, the integral sign and its $${v}$ are both gone, so leave out $${v}$.`;
+  return `Leave out $${v}$ here.`;
 }
 
 function wrongVarMsg(v, allowedVars) {

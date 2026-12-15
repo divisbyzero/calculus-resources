@@ -14,7 +14,7 @@ let on = false;
 const SPACES = new Set([',', ';', ':', '!', ' ', 'quad', 'qquad', 'enspace', 'thinspace']);
 const TIMES = new Set(['cdot', 'times', 'ast']);
 const DELIMS = { lbrack: '(', rbrack: ')', lparen: '(', rparen: ')', lbrace: '(', rbrace: ')', vert: '|', lvert: '|', rvert: '|', mid: '|' };
-const NAMES = { exponentialE: 'e', mathrm: '', operatorname: '', mathit: '', text: '' };
+const NAMES = { exponentialE: 'e', differentialD: 'd', mathrm: '', operatorname: '', mathit: '', text: '' };
 
 export function latexToPlain(s) {
   let i = 0;
@@ -150,14 +150,14 @@ const KEYBOARD = {
       { latex: 'e' },
       { latex: '\\sec\\left(#0\\right)', label: 'sec', class: 'small' },
       { latex: '\\arctan\\left(#0\\right)', label: 'arctan', class: 'small' },
-      '[separator]',
+      { latex: '\\,dx', label: '<i>dx</i>' },
     ],
     [
       '[left]',
       '[right]',
       '[separator-5]',
       '0', '.', '+',
-      '[separator]',
+      { latex: '\\,du', label: '<i>du</i>' },
       '[separator-5]',
       { label: '⌫', command: ['performWithFeedback', 'deleteBackward'], class: 'action' },
       { label: 'Next', command: ['performWithFeedback', 'moveToNextPlaceholder'], class: 'action', width: 1.5 },

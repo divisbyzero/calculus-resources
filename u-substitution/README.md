@@ -23,7 +23,7 @@ The **Choose a problem type** panel at the top has two groups of buttons.
 | Button | The student… |
 | --- | --- |
 | Choose $u$ | picks the best substitution from three or four choices |
-| Find the antiderivative | types an antiderivative (no $+ C$ needed) |
+| Find the antiderivative | types an antiderivative, with $+ C$ |
 | Evaluate a definite integral | types the value (exact, or a decimal correct to about 3 places) |
 | Multiple choice | picks the antiderivative from four choices |
 | Random mix | gets any of the four above |
@@ -40,6 +40,13 @@ and antiderivatives are accepted up to a constant. Feedback names specific mista
 (and by how much), the wrong sign, an $x$ left in an integral in $u$, a $u$ left in the final answer,
 $u$ replaced by $x$ instead of by its formula, the $x$-limits used in the antiderivative in $u$, the limits subtracted in the wrong order,
 and the mistakes behind the multiple-choice options.
+
+Notation is part of the answer. Students type the whole thing, and nothing is filled in for them:
+$du = 2x\,dx$ needs its $dx$, the integral in $u$ needs its $du$ (`cos(u) du`, `1/3 du/u`),
+and an indefinite integral needs $+ C$. A $du$ or $dx$ must multiply the whole integrand, so a sum needs parentheses:
+`x^2 + 1 dx` is not accepted, but `(x^2 + 1) dx` is. The $C$ must be added on, and must be a capital letter.
+When the mathematics is right but the notation is incomplete, the feedback says so and says what to add.
+A definite integral takes no $+ C$, and an antiderivative takes no $dx$ or $du$.
 
 Answers are typed as plain text (`sin^3(x)`, `ln|u|`, `e^(x^2)`, `sqrt(x^2+1)`). A **Math keyboard** switch turns the boxes
 into typeset math fields ([MathLive](https://mathlive.io)) with an on-screen keyboard. The setting is remembered in the browser,

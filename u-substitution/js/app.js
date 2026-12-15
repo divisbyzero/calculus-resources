@@ -175,7 +175,7 @@ function partTex(str, vars) {
 
 function buildSteps(p, definite) {
   const D = p.def;
-  const f = { u: ['x'], du: ['x'], ua: [], ub: [], g: ['u'], G: ['u', 'C'], F: ['x', 'C'], val: [] };
+  const f = { u: ['x'], du: ['x', 'dx'], ua: [], ub: [], g: ['u', 'du'], G: definite ? ['u'] : ['u', 'C'], F: ['x', 'C'], val: [] };
   const steps = {
     u: {
       prompt: 'Choose an inside function whose derivative also appears in the integrand (up to a constant factor).',
@@ -186,9 +186,9 @@ function buildSteps(p, definite) {
       summary: `u = ${p.u.tex}`,
     },
     du: {
-      prompt: `Differentiate $u = ${p.u.tex}$.`,
-      rows: [{ lead: 'du =', key: 'du', trail: '\\,dx' }],
-      preview: (v) => `du = ${v.du}\\,dx`,
+      prompt: `Differentiate $u = ${p.u.tex}$, and write $du$ in terms of $x$ and $dx$.`,
+      rows: [{ lead: 'du =', key: 'du' }],
+      preview: (v) => `du = ${v.du}`,
       check: (v) => checkDu(p, v.du),
       hint: `Find $\\frac{du}{dx}$, the derivative of $${p.u.tex}$, then multiply by $dx$.`,
       summary: `du = ${p.du.tex}\\,dx`,
@@ -223,10 +223,9 @@ function buildSteps(p, definite) {
             ? `\\displaystyle ${intTex(p, true)} = \\int_{${D.ua.tex}}^{${D.ub.tex}}`
             : `\\displaystyle ${intTex(p, false)} = \\int`,
           key: 'g',
-          trail: '\\,du',
         },
       ],
-      preview: (v) => (definite ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${v.g}\\,du` : `\\int ${v.g}\\,du`),
+      preview: (v) => (definite ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${v.g}` : `\\int ${v.g}`),
       check: (v) => checkG(p, v.g),
       hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.`,
       summary: definite
@@ -238,10 +237,10 @@ function buildSteps(p, definite) {
       rows: [
         definite
           ? { lead: `\\displaystyle \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du = \\Bigg[`, key: 'G', trail: `\\Bigg]_{${D.ua.tex}}^{${D.ub.tex}}` }
-          : { lead: `\\displaystyle \\int ${p.g.tex}\\,du =`, key: 'G', trail: '+ C' },
+          : { lead: `\\displaystyle \\int ${p.g.tex}\\,du =`, key: 'G' },
       ],
-      preview: (v) => (definite ? `\\Big[ ${v.G} \\Big]_{${D.ua.tex}}^{${D.ub.tex}}` : `${v.G} + C`),
-      check: (v) => checkGanti(p, v.G),
+      preview: (v) => (definite ? `\\Big[ ${v.G} \\Big]_{${D.ua.tex}}^{${D.ub.tex}}` : v.G),
+      check: (v) => checkGanti(p, v.G, definite),
       hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''}`,
       summary: definite
         ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du = \\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}}`
@@ -249,8 +248,8 @@ function buildSteps(p, definite) {
     },
     F: {
       prompt: `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`,
-      rows: [{ lead: `\\displaystyle ${intTex(p, false)} =`, key: 'F', trail: '+ C' }],
-      preview: (v) => `${v.F} + C`,
+      rows: [{ lead: `\\displaystyle ${intTex(p, false)} =`, key: 'F' }],
+      preview: (v) => v.F,
       check: (v) => checkF(p, v.F),
       hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}$.`,
       summary: `${intTex(p, false)} = ${p.F.tex} + C`,
@@ -366,7 +365,7 @@ function activate(i, focus = true) {
   }
 }
 
-const FIELD_CLASS = { correct: 'ok', alt: 'ok', wrong: 'bad', redo: 'error', error: 'error' };
+const FIELD_CLASS = { correct: 'ok', alt: 'ok', wrong: 'bad', redo: 'error', form: 'error', error: 'error' };
 
 function checkStep(i) {
   if (i !== state.current) return;
@@ -424,7 +423,7 @@ function renderTyped(kind) {
   const lead = `\\displaystyle ${intTex(p, definite)} =`;
   const key = definite ? 'val' : 'F';
   $('work').innerHTML = `
-    <div class="row big">${tex(lead)}${fieldHtml(key, definite ? 'The value of the integral' : 'An antiderivative', definite ? 'short' : '')}${definite ? '' : tex('+ C')}</div>
+    <div class="row big">${tex(lead)}${fieldHtml(key, definite ? 'The value of the integral' : 'An antiderivative', definite ? 'short' : '')}</div>
     <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
   const el = $('work').querySelector('input.ans');
   const vars = definite ? [] : ['x', 'C'];
@@ -433,7 +432,7 @@ function renderTyped(kind) {
     const row = $('work').querySelector('.preview-row');
     row.hidden = !el.value.trim();
     const t = partTex(el.value, vars);
-    row.querySelector('.preview').innerHTML = tex(definite ? t : `${t} + C`, true);
+    row.querySelector('.preview').innerHTML = tex(t, true);
     withdraw();
   });
   el.addEventListener('keydown', (e) => {

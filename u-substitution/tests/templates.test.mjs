@@ -12,6 +12,7 @@ const katex = require('../vendor/katex/katex.min.js');
 const { TEMPLATES, RULES } = await import('../js/templates.js');
 const { makeRng } = await import('../js/rng.js');
 const { compile, close, parseExpr } = await import('../js/mathenv.js');
+const { checkDu, checkG, checkGanti, checkF, checkValue } = await import('../js/check.js');
 
 let failures = 0;
 const fail = (where, msg) => {
@@ -95,6 +96,32 @@ for (const [ti, T] of TEMPLATES.entries()) {
         const r = parseExpr(p[k].s, vars);
         if (r.error) fail(where, `${k} = ${p[k].s} doesn't parse: ${r.error}`);
       }
+      // notation: the full answers are right; leaving out dx, du or + C is 'form'
+      const status = (res) => res.status;
+      const expect = (label, res, want) => {
+        if (res.status !== want) fail(where, `${label}: got ${res.status} (${res.messages.map((m) => m.html).join(' ')}), want ${want}`);
+        for (const m of res.messages) htmlTexOk(m.html, `${where} ${label}`);
+      };
+      expect('du with dx', checkDu(p, `(${p.du.s}) dx`), 'correct');
+      expect('du without dx', checkDu(p, p.du.s), 'form');
+      expect('g with du', checkG(p, `(${p.g.s}) du`), 'correct');
+      expect('g without du', checkG(p, p.g.s), 'form');
+      expect('g with dx', checkG(p, `(${p.g.s}) dx`), 'error');
+      if (definite) {
+        expect('G (definite)', checkGanti(p, p.G.s, true), 'correct');
+        expect('G (definite) with C', checkGanti(p, `${p.G.s} + C`, true), 'error');
+        expect('value', checkValue(p, p.def.value.s), 'correct');
+      } else {
+        expect('G with C', checkGanti(p, `${p.G.s} + C`), 'correct');
+        expect('G without C', checkGanti(p, p.G.s), 'form');
+        expect('G with du', checkGanti(p, `${p.G.s} du + C`), 'error');
+        expect('F with C', checkF(p, `C + ${p.F.s}`), 'correct');
+        expect('F without C', checkF(p, p.F.s), 'form');
+        expect('F with C inside', checkF(p, `(${p.F.s})*(1 + C)`), 'form');
+        expect('F with lowercase c', checkF(p, `${p.F.s} + c`), 'error');
+        const w = p.wrongF[0];
+        if (w && status(checkF(p, w.F.s)) !== 'wrong') fail(where, 'a wrong answer without C is not wrong');
+      }
       if (definite) {
         const D = p.def;
         if (!D) {
@@ -129,7 +156,12 @@ const cases = [
   ['ln|ln x|', { x: 3 }, Math.log(Math.log(3))],
   ['1/2 e^(x^2)', { x: 0.5 }, Math.exp(0.25) / 2],
   ['(x^2+1)^6/12 + C', { x: 0.5, C: 0 }, 1.25 ** 6 / 12],
-  ['2x dx', { x: 3 }, 6],
+  ['2x dx', { x: 3, dx: 1 }, 6],
+  ['2xdx', { x: 3, dx: 2 }, 12],
+  ['1/u du', { u: 4, du: 1 }, 0.25],
+  ['1/3 du/u', { u: 4, du: 1 }, 1 / 12],
+  ['sin u du', { u: 0.5, du: 1 }, Math.sin(0.5)],
+  ['x^2 + 1 dx', { x: 2, dx: 0 }, 4],
   ['arctan(e^x)', { x: 0.3 }, Math.atan(Math.exp(0.3))],
   ['tan^-1(u)', { u: 0.3 }, Math.atan(0.3)],
   ['(ln x)^3/3', { x: 2 }, Math.log(2) ** 3 / 3],
