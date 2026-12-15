@@ -12,16 +12,17 @@ notation. In the product, quotient and chain rules (and mixed problems), $f$ and
 is called $h(x)$ there.
 
 **Step by step.** The derivative is found one step at a time, and each step is checked before the next one opens.
-For the basic rules, the derivative is built up above the steps as the student goes. For the product, quotient and
-chain rules, the steps find the pieces, and the last step shows all four together and asks the student to use the rule
-to write $y'$.
+For the basic rules, the derivative is built up above the steps as the student goes. For the product and quotient
+rules, the steps find the pieces, and the last step shows all four together and asks the student to use the rule to
+write $y'$. The chain rule is done in words, with a box where the inside goes, rather than with $u$, $f(u)$ and
+$g(x)$.
 
 | Button | Steps |
 | --- | --- |
 | Basic derivatives | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
 | Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$, then write $y'$ from the four pieces |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), then write $y'$ from the four pieces |
-| Chain rule | choose the inside function $u = g(x)$ and the outside function $f(u)$ (one from each of two lists), find $f'(u)$, find $g'(x)$, then write $y'$ in terms of $x$ from the four pieces |
+| Chain rule | choose the inside, such as $5x^2 + 4$, and the outside, drawn with a box where the inside goes, such as $(\square)^3$ (one from each of two lists); differentiate the outside, leaving the inside in the box, such as $3(5x^2 + 4)^2$; then multiply by the derivative of the inside to write $y'$ |
 
 - Each step has **Hint** and **Show this step** (fills it in so the student can go on). A finished step stays on the
   page as one line of the solution, and the panel on the right shows where the student is in the method.
@@ -30,18 +31,24 @@ to write $y'$.
   No other two of them multiply to give the function. A wrong pair is marked, with what the two multiply to, and a
   note if one of them is a derivative.
 - In the product, quotient and chain rules, the rule's formula is not shown, since putting the pieces together is the
-  point. The panel on the right has **Remind me of the rule** in its place, and the last step's hint states the rule;
-  either shows it, and it appears once the steps are done. A wrong $y'$ gets a message naming the mistake rather than
-  the formula:
+  point. The panel on the right has **Remind me of the rule** in its place (for the chain rule, the formula and, in
+  words, outside$'$(inside) $\cdot$ inside$'$), and the last step's hint states the rule; either shows it, and it
+  appears once the steps are done. A wrong answer gets a message naming the mistake rather than the formula:
   - product rule: $f'g'$, $f' + g'$, a minus sign, only one of the two terms, or $fg + f'g'$;
   - quotient rule: the numerator in the wrong order, a plus sign, $g$ not squared, $f'/g'$, no denominator, or the
     product rule;
-  - chain rule: $u$ not replaced, $f'(g(x))$ alone, $x$ or $g'(x)$ put into $f'$, $f$ not differentiated, the two
-    derivatives added, or $g$ in place of $g'$.
-- In the chain rule, the four inside functions are $g$, $x$, $g'$ and a look-alike of $g$; the four outside functions
-  are $f$, the whole function written in $u$, $f'$ and a look-alike of $f$. The only other pair that composes to give the
-  function is $u = x$ with the whole function, which is explained (it leaves the chain rule nothing to do). Otherwise the
-  feedback says which of the two is right, or what the two compose to, and notes a derivative chosen by mistake.
+  - chain rule, differentiating the outside: the inside changed (differentiated) in the box, $x$ in the box in place
+    of the inside, already multiplied by the derivative of the inside, the function itself, or a slip in the basic
+    derivative (worked out with $x$ in the box, so the message reads like the basic rules);
+  - chain rule, last step: nothing multiplied, multiplied by the inside instead of its derivative, the derivative of
+    the inside added, the inside changed or replaced by $x$ in the first factor, the outside not differentiated, or a
+    slip in the derivative of the inside.
+- In the chain rule, the four insides are the right one, $x$, its derivative and a look-alike; the four outsides
+  (each drawn with a box) are the right one, the whole function with a box in place of $x$, the outside's derivative
+  and a look-alike. The only other pair that gives the function is $x$ with the whole function, which is explained (it
+  leaves the chain rule nothing to do). Otherwise the feedback says which of the two is right, or what putting the
+  inside in the box gives, and notes a derivative chosen by mistake. The worked solutions and the feedback on your-own
+  chain-rule problems use the same words.
 - When the last step is done, it shows the rule with the pieces put in, then the simplified form:
   $y' = (e^x)(\sin x) + (e^x)(\cos x) = e^x \sin x + e^x \cos x$.
 
@@ -131,7 +138,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/expr.js` | Expressions: building them (tidying as they go), differentiating them, and writing them as LaTeX and math.js code |
 | `js/rules.js` | Which rule a function needs and its parts, the basic derivatives, and the common wrong derivatives with their explanations |
 | `js/explain.js` | Worked solutions, hints, and the reasons for "Random" (which rule to start with) |
-| `js/build.js` | Step by step: the derivative built up above the basic-rules steps, the four pieces in the last step of the other rules, and the choices for the product rule's and chain rule's first steps |
+| `js/build.js` | Step by step: the derivative built up above the basic-rules steps, the pieces in the last step of the other rules, and the choices for the product rule's and chain rule's first steps |
 | `js/check.js` | Checks each kind of answer and writes the feedback |
 | `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `log_2(x)` to base 2, `sin^2 x` to `sin(x)^2`, `2x(x+1)` to a product |
 | `js/mathinput.js` | Typeset math entry: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
@@ -150,7 +157,7 @@ node derivatives/tests/problems.test.mjs
 from the top folder of the repo. For 120 seeds of every kind, with each setting of the two switches, it checks that the
 derivative is right (against a numerical derivative), that the parts give back the function, that the switches are
 respected, that the right answers are accepted and every wrong answer the feedback knows about is rejected, that
-"Random" has the right rule, that exactly one pair of the product-rule choices multiplies to give the function, that each slip in the last step of the product, quotient and chain rules is recognized (and, for the chain rule, that only the
-intended inside and outside functions compose to give it, apart from $u = x$),
+"Random" has the right rule, that exactly one pair of the product-rule choices multiplies to give the function, that each slip in the last step of the product, quotient and chain rules, and in differentiating the outside, is recognized (and, for the chain rule, that only the
+intended inside and outside compose to give it, apart from $x$ with the whole function),
 that a problem code always gives the same problem, and that all the LaTeX renders, including the built-up derivative at every step.
 It needs only Node.

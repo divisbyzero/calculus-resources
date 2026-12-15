@@ -387,3 +387,13 @@ export function powerForm(c, r, v = 'x') {
   const ct = one(c) ? '' : c.p === -c.q ? '-' : qtex(c);
   return `${ct}${v}^{${qexp(r)}}`;
 }
+
+// The outside function of a composition, F(u), written with a box where the
+// inside goes: (□)^{3}, \sin(□), e^{□}, \sqrt{□}. A box filling a whole brace
+// group needs no parentheses; anywhere else it gets them.
+export function boxTex(F) {
+  const B = '\\square';
+  return tex(subst(F, 'u', { k: 'v', name: '@' }))
+    .replace(/\{@\}/g, `{${B}}`)
+    .replace(/ ?@/g, `\\left(${B}\\right)`);
+}

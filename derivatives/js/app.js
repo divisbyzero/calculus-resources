@@ -5,7 +5,9 @@
 //   steps-basic     differentiate each term of a sum
 //   steps-product   f and g, f', g', then y' from them
 //   steps-quotient  f', g', then y' from f, g, f', g'
-//   steps-chain     inside and outside functions, f'(u), g'(x), then y' from them
+//   steps-chain     the inside and the outside (drawn with a box for the inside), the
+//                   derivative of the outside with the inside left in the box, then
+//                   times the derivative of the inside
 // In the last three, the rule itself is hidden until asked for: using it is the point.
 // On your own (six modes): basic, product, quotient, chain and mixed (type the
 // derivative), and which (choose the rule to start with, then find the derivative).
@@ -13,9 +15,9 @@
 // A problem code is "<mode>-<seed>", or "<mode>-<flags>-<seed>" when a toggle is on
 // (flags: i for inverse trig, b for other bases), e.g. steps-chain-i-4821.
 import { generate, parseFlags, flagsCode, samples } from './problems.js';
-import { d, tex } from './expr.js';
+import { d, tex, subst, boxTex, X } from './expr.js';
 import { ruleTex, TABLE, COMBINE_SHORT } from './rules.js';
-import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule } from './check.js';
+import { checkDerivative, checkFinal, checkOutside, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule } from './check.js';
 import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged, productPlugged, quotientPlugged, grouped } from './explain.js';
 import { buildTex, productOptions, pieces, chainOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
@@ -142,7 +144,7 @@ const PANEL = {
   basic: { title: 'The basic rules', formulas: [['constMultiple', 'Constant multiple rule'], ['sum', 'Sum rule']] },
   product: { title: 'The product rule', formulas: [['product', '']] },
   quotient: { title: 'The quotient rule', formulas: [['quotient', '']] },
-  chain: { title: 'The chain rule', formulas: [['chain', '']] },
+  chain: { title: 'The chain rule', formulas: [['chain', ''], ['chainWords', 'In words']] },
   mixed: { title: 'The rules', formulas: [['product', 'Product rule'], ['quotient', 'Quotient rule'], ['chain', 'Chain rule']] },
 };
 PANEL.which = { title: 'The rules', formulas: [['sum', 'Sum rule'], ...PANEL.mixed.formulas] };
@@ -165,10 +167,9 @@ const METHOD = {
     ['Put it together', "$\\dfrac{f'g - fg'}{g^2}$"],
   ],
   chain: [
-    ['Identify the inside and outside', 'the inside function $u = g(x)$, and the outside function $f(u)$'],
-    ["Find $f'(u)$", 'differentiate the outside function'],
-    ["Find $g'(x)$", 'differentiate the inside function'],
-    ['Put it together', "$f'\\bigl(g(x)\\bigr)\\,g'(x)$: put $u = g(x)$ into $f'(u)$, then multiply by $g'(x)$"],
+    ['Identify the inside and the outside', 'the outside, with a box where the inside goes'],
+    ['Differentiate the outside', 'leave the inside in the box, just as it is'],
+    ['Multiply by the derivative of the inside', ''],
   ],
 };
 
@@ -234,7 +235,7 @@ function buildSteps(p) {
     prompt,
     rows: [{ lead, key: 'd', vars: [v] }],
     preview: (val) => `${lead} ${val.d}`,
-    check: (val) => (v === 'u' ? checkOuter(p, val.d) : checkDerivative(n, val.d, xs, { fallback: 'Not quite. Try the hint.' })),
+    check: (val) => checkDerivative(n, val.d, xs, { fallback: 'Not quite. Try the hint.' }),
     hint: hintFor(n, v),
     summary: `${lead} ${deriv(n, v)}`,
   });
@@ -305,43 +306,42 @@ function buildSteps(p) {
       ];
     case 'chain': {
       const chainOpts = chainOptions(p, state.seed);
+      const inside = tex(p.g);
+      const outside = boxTex(p.F);
+      const outerAt = tex(subst(d(p.F, 'u'), 'u', p.g));
+      const lead2 = "\\text{outside}'(\\text{inside}) =";
       return [
         {
-          title: 'Identify the inside and outside',
-          desc: 'the inside function $u = g(x)$, and the outside function $f(u)$',
-          prompt: 'Write the function as $f\\bigl(g(x)\\bigr)$: choose the inside function, $u = g(x)$, and the outside function $f(u)$, in terms of $u$.',
+          title: 'Identify the inside and the outside',
+          desc: 'the outside, with a box where the inside goes',
+          prompt: 'Write the function as one function applied to another: choose the inside, and the outside, with a box where the inside goes.',
           pick: [
-            { key: 'g', lead: 'u = g(x) =', options: chainOpts.inside, max: 1 },
-            { key: 'F', lead: 'f(u) =', options: chainOpts.outside, max: 1 },
+            { key: 'g', lead: '\\text{inside} =', options: chainOpts.inside, max: 1 },
+            { key: 'F', lead: '\\text{outside} =', options: chainOpts.outside, max: 1, show: boxTex },
           ],
           check: (v) => checkChainPick(p, v.g[0] || null, v.F[0] || null),
-          hint: 'The outside function is the last thing you would do to compute the value. The inside function is what it is applied to.',
-          summary: `u = g(x) = ${tex(p.g)}, \\qquad f(u) = ${tex(p.F)}`,
+          hint: 'The outside is the last thing you would do to compute the value. The inside is what it is applied to: put the inside in the box, and you get the function back.',
+          summary: `\\text{inside} = ${inside}, \\qquad \\text{outside} = ${outside}`,
         },
         {
-          ...derivStep(
-            "Find $f'(u)$",
-            `Differentiate the outside function, $f(u) = ${tex(p.F)}$, with respect to $u$.`,
-            "f'(u) =",
-            p.F,
-            'u'
-          ),
-          desc: 'differentiate the outside function',
+          title: 'Differentiate the outside',
+          desc: 'leave the inside in the box, just as it is',
+          prompt: `Differentiate the outside, $${outside}$, treating the box like $x$. Leave the inside, $${inside}$, in the box, just as it is.`,
+          rows: [{ lead: lead2, key: 'd', vars: ['x'] }],
+          preview: (v) => `${lead2} ${v.d}`,
+          check: (v) => checkOutside(p, v.d),
+          hint: `Think of the box as $x$. ${hintFor(subst(p.F, 'u', X))} Then put $${inside}$ in the box.`,
+          summary: `${lead2} ${outerAt}`,
         },
         {
-          ...derivStep("Find $g'(x)$", `Differentiate the inside function, $g(x) = ${tex(p.g)}$.`, "g'(x) =", p.g),
-          desc: 'differentiate the inside function',
-        },
-        {
-          title: 'Use the chain rule',
-          desc: 'put the pieces together, in terms of $x$',
-          prompt: `Here are the four pieces. Use the chain rule to put them together and write $${nt.lhs}$ in terms of $x$. There’s no need to simplify.`,
+          title: 'Multiply by the derivative of the inside',
+          desc: '',
+          prompt: `Finish the chain rule: multiply by the derivative of the inside, and write $${nt.lhs}$. There’s no need to simplify.`,
           pieces: pieces(p),
-          // u is allowed in the box so that the preview shows it; the check asks for it to be replaced
-          rows: [{ lead: `\\displaystyle ${nt.lhs} =`, key: 'd', vars: ['x', 'u'] }],
+          rows: [{ lead: `\\displaystyle ${nt.lhs} =`, key: 'd', vars: ['x'] }],
           preview: (v) => `${nt.lhs} = ${v.d}`,
           check: (v) => checkChainRule(p, v.d),
-          hint: `Here is the chain rule: $\\dfrac{d}{dx}\\,f\\bigl(g(x)\\bigr) = f'\\bigl(g(x)\\bigr)\\,g'(x)$. Put $u = ${tex(p.g)}$ into $f'(u)$, and use the other pieces.`,
+          hint: `The derivative is the derivative of the outside, with the inside in the box, times the derivative of the inside: $${outerAt}$ times the derivative of $${inside}$.`,
           reveals: true,
           summary: `${nt.lhs} = ${andThen(chainPlugged(p.F, p.g), p.h)}`,
         },
@@ -372,7 +372,7 @@ function stepHtml(s, i) {
         .map(
           (g, gi) =>
             `<div class="pick-group">${g.lead ? `<div class="pick-lead">${texHtml(g.lead)}</div>` : ''}<div class="choices math pick n${g.options.length}" data-g="${gi}">${g.options
-              .map((n, k) => `<button class="choice" data-k="${k}" aria-pressed="false">${texHtml(tex(n))}</button>`)
+              .map((n, k) => `<button class="choice" data-k="${k}" aria-pressed="false">${texHtml((g.show || tex)(n))}</button>`)
               .join('')}</div></div>`
         )
         .join('')
@@ -694,7 +694,7 @@ function showHint() {
 
 function showSolution() {
   const box = $('solution');
-  box.innerHTML = `<h3 class="solution-title">Solution</h3>${solutionHtml(state.p)}`;
+  box.innerHTML = `<h3 class="solution-title">Solution</h3>${solutionHtml(state.p, state.nt.lhs)}`;
   renderMath(box);
   box.hidden = false;
 }

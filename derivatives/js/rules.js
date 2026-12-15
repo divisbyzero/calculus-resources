@@ -1,7 +1,7 @@
 // The rules of differentiation: what a function is built from (split), the
 // basic derivatives (ruleTex), and common wrong derivatives with what went
 // wrong (wrongs), which the checks use to explain a wrong answer.
-import { N, U, add, mul, pow, fn, neg, sub, subst, d, tex, hasVar, parts } from './expr.js';
+import { N, U, add, mul, pow, fn, neg, sub, subst, d, tex, hasVar, parts, boxTex } from './expr.js';
 import { Q, qadd, qtex, qexp } from './q.js';
 
 const V = (name) => ({ k: 'v', name });
@@ -115,6 +115,7 @@ export const COMBINE_SHORT = {
   product: "(fg)' = f'g + fg'",
   quotient: "\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2}",
   chain: "\\Bigl(f\\bigl(g(x)\\bigr)\\Bigr)' = f'\\bigl(g(x)\\bigr)\\,g'(x)",
+  chainWords: "\\text{outside}'(\\text{inside})\\cdot\\text{inside}'",
 };
 
 // ---------- common wrong derivatives ----------
@@ -190,16 +191,17 @@ export function wrongs(n, v = 'x', depth = 0) {
       const Fp = subst(dF, 'u', g);
       const gp = Dv(g);
       out.push(
-        { e: Fp, why: `Chain rule: after differentiating the outside function, multiply by the derivative of the inside function, $${tex(g)}$.` },
+        { e: Fp, why: `Chain rule: after differentiating the outside, multiply by the derivative of the inside, $${tex(g)}$.` },
         {
           e: mul(subst(dF, 'u', V(v)), gp),
-          why: `Evaluate the derivative of the outside function at the inside function: $f'(u) = ${tex(dF)}$ with $u = ${tex(g)}$ is $${tex(Fp)}$.`,
+          why: `Leave the inside in the box: the derivative of the outside is $${boxTex(dF)}$, and with $${tex(g)}$ in the box that’s $${tex(Fp)}$.`,
         },
-        { e: mul(subst(F, 'u', g), gp), why: `Differentiate the outside function too: the chain rule gives $f'\\bigl(g(${v})\\bigr)\\,g'(${v})$, and here $f'(u) = ${tex(dF)}$.` }
+        { e: mul(subst(F, 'u', g), gp), why: `Differentiate the outside too: you have the outside, $${boxTex(F)}$, where its derivative, $${boxTex(dF)}$, belongs (with $${tex(g)}$ in the box).` }
       );
       if (depth < 1) {
-        for (const w of wrongs(F, 'u', depth + 1)) {
-          out.push({ e: mul(subst(w.e, 'u', g), gp), why: `Check the derivative of the outside function, $f(u) = ${tex(F)}$. ${w.why}` });
+        // worked out with the variable in the box, so the messages read like the basic rules
+        for (const w of wrongs(subst(F, 'u', V(v)), v, depth + 1)) {
+          out.push({ e: mul(subst(w.e, v, g), gp), why: `Check the derivative of the outside, $${boxTex(F)}$. ${w.why}` });
         }
         for (const w of wrongs(g, v, depth + 1)) out.push({ e: mul(Fp, w.e), why: `Check the derivative of the inside function, $${tex(g)}$. ${w.why}` });
       }

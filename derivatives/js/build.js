@@ -17,7 +17,7 @@ const EMPTY = '\\square';
 const flat = (t) => t.replace(/\s+/g, '');
 
 // The steps of each kind, in order (see buildSteps in app.js).
-export const STEP_COUNT = { product: 4, quotient: 3, chain: 4 };
+export const STEP_COUNT = { product: 4, quotient: 3, chain: 3 };
 
 // { label, lines: [display LaTeX] }: lines is empty for the product, quotient and
 // chain rules, which show their pieces in the last step instead (pieces).
@@ -28,7 +28,7 @@ export function buildTex(p, cur, names = { y: 'y', dy: "y'" }) {
   return { label: done ? 'The derivative' : 'The derivative so far', lines: basicLines(p, cur, done, tex(d(p.h)), names) };
 }
 
-// The last step of the product, quotient and chain rules: the four pieces found in
+// The last step of the product, quotient and chain rules: the pieces found in
 // the steps before, with no formula. Putting them together is the point.
 export function pieces(p) {
   const row = (a, A, b, B) => `${a} &= ${A} &\\qquad ${b} &= ${B}`;
@@ -37,7 +37,11 @@ export function pieces(p) {
     case 'quotient':
       return aligned([row('f(x)', tex(p.f), "f'(x)", tex(d(p.f))), row('g(x)', tex(p.g), "g'(x)", tex(d(p.g)))]);
     case 'chain':
-      return aligned([row('u = g(x)', tex(p.g), "g'(x)", tex(d(p.g))), row('f(u)', tex(p.F), "f'(u)", tex(d(p.F, 'u')))]);
+      // what the first two steps found: the inside, and the derivative of the outside with the inside in the box
+      return aligned([
+        `\\text{inside} &= ${tex(p.g)}`,
+        `\\text{outside}'(\\text{inside}) &= ${tex(subst(d(p.F, 'u'), 'u', p.g))}`,
+      ]);
   }
   return '';
 }
