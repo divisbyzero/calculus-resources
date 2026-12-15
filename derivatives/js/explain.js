@@ -1,7 +1,7 @@
 // Worked solutions, hints and the reasons behind "Which rule?", written from
 // the structure of the function (see split in rules.js). All return HTML with
 // $…$ for inline math (rendered by the page) or LaTeX for display math.
-import { subst, d, tex, hasVar, powerForm, boxTex } from './expr.js';
+import { subst, d, tex, hasVar, powerForm, X, U } from './expr.js';
 import { split, needsRewrite, ruleTex, D } from './rules.js';
 import { Q, qmul, qadd } from './q.js';
 
@@ -25,6 +25,9 @@ export function grouped(t) {
 }
 const dd = (h, v = 'x') => `${D(v)}${grouped(tex(h))}`;
 const coefQ = (s) => (s.c && s.c.k === 'n' ? s.c.q : Q(1));
+// The "outside" function of a composition (kept as F(u)) written as a function of x, or of v.
+const inX = (F, v = 'x') => tex(subst(F, 'u', v === 'u' ? U : X));
+const FG = "f'\\bigl(g(x)\\bigr)";
 
 export const RULE_NAMES = { basic: 'basic rules', product: 'product rule', quotient: 'quotient rule', chain: 'chain rule' };
 
@@ -33,7 +36,7 @@ export const RULE_NAMES = { basic: 'basic rules', product: 'product rule', quoti
 // Which rule a piece needs, as a short note: ', by the chain rule'.
 function viaNote(n) {
   const s = split(n);
-  if (s.rule === 'chain') return `, by the chain rule (inside function $${tex(s.g)}$)`;
+  if (s.rule === 'chain') return `, by the chain rule (with “inside” function $${tex(s.g)}$)`;
   if (s.rule === 'product') return ', by the product rule';
   if (s.rule === 'quotient') return ', by the quotient rule';
   return '';
@@ -77,7 +80,7 @@ export function hintFor(n, v = 'x') {
     case 'quotient':
       return `Use the quotient rule, with numerator $${tex(s.f)}$ and denominator $${tex(s.g)}$.`;
     case 'chain':
-      return `Use the chain rule: the inside is $${tex(s.g)}$, and the outside is $${boxTex(s.F)}$, with the inside in the box.`;
+      return `Use the chain rule: it’s the “outside” function $${inX(s.F, v)}$ with the “inside” function $${tex(s.g)}$ in place of $${v}$.`;
   }
   return '';
 }
@@ -142,9 +145,9 @@ function explainNode(h, lhs = dd(h)) {
       const { F, g } = s;
       const pl = chainPlugged(F, g);
       return (
-        `<p>This is one function applied to another: the inside is $${tex(g)}$, and the outside is $${boxTex(F)}$, with the inside in the box. ` +
-        `The derivative of the outside, leaving the inside in the box, is $${tex(subst(d(F, 'u'), 'u', g))}$, and the derivative of the inside is $${dt(g)}$${viaNote(g)}. By the chain rule,</p>` +
-        show(`${lhs} &= \\text{outside}'(\\text{inside})\\cdot\\text{inside}' \\\\ &= ${pl}${thenEq(pl, h)}`)
+        `<p>This is a composition, $${tex(h)} = f\\bigl(g(x)\\bigr)$, with “outside” function $f(x) = ${inX(F)}$ and “inside” function $g(x) = ${tex(g)}$. ` +
+        `Then $f'(x) = ${inX(d(F, 'u'))}$, so $${FG} = ${tex(subst(d(F, 'u'), 'u', g))}$, and $g'(x) = ${dt(g)}$${viaNote(g)}. By the chain rule,</p>` +
+        show(`${lhs} &= ${FG}\\,g'(x) \\\\ &= ${pl}${thenEq(pl, h)}`)
       );
     }
     case 'sum': {
@@ -182,9 +185,9 @@ export function ownHints(p) {
       ];
     case 'chain':
       return [
-        `It’s one function applied to another. Use the chain rule, with the inside $${tex(s.g)}$ and the outside $${boxTex(s.F)}$: the derivative is the derivative of the outside, with the inside left in the box, times the derivative of the inside.`,
-        `The derivative of the outside, with the inside in the box, is $${tex(subst(d(s.F, 'u'), 'u', s.g))}$. The derivative of the inside is $${dt(s.g)}$${viaNote(s.g)}.`,
-        `Multiplied: $${chainPlugged(s.F, s.g)}$.`,
+        `It’s a composition, $f\\bigl(g(x)\\bigr)$, with “outside” function $f(x) = ${inX(s.F)}$ and “inside” function $g(x) = ${tex(s.g)}$. Use the chain rule: $\\dfrac{d}{dx}f\\bigl(g(x)\\bigr) = ${FG}\\,g'(x)$.`,
+        `$f'(x) = ${inX(d(s.F, 'u'))}$, so $${FG} = ${tex(subst(d(s.F, 'u'), 'u', s.g))}$. And $g'(x) = ${dt(s.g)}$${viaNote(s.g)}.`,
+        `$${FG}\\,g'(x) = ${chainPlugged(s.F, s.g)}$.`,
       ];
     default: {
       const rw = s.rule === 'sum' ? s.terms.filter((t) => needsRewrite(split(t))) : [];
@@ -215,7 +218,7 @@ export function ruleWhy(p) {
     case 'quotient':
       return `It’s a quotient: $${tex(s.f)}$ divided by $${tex(s.g)}$, and both depend on $x$. So start with the quotient rule.${laterNote([s.f, s.g])}`;
     case 'chain':
-      return `It’s a composition: the outside, $${boxTex(s.F)}$, with the inside, $${tex(s.g)}$, in the box. So start with the chain rule.${laterNote([s.g])}`;
+      return `It’s a composition, $f\\bigl(g(x)\\bigr)$: the “outside” function $f(x) = ${inX(s.F)}$ with the “inside” function $g(x) = ${tex(s.g)}$ in place of $x$. So start with the chain rule.${laterNote([s.g])}`;
     default: {
       const rw = s.rule === 'sum' ? s.terms.filter((t) => needsRewrite(split(t))) : [];
       return `It’s a sum of constant multiples of basic functions, so differentiate term by term with the sum and constant multiple rules${
@@ -238,7 +241,7 @@ export function pickWhy(p, picked) {
   switch (p.rule) {
     case 'basic': {
       if (picked === 'product') return bad('Nothing here is a product of two functions of $x$. A constant times a function, such as $3x^4$, needs only the constant multiple rule.');
-      if (picked === 'chain') return bad('Every term is a basic function of $x$ itself, not of some other inside function, so the chain rule isn’t needed.');
+      if (picked === 'chain') return bad('Every term is a basic function of $x$ itself, not of some other “inside” function, so the chain rule isn’t needed.');
       const recips = (s.terms || []).filter((t) => needsRewrite(split(t)) && split(t).r.p < 0);
       if (recips.length) {
         const t = recips[0];
@@ -261,13 +264,13 @@ export function pickWhy(p, picked) {
       return bad(`The last step in computing it is dividing $${tex(s.f)}$ by $${tex(s.g)}$, so it’s a quotient first.${laterNote([s.f, s.g])}`);
     case 'chain': {
       if (picked === 'basic') {
-        return bad(`It isn’t a basic function of $x$ itself: the outside, $${boxTex(s.F)}$, has $${tex(s.g)}$ in the box, not $x$. That calls for the chain rule.`);
+        return bad(`It isn’t a basic function of $x$ itself: it’s $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$. That calls for the chain rule.`);
       }
       if (picked === 'product') {
         if (split(s.g).rule === 'product') {
-          return bad(`The product $${tex(s.g)}$ is in the box of the outside, $${boxTex(s.F)}$, so start with the chain rule. The product rule comes in when you differentiate the inside function.`);
+          return bad(`The product $${tex(s.g)}$ is the “inside” function: the whole function is $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$. So start with the chain rule. The product rule comes in when you differentiate the “inside” function.`);
         }
-        return bad(`Nothing is multiplied together: it’s the outside, $${boxTex(s.F)}$, with the inside, $${tex(s.g)}$, in the box.`);
+        return bad(`Nothing is multiplied together: it’s a composition, $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$.`);
       }
       const { bot } = (() => {
         const F = s.F;
@@ -275,9 +278,9 @@ export function pickWhy(p, picked) {
         return { bot: fs.filter((f) => f.k === '^' && f.e.k === 'n' && f.e.q.p < 0) };
       })();
       if (bot.length) {
-        return warn(`The quotient rule works, but the numerator is a constant, so it’s quicker to use the chain rule, with the inside $${tex(s.g)}$ and the outside $${boxTex(s.F)}$.`);
+        return warn(`The quotient rule works, but the numerator is a constant, so it’s quicker to use the chain rule, with “outside” function $${inX(s.F)}$ and “inside” function $${tex(s.g)}$.`);
       }
-      return bad(`Nothing is divided by a function of $x$: it’s the outside, $${boxTex(s.F)}$, with the inside, $${tex(s.g)}$, in the box.`);
+      return bad(`Nothing is divided by a function of $x$: it’s a composition, $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$.`);
     }
   }
   return bad('Not this one.');

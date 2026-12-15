@@ -4,7 +4,7 @@
 //
 // Kinds of node:
 //   { k: 'n', q }             a rational number, q = { p, q }
-//   { k: 'v', name }          the variable: x, or u for the outside function in the chain rule
+//   { k: 'v', name }          the variable: x, or u for the "outside" function in the chain rule (kept as F(u), shown as f(x))
 //   { k: '+', a: [terms] }
 //   { k: '*', a: [factors] }  at most one number, and it comes first
 //   { k: '^', b, e }          base and exponent; 1/f is f^-1
@@ -386,14 +386,4 @@ function texFn(n, power) {
 export function powerForm(c, r, v = 'x') {
   const ct = one(c) ? '' : c.p === -c.q ? '-' : qtex(c);
   return `${ct}${v}^{${qexp(r)}}`;
-}
-
-// The outside function of a composition, F(u), written with a box where the
-// inside goes: (□)^{3}, \sin(□), e^{□}, \sqrt{□}. A box filling a whole brace
-// group needs no parentheses; anywhere else it gets them.
-export function boxTex(F) {
-  const B = '\\square';
-  return tex(subst(F, 'u', { k: 'v', name: '@' }))
-    .replace(/\{@\}/g, `{${B}}`)
-    .replace(/ ?@/g, `\\left(${B}\\right)`);
 }

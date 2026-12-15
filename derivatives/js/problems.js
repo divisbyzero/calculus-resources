@@ -9,7 +9,7 @@
 //   domain   an x-interval where h and dh are defined (answers are checked there)
 //   terms    (basic) the terms of the sum
 //   f, g     (product, quotient) the two factors, or the numerator and denominator
-//   F, g     (chain) the outside function F(u) and the inside function g(x)
+//   F, g     (chain) the "outside" function, kept as F(u) and shown as f(x), and the "inside" function g(x)
 // "Which rule?" problems also have rule (the first rule to use) and from (the kind
 // they were made as). The trick examples (kind 'trick') also carry their own
 // explanations: see TRICKS below.
@@ -251,7 +251,7 @@ function genQuotient(r, flags) {
   });
 }
 
-// ---------- chain: an outside function of an inside function ----------
+// ---------- chain: an "outside" function of an "inside" function ----------
 
 const INNER = {
   kx: (r) => mul(r.int(2, 7), X),

@@ -13,10 +13,10 @@ globalThis.math = require('../vendor/math.js');
 const katex = require('../vendor/katex/katex.min.js');
 
 const { generate, KINDS, samples, ruleOf } = await import('../js/problems.js');
-const { d, code, tex, subst, add, mul, pow, N, X, boxTex } = await import('../js/expr.js');
+const { d, code, tex, subst, add, mul, pow, N, X } = await import('../js/expr.js');
 const { compile, close, parseExpr } = await import('../js/mathenv.js');
 const { wrongs, split, ruleTex, TABLE, COMBINE_SHORT } = await import('../js/rules.js');
-const { checkDerivative, checkFinal, checkOutside, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule, pointsFor } = await import('../js/check.js');
+const { checkDerivative, checkFinal, checkOuter, checkOuterAt, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule, pointsFor } = await import('../js/check.js');
 const { buildTex, productOptions, pieces, chainOptions, STEP_COUNT } = await import('../js/build.js');
 const { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT } = await import('../js/explain.js');
 
@@ -219,24 +219,35 @@ for (const flags of FLAGS) {
         const dF = d(p.F, 'u');
         const at = (e) => subst(dF, 'u', e);
         const gp = d(p.g);
-        for (const F of co.outside) texOk(boxTex(F), `${where} boxed outside choice`);
-        // step 2: the derivative of the outside, with the inside in the box
-        expect('outside', checkOutside(p, typed(at(p.g))), 'correct', where);
-        expect('outside, empty', checkOutside(p, ''), 'empty', where);
-        expect('outside in u', checkOutside(p, typed(dF)), 'error', where);
+        for (const F of co.outside) texOk(tex(subst(F, 'u', X)), `${where} outside choice as f(x)`);
+        // step 2: f'(x)
+        const fpx = subst(dF, 'u', X);
+        expect("f'(x)", checkOuter(p, typed(fpx)), 'correct', where);
+        expect("f'(x), empty", checkOuter(p, ''), 'empty', where);
+        expect("f'(x) in u", checkOuter(p, typed(dF)), 'error', where);
+        for (const [name, e] of Object.entries({ "f'(g(x))": at(p.g), whole: mul(at(p.g), gp) })) {
+          const res = checkOuter(p, typed(e));
+          expect(`f'(x) slip ${name}`, res, 'wrong', where);
+          if (/Not quite/.test(res.messages[0]?.html || '')) fail(where, `f'(x) slip ${name} not recognized: ${tex(e)}`);
+          for (const m of res.messages) htmlTexOk(m.html, `${where} f'(x) slip ${name}`);
+        }
+        // step 3: f'(g(x))
+        expect("f'(g(x))", checkOuterAt(p, typed(at(p.g))), 'correct', where);
+        expect("f'(g(x)), empty", checkOuterAt(p, ''), 'empty', where);
+        expect("f'(g(x)) in u", checkOuterAt(p, typed(dF)), 'error', where);
         {
           const W2 = val(at(p.g), 'x', xs);
           const slips2 = { whole: mul(at(p.g), gp), changed: at(gp), atX: at(X), same: p.h };
           for (const [name, e] of Object.entries(slips2)) {
             const E = val(e, 'x', xs);
             if (!E.every(Number.isFinite) || allClose(E, W2)) continue;
-            const res = checkOutside(p, typed(e));
+            const res = checkOuterAt(p, typed(e));
             expect(`outside slip ${name}`, res, 'wrong', where);
             if (/Not quite/.test(res.messages[0]?.html || '')) fail(where, `outside slip ${name} not recognized: ${tex(e)}`);
             for (const m of res.messages) htmlTexOk(m.html, `${where} outside slip ${name}`);
           }
         }
-        // step 3: times the derivative of the inside
+        // step 5: f'(g(x)) g'(x)
         expect('chain rule', checkChainRule(p, typed(mul(at(p.g), gp))), 'correct', where);
         expect('chain rule, empty', checkChainRule(p, ''), 'empty', where);
         slipsCaught(p, checkChainRule, {

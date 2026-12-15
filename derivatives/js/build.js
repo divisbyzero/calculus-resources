@@ -17,7 +17,7 @@ const EMPTY = '\\square';
 const flat = (t) => t.replace(/\s+/g, '');
 
 // The steps of each kind, in order (see buildSteps in app.js).
-export const STEP_COUNT = { product: 4, quotient: 3, chain: 3 };
+export const STEP_COUNT = { product: 4, quotient: 3, chain: 5 };
 
 // { label, lines: [display LaTeX] }: lines is empty for the product, quotient and
 // chain rules, which show their pieces in the last step instead (pieces).
@@ -37,10 +37,11 @@ export function pieces(p) {
     case 'quotient':
       return aligned([row('f(x)', tex(p.f), "f'(x)", tex(d(p.f))), row('g(x)', tex(p.g), "g'(x)", tex(d(p.g)))]);
     case 'chain':
-      // what the first two steps found: the inside, and the derivative of the outside with the inside in the box
+      // what the steps before found: f, g, f', g' and f'(g(x)) (f is kept as F(u))
       return aligned([
-        `\\text{inside} &= ${tex(p.g)}`,
-        `\\text{outside}'(\\text{inside}) &= ${tex(subst(d(p.F, 'u'), 'u', p.g))}`,
+        row('f(x)', tex(subst(p.F, 'u', X)), "f'(x)", tex(subst(d(p.F, 'u'), 'u', X))),
+        row('g(x)', tex(p.g), "g'(x)", tex(d(p.g))),
+        `f'\\bigl(g(x)\\bigr) &= ${tex(subst(d(p.F, 'u'), 'u', p.g))}`,
       ]);
   }
   return '';
@@ -65,7 +66,7 @@ function basicLines(p, cur, done, simple, { y, dy }) {
   return lines;
 }
 
-// ---------- product rule: choose f and g; chain rule: choose the inside and outside ----------
+// ---------- product rule: choose f and g; chain rule: choose the "outside" f and the "inside" g ----------
 
 // Look-alikes for a factor: another function of the same kind, or another power.
 const SWAP = { sin: 'cos', cos: 'sin', tan: 'sec', sec: 'tan', csc: 'cot', cot: 'csc', exp: 'ln', ln: 'exp', asin: 'acos', acos: 'asin', atan: 'asin' };
@@ -143,10 +144,10 @@ export function productOptions(p, seed) {
   return shuffle(chosen.map((c) => c.n));
 }
 
-// The chain rule: four inside functions and four outside functions, each list
-// shuffled. Inside: g, x, g' and a look-alike of g. Outside: F, the whole function
-// written in u (which goes with u = x: a split that does nothing), F' and a
-// look-alike of F. No other inside and outside function compose to give h.
+// The chain rule: four "inside" functions g and four "outside" functions f, each
+// list shuffled (f is kept as F(u), and shown as a function of x). Inside: g, x, g'
+// and a look-alike of g. Outside: f, the whole function (which goes with g(x) = x:
+// a split that does nothing), f' and a look-alike of f. No other pair composes to give h.
 export function chainOptions(p, seed) {
   const r = makeRng((seed * 104729 + 31) >>> 0);
   const shuffle = shuffler(r);

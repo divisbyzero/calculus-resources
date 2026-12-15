@@ -5,7 +5,7 @@
 // where 'alt' is a right answer in another form (with a note), 'redo' is an answer
 // that works but isn't the one the steps use, and fields gives a status per box.
 import { parseExpr, compile, close } from './mathenv.js';
-import { d, code, tex, mul, subst, boxTex, X } from './expr.js';
+import { d, code, tex, mul, subst, X } from './expr.js';
 import { wrongs } from './rules.js';
 import { samples } from './problems.js';
 
@@ -65,7 +65,7 @@ export function numTex(v) {
   return v.toPrecision(4);
 }
 
-// The points where a function of v is checked: x in the domain, or u = g(x) for the outside function.
+// The points where a function of v is checked: x in the domain, or u = g(x) for the "outside" function.
 export function pointsFor(p, v = 'x') {
   const xs = samples(p.domain);
   if (v === 'x') return xs;
@@ -170,14 +170,18 @@ export function checkProductRule(p, str) {
   return result('wrong', msg('bad', 'Not quite. Check that you’ve copied $f$, $g$, $f\'$ and $g\'$ correctly from above, and how they combine. The hint has a reminder of the product rule.'));
 }
 
-// ---------- chain rule, step 1: inside and outside ----------
+// ---------- chain rule, step 1: f and g ----------
 
-// g and F: the inside function and the outside function chosen (expressions; F
-// in u, shown with a box in place of u), or null if none is chosen yet. fields
-// gives each one's status.
+// The "outside" function, kept internally as F(u), written as a function of x.
+const inX = (F) => tex(subst(F, 'u', X));
+const FG = "f'\\bigl(g(x)\\bigr)";
+
+// g and F: the "inside" function g(x) and the "outside" function chosen (F as an
+// expression in u, shown as f(x)), or null if none is chosen yet. fields gives
+// each one's status.
 export function checkChainPick(p, g, F) {
   if (!g || !F) {
-    const which = !g && !F ? 'the inside and the outside' : !g ? 'the inside' : 'the outside';
+    const which = !g && !F ? '$f(x)$ and $g(x)$' : !g ? '$g(x)$' : '$f(x)$';
     return { status: 'empty', messages: [msg('info', `Choose ${which}.`)], fields: {} };
   }
   const xs = samples(p.domain);
@@ -190,17 +194,22 @@ export function checkChainPick(p, g, F) {
   if (allClose(FofG, H) && allClose(G, xs)) {
     return {
       status: 'wrong',
-      messages: [msg('bad', 'With just $x$ in the box, the outside is the whole function, and the chain rule has nothing to do. Choose the inside: what the outside function is applied to.')],
+      messages: [
+        msg(
+          'bad',
+          'With $g(x) = x$, $f$ is the whole function, and the chain rule has nothing to do. Choose the “inside” function: the function of $x$ that the “outside” function is applied to.'
+        ),
+      ],
       fields: { g: 'wrong', F: 'wrong' },
     };
   }
   const messages = [];
-  if (insideOk) messages.push(msg('bad', `The inside is right. Now choose the outside: what you get by replacing $${tex(p.g)}$ with a box.`));
-  else if (outsideOk) messages.push(msg('bad', `The outside is right. Now choose the inside: what goes in the box to give $${tex(p.h)}$.`));
-  else messages.push(msg('bad', `Putting $${tex(g)}$ in the box of $${boxTex(F)}$ gives $${tex(subst(F, 'u', g))}$, not $${tex(p.h)}$.`));
-  if (!insideOk && allClose(G, dG)) messages.push(msg('info', `$${tex(g)}$ is the derivative of the inside. You’ll need it soon, but first choose the inside itself.`));
+  if (insideOk) messages.push(msg('bad', `Your $g(x)$ is right. Now choose $f(x)$ so that $f\\bigl(${tex(p.g)}\\bigr) = ${tex(p.h)}$.`));
+  else if (outsideOk) messages.push(msg('bad', `Your $f(x)$ is right. Now choose $g(x)$ so that $f\\bigl(g(x)\\bigr) = ${tex(p.h)}$.`));
+  else messages.push(msg('bad', `With these, $f\\bigl(g(x)\\bigr) = ${tex(subst(F, 'u', g))}$, not $${tex(p.h)}$.`));
+  if (!insideOk && allClose(G, dG)) messages.push(msg('info', `$${tex(g)}$ is $g'(x)$, the derivative of the “inside” function. You’ll need it soon, but first choose $g(x)$ itself.`));
   if (!outsideOk && allClose(values(F, 'u', G0), values(d(p.F, 'u'), 'u', G0))) {
-    messages.push(msg('info', `$${boxTex(F)}$ is the derivative of the outside. You’ll need it soon, but first choose the outside itself.`));
+    messages.push(msg('info', `$${inX(F)}$ is $f'(x)$, the derivative of the “outside” function. You’ll need it soon, but first choose $f(x)$ itself.`));
   }
   return { status: 'wrong', messages, fields };
 }
@@ -253,74 +262,92 @@ export function checkQuotientRule(p, str) {
   return checkAssembled(r, xs, at, QUOTIENT_SLIPS, 'Not quite. Check that you’ve copied $f$, $g$, $f\'$ and $g\'$ correctly, and how they combine. The hint has a reminder of the quotient rule.');
 }
 
-// ---------- chain rule, steps 2 and 3 ----------
+// ---------- chain rule, steps 2 to 5 ----------
 
-// Values at the sample points of what the chain rule steps are built from:
-// G = g(x), B = g'(x), and, for any function F of u, F at the inside (in(F)), at x
-// (atX(F)) and at g'(x) (atB(F)).
-function chainVals(p, xs) {
-  const [G, B] = [p.g, d(p.g)].map((e) => values(e, 'x', xs));
-  return { G, B, at: (F, pts) => values(F, 'u', pts) };
-}
-// Wrong derivatives of the outside function, put in the box: worked out with x
-// in the box, so that the messages read like the basic rules.
+// Wrong derivatives of the "outside" function f, evaluated at g(x): worked out
+// as functions of x, so that the messages read like the basic rules.
 function outsideWrongs(p) {
   return wrongs(subst(p.F, 'u', X), 'x').map((w) => ({ e: subst(w.e, 'x', p.g), why: w.why }));
 }
 
+// An answer typed in u (from habit) is asked for in x.
+function inXOnly(str, fail, what) {
+  const withU = parseExpr(str, ['x', 'u']);
+  if (fail.status === 'error' && !withU.error && !withU.empty) return result('error', msg('warn', `Write ${what} as a function of $x$.`));
+  return fail;
+}
+
+// Step 2: f'(x), the derivative of the "outside" function, as a function of x.
+// It is checked at the values of g(x), where f is sure to be defined.
+export function checkOuter(p, str) {
+  const f = subst(p.F, 'u', X);
+  const r = read(str, ['x'], "Enter $f'(x)$.");
+  if (r.fail) return inXOnly(str, r.fail, "$f'(x)$");
+  const res = checkDerivative(f, str, pointsFor(p, 'u'), { fallback: `Not quite. Differentiate $f(x) = ${tex(f)}$. Try the hint.` });
+  if (res.status !== 'wrong') return res;
+  // a step ahead: f'(g(x)), or f'(g(x)) g'(x)
+  const xs = samples(p.domain);
+  const S = xs.map((t) => r.f({ x: t }));
+  const Fp = values(subst(d(p.F, 'u'), 'u', p.g), 'x', xs);
+  const B = values(d(p.g), 'x', xs);
+  if (allClose(S, Fp)) return result('wrong', msg('bad', `That’s $${FG}$, the next step. For now, find $f'(x)$: the derivative of $f(x) = ${tex(f)}$ itself.`));
+  if (allClose(S, Fp.map((a, i) => a * B[i]))) {
+    return result('wrong', msg('bad', `That’s the whole derivative, $${FG}\\,g'(x)$. Build it up one piece at a time: for now, find only $f'(x)$, the derivative of $f(x) = ${tex(f)}$.`));
+  }
+  return res;
+}
+
 export const OUTSIDE_SLIPS = [
-  ['whole', 'That’s the whole derivative: you’ve already multiplied by the derivative of the inside. That’s the next step. For now, write only the derivative of the outside.'],
-  ['changed', 'You changed what’s in the box. Leave the inside as it is: only the outside is differentiated in this step.'],
-  ['atX', 'Put the inside back in the box: the derivative of the outside should have $INSIDE$ in it where the box is.'],
-  ['same', 'That’s the function itself. Differentiate the outside.'],
+  ['whole', `That’s the whole derivative: you’ve already multiplied by $g'(x)$. That’s the last step. For now, write only $${FG}$.`],
+  ['changed', "You put $g'(x)$ in place of $x$. Put $g(x) = INSIDE$ there instead."],
+  ['atX', "That’s $f'(x)$, from the step before. Now put $g(x) = INSIDE$ in place of $x$."],
+  ['same', `That’s $f\\bigl(g(x)\\bigr)$, the function itself. Use $f'$, not $f$.`],
 ];
 
-// Step 2: the derivative of the outside, with the inside left in the box: F'(g(x)).
-export function checkOutside(p, str) {
+// Step 3: f'(g(x)): f' evaluated at the "inside" function.
+export function checkOuterAt(p, str) {
   const inside = tex(p.g);
-  const r = read(str, ['x'], 'Enter the derivative of the outside, with the inside in the box.');
-  if (r.fail) {
-    const withU = parseExpr(str, ['x', 'u']);
-    if (r.fail.status === 'error' && !withU.error && !withU.empty) {
-      return result('error', msg('warn', `Write it in terms of $x$, with the inside, $${inside}$, in the box.`));
-    }
-    return r.fail;
-  }
+  const fp = tex(subst(d(p.F, 'u'), 'u', X));
+  const r = read(str, ['x'], `Enter $${FG}$.`);
+  if (r.fail) return inXOnly(str, r.fail, `$${FG}$`);
   const xs = samples(p.domain);
-  const { G, B, at } = chainVals(p, xs);
+  const G = values(p.g, 'x', xs);
+  const B = values(d(p.g), 'x', xs);
+  const at = (F, pts) => values(F, 'u', pts);
   const dF = d(p.F, 'u');
-  const [Fp, FpX, FpB, FG] = [at(dF, G), at(dF, xs), at(dF, B), at(p.F, G)];
+  const [Fp, FpX, FpB, FG0] = [at(dF, G), at(dF, xs), at(dF, B), at(p.F, G)];
   const ws = outsideWrongs(p);
-  const W = values(subst(dF, 'u', p.g), 'x', xs);
   const wv = ws.map((w) => values(w.e, 'x', xs));
-  const pt = (_, i) => ({ W: Fp[i], whole: Fp[i] * B[i], changed: FpB[i], atX: FpX[i], same: FG[i], ...Object.fromEntries(wv.map((v, j) => [`w${j}`, v[i]])) });
+  const pt = (_, i) => ({ W: Fp[i], whole: Fp[i] * B[i], changed: FpB[i], atX: FpX[i], same: FG0[i], ...Object.fromEntries(wv.map((v, j) => [`w${j}`, v[i]])) });
   const slips = [
     ...OUTSIDE_SLIPS.map(([k, why]) => [k, why.replace('INSIDE', inside)]),
-    ...ws.map((w, j) => [`w${j}`, `Check the derivative of the outside, $${boxTex(p.F)}$. Treat the box like $x$. ${w.why}`]),
+    ...ws.map((w, j) => [`w${j}`, `Check the derivative of $f(x) = ${inX(p.F)}$. ${w.why}`]),
   ];
-  return checkAssembled(r, xs, pt, slips, `Not quite. Differentiate the outside, $${boxTex(p.F)}$, treating the box like $x$, and leave $${inside}$ in the box.`);
+  return checkAssembled(r, xs, pt, slips, `Not quite. Start from $f'(x) = ${fp}$, and put $\\left(${inside}\\right)$ in place of $x$ everywhere it appears.`);
 }
 
 export const CHAIN_SLIPS = [
-  ['outer', 'That’s the derivative of the outside, from the step before. Now multiply it by the derivative of the inside.'],
-  ['timesG', 'You multiplied by the inside, $INSIDE$. Multiply by its derivative instead.'],
-  ['sum', 'You added the derivative of the inside. Multiply by it instead.'],
-  ['atX', 'Check the first factor: it’s the derivative of the outside, with $INSIDE$ in the box, not $x$.'],
-  ['atDg', 'Check the first factor: it’s the derivative of the outside, with $INSIDE$ in the box, just as it was. Only the second factor is a derivative of the inside.'],
-  ['undiff', 'Check the first factor: it should be the derivative of the outside, but you have the outside itself.'],
+  ['outer', `That’s $${FG}$ alone. Multiply it by $g'(x)$.`],
+  ['timesG', "You multiplied by $g(x)$. Multiply by its derivative, $g'(x)$, instead."],
+  ['sum', "You added $g'(x)$. Multiply by it instead."],
+  ['atX', `Check the first factor: you have $f'(x)$, but it should be $f'$ evaluated at the “inside” function, $${FG}$.`],
+  ['atDg', `Check the first factor: you have $f'\\bigl(g'(x)\\bigr)$, but it should be $${FG}$. Only the second factor is $g'(x)$.`],
+  ['undiff', `Check the first factor: you have $f\\bigl(g(x)\\bigr)$, but it should be $${FG}$.`],
   ['same', 'That’s the function itself. Differentiate it.'],
 ];
 
-// Step 3: multiply by the derivative of the inside: F'(g(x)) g'(x).
+// Step 5: put the pieces together: f'(g(x)) g'(x).
 export function checkChainRule(p, str) {
   const inside = tex(p.g);
-  const r = read(str, ['x'], 'Enter the derivative: the step before’s answer, times the derivative of the inside.');
+  const r = read(str, ['x'], 'Enter the derivative, using the pieces above.');
   if (r.fail) return r.fail;
   const xs = samples(p.domain);
-  const { G, B, at } = chainVals(p, xs);
+  const G = values(p.g, 'x', xs);
+  const B = values(d(p.g), 'x', xs);
+  const at = (F, pts) => values(F, 'u', pts);
   const dF = d(p.F, 'u');
-  const [Fp, FpX, FpB, FG] = [at(dF, G), at(dF, xs), at(dF, B), at(p.F, G)];
-  // a slip in the derivative of the inside
+  const [Fp, FpX, FpB, FG0] = [at(dF, G), at(dF, xs), at(dF, B), at(p.F, G)];
+  // a slip in g'(x)
   const ws = wrongs(p.g, 'x');
   const wv = ws.map((w) => values(w.e, 'x', xs));
   const pt = (_, i) => ({
@@ -328,17 +355,20 @@ export function checkChainRule(p, str) {
     outer: Fp[i],
     atX: FpX[i] * B[i],
     atDg: FpB[i] * B[i],
-    undiff: FG[i] * B[i],
+    undiff: FG0[i] * B[i],
     sum: Fp[i] + B[i],
     timesG: Fp[i] * G[i],
-    same: FG[i],
+    same: FG0[i],
     ...Object.fromEntries(wv.map((v, j) => [`w${j}`, Fp[i] * v[i]])),
   });
-  const slips = [
-    ...CHAIN_SLIPS.map(([k, why]) => [k, why.replace('INSIDE', inside)]),
-    ...ws.map((w, j) => [`w${j}`, `Check the derivative of the inside, $${inside}$. ${w.why}`]),
-  ];
-  return checkAssembled(r, xs, pt, slips, `Not quite. Multiply the derivative of the outside, $${tex(subst(dF, 'u', p.g))}$, by the derivative of the inside, $${inside}$.`);
+  const slips = [...CHAIN_SLIPS, ...ws.map((w, j) => [`w${j}`, `Check $g'(x)$, the derivative of $g(x) = ${inside}$. ${w.why}`])];
+  return checkAssembled(
+    r,
+    xs,
+    pt,
+    slips,
+    `Not quite. Check that you’ve copied $${FG}$ and $g'(x)$ correctly from above, and how they combine. The hint has a reminder of the chain rule.`
+  );
 }
 
 // ---------- the whole derivative ----------

@@ -14,15 +14,16 @@ is called $h(x)$ there.
 **Step by step.** The derivative is found one step at a time, and each step is checked before the next one opens.
 For the basic rules, the derivative is built up above the steps as the student goes. For the product and quotient
 rules, the steps find the pieces, and the last step shows all four together and asks the student to use the rule to
-write $y'$. The chain rule is done in words, with a box where the inside goes, rather than with $u$, $f(u)$ and
-$g(x)$.
+write $y'$. The chain rule is done with $h(x) = f\bigl(g(x)\bigr)$, where $f$ (the "outside" function) and $g$ (the
+"inside" function) are both written as functions of $x$: there is no $u$ and no box, and the steps find $f'(x)$,
+then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
 
 | Button | Steps |
 | --- | --- |
 | Basic derivatives | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
 | Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$, then write $y'$ from the four pieces |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), then write $y'$ from the four pieces |
-| Chain rule | choose the inside, such as $5x^2 + 4$, and the outside, drawn with a box where the inside goes, such as $(\square)^3$ (one from each of two lists); differentiate the outside, leaving the inside in the box, such as $3(5x^2 + 4)^2$; then multiply by the derivative of the inside to write $y'$ |
+| Chain rule | choose the "outside" function $f(x)$, such as $x^3$, and the "inside" function $g(x)$, such as $5x^2 + 4$, so that $f\bigl(g(x)\bigr)$ is the function (one from each of two lists); find $f'(x) = 3x^2$; find $f'\bigl(g(x)\bigr) = 3(5x^2 + 4)^2$ by putting $g(x)$ in place of $x$; find $g'(x)$; then write $y'$ from the pieces |
 
 - Each step has **Hint** and **Show this step** (fills it in so the student can go on). A finished step stays on the
   page as one line of the solution, and the panel on the right shows where the student is in the method.
@@ -31,24 +32,25 @@ $g(x)$.
   No other two of them multiply to give the function. A wrong pair is marked, with what the two multiply to, and a
   note if one of them is a derivative.
 - In the product, quotient and chain rules, the rule's formula is not shown, since putting the pieces together is the
-  point. The panel on the right has **Remind me of the rule** in its place (for the chain rule, the formula and, in
-  words, outside$'$(inside) $\cdot$ inside$'$), and the last step's hint states the rule; either shows it, and it
+  point. The panel on the right has **Remind me of the rule** in its place (for the chain rule, the formula and the same
+  in words, with the "outside" and "inside" functions), and the last step's hint states the rule; either shows it, and it
   appears once the steps are done. A wrong answer gets a message naming the mistake rather than the formula:
   - product rule: $f'g'$, $f' + g'$, a minus sign, only one of the two terms, or $fg + f'g'$;
   - quotient rule: the numerator in the wrong order, a plus sign, $g$ not squared, $f'/g'$, no denominator, or the
     product rule;
-  - chain rule, differentiating the outside: the inside changed (differentiated) in the box, $x$ in the box in place
-    of the inside, already multiplied by the derivative of the inside, the function itself, or a slip in the basic
-    derivative (worked out with $x$ in the box, so the message reads like the basic rules);
-  - chain rule, last step: nothing multiplied, multiplied by the inside instead of its derivative, the derivative of
-    the inside added, the inside changed or replaced by $x$ in the first factor, the outside not differentiated, or a
-    slip in the derivative of the inside.
-- In the chain rule, the four insides are the right one, $x$, its derivative and a look-alike; the four outsides
-  (each drawn with a box) are the right one, the whole function with a box in place of $x$, the outside's derivative
-  and a look-alike. The only other pair that gives the function is $x$ with the whole function, which is explained (it
-  leaves the chain rule nothing to do). Otherwise the feedback says which of the two is right, or what putting the
-  inside in the box gives, and notes a derivative chosen by mistake. The worked solutions and the feedback on your-own
-  chain-rule problems use the same words.
+  - chain rule, $f'(x)$: a step ahead, with $f'\bigl(g(x)\bigr)$ or the whole derivative, or a slip in the basic
+    derivative;
+  - chain rule, $f'\bigl(g(x)\bigr)$: $f'(x)$ left as it is, $g'(x)$ put in place of $x$, already multiplied by
+    $g'(x)$, the function itself, or a slip in the derivative of $f$;
+  - chain rule, last step: $g'(x)$ not multiplied, multiplied by $g(x)$ instead, $g'(x)$ added, $f'(x)$ or
+    $f'\bigl(g'(x)\bigr)$ or $f\bigl(g(x)\bigr)$ as the first factor, or a slip in $g'(x)$.
+- In the chain rule, the four choices for $g(x)$ are the right one, $x$, $g'(x)$ and a look-alike; the four for
+  $f(x)$ are the right one, the whole function, $f'(x)$ and a look-alike. The only other pair that gives the
+  function is $g(x) = x$ with $f$ the whole function, which is explained (it leaves the chain rule nothing to do).
+  Otherwise the feedback says which of the two is right, or what $f\bigl(g(x)\bigr)$ comes to, and notes a
+  derivative chosen by mistake. The worked solutions and hints use the same notation; where $f$ and $g$ already name
+  the factors of a product or quotient, a chain rule inside one of them is described in words instead ("the
+  'outside' function $e^x$ with the 'inside' function $3x$ in place of $x$").
 - When the last step is done, it shows the rule with the pieces put in, then the simplified form:
   $y' = (e^x)(\sin x) + (e^x)(\cos x) = e^x \sin x + e^x \cos x$.
 
@@ -80,7 +82,7 @@ The table of basic derivatives on the right shows their rules only when they're 
 Answers are checked numerically, so any equivalent form is accepted and nothing needs simplifying.
 Feedback names specific mistakes: the derivative of a product taken as the product of the derivatives, a product rule
 with a minus sign or only one term, the quotient rule's numerator in the wrong order or its denominator not squared,
-a chain rule without the inside function's derivative or with the outside derivative evaluated at $x$, the power rule
+a chain rule without the "inside" function's derivative or with $f'$ evaluated at $x$ rather than at $g(x)$, the power rule
 raising the exponent, a sign error in a trig derivative, $\frac{d}{dx}\tan x$ confused with $\frac{d}{dx}\sec x$,
 $a^x$ without its $\ln a$, $\log_a x$ without dividing by $\ln a$, a constant that should have dropped out, a constant
 factor that was lost, an antiderivative or second derivative instead of a derivative, and others. A mistake inside

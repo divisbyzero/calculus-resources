@@ -107,7 +107,7 @@ export function parseExpr(str, allowed = ['x']) {
   for (const v of vars) {
     if (!allowed.includes(v)) {
       if (v === 'x' && allowed.includes('u')) return { error: 'Write this in terms of $u$: the outside function is a function of $u$.', wrongVar: v };
-      if (v === 'u' && allowed.includes('x')) return { error: 'Write this in terms of $x$: replace $u$ with the inside function.', wrongVar: v };
+      if (v === 'u' && allowed.includes('x')) return { error: 'Write this as a function of $x$.', wrongVar: v };
       return { error: `This should use only $${allowed.join('$ and $')}$.`, wrongVar: v };
     }
   }
