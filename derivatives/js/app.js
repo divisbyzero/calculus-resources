@@ -36,16 +36,16 @@ const renderMath = (node) =>
 // ---------- modes ----------
 
 const MODES = {
-  'steps-basic': { group: 'guided', kind: 'basic', title: 'Basic rules' },
+  'steps-basic': { group: 'guided', kind: 'basic', title: 'Basic derivatives' },
   'steps-product': { group: 'guided', kind: 'product', title: 'Product rule' },
   'steps-quotient': { group: 'guided', kind: 'quotient', title: 'Quotient rule' },
   'steps-chain': { group: 'guided', kind: 'chain', title: 'Chain rule' },
-  basic: { group: 'own', kind: 'basic', title: 'Basic rules' },
+  basic: { group: 'own', kind: 'basic', title: 'Basic derivatives' },
   product: { group: 'own', kind: 'product', title: 'Product rule' },
   quotient: { group: 'own', kind: 'quotient', title: 'Quotient rule' },
   chain: { group: 'own', kind: 'chain', title: 'Chain rule' },
-  mixed: { group: 'own', kind: 'mixed', title: 'Mixed' },
-  which: { group: 'own', kind: 'which', title: 'Which rule?' },
+  mixed: { group: 'own', kind: 'mixed', title: 'Random—advanced' },
+  which: { group: 'own', kind: 'which', title: 'Random' },
 };
 const STEPPABLE = ['basic', 'product', 'quotient', 'chain'];
 

@@ -12,7 +12,7 @@ to write $y'$.
 
 | Button | Steps |
 | --- | --- |
-| Basic rules | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
+| Basic derivatives | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
 | Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$, then write $y'$ from the four pieces |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), then write $y'$ from the four pieces |
 | Chain rule | choose the inside function $u = g(x)$ and the outside function $f(u)$ (one from each of two lists), find $f'(u)$, find $g'(x)$, then write $y'$ in terms of $x$ from the four pieces |
@@ -43,14 +43,14 @@ to write $y'$.
 
 | Button | The student… |
 | --- | --- |
-| Basic rules, Product rule, Quotient rule, Chain rule | finds the derivative |
-| Mixed | finds a derivative that takes two rules, such as $x^2 e^{3x}$, $\frac{x}{\sqrt{x^2 + 1}}$ or $\sin^3(2x)$ |
-| Which rule? | chooses the rule to start with (basic rules, product, quotient or chain), then finds the derivative |
+| Basic derivatives, Product rule, Quotient rule, Chain rule | finds the derivative |
+| Random—advanced | finds a derivative that takes two rules, such as $x^2 e^{3x}$, $\frac{x}{\sqrt{x^2 + 1}}$ or $\sin^3(2x)$ |
+| Random | chooses the rule to start with (basic rules, product, quotient or chain), then finds the derivative |
 
 - **Show a hint** gives up to three hints: the rule and the parts, then the parts' derivatives, then the rule with them put in.
   **Do it step by step** opens the same problem in Step by step mode.
   **Show answer** first suggests a hint, then shows a worked solution.
-- In **Which rule?**, a wrong choice is explained. Some functions are there because a little algebra beats the obvious rule:
+- In **Random**, a wrong choice is explained. Some functions are there because a little algebra beats the obvious rule:
   $\frac{x^3 + 1}{4}$ (a constant denominator), $\frac{5}{x^2}$ (a power), $x^2\sqrt{x}$ (combine the powers),
   $\frac{x^3 + 2x}{x}$ and $\frac{x^2 - 9}{x - 3}$ (simplify first). Choosing the quotient or product rule for these
   is marked as working, but not the best choice.
@@ -91,7 +91,7 @@ problem, and sets the switches to match it. A link to a mode alone opens a new p
 
 The problems are built from parts, with random choices, in `js/problems.js`:
 
-- **Basic rules:** sums of three or four terms: a power of $x$; a root, a reciprocal or a fractional power
+- **Basic derivatives:** sums of three or four terms: a power of $x$; a root, a reciprocal or a fractional power
   ($\sqrt{x}$, $\sqrt[3]{x}$, $\frac{5}{x^2}$, $\frac{3}{\sqrt{x}}$, $x^{3/2}$); a constant multiple of a trig function, $e^x$ or $\ln x$;
   and sometimes another function or a constant.
 - **Product rule:** a monomial, binomial or root times a basic function ($x^3 \sin x$, $(x^2 + 3)e^x$),
@@ -101,7 +101,7 @@ The problems are built from parts, with random choices, in `js/problems.js`:
 - **Chain rule:** an outside function (a power, root or reciprocal, a trig function, $e^u$, $\ln u$, and with the switches on,
   inverse trig, $a^u$ and $\log_a u$) of a simple inside function: $(x^2 + 1)^5$, $\sin^3 x$, $e^{-3x}$, $\ln(x^2 + 4)$,
   $\sqrt{3x^2 + 1}$, $\tan(5x)$, $\arctan(e^x)$. Inside functions that simplify away (as in $\ln(e^x)$) are left out.
-- **Mixed:** a product or quotient with a chain-rule part, or a chain rule whose inside function needs the chain or product rule.
+- **Random—advanced:** a product or quotient with a chain-rule part, or a chain rule whose inside function needs the chain or product rule.
 
 Each problem is checked on an interval where the function is defined, and kept only if nothing there comes near a
 singularity (a zero denominator, the edge of a log's or root's domain, an asymptote of $\tan$) and the function
@@ -124,7 +124,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/problems.js` | The problem generators (edit this to change the problems) |
 | `js/expr.js` | Expressions: building them (tidying as they go), differentiating them, and writing them as LaTeX and math.js code |
 | `js/rules.js` | Which rule a function needs and its parts, the basic derivatives, and the common wrong derivatives with their explanations |
-| `js/explain.js` | Worked solutions, hints, and the reasons for "Which rule?" |
+| `js/explain.js` | Worked solutions, hints, and the reasons for "Random" (which rule to start with) |
 | `js/build.js` | Step by step: the derivative built up above the basic-rules steps, the four pieces in the last step of the other rules, and the choices for the product rule's and chain rule's first steps |
 | `js/check.js` | Checks each kind of answer and writes the feedback |
 | `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `log_2(x)` to base 2, `sin^2 x` to `sin(x)^2`, `2x(x+1)` to a product |
@@ -144,7 +144,7 @@ node derivatives/tests/problems.test.mjs
 from the top folder of the repo. For 120 seeds of every kind, with each setting of the two switches, it checks that the
 derivative is right (against a numerical derivative), that the parts give back the function, that the switches are
 respected, that the right answers are accepted and every wrong answer the feedback knows about is rejected, that
-"Which rule?" has the right rule, that exactly one pair of the product-rule choices multiplies to give the function, that each slip in the last step of the product, quotient and chain rules is recognized (and, for the chain rule, that only the
+"Random" has the right rule, that exactly one pair of the product-rule choices multiplies to give the function, that each slip in the last step of the product, quotient and chain rules is recognized (and, for the chain rule, that only the
 intended inside and outside functions compose to give it, apart from $u = x$),
 that a problem code always gives the same problem, and that all the LaTeX renders, including the built-up derivative at every step.
 It needs only Node.
