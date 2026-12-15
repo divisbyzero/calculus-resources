@@ -110,14 +110,15 @@ body {
 .build-math .arraycolsep { width: 0.3em !important; }  /* KaTeX sets 0.5em inline */
 
 /* Product rule, step by step: choose f and g */
-.choices.math.pick { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0.5rem 0 0.6rem; }
-@media (max-width: 600px) { .choices.math.pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.choices.pick .choice { position: relative; justify-content: center; min-height: 3.2rem; padding-top: 1.1rem; }
+.choices.math.pick { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0.4rem 0 0.6rem; }
+.choices.math.pick.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 600px) { .choices.math.pick, .choices.math.pick.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.choices.pick .choice { position: relative; justify-content: center; min-height: 3rem; }
 .choices.pick .choice:hover:not(:disabled) { border-color: var(--guided); background: #f7fefc; }
 .choices.pick .choice.selected { border-color: var(--guided); background: #f0fdfa; box-shadow: inset 0 0 0 1px var(--guided); }
 .choices.pick .choice.wrong { opacity: 1; }
 .choices.pick .choice.wrong::after { position: absolute; right: 0.6rem; top: 0.35rem; }
-.pick-tag { position: absolute; left: 0.55rem; top: 0.25rem; font-size: 0.75rem; font-weight: 700; color: var(--guided); }
+.pick-lead { margin: 0.5rem 0 0; font-size: 1.05rem; }
 @media (max-width: 600px) {
   .build { padding: 0.5rem 0.6rem 0.3rem; }
   .build-math .katex-display { font-size: 0.95em; }

@@ -13,11 +13,11 @@ globalThis.math = require('../vendor/math.js');
 const katex = require('../vendor/katex/katex.min.js');
 
 const { generate, KINDS, samples, ruleOf } = await import('../js/problems.js');
-const { d, code, tex, subst } = await import('../js/expr.js');
+const { d, code, tex, subst, add, mul, N } = await import('../js/expr.js');
 const { compile, close, parseExpr } = await import('../js/mathenv.js');
 const { wrongs, split, ruleTex, TABLE, COMBINE_SHORT } = await import('../js/rules.js');
-const { checkDerivative, checkFinal, checkOuter, checkProductPick, checkChainParts, pointsFor } = await import('../js/check.js');
-const { buildTex, productOptions, STEP_COUNT } = await import('../js/build.js');
+const { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkChainPick, pointsFor } = await import('../js/check.js');
+const { buildTex, productOptions, chainOptions, STEP_COUNT } = await import('../js/build.js');
 const { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT } = await import('../js/explain.js');
 
 let failures = 0;
@@ -129,10 +129,32 @@ for (const flags of FLAGS) {
           }
           if (pairs !== 1) fail(where, `${pairs} pairs of choices multiply to h: ${opts.map(tex).join(', ')}`);
           expect('pick', checkProductPick(p, [p.f, p.g]), 'correct', where);
-          expect('pick swapped', checkProductPick(p, [p.g, p.f]), 'alt', where);
+          expect('pick swapped', checkProductPick(p, [p.g, p.f]), 'correct', where);
           expect('pick one', checkProductPick(p, [p.f]), 'empty', where);
           // (unless f' is g, as in sin x cos x)
           if (!allClose(val(d(p.f), 'x', xs), val(p.g, 'x', xs))) expect("pick f and f'", checkProductPick(p, [p.f, d(p.f)]), 'wrong', where);
+          // the last step: y' from the pieces; each usual mistake is caught with its own message
+          const [f, g, fp, gp] = [p.f, p.g, d(p.f), d(p.g)];
+          expect('product rule', checkProductRule(p, typed(add(mul(fp, g), mul(f, gp)))), 'correct', where);
+          expect('product rule, other order', checkProductRule(p, typed(add(mul(g, fp), mul(gp, f)))), 'correct', where);
+          expect('product rule, empty', checkProductRule(p, ''), 'empty', where);
+          const W = val(d(p.h), 'x', xs);
+          const slips = {
+            "f'g'": mul(fp, gp),
+            "f'+g'": add(fp, gp),
+            "f'g-fg'": add(mul(fp, g), mul(N(-1), f, gp)),
+            "f'g": mul(fp, g),
+            "fg'": mul(f, gp),
+            "fg+f'g'": add(mul(f, g), mul(fp, gp)),
+          };
+          for (const [name, e] of Object.entries(slips)) {
+            const E = val(e, 'x', xs);
+            if (!E.every(Number.isFinite) || allClose(E, W)) continue;
+            const res = checkProductRule(p, typed(e));
+            expect(`product rule slip ${name}`, res, 'wrong', where);
+            if (/Not quite/.test(res.messages[0]?.html || '')) fail(where, `slip ${name} not recognized`);
+            for (const m of res.messages) htmlTexOk(m.html, `${where} slip`);
+          }
         }
       }
       // the derivative built up, at every step
@@ -147,8 +169,31 @@ for (const flags of FLAGS) {
         texOk(tex(d(p.F, 'u')), where);
         htmlTexOk(hintFor(p.F, 'u'), `${where} outer hint`);
         htmlTexOk(hintFor(p.g), `${where} inner hint`);
-        expect('chain parts', checkChainParts(p, typed(p.g), typed(p.F)), 'correct', where);
-        expect('chain parts u = x', checkChainParts(p, 'x', typed(subst(p.F, 'u', p.g)).replace(/(?<![a-z])x(?![a-z])/g, 'u')), 'wrong', where);
+        // choosing the inside and outside functions: g and F are there, and the only other
+        // pair that composes to h is u = x with f(u) the whole function (which is marked wrong)
+        const co = chainOptions(p, seed);
+        if (co.inside.map(tex).join('|') !== chainOptions(p, seed).inside.map(tex).join('|')) fail(where, 'chain choices not reproducible');
+        if (co.inside.length < 3 || co.outside.length < 3) fail(where, `only ${co.inside.length} + ${co.outside.length} chain choices`);
+        const H = val(p.h, 'x', xs);
+        const G0 = val(p.g, 'x', xs);
+        let right = 0;
+        for (const g of co.inside) {
+          texOk(tex(g), `${where} inside choice`);
+          for (const F of co.outside) {
+            const res = checkChainPick(p, g, F);
+            for (const m of res.messages) htmlTexOk(m.html, `${where} chain pick`);
+            if (res.status === 'correct') right++;
+            const G = val(g, 'x', xs);
+            const comp = G.map((u) => compile(code(F))({ u }));
+            const isX = allClose(G, xs);
+            if (allClose(comp, H) && !isX && !(allClose(G, G0) && res.status === 'correct')) fail(where, `another split composes to h: u = ${tex(g)}, f(u) = ${tex(F)}`);
+          }
+        }
+        for (const F of co.outside) texOk(tex(F), `${where} outside choice`);
+        if (right !== 1) fail(where, `${right} correct chain pairs`);
+        expect('chain pick', checkChainPick(p, p.g, p.F), 'correct', where);
+        expect('chain pick u = x', checkChainPick(p, co.inside.find((g) => tex(g) === 'x'), subst(p.h, 'x', { k: 'v', name: 'u' })), 'wrong', where);
+        expect('chain pick none', checkChainPick(p, p.g, null), 'empty', where);
         expect('outer', checkOuter(p, typed(d(p.F, 'u'))), 'correct', where);
         expect('outer in x', checkOuter(p, typed(subst(d(p.F, 'u'), 'u', p.g))), 'error', where);
         expect('inner', checkDerivative(p.g, typed(d(p.g)), xs), 'correct', where);

@@ -5,7 +5,7 @@
 // where 'alt' is a right answer in another form (with a note), 'redo' is an answer
 // that works but isn't the one the steps use, and fields gives a status per box.
 import { parseExpr, compile, close } from './mathenv.js';
-import { d, code, tex, mul } from './expr.js';
+import { d, code, tex, mul, subst } from './expr.js';
 import { wrongs } from './rules.js';
 import { samples } from './problems.js';
 
@@ -115,10 +115,9 @@ export function checkProductPick(p, picked) {
   const [F0, G0, H, dF, dG] = [p.f, p.g, p.h, d(p.f), d(p.g)].map((e) => values(e, 'x', xs));
   const isF = (V) => allClose(V, F0);
   const isG = (V) => allClose(V, G0);
-  if (isF(A) && isG(B)) return { status: 'correct', messages: [], fields: { 0: 'correct', 1: 'correct' } };
-  if (allClose(A.map((a, i) => a * B[i]), H)) {
-    const note = `That works: the order doesn’t matter. To match the steps, we’ll call $f(x) = ${tex(p.f)}$ and $g(x) = ${tex(p.g)}$.`;
-    return { status: 'alt', messages: [msg('good', note)], fields: { 0: 'correct', 1: 'correct' } };
+  // either order: the product rule doesn't care which is f
+  if ((isF(A) && isG(B)) || (isG(A) && isF(B)) || allClose(A.map((a, i) => a * B[i]), H)) {
+    return { status: 'correct', messages: [], fields: { 0: 'correct', 1: 'correct' } };
   }
   const fields = { 0: isF(A) || isG(A) ? 'correct' : 'wrong', 1: isF(B) || isG(B) ? 'correct' : 'wrong' };
   const prod = tex(mul(picked[0], picked[1]));
@@ -133,56 +132,76 @@ export function checkProductPick(p, picked) {
   return { status: 'wrong', messages, fields };
 }
 
+// ---------- product rule, last step: put the pieces together ----------
+
+// y' from f, g, f' and g', all shown above. Instead of the rule itself, the
+// feedback names the mistake: the point is to remember how the pieces fit.
+export function checkProductRule(p, str) {
+  const r = read(str, ['x'], "Enter $y'$, using $f$, $g$, $f'$ and $g'$ from above.");
+  if (r.fail) return r.fail;
+  const xs = samples(p.domain);
+  const S = xs.map((t) => r.f({ x: t }));
+  const [F, G, A, B] = [p.f, p.g, d(p.f), d(p.g)].map((e) => values(e, 'x', xs));
+  const W = xs.map((_, i) => A[i] * G[i] + F[i] * B[i]);
+  if (allClose(S, W)) return result('correct');
+  const at = (fn) => xs.map((_, i) => fn(F[i], G[i], A[i], B[i]));
+  const swap = 'Each term has one function differentiated and the other left alone.';
+  const MISTAKES = [
+    [(f, g, a, b) => a * b, "That’s $f'(x)\\,g'(x)$, the product of the derivatives. The derivative of a product isn’t the product of the derivatives."],
+    [(f, g, a, b) => a + b, "That’s $f'(x) + g'(x)$. Adding the derivatives works for a sum, but this is a product."],
+    [(f, g, a, b) => a * g - f * b, 'Check the sign between the two terms: the product rule adds them. (It’s the quotient rule that subtracts.)'],
+    [(f, g, a, b) => f * b - a * g, 'Check the sign between the two terms: the product rule adds them. (It’s the quotient rule that subtracts.)'],
+    [(f, g, a, b) => a * g, `You have $f'(x)\\,g(x)$, which is one of the two terms. ${swap} You’ve done that for $f$; now do it for $g$ too.`],
+    [(f, g, a, b) => f * b, `You have $f(x)\\,g'(x)$, which is one of the two terms. ${swap} You’ve done that for $g$; now do it for $f$ too.`],
+    [(f, g, a, b) => f * g + a * b, `${swap} In your answer, one term has no derivatives and the other has two.`],
+    [(f, g, a, b) => f * g, 'That’s the function itself, $f(x)\\,g(x)$. Differentiate it.'],
+  ];
+  if (S.some((s) => !Number.isFinite(s))) {
+    return result('wrong', msg('bad', 'Your answer isn’t defined at some of the points where the derivative is. Check it for a missing or extra piece.'));
+  }
+  for (const [fn, why] of MISTAKES) {
+    const E = at(fn);
+    if (!E.every(Number.isFinite) || allClose(E, W)) continue; // not actually wrong here
+    if (allClose(S, E)) return result('wrong', msg('bad', why));
+  }
+  const c = ratio(S, W);
+  if (c !== null && close(c, -1)) return result('wrong', msg('bad', 'Check the signs: your answer is the negative of the derivative.'));
+  if (c !== null && !close(c, 0)) return result('wrong', msg('bad', `Your answer is $${numTex(c)}$ times the derivative. Check the constants.`));
+  return result('wrong', msg('bad', 'Not quite. Check that you’ve copied $f$, $g$, $f\'$ and $g\'$ correctly from above, and how they combine. The hint has a reminder of the product rule.'));
+}
+
 // ---------- chain rule, step 1: inside and outside ----------
 
-export function checkChainParts(p, gStr, FStr) {
+// g and F: the inside function and the outside function chosen (expressions),
+// or null if none is chosen yet. fields gives each one's status.
+export function checkChainPick(p, g, F) {
+  if (!g || !F) {
+    const which = !g && !F ? 'an inside function and an outside function' : !g ? 'an inside function' : 'an outside function';
+    return { status: 'empty', messages: [msg('info', `Choose ${which}.`)], fields: {} };
+  }
   const xs = samples(p.domain);
-  const rg = read(gStr, ['x'], 'Enter the inside function, $u = g(x)$.');
-  const rF = read(FStr, ['u'], 'Enter the outside function, $f(u)$, in terms of $u$.');
-  if (rg.fail || rF.fail) {
-    const fails = [rg.fail, rF.fail].filter(Boolean);
-    const status = fails.some((f) => f.status === 'error') ? 'error' : 'empty';
+  const [G, G0, H, dG] = [g, p.g, p.h, d(p.g)].map((e) => values(e, 'x', xs));
+  const insideOk = allClose(G, G0);
+  const outsideOk = allClose(values(F, 'u', G0), values(p.F, 'u', G0));
+  if (insideOk && outsideOk) return { status: 'correct', messages: [], fields: { g: 'correct', F: 'correct' } };
+  const FofG = values(F, 'u', G);
+  const fields = { g: insideOk ? 'correct' : 'wrong', F: outsideOk ? 'correct' : 'wrong' };
+  if (allClose(FofG, H) && allClose(G, xs)) {
     return {
-      status,
-      messages: fails.flatMap((f) => f.messages),
-      fields: { g: rg.fail ? rg.fail.status : 'correct', F: rF.fail ? rF.fail.status : 'correct' },
+      status: 'wrong',
+      messages: [msg('bad', 'With $u = x$, nothing changes: $f$ is the whole function, and the chain rule has nothing to do. Choose the inside function: what the outside function is applied to.')],
+      fields: { g: 'wrong', F: 'wrong' },
     };
   }
-  const G = xs.map((x) => rg.f({ x }));
-  const FofG = G.map((u) => rF.f({ u }));
-  const [G0, H] = [p.g, p.h].map((e) => values(e, 'x', xs));
-  const F0 = values(p.F, 'u', G0);
-  const Fstudent = G0.map((u) => rF.f({ u }));
-  const both = (status, kind, html) => ({ status, messages: [msg(kind, html)], fields: { g: status, F: status } });
-  if (allClose(G, G0) && allClose(Fstudent, F0)) return both('correct', 'good', '');
-  if (!allClose(FofG, H)) {
-    // swapped: the student's g applied to the student's f?
-    const swapped = xs.map((x) => rg.f({ x: rF.f({ u: x }) }));
-    if (allClose(swapped, H)) {
-      return both('wrong', 'bad', 'Those are the other way around: $g$ is the inside function, applied first, and $f$ is the outside function, applied to the result.');
-    }
-    if (allClose(G, G0)) {
-      return { status: 'wrong', messages: [msg('bad', `The inside function is right. Now find $f$ so that $f\\bigl(${tex(p.g)}\\bigr)$ is the function: replace $${tex(p.g)}$ with $u$.`)], fields: { g: 'correct', F: 'wrong' } };
-    }
-    return both('wrong', 'bad', `$f\\bigl(g(x)\\bigr)$ should give back the function, $${tex(p.h)}$. Put $u = g(x)$ into $f(u)$ and check.`);
+  const messages = [];
+  if (insideOk) messages.push(msg('bad', `The inside function is right. Now choose $f$ so that $f\\bigl(${tex(p.g)}\\bigr)$ is the function: it is what you get by replacing $${tex(p.g)}$ with $u$.`));
+  else if (outsideOk) messages.push(msg('bad', `The outside function is right. Now choose the inside function: what $${tex(p.F)}$ is applied to, with $u$ in its place.`));
+  else messages.push(msg('bad', `Putting $u = ${tex(g)}$ into $f(u) = ${tex(F)}$ gives $${tex(subst(F, 'u', g))}$, not $${tex(p.h)}$.`));
+  if (!insideOk && allClose(G, dG)) messages.push(msg('info', `$${tex(g)}$ is the derivative of the inside function. You’ll need it soon, but first choose the inside function itself.`));
+  if (!outsideOk && allClose(values(F, 'u', G0), values(d(p.F, 'u'), 'u', G0))) {
+    messages.push(msg('info', `$${tex(F)}$ is the derivative of the outside function. You’ll need it soon, but first choose the outside function itself.`));
   }
-  if (allClose(G, xs)) {
-    return both('wrong', 'bad', 'With $u = x$, nothing changes: $f$ is the whole function. Choose an inside function other than $x$.');
-  }
-  if (allClose(FofG, G)) {
-    return both('wrong', 'bad', 'With $f(u) = u$, the inside function is the whole function. Choose $f$ to be the last operation you would do when computing the value.');
-  }
-  // u that differs from the intended one by a constant or a constant factor
-  const [i, j] = [1, 6];
-  const A = (G[j] - G[i]) / (G0[j] - G0[i]);
-  if (Number.isFinite(A) && Math.abs(A) > 1e-9 && G.every((g, k) => close(g, G[i] + A * (G0[k] - G0[i]), 1e-7))) {
-    return both('alt', 'good', `That works too. To match the steps, we’ll use $u = ${tex(p.g)}$ and $f(u) = ${tex(p.F)}$.`);
-  }
-  return both(
-    'redo',
-    'warn',
-    'That composition works, but it splits the function in a different place than these steps use. Make $f$ the last operation you would do when computing the value, and $g$ everything it is applied to.'
-  );
+  return { status: 'wrong', messages, fields };
 }
 
 // ---------- chain rule, step 2; and the whole derivative ----------

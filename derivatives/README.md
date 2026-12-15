@@ -12,19 +12,25 @@ step's answer goes, and each piece fills in when its step is done, so the deriva
 | Button | Steps |
 | --- | --- |
 | Basic rules | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
-| Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$; each fills its place in $f'g + fg'$ |
+| Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$ (a table of the four pieces fills in), then write $y'$ from them |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's); each fills its place in $\frac{f'g - fg'}{g^2}$ |
-| Chain rule | name the inside function $u = g(x)$ and the outside function $f(u)$, find $f'(u)$, find $g'(x)$ (they fill in $f'(u)\,g'(x)$), then put $u = g(x)$ back in |
+| Chain rule | choose the inside function $u = g(x)$ and the outside function $f(u)$ (one from each of two lists), find $f'(u)$, find $g'(x)$ (they fill in $f'(u)\,g'(x)$), then put $u = g(x)$ back in |
 
 - Each step has **Hint** and **Show this step** (fills it in so the student can go on). A finished step stays on the
   page as one line of the solution, and the panel on the right shows where the student is in the method.
-- In the product rule, the six functions are $f$ and $g$ and look-alikes: their derivatives (the mix-up to catch),
-  the other trig function, another power, a binomial with the other sign. No other two of them multiply to give the
-  function. A wrong pair is marked, with what the two multiply to, and a note if one of them is a derivative.
-  The pair in the other order is accepted, with a note.
-- Naming the inside and outside functions accepts an inside function that differs by a constant or constant factor,
-  with a note. A split that also works but isn't the simplest one is explained, and the student is asked for the intended one.
-- At the end, the derivative shows the rule with the pieces put in, then the simplified form:
+- In the product rule, the student picks two of six functions, in either order: $f$ and $g$, and look-alikes:
+  their derivatives (the mix-up to catch), the other trig function, another power, a binomial with the other sign.
+  No other two of them multiply to give the function. A wrong pair is marked, with what the two multiply to, and a
+  note if one of them is a derivative.
+- The product rule's formula is not shown, since writing $y'$ from $f$, $g$, $f'$ and $g'$ is the point. The panel on the
+  right has **Remind me of the rule** in its place, and the last step's hint states the rule; either shows it, and it
+  appears once the steps are done. A wrong $y'$ gets a message naming the mistake, not the formula: $f'g'$, $f' + g'$,
+  a minus sign, only one of the two terms, or $fg + f'g'$.
+- In the chain rule, the four inside functions are $g$, $x$, $g'$ and a look-alike of $g$; the four outside functions
+  are $f$, the whole function written in $u$, $f'$ and a look-alike of $f$. The only other pair that composes to give the
+  function is $u = x$ with the whole function, which is explained (it leaves the chain rule nothing to do). Otherwise the
+  feedback says which of the two is right, or what the two compose to, and notes a derivative chosen by mistake.
+- At the end, the derivative shows the rule with the pieces put in (for the product rule, below the table), then the simplified form:
   $y' = (e^x)(\sin x) + (e^x)(\cos x) = e^x \sin x + e^x \cos x$.
 
 **On your own.** The student does the whole problem, then checks.
@@ -109,7 +115,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/expr.js` | Expressions: building them (tidying as they go), differentiating them, and writing them as LaTeX and math.js code |
 | `js/rules.js` | Which rule a function needs and its parts, the basic derivatives, and the common wrong derivatives with their explanations |
 | `js/explain.js` | Worked solutions, hints, and the reasons for "Which rule?" |
-| `js/build.js` | Step by step: the derivative built up above the steps, and the six functions for "Choose $f$ and $g$" |
+| `js/build.js` | Step by step: the derivative built up above the steps, and the choices for the product rule's and chain rule's first steps |
 | `js/check.js` | Checks each kind of answer and writes the feedback |
 | `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `log_2(x)` to base 2, `sin^2 x` to `sin(x)^2`, `2x(x+1)` to a product |
 | `js/mathinput.js` | The optional Math keyboard: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
@@ -128,6 +134,7 @@ node derivatives/tests/problems.test.mjs
 from the top folder of the repo. For 120 seeds of every kind, with each setting of the two switches, it checks that the
 derivative is right (against a numerical derivative), that the parts give back the function, that the switches are
 respected, that the right answers are accepted and every wrong answer the feedback knows about is rejected, that
-"Which rule?" has the right rule, that exactly one pair of the six product-rule choices multiplies to give the function,
+"Which rule?" has the right rule, that exactly one pair of the product-rule choices multiplies to give the function, that each product-rule slip in the last step is recognized (and, for the chain rule, that only the
+intended inside and outside functions compose to give it, apart from $u = x$),
 that a problem code always gives the same problem, and that all the LaTeX renders, including the built-up derivative at every step.
 It needs only Node.

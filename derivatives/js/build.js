@@ -5,12 +5,13 @@
 // one (cur = the number of steps once they are all done). A box marks where the
 // current step's answer goes; pieces not found yet are empty squares.
 //   basic     y and y' term by term, the box moving along the terms
-//   product   y' = f'g + fg', then the same with f, g, f', g' filled in as found
+//   product   f, g, f', g' as they are found, then y' (no formula: writing it is the last step)
 //   quotient  the same for (f'g - fg')/g^2
 //   chain     u = g(x) and f(u), then y' = f'(u) g'(x), then with u = g(x) put back
-import { N, X, add, mul, pow, fn, d, tex, isNeg, neg, subst, code, hasVar } from './expr.js';
+import { N, X, U, add, mul, pow, fn, d, tex, isNeg, neg, subst, code, hasVar } from './expr.js';
 import { compile, close } from './mathenv.js';
 import { samples } from './problems.js';
+import { productPlugged } from './explain.js';
 import { makeRng } from './rng.js';
 
 export const BOX = (t) => `\\fcolorbox{#0f766e}{#f0fdfa}{$${t}$}`;
@@ -20,7 +21,7 @@ const P = (t) => `\\left(${t}\\right)`;
 const flat = (t) => t.replace(/\s+/g, '');
 
 // The steps of each kind, in order (see buildSteps in app.js).
-export const STEP_COUNT = { product: 3, quotient: 2, chain: 4 };
+export const STEP_COUNT = { product: 4, quotient: 2, chain: 4 };
 
 // { label, lines: [display LaTeX] }
 export function buildTex(p, cur) {
@@ -33,13 +34,17 @@ export function buildTex(p, cur) {
     case 'basic':
       return { label, lines: basicLines(p, cur, done, simple) };
     case 'product': {
-      // while f and g are being chosen, their boxes say which is which
-      const [f, g] = cur === 0 ? [BOX('\\;f\\;'), BOX('\\;g\\;')] : [tex(p.f), tex(p.g)];
-      const fg = (t) => (cur === 0 ? P(t) : slot(0, t));
-      const plugged = `${slot(1, tex(d(p.f)))}${fg(g)} + ${fg(f)}${slot(2, tex(d(p.g)))}`;
-      const rows = [`y' &= f'(x)\\,g(x) + f(x)\\,g'(x)`, `&= ${plugged}`];
+      // The pieces, found one by one, with no formula: putting them together is the
+      // last step, and the point of the problem.
+      const piece = (k, value) => (cur > k ? value : cur === k ? ASK : EMPTY);
+      const table = aligned([
+        `f(x) &= ${piece(0, tex(p.f))} &\\qquad f'(x) &= ${piece(1, tex(d(p.f)))}`,
+        `g(x) &= ${piece(0, tex(p.g))} &\\qquad g'(x) &= ${piece(2, tex(d(p.g)))}`,
+      ]);
+      const plugged = productPlugged(p.f, p.g);
+      const rows = [`y' &= ${done ? plugged : cur === 3 ? ASK : EMPTY}`];
       if (done && flat(simple) !== flat(plugged)) rows.push(`&= ${simple}`);
-      return { label, lines: [aligned(rows)] };
+      return { label: done ? label : cur === 3 ? 'Put the pieces together' : 'The pieces', lines: [table, aligned(rows)] };
     }
     case 'quotient': {
       const [f, g] = [tex(p.f), tex(p.g)];
@@ -80,7 +85,7 @@ function basicLines(p, cur, done, simple) {
   return lines;
 }
 
-// ---------- product rule: choose f and g ----------
+// ---------- product rule: choose f and g; chain rule: choose the inside and outside ----------
 
 // Look-alikes for a factor: another function of the same kind, or another power.
 const SWAP = { sin: 'cos', cos: 'sin', tan: 'sec', sec: 'tan', csc: 'cot', cot: 'csc', exp: 'ln', ln: 'exp', asin: 'acos', acos: 'asin', atan: 'asin' };
@@ -100,9 +105,9 @@ function cousin(n) {
 function bump(n) {
   switch (n.k) {
     case 'v':
-      return pow(X, 2);
+      return pow(n, 2);
     case '^':
-      if (n.b.k === 'v' && n.e.k === 'n') return pow(X, N(n.e.q.p + n.e.q.q, n.e.q.q));
+      if (n.b.k === 'v' && n.e.k === 'n') return pow(n.b, N(n.e.q.p + n.e.q.q, n.e.q.q));
       return n;
     case '*':
       return mul(...n.a.map(bump));
@@ -113,6 +118,15 @@ function bump(n) {
 }
 const flipConst = (n) => (n.k === '+' ? add(...n.a.map((t) => (t.k === 'n' ? neg(t) : t))) : n);
 const FILLERS = [X, pow(X, 2), fn('sin', X), fn('cos', X), fn('exp', X), fn('ln', X)];
+
+const shuffler = (r) => (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r.next() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 
 // Six functions (five if look-alikes run short), shuffled: f and g, and others
 // chosen so that no other two of them multiply to give h. One of the others is
@@ -138,14 +152,7 @@ export function productOptions(p, seed) {
     chosen.push({ n, v });
     return true;
   };
-  const shuffle = (arr) => {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(r.next() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
+  const shuffle = shuffler(r);
   const derivs = shuffle([d(p.f), d(p.g)]);
   add1(derivs[0]);
   const others = shuffle([derivs[1], cousin(p.f), cousin(p.g), bump(p.f), bump(p.g), flipConst(p.f), flipConst(p.g)]);
@@ -154,4 +161,47 @@ export function productOptions(p, seed) {
     add1(n);
   }
   return shuffle(chosen.map((c) => c.n));
+}
+
+// The chain rule: four inside functions and four outside functions, each list
+// shuffled. Inside: g, x, g' and a look-alike of g. Outside: F, the whole function
+// written in u (which goes with u = x: a split that does nothing), F' and a
+// look-alike of F. No other inside and outside function compose to give h.
+export function chainOptions(p, seed) {
+  const r = makeRng((seed * 104729 + 31) >>> 0);
+  const shuffle = shuffler(r);
+  const xs = samples(p.domain);
+  const at = (n, v, pts) => {
+    const f = compile(code(n));
+    return pts.map((t) => f({ [v]: t }));
+  };
+  const H = at(p.h, 'x', xs);
+  const same = (as, bs) => as.every((a, i) => close(a, bs[i], 1e-7));
+  const us = at(p.g, 'x', xs); // where the outside functions are compared
+  const hU = subst(p.h, 'x', U);
+  const inside = [{ n: p.g, v: us }];
+  const outside = [{ n: p.F, v: at(p.F, 'u', us) }];
+  // a pair that composes to h, other than the intended one and (x, h(u))
+  const composes = (gi, Fo) => same(at(Fo.n, 'u', gi.v), H);
+  const allowed = (gi, Fo) => (gi.n === p.g && Fo.n === p.F) || (gi.n === X && Fo.n === hU);
+  const addTo = (list, other, n, v, pts) => {
+    if (!hasVar(n)) return false;
+    const vals = at(n, v, pts);
+    if (!vals.every(Number.isFinite) || list.some((c) => same(c.v, vals))) return false;
+    const c = { n, v: vals };
+    const bad = other.some((o) => (list === inside ? composes(c, o) && !allowed(c, o) : composes(o, c) && !allowed(o, c)));
+    if (bad) return false;
+    list.push(c);
+    return true;
+  };
+  const addIn = (n) => inside.length < 4 && addTo(inside, outside, n, 'x', xs);
+  const addOut = (n) => outside.length < 4 && addTo(outside, inside, n, 'u', us);
+  addIn(X);
+  addOut(hU);
+  addIn(d(p.g));
+  addOut(d(p.F, 'u'));
+  for (const n of shuffle([cousin(p.g), bump(p.g), flipConst(p.g), ...FILLERS])) addIn(n);
+  const uFill = FILLERS.map((n) => subst(n, 'x', U));
+  for (const n of shuffle([cousin(p.F), bump(p.F), flipConst(p.F), ...uFill])) addOut(n);
+  return { inside: shuffle(inside.map((c) => c.n)), outside: shuffle(outside.map((c) => c.n)) };
 }

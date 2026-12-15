@@ -3,7 +3,7 @@
 // Step by step (four modes): the derivative is found one step at a time, each
 // step checked before the next opens.
 //   steps-basic     differentiate each term of a sum
-//   steps-product   f and g, f', g', then f'g + fg'
+//   steps-product   f and g, f', g', then y' from them (the rule itself is hidden until asked for)
 //   steps-quotient  f', g', then (f'g - fg')/g^2
 //   steps-chain     inside and outside functions, f'(u), g'(x), then f'(g(x)) g'(x)
 // On your own (six modes): basic, product, quotient, chain and mixed (type the
@@ -14,9 +14,9 @@
 import { generate, parseFlags, flagsCode, samples } from './problems.js';
 import { d, tex, subst } from './expr.js';
 import { ruleTex, TABLE, COMBINE_SHORT } from './rules.js';
-import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkChainParts } from './check.js';
-import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged } from './explain.js';
-import { buildTex, productOptions } from './build.js';
+import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkChainPick } from './check.js';
+import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged, productPlugged } from './explain.js';
+import { buildTex, productOptions, chainOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
 import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
 
@@ -145,13 +145,23 @@ const METHOD = {
   ],
 };
 
+// In the guided product rule, writing y' from the pieces is the point, so the
+// rule stays hidden until the student asks for it (the button, or the last
+// step's hint) or the steps are done.
+function revealRule() {
+  if (!state.ruleHidden) return;
+  state.ruleHidden = false;
+  renderMethod();
+}
+
 function renderMethod() {
   const M = MODES[state.mode];
   const panel = PANEL[M.kind];
   $('method-title').textContent = panel.title;
-  $('formula').innerHTML = panel.formulas
-    .map(([k, name]) => `${name ? `<span class="formula-name">${name}</span>` : ''}${texHtml(COMBINE_SHORT[k], true)}`)
-    .join('');
+  $('formula').innerHTML = state.ruleHidden
+    ? '<button class="btn small reveal-rule" type="button">Remind me of the rule</button>'
+    : panel.formulas.map(([k, name]) => `${name ? `<span class="formula-name">${name}</span>` : ''}${texHtml(COMBINE_SHORT[k], true)}`).join('');
+  $('formula').querySelector('.reveal-rule')?.addEventListener('click', revealRule);
   const guided = M.group === 'guided';
   const items = guided ? state.steps.map((s) => [s.title, s.desc || '']) : METHOD[M.kind] || [];
   $('method').hidden = !items.length;
@@ -222,19 +232,30 @@ function buildSteps(p) {
         {
           title: 'Choose $f$ and $g$',
           desc: 'two functions of $x$, multiplied',
-          prompt: `Which two of these functions multiply to give $${tex(p.h)}$? Choose two: they are $f(x)$ and $g(x)$, and they go in the boxes in the product rule above.`,
-          pick: productOptions(p, state.seed),
-          check: (v) => checkProductPick(p, v.sel),
+          prompt: `Which two of these functions multiply to give $${tex(p.h)}$? Choose two. They are $f(x)$ and $g(x)$, in either order, and they go in the boxes above.`,
+          pick: [{ key: 'fg', options: productOptions(p, state.seed), max: 2 }],
+          check: (v) => checkProductPick(p, v.fg),
           hint: `Multiply two of them together. You want the two whose product is $${tex(p.h)}$.`,
           summary: `f(x) = ${tex(p.f)}, \\qquad g(x) = ${tex(p.g)}`,
         },
         derivStep("Find $f'(x)$", `Differentiate $f(x) = ${tex(p.f)}$. It goes in the box above.`, "f'(x) =", p.f),
         derivStep(
           "Find $g'(x)$",
-          `Differentiate $g(x) = ${tex(p.g)}$. It goes in the last box, and then the product rule is complete.`,
+          `Differentiate $g(x) = ${tex(p.g)}$. It goes in the box above.`,
           "g'(x) =",
           p.g
         ),
+        {
+          title: 'Use the product rule',
+          desc: "put $f$, $g$, $f'$ and $g'$ together",
+          prompt: "Now put the four pieces above together: use the product rule to write $y'$. There’s no need to simplify.",
+          rows: [{ lead: "y' =", key: 'd', vars: ['x'] }],
+          preview: (v) => `y' = ${v.d}`,
+          check: (v) => checkProductRule(p, v.d),
+          hint: "Here is the product rule: $\\dfrac{d}{dx}\\bigl[f(x)\\,g(x)\\bigr] = f'(x)\\,g(x) + f(x)\\,g'(x)$. Put in the four pieces above.",
+          reveals: true,
+          summary: `y' = ${andThen(productPlugged(p.f, p.g), p.h)}`,
+        },
       ];
     case 'quotient':
       return [
@@ -254,17 +275,17 @@ function buildSteps(p) {
       ];
     case 'chain': {
       const dF = d(p.F, 'u');
+      const chainOpts = chainOptions(p, state.seed);
       return [
         {
           title: 'Identify the inside and outside',
           desc: 'the inside function $u = g(x)$, and the outside function $f(u)$',
-          prompt: 'Write the function as $f\\bigl(g(x)\\bigr)$. First the inside function, $u = g(x)$; then the outside function $f(u)$, in terms of $u$.',
-          rows: [
-            { lead: 'u = g(x) =', key: 'g', vars: ['x'] },
-            { lead: 'f(u) =', key: 'F', vars: ['u'] },
+          prompt: 'Write the function as $f\\bigl(g(x)\\bigr)$: choose the inside function, $u = g(x)$, and the outside function $f(u)$, in terms of $u$. They go in the boxes above.',
+          pick: [
+            { key: 'g', lead: 'u = g(x) =', options: chainOpts.inside, max: 1 },
+            { key: 'F', lead: 'f(u) =', options: chainOpts.outside, max: 1 },
           ],
-          preview: (v) => `u = g(x) = ${v.g}, \\qquad f(u) = ${v.F}`,
-          check: (v) => checkChainParts(p, v.g, v.F),
+          check: (v) => checkChainPick(p, v.g[0] || null, v.F[0] || null),
           hint: 'The outside function is the last thing you would do to compute the value. The inside function is what it is applied to.',
           summary: `u = g(x) = ${tex(p.g)}, \\qquad f(u) = ${tex(p.F)}`,
         },
@@ -314,9 +335,14 @@ const rowHtml = (r) => `<div class="row">${texHtml(r.lead)}${fieldHtml(r.key, r.
 
 function stepHtml(s, i) {
   const inputs = s.pick
-    ? `<div class="choices math pick">${s.pick
-        .map((n, k) => `<button class="choice" data-k="${k}"><span class="pick-tag"></span>${texHtml(tex(n))}</button>`)
-        .join('')}</div>`
+    ? s.pick
+        .map(
+          (g, gi) =>
+            `<div class="pick-group">${g.lead ? `<div class="pick-lead">${texHtml(g.lead)}</div>` : ''}<div class="choices math pick n${g.options.length}" data-g="${gi}">${g.options
+              .map((n, k) => `<button class="choice" data-k="${k}" aria-pressed="false">${texHtml(tex(n))}</button>`)
+              .join('')}</div></div>`
+        )
+        .join('')
     : `${s.rows.map(rowHtml).join('')}
         <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
   const body = `<p class="step-prompt">${s.prompt}</p>
@@ -363,38 +389,37 @@ function wireStep(li) {
     h.innerHTML = s.hint;
     renderMath(h);
     h.hidden = false;
+    if (s.reveals) revealRule();
   });
   li.querySelector('[data-act=show]').addEventListener('click', () => completeStep(i, 'shown'));
 }
 
-// "Choose f and g": click two of the functions. The first chosen is f and the
-// second g; a third click replaces the earlier of the two.
+// Choosing from lists: each group of choices takes up to max of them (two for f
+// and g, one each for the inside and outside functions). A click past max
+// replaces the earliest choice.
 function wirePick(li, s) {
-  s.sel = [];
-  const chips = [...li.querySelectorAll('.pick .choice')];
-  const show = () =>
-    chips.forEach((b, k) => {
-      const at = s.sel.indexOf(k);
-      b.classList.toggle('selected', at >= 0);
-      b.setAttribute('aria-pressed', at >= 0 ? 'true' : 'false');
-      b.querySelector('.pick-tag').textContent = at === 0 ? 'f(x)' : at === 1 ? 'g(x)' : '';
-    });
-  chips.forEach((b, k) =>
-    b.addEventListener('click', () => {
-      if (s.done) return;
-      const at = s.sel.indexOf(k);
-      if (at >= 0) s.sel.splice(at, 1);
-      else {
-        if (s.sel.length === 2) s.sel.shift();
-        s.sel.push(k);
-      }
-      chips.forEach((c) => c.classList.remove('correct', 'wrong'));
-      li.querySelector('.feedback').innerHTML = '';
-      show();
-      withdraw();
-    })
-  );
-  show();
+  s.pick.forEach((g, gi) => {
+    g.sel = [];
+    const chips = [...li.querySelectorAll(`.pick[data-g="${gi}"] .choice`)];
+    g.chips = chips;
+    chips.forEach((b, k) =>
+      b.addEventListener('click', () => {
+        const at = g.sel.indexOf(k);
+        if (at >= 0) g.sel.splice(at, 1);
+        else {
+          if (g.sel.length === g.max) g.sel.shift();
+          g.sel.push(k);
+        }
+        li.querySelectorAll('.pick .choice').forEach((c) => c.classList.remove('wrong'));
+        li.querySelector('.feedback').innerHTML = '';
+        chips.forEach((c, j) => {
+          c.classList.toggle('selected', g.sel.includes(j));
+          c.setAttribute('aria-pressed', g.sel.includes(j) ? 'true' : 'false');
+        });
+        withdraw();
+      })
+    );
+  });
 }
 
 function renderSteps() {
@@ -412,7 +437,7 @@ const stepEl = (i) => $('work').querySelector(`.step[data-i="${i}"]`);
 
 function values(li) {
   const s = state.steps[+li.dataset.i];
-  if (s.pick) return { sel: s.sel.map((k) => s.pick[k]) };
+  if (s.pick) return Object.fromEntries(s.pick.map((g) => [g.key, g.sel.map((k) => g.options[k])]));
   const v = {};
   li.querySelectorAll('input.ans').forEach((el) => {
     v[el.dataset.key] = el.value;
@@ -457,9 +482,9 @@ function checkStep(i) {
   const li = stepEl(i);
   const s = state.steps[i];
   const res = s.check(values(li));
+  // a wrong choice is marked: by position for two from one list, by list for one from each
   if (s.pick) {
-    const chips = li.querySelectorAll('.pick .choice');
-    s.sel.forEach((k, j) => chips[k].classList.toggle('wrong', res.fields[j] === 'wrong'));
+    for (const g of s.pick) g.sel.forEach((k, j) => g.chips[k].classList.toggle('wrong', (g.max > 1 ? res.fields[j] : res.fields[g.key]) === 'wrong'));
   }
   const fields = res.fields || { [s.rows[0].key]: res.status };
   li.querySelectorAll('input.ans').forEach((el) => {
@@ -491,6 +516,7 @@ function completeStep(i, how, notes = []) {
 
 function finishSteps() {
   state.solved = true;
+  state.ruleHidden = false;
   state.current = state.steps.length;
   renderMethod();
   renderBuild();
@@ -702,6 +728,7 @@ function load(code) {
     current: 0,
     steps: [],
     solved: false,
+    ruleHidden: c.mode === 'steps-product',
     phase: M.kind === 'which' ? 'choose' : null,
     hintsShown: 0,
     answerAsked: false,
