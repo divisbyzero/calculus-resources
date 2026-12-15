@@ -27,19 +27,15 @@ The **Choose a problem type** panel at the top has two groups of buttons.
   $x$-limits in the antiderivative in $u$, or $u$-limits in the antiderivative in $x$.
 - When the new $u$-limits go downward (as in $\int_0^{\pi/2} \cos^4 x \sin x\,dx$, from $u = 1$ to $u = 0$), a note says that's fine.
 
-**Quick practice.**
+**On your own.** The student does the whole problem, then checks.
 
 | Button | The student… |
 | --- | --- |
+| Definite integral | types the value (exact, or a decimal correct to about 3 places) |
+| Indefinite integral | types an antiderivative, with $+ C$ |
 | Choose $u$ | picks the best substitution from three or four choices |
-| Find the antiderivative | types an antiderivative, with $+ C$ |
-| Evaluate a definite integral | types the value (exact, or a decimal correct to about 3 places) |
-| Multiple choice | picks the antiderivative from four choices |
-| Random mix | gets any of the four above |
 
-- The wrong choices are common mistakes: the constant from $du$ multiplied instead of divided, or left out, a sign error,
-  forgetting to divide by the new exponent, leaving part of $du$ in the answer, using the power rule on $e^u$, and so on.
-  Picking one explains the mistake; the student can then try again.
+- The poorer choices of $u$ are explained when picked; the student can then try again.
 - **Show a hint** gives up to three hints: where to look for $u$, then $u$ and $du$, then the integral in $u$.
   **Do it step by step** opens the same problem in Step by step mode.
   **Show answer** first suggests a hint, then shows a worked solution.

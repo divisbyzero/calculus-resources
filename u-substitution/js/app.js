@@ -4,15 +4,14 @@
 // checked before the next opens.
 //   steps      indefinite: choose u, find du, rewrite, integrate, back-substitute
 //   steps-def  definite:   choose u, find du, change the limits, rewrite, integrate, evaluate
-// Quick practice (four modes, plus a random mix of them):
+// On your own (three modes):
 //   choose-u   multiple choice: which u?
 //   anti       type the antiderivative
 //   def        type the value of a definite integral
-//   mc         multiple choice: which antiderivative? (the wrong ones are common mistakes)
 import { TEMPLATES, RULES } from './templates.js';
 import { makeRng } from './rng.js';
 import { parseExpr, compile, close } from './mathenv.js';
-import { checkU, checkDu, checkLimit, checkULimits, checkXLimits, checkLabeledXLimits, withLimits, checkG, checkGanti, checkF, checkValue, whyWrong } from './check.js';
+import { checkU, checkDu, checkLimit, checkULimits, checkXLimits, checkLabeledXLimits, withLimits, checkG, checkGanti, checkF, checkValue } from './check.js';
 import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,15 +25,13 @@ const renderMath = (node) =>
 const MODES = {
   steps: { group: 'guided', definite: false, kind: 'steps' },
   'steps-def': { group: 'guided', definite: true, kind: 'steps' },
-  'choose-u': { group: 'quick', definite: false, kind: 'choose', accepts: (p) => p.badU.length >= 2 },
-  anti: { group: 'quick', definite: false, kind: 'anti' },
-  def: { group: 'quick', definite: true, kind: 'value' },
-  mc: { group: 'quick', definite: false, kind: 'mc', accepts: (p) => wrongChoices(p).length >= 3 },
+  'choose-u': { group: 'own', definite: false, kind: 'choose', accepts: (p) => p.badU.length >= 2 },
+  anti: { group: 'own', definite: false, kind: 'anti' },
+  def: { group: 'own', definite: true, kind: 'value' },
 };
-const MIX = ['choose-u', 'anti', 'def', 'mc', 'mc'];
 
 const state = {
-  picker: 'steps', // the card that is selected (may be 'mix')
+  picker: 'steps', // the card that is selected
   mode: 'steps', // the mode of this problem
   code: null,
   t: 0,
@@ -56,7 +53,7 @@ function generate(t, seed, definite) {
 }
 
 function parseCode(str) {
-  const m = /^#?(steps|steps-def|choose-u|anti|def|mc)-(\d+)-(\d+)$/.exec((str || '').trim());
+  const m = /^#?(steps|steps-def|choose-u|anti|def)-(\d+)-(\d+)$/.exec((str || '').trim());
   if (!m) return null;
   const t = +m[2] - 1;
   if (t < 0 || t >= TEMPLATES.length) return null;
@@ -64,7 +61,7 @@ function parseCode(str) {
 }
 
 function newCode(picker) {
-  const mode = picker === 'mix' ? MIX[Math.floor(Math.random() * MIX.length)] : picker;
+  const mode = picker;
   const M = MODES[mode];
   for (let tries = 0; tries < 300; tries++) {
     const t = Math.floor(Math.random() * TEMPLATES.length);
@@ -78,24 +75,6 @@ function newCode(picker) {
 
 // ---------- helpers ----------
 
-function samplesOf(p) {
-  const [lo, hi] = p.domain;
-  return Array.from({ length: 9 }, (_, i) => lo + ((hi - lo) * (i + 0.41)) / 9);
-}
-const sameUpToConst = (p, a, b) => {
-  const ds = samplesOf(p).map((x) => compile(a)({ x }) - compile(b)({ x }));
-  return ds.every((d) => Number.isFinite(d) && close(d, ds[0], 1e-7));
-};
-// The wrong antiderivatives, leaving out any that equal an earlier one.
-function wrongChoices(p) {
-  const out = [];
-  for (const w of p.wrongF) {
-    if (sameUpToConst(p, w.F.s, p.F.s)) continue;
-    if (out.some((o) => sameUpToConst(p, o.F.s, w.F.s))) continue;
-    out.push(w);
-  }
-  return out;
-}
 function shuffle(arr, seed) {
   const r = makeRng(seed * 31 + 7);
   const a = arr.slice();
@@ -188,7 +167,7 @@ const noBreak = (html) => html.replace(/\$([xu])\$-([a-z]+)/g, '<span class="nw"
 function renderMethod() {
   const definite = MODES[state.mode].definite;
   const guided = MODES[state.mode].kind === 'steps';
-  // Quick practice shows the u-limits method; step by step shows the chosen one.
+  // On your own shows the u-limits method; step by step shows the one in use.
   const limits = guided ? state.limits : 'u';
   const keys = stepKeys(definite, limits);
   $('method').innerHTML = keys
@@ -523,7 +502,7 @@ function finishSteps() {
   $('feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
-// ---------- quick practice ----------
+// ---------- on your own ----------
 
 function renderTyped(kind) {
   const p = state.p;
@@ -576,12 +555,9 @@ function succeed(msgs) {
 
 function renderChoices(kind) {
   const p = state.p;
-  const items =
-    kind === 'choose'
-      ? [{ tex: `u = ${p.u.tex}`, right: true }, ...p.badU.slice(0, 3).map((b) => ({ tex: `u = ${b.u.tex}`, why: b.why }))]
-      : [{ tex: `${p.F.tex} + C`, right: true }, ...wrongChoices(p).slice(0, 3).map((w) => ({ tex: `${w.F.tex} + C`, why: whyWrong(p, w) }))];
+  const items = [{ tex: `u = ${p.u.tex}`, right: true }, ...p.badU.slice(0, 3).map((b) => ({ tex: `u = ${b.u.tex}`, why: b.why }))];
   const order = shuffle(items, state.seed + state.t * 13);
-  $('work').innerHTML = `<div class="choices${kind === 'mc' ? ' math' : ''}">${order
+  $('work').innerHTML = `<div class="choices">${order
     .map((it, i) => `<button class="choice" data-i="${i}"${it.right ? ' data-right' : ''}>${tex('\\displaystyle ' + it.tex)}</button>`)
     .join('')}</div>`;
   $('work').querySelectorAll('.choice').forEach((btn) =>
@@ -618,7 +594,7 @@ function renderChoices(kind) {
 
 // ---------- hints and the answer ----------
 
-function quickHints(p, kind) {
+function ownHints(p, kind) {
   if (kind === 'choose') return [p.look];
   const D = p.def;
   const h = [p.look, `Let $u = ${p.u.tex}$. Then $du = ${p.du.tex}\\,dx$, so $${p.solve}$.`];
@@ -667,7 +643,7 @@ function showAnswer() {
   withdraw();
   state.answerSeen = true;
   const kind = MODES[state.mode].kind;
-  if (kind === 'choose' || kind === 'mc') {
+  if (kind === 'choose') {
     const choices = $('work').querySelector('.choices');
     choices.classList.add('done');
     choices.querySelectorAll('.choice').forEach((b) => (b.disabled = true));
@@ -702,16 +678,14 @@ const CARD_TITLES = {
   steps: 'Indefinite integral',
   'steps-def': 'Definite integral',
   'choose-u': 'Choose <i>u</i>',
-  anti: 'Find the antiderivative',
-  def: 'Evaluate a definite integral',
-  mc: 'Multiple choice',
+  anti: 'Indefinite integral',
+  def: 'Definite integral',
 };
 const PROMPTS = {
   steps: 'Find the integral by substitution, one step at a time.',
   'choose-u': 'Which substitution makes this integral simplest?',
   anti: 'Find the antiderivative. Any correct form is accepted.',
   value: 'Evaluate the definite integral. Give an exact answer if you can.',
-  mc: 'Which of these is the antiderivative?',
 };
 
 function load(code, picker = state.picker) {
@@ -721,7 +695,7 @@ function load(code, picker = state.picker) {
   const p = generate(parsed.t, parsed.seed, M.definite);
   if (M.accepts && !M.accepts(p)) return load(`anti-${parsed.t + 1}-${parsed.seed}`, 'anti'); // a hand-edited link
   Object.assign(state, {
-    picker: picker === 'mix' || picker === parsed.mode ? picker : parsed.mode,
+    picker: parsed.mode,
     mode: parsed.mode,
     code: `${parsed.mode}-${parsed.t + 1}-${parsed.seed}`,
     t: parsed.t,
@@ -740,21 +714,20 @@ function load(code, picker = state.picker) {
   document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.picker));
 
   const kind = M.kind;
-  const group = M.group === 'guided' ? 'Step by step' : 'Quick practice';
-  const mix = state.picker === 'mix' ? 'Random mix<span class="sep">·</span>' : '';
+  const group = M.group === 'guided' ? 'Step by step' : 'On your own';
   const chip = $('problem-kind');
   chip.className = `problem-kind ${M.group}`;
-  chip.innerHTML = `${group}<span class="sep">·</span>${mix}${CARD_TITLES[state.mode]}`;
+  chip.innerHTML = `${group}<span class="sep">·</span>${CARD_TITLES[state.mode]}`;
 
   $('prompt').innerHTML = PROMPTS[kind === 'steps' ? 'steps' : kind === 'choose' ? 'choose-u' : kind];
   renderMath($('prompt'));
-  $('given').innerHTML = kind === 'steps' || kind === 'choose' || kind === 'mc' ? tex(intTex(p, M.definite) + (kind === 'mc' ? ' = \\;?' : ''), true) : '';
+  $('given').innerHTML = kind === 'steps' || kind === 'choose' ? tex(intTex(p, M.definite), true) : '';
   ['hints', 'feedback'].forEach((id) => ($(id).innerHTML = ''));
   $('solution').hidden = true;
 
   // buttons
   const typed = kind === 'anti' || kind === 'value';
-  state.hints = kind === 'steps' ? [] : quickHints(p, kind);
+  state.hints = kind === 'steps' ? [] : ownHints(p, kind);
   $('check-btn').hidden = !typed;
   $('hint-btn').hidden = kind === 'steps';
   $('hint-btn').disabled = false;
@@ -766,8 +739,8 @@ function load(code, picker = state.picker) {
   $('answer-btn').textContent = 'Show answer';
   $('answer-btn').classList.remove('confirming');
   $('next-btn').classList.remove('primary');
-  $('mathkb').hidden = kind === 'choose' || kind === 'mc';
-  $('help').hidden = kind === 'choose' || kind === 'mc';
+  $('mathkb').hidden = kind === 'choose';
+  $('help').hidden = kind === 'choose';
 
   // Step by step: the buttons (just Next problem) go after the solution.
   if (kind === 'steps') $('solution').after($('actions'));
@@ -805,14 +778,14 @@ function init() {
   document.addEventListener('click', (e) => {
     if (state.answerAsked && !e.target.closest('#answer-btn')) withdraw();
   }, true);
-  // A link to a problem code opens that problem; a link to a mode (#steps, #mix, …) opens a new problem of that kind.
+  // A link to a problem code opens that problem; a link to a mode (#steps, #def, …) opens a new problem of that kind.
   const open = () => {
     const h = location.hash.slice(1);
     const code = parseCode(h);
     if (code) {
       if (h !== state.code) load(h, code.mode);
     } else {
-      const mode = h in MODES || h === 'mix' ? h : 'steps';
+      const mode = h in MODES ? h : 'steps';
       load(newCode(mode), mode);
     }
   };

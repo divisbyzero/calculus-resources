@@ -8,7 +8,7 @@ Practice pages and tools for multivariable calculus, served with GitHub Pages at
 | [`surfaces/`](surfaces/) | Surfaces in 3-Dimensional Space: name and match surfaces, traces, an overview of every surface, a printable summary | <https://divisbyzero.github.io/mv-calc/surfaces/> |
 | [`contour-maps/`](contour-maps/) | Contour Map Generator: make temperature (isotherm), topographic and depth maps for class, homework and exams | <https://divisbyzero.github.io/mv-calc/contour-maps/> |
 | [`double-integrals/`](double-integrals/) | Double Integrals over General Regions: set up and reverse iterated integrals | <https://divisbyzero.github.io/mv-calc/double-integrals/> |
-| [`u-substitution/`](u-substitution/) | u-Substitution Review: step-by-step and quick practice with integration by substitution | <https://divisbyzero.github.io/mv-calc/u-substitution/> |
+| [`u-substitution/`](u-substitution/) | u-Substitution Review: integration by substitution, step by step or on your own | <https://divisbyzero.github.io/mv-calc/u-substitution/> |
 
 Each folder is a self-contained static site with its own `README.md`, code and `vendor/` libraries,
 so any folder can be copied elsewhere and still work. `contour-maps/` also has npm tooling for its tests and
