@@ -120,6 +120,9 @@
           <!-- A hyperboloid of one sheet, with a trace at its waist -->
           <svg viewBox="0 0 320 200">
             <defs>
+              <marker id="arrow-surf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/>
+              </marker>
               <linearGradient id="surf" x1="0" x2="1">
                 <stop offset="0" stop-color="#99f6e4"/>
                 <stop offset="0.5" stop-color="#ccfbf1"/>
@@ -128,9 +131,9 @@
             </defs>
             <rect width="320" height="200" fill="#f0fdfa"/>
             <g stroke="#94a3b8" stroke-width="1.2">
-              <line x1="160" y1="100" x2="160" y2="14"/>
-              <line x1="160" y1="100" x2="292" y2="128"/>
-              <line x1="160" y1="100" x2="52" y2="148"/>
+              <line x1="160" y1="100" x2="160" y2="14" marker-end="url(#arrow-surf)"/>
+              <line x1="160" y1="100" x2="292" y2="128" marker-end="url(#arrow-surf)"/>
+              <line x1="160" y1="100" x2="52" y2="148" marker-end="url(#arrow-surf)"/>
             </g>
             <path d="M80 40 L93 55 L104.1 70 L112.1 85 L115 100 L112.1 115 L104.1 130 L93 145 L80 160
                      A80 16 0 0 0 240 160 L227 145 L215.9 130 L207.9 115 L205 100 L207.9 85 L215.9 70 L227 55 L240 40
@@ -194,14 +197,17 @@
           <!-- A region between two curves, with one vertical strip -->
           <svg viewBox="0 0 320 200">
             <defs>
+              <marker id="arrow-di" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/>
+              </marker>
               <clipPath id="region">
                 <path d="M70 150 L270 40 Q210 178 70 150 Z"/>
               </clipPath>
             </defs>
             <rect width="320" height="200" fill="#f5f3ff"/>
             <g stroke="#94a3b8" stroke-width="1.2">
-              <line x1="40" y1="178" x2="300" y2="178"/>
-              <line x1="48" y1="186" x2="48" y2="16"/>
+              <line x1="40" y1="178" x2="300" y2="178" marker-end="url(#arrow-di)"/>
+              <line x1="48" y1="186" x2="48" y2="14" marker-end="url(#arrow-di)"/>
               <line x1="70" y1="150" x2="70" y2="178" stroke-dasharray="3 3"/>
               <line x1="270" y1="40" x2="270" y2="178" stroke-dasharray="3 3"/>
             </g>
@@ -212,14 +218,13 @@
               <path d="M70 150 Q210 178 270 40"/>
             </g>
             <g font-family="'Times New Roman', serif" font-style="italic" font-size="15" fill="#475569">
-              <text x="300" y="194" text-anchor="end">x</text>
-              <text x="56" y="24">y</text>
+              <text x="306" y="183">x</text>
+              <text x="57" y="22">y</text>
               <text x="66" y="194">a</text>
               <text x="266" y="194">b</text>
-              <text x="112" y="100">y = g₂(x)</text>
-              <text x="212" y="172">y = g₁(x)</text>
+              <text x="104" y="124" font-style="normal" transform="rotate(-28.8 104 124)"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">g</tspan>₂(<tspan font-style="italic">x</tspan>)</text>
+              <text x="186" y="156" font-style="normal" text-anchor="middle" transform="rotate(-24 186 156)"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">g</tspan>₁(<tspan font-style="italic">x</tspan>)</text>
             </g>
-            <text x="84" y="52" font-family="'Times New Roman', serif" font-size="30" fill="#6d28d9" opacity="0.8">∬</text>
           </svg>
         </a>
         <div class="body">
