@@ -688,7 +688,8 @@ const PROMPTS = {
   value: 'Evaluate the definite integral. Give an exact answer if you can.',
 };
 
-function load(code, picker = state.picker) {
+// opts.uDone: open step by step with step 1 (choose u) already done.
+function load(code, picker = state.picker, opts = {}) {
   const parsed = parseCode(code);
   if (!parsed) return load(newCode(picker), picker);
   const M = MODES[parsed.mode];
@@ -750,6 +751,7 @@ function load(code, picker = state.picker) {
   else if (typed) renderTyped(kind);
   else renderChoices(kind);
   renderMethod();
+  if (kind === 'steps' && opts.uDone) completeStep(0, 'correct');
 }
 
 // ---------- wiring ----------
@@ -772,7 +774,9 @@ function init() {
   $('next-btn').addEventListener('click', () => load(newCode(state.picker)));
   $('steps-btn').addEventListener('click', () => {
     const mode = MODES[state.mode].definite ? 'steps-def' : 'steps';
-    load(`${mode}-${state.t + 1}-${state.seed}`, mode);
+    // Coming from Choose u: if the student found u (not just shown it), step 1 is done.
+    const uDone = MODES[state.mode].kind === 'choose' && state.solved && !state.answerSeen;
+    load(`${mode}-${state.t + 1}-${state.seed}`, mode, { uDone });
   });
   // Doing anything else withdraws the "are you sure?" about the answer.
   document.addEventListener('click', (e) => {
