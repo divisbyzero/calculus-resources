@@ -12,7 +12,7 @@
 import { TEMPLATES, RULES } from './templates.js';
 import { makeRng } from './rng.js';
 import { parseExpr, compile, close } from './mathenv.js';
-import { checkU, checkDu, checkLimit, checkULimits, withLimits, checkG, checkGanti, checkF, checkValue, whyWrong } from './check.js';
+import { checkU, checkDu, checkLimit, checkULimits, checkXLimits, withLimits, checkG, checkGanti, checkF, checkValue, whyWrong } from './check.js';
 import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
 
 const $ = (id) => document.getElementById(id);
@@ -116,27 +116,37 @@ const ruleTex = (p) => p.rules.map((k) => `$${RULES[k]}$`).join(' and ');
 const evalTex = (G, a, b) => `\\left. ${G} \\,\\right|_{${a}}^{${b}}`;
 const isExact = (t) => !/\\ln|\\pi|e|\\sqrt/.test(t);
 
-// The worked solution.
-function solutionHtml(p, definite) {
+// The worked solution. For a definite integral, the method the student chose
+// ('u': change to u-limits, 'x': keep the x-limits) comes first, then the other one.
+function solutionHtml(p, definite, limits = 'u') {
   const D = p.def;
-  let html = `<p>Let $u = ${p.u.tex}$. Then $du = ${p.du.tex}\\,dx$, so $${p.solve}$.`;
-  if (definite) html += ` When $x = ${D.a.tex}$, $u = ${D.ua.tex}$; when $x = ${D.b.tex}$, $u = ${D.ub.tex}$.`;
-  html += '</p>';
-  if (definite) {
-    const v = compile(D.value.s)({});
-    const approx = isExact(D.value.tex) ? '' : ` \\approx ${v.toFixed(4)}`;
-    html += tex(
-      `\\begin{aligned} ${intTex(p, true)} &= \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du \\\\ ` +
-        `&= ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} \\\\ &= ${D.value.tex}${approx} \\end{aligned}`,
-      true
-    );
-  } else {
+  let html = `<p>Let $u = ${p.u.tex}$. Then $du = ${p.du.tex}\\,dx$, so $${p.solve}$.</p>`;
+  if (!definite) {
     html += tex(
       `\\begin{aligned} ${intTex(p, false)} &= \\int ${p.g.tex}\\,du \\\\ &= ${p.G.tex} + C \\\\ &= ${p.F.tex} + C \\end{aligned}`,
       true
     );
     html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big[ ${p.F.tex} \\Big] = ${p.f.tex}$.</p>`;
+    return html;
   }
+  const v = compile(D.value.s)({});
+  const value = `${D.value.tex}${isExact(D.value.tex) ? '' : ` \\approx ${v.toFixed(4)}`}`;
+  const uWay =
+    `<p>When $x = ${D.a.tex}$, $u = ${D.ua.tex}$; when $x = ${D.b.tex}$, $u = ${D.ub.tex}$. So</p>` +
+    tex(
+      `\\begin{aligned} ${intTex(p, true)} &= \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du \\\\ ` +
+        `&= ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} \\\\ &= ${value} \\end{aligned}`,
+      true
+    );
+  const xWay =
+    `<p>Set the limits aside and find the antiderivative first:</p>` +
+    tex(`\\int ${p.f.tex}\\,dx = \\int ${p.g.tex}\\,du = ${p.G.tex} + C = ${p.F.tex} + C.`, true) +
+    `<p>Then evaluate at the $x$-limits:</p>` +
+    tex(`\\begin{aligned} ${intTex(p, true)} &= ${evalTex(p.F.tex, D.a.tex, D.b.tex)} \\\\ &= ${value} \\end{aligned}`, true);
+  const ways = { u: ['Changing the limits to $u$-values', uWay], x: ['Keeping the $x$-limits', xWay] };
+  const [first, second] = limits === 'x' ? ['x', 'u'] : ['u', 'x'];
+  html += `<h4 class="way-title">${ways[first][0]}</h4>${ways[first][1]}`;
+  html += `<h4 class="way-title other">Or: ${ways[second][0].toLowerCase().replace('$u$', '$u$')}</h4>${ways[second][1]}`;
   return html;
 }
 
@@ -145,23 +155,39 @@ function solutionHtml(p, definite) {
 const METHOD = {
   u: ['Choose $u$', 'an inside function whose derivative is also in the integrand, up to a constant factor'],
   du: ['Find $du$', "$du = u'(x)\\,dx$"],
+  how: ['Choose a method for the limits', 'change them to $u$-limits, or keep the $x$-limits'],
   lim: ['Change the limits', 'from $x$-values to $u$-values'],
   g: ['Rewrite in terms of $u$', 'replace every $x$ and $dx$, so that only $u$ and $du$ are left'],
   G: ['Integrate', 'with respect to $u$'],
   F: ['Back-substitute', 'replace $u$ with its formula in $x$'],
   val: ['Evaluate', 'at the $u$-limits: no need to go back to $x$'],
+  gx: ['Rewrite in terms of $u$', 'set the $x$-limits aside for now'],
+  Gx: ['Integrate', 'with respect to $u$'],
+  Fx: ['Back-substitute', 'return to $x$, and bring back the $x$-limits'],
+  valx: ['Evaluate', 'at the $x$-limits'],
 };
-const stepKeys = (definite) => (definite ? ['u', 'du', 'lim', 'g', 'G', 'val'] : ['u', 'du', 'g', 'G', 'F']);
+// The steps. A definite integral's steps after "how" depend on the method chosen
+// there (limits: 'u' or 'x'); until then only the first three are known.
+const stepKeys = (definite, limits = null) => {
+  if (!definite) return ['u', 'du', 'g', 'G', 'F'];
+  const rest = { u: ['lim', 'g', 'G', 'val'], x: ['gx', 'Gx', 'Fx', 'valx'] };
+  return ['u', 'du', 'how', ...(rest[limits] || [])];
+};
 
 function renderMethod() {
-  const keys = stepKeys(MODES[state.mode].definite);
+  const definite = MODES[state.mode].definite;
   const guided = MODES[state.mode].kind === 'steps';
-  $('method').innerHTML = keys
-    .map((k, i) => {
-      const cls = !guided ? '' : i < state.current || state.solved ? 'done' : i === state.current ? 'current' : '';
-      return `<li class="${cls}"><span class="m-title">${METHOD[k][0]}</span><span class="m-desc">${METHOD[k][1]}</span></li>`;
-    })
-    .join('');
+  // Quick practice shows the u-limits method; step by step shows the chosen one.
+  const limits = guided ? state.limits : 'u';
+  const keys = stepKeys(definite, limits);
+  $('method').innerHTML =
+    keys
+      .map((k, i) => {
+        const cls = !guided ? '' : i < state.current || state.solved ? 'done' : i === state.current ? 'current' : '';
+        return `<li class="${cls}"><span class="m-title">${METHOD[k][0]}</span><span class="m-desc">${METHOD[k][1]}</span></li>`;
+      })
+      .join('') +
+    (definite && !limits ? '<li class="later"><span class="m-title">Then integrate and evaluate</span><span class="m-desc">the steps depend on the method you choose</span></li>' : '');
   renderMath($('method'));
 }
 
@@ -175,9 +201,12 @@ function partTex(str, vars) {
   return r.tex;
 }
 
-function buildSteps(p, definite) {
+function buildSteps(p, definite, limits = null) {
   const D = p.def;
-  const f = { u: ['x'], du: ['x', 'dx'], ua: [], ub: [], g: ['u', 'du'], ga: [], gb: [], G: definite ? ['u'] : ['u', 'C'], Ga: [], Gb: [], F: ['x', 'C'], val: [] };
+  const f = {
+    u: ['x'], du: ['x', 'dx'], ua: [], ub: [], g: ['u', 'du'], ga: [], gb: [], G: definite ? ['u'] : ['u', 'C'], Ga: [], Gb: [], F: ['x', 'C'], val: [],
+    gx: ['u', 'du'], Gx: ['u', 'C'], Fx: ['x'], Fa: [], Fb: [], valx: [],
+  };
   const steps = {
     u: {
       prompt: 'Choose an inside function whose derivative also appears in the integrand (up to a constant factor).',
@@ -194,6 +223,46 @@ function buildSteps(p, definite) {
       check: (v) => checkDu(p, v.du),
       hint: `Find $\\frac{du}{dx}$, the derivative of $${p.u.tex}$, then multiply by $dx$.`,
       summary: `du = ${p.du.tex}\\,dx`,
+    },
+    how: definite && {
+      prompt: `How would you like to handle the limits, $x = ${D.a.tex}$ and $x = ${D.b.tex}$?`,
+      choice: [
+        { limits: 'u', title: 'Change to $u$-limits', desc: 'Find the values of $u$ that go with the $x$-limits, and stay in $u$ to the end.' },
+        { limits: 'x', title: 'Keep the $x$-limits', desc: 'Find the antiderivative first, return to $x$, then evaluate at the $x$-limits.' },
+      ],
+      summaryHtml: limits === 'x' ? 'Keep the $x$-limits, and return to $x$ before evaluating.' : 'Change the limits to $u$-values.',
+    },
+    gx: definite && {
+      prompt: 'Set the limits aside for now, and rewrite the integral in terms of $u$: replace every $x$ and $dx$, so that only $u$ and $du$ are left.',
+      rows: [{ lead: `\\displaystyle ${intTex(p, false)} = \\int`, key: 'gx' }],
+      preview: (v) => `\\int ${v.gx}`,
+      check: (v) => checkG(p, v.gx),
+      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$. The limits are values of $x$, so they don’t go on an integral in $u$.`,
+      summary: `${intTex(p, false)} = \\int ${p.g.tex}\\,du`,
+    },
+    Gx: definite && {
+      prompt: 'Find the antiderivative with respect to $u$.',
+      rows: [{ lead: `\\displaystyle \\int ${p.g.tex}\\,du =`, key: 'Gx' }],
+      preview: (v) => v.Gx,
+      check: (v) => checkGanti(p, v.Gx),
+      hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''}`,
+      summary: `\\int ${p.g.tex}\\,du = ${p.G.tex} + C`,
+    },
+    Fx: definite && {
+      prompt: `Return to $x$ (replace $u$ with $${p.u.tex}$), and bring back the $x$-limits on the evaluation bar.`,
+      rows: [{ lead: `\\displaystyle ${intTex(p, true)} =`, key: 'Fx', bar: ['Fa', 'Fb'] }],
+      preview: (v) => evalTex(v.Fx, v.Fa, v.Fb),
+      check: (v) => withLimits(checkF(p, v.Fx, true), 'Fx', checkXLimits(p, v.Fa, v.Fb, 'Fa', 'Fb')),
+      hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}$. The limits are the original ones, $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`,
+      summary: `${intTex(p, true)} = ${evalTex(p.F.tex, D.a.tex, D.b.tex)}`,
+    },
+    valx: definite && {
+      prompt: 'Evaluate: the value at the upper limit minus the value at the lower limit.',
+      rows: [{ lead: `\\displaystyle ${evalTex(p.F.tex, D.a.tex, D.b.tex)} =`, key: 'valx', size: 'short' }],
+      preview: (v) => `${v.valx}`,
+      check: (v) => checkValue(p, v.valx, 'x'),
+      hint: `Evaluate $${p.F.tex}$ at $x = ${D.b.tex}$, then subtract its value at $x = ${D.a.tex}$.`,
+      summary: `${evalTex(p.F.tex, D.a.tex, D.b.tex)} = ${D.value.tex}`,
     },
     lim: definite && {
       prompt: `Find the values of $u$ that go with the limits $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`,
@@ -228,7 +297,7 @@ function buildSteps(p, definite) {
       ],
       preview: (v) => (definite ? `\\int_{${v.ga}}^{${v.gb}} ${v.g}` : `\\int ${v.g}`),
       check: (v) => (definite ? withLimits(checkG(p, v.g), 'g', checkULimits(p, v.ga, v.gb, 'ga', 'gb')) : checkG(p, v.g)),
-      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.${definite ? ' The limits are the $u$-values from step 3.' : ''}`,
+      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.${definite ? ' The limits are the $u$-values from step 4.' : ''}`,
       summary: definite
         ? `${intTex(p, true)} = \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du`
         : `${intTex(p, false)} = \\int ${p.g.tex}\\,du`,
@@ -261,12 +330,12 @@ function buildSteps(p, definite) {
       prompt: 'Evaluate: the value at the upper limit minus the value at the lower limit.',
       rows: [{ lead: `\\displaystyle ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} =`, key: 'val', size: 'short' }],
       preview: (v) => `${v.val}`,
-      check: (v) => checkValue(p, v.val),
+      check: (v) => checkValue(p, v.val, 'u'),
       hint: `Evaluate $${p.G.tex}$ at $u = ${D.ub.tex}$, then subtract its value at $u = ${D.ua.tex}$.`,
       summary: `${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} = ${D.value.tex}`,
     },
   };
-  return stepKeys(definite).map((k) => ({ key: k, title: METHOD[k][0], vars: f, ...steps[k] }));
+  return stepKeys(definite, limits).map((k) => ({ key: k, title: METHOD[k][0], vars: f, ...steps[k] }));
 }
 
 function fieldHtml(key, label, size) {
@@ -287,19 +356,13 @@ function rowHtml(r) {
   return `<div class="row">${html}</div>`;
 }
 
-function renderSteps() {
-  const p = state.p;
-  const definite = MODES[state.mode].definite;
-  state.steps = buildSteps(p, definite);
-  state.current = 0;
-  const host = $('work');
-  host.innerHTML = `<ol class="steps">${state.steps
-    .map(
-      (s, i) => `
-    <li class="step todo" data-i="${i}">
-      <div class="step-head"><span class="step-num">${i + 1}</span><span class="step-title">${s.title}</span><span class="step-badge"></span></div>
-      <div class="step-body" data-feedback-host hidden>
-        <p class="step-prompt">${s.prompt}</p>
+function stepHtml(s, i) {
+  const body = s.choice
+    ? `<p class="step-prompt">${s.prompt}</p>
+        <div class="choices how">${s.choice
+          .map((c) => `<button class="choice how-opt" data-limits="${c.limits}"><span class="how-title">${c.title}</span><span class="how-desc">${c.desc}</span></button>`)
+          .join('')}</div>`
+    : `<p class="step-prompt">${s.prompt}</p>
         ${s.rows.map(rowHtml).join('')}
         <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>
         <div class="step-actions">
@@ -308,44 +371,76 @@ function renderSteps() {
           <button class="btn small last-resort" data-act="show">Show this step</button>
         </div>
         <div class="hint msg info" hidden></div>
-        <div class="feedback" aria-live="polite"></div>
-      </div>
+        <div class="feedback" aria-live="polite"></div>`;
+  return `
+    <li class="step todo" data-i="${i}">
+      <div class="step-head"><span class="step-num">${i + 1}</span><span class="step-title">${s.title}</span><span class="step-badge"></span></div>
+      <div class="step-body" data-feedback-host hidden>${body}</div>
       <div class="step-summary" hidden></div>
-    </li>`
-    )
-    .join('')}</ol>`;
-  renderMath(host);
-  host.querySelectorAll('.step').forEach((li) => {
-    const i = +li.dataset.i;
-    const s = state.steps[i];
-    li.querySelectorAll('input.ans').forEach((el) => {
-      el.setAttribute('aria-label', `Step ${i + 1}: ${el.dataset.key}`);
-      el.addEventListener('input', () => {
-        el.classList.remove('ok', 'bad', 'error');
-        updatePreview(i);
-        withdraw();
-      });
-      el.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter') return;
-        // With more than one box, Enter moves on to the next empty one, then checks.
-        const boxes = [...li.querySelectorAll('input.ans')];
-        const k = boxes.indexOf(el);
-        const next = [...boxes.slice(k + 1), ...boxes.slice(0, k)].find((b) => !b.value.trim());
-        if (el.value.trim() && next) focusBox(next);
-        else checkStep(i);
-      });
+    </li>`;
+}
+
+function wireStep(li) {
+  const i = +li.dataset.i;
+  const s = state.steps[i];
+  if (s.choice) {
+    li.querySelectorAll('.how-opt').forEach((btn) => btn.addEventListener('click', () => chooseLimits(i, btn.dataset.limits)));
+    return;
+  }
+  li.querySelectorAll('input.ans').forEach((el) => {
+    el.setAttribute('aria-label', `Step ${i + 1}: ${el.dataset.key}`);
+    el.addEventListener('input', () => {
+      el.classList.remove('ok', 'bad', 'error');
+      updatePreview(i);
+      withdraw();
     });
-    li.querySelector('[data-act=check]').addEventListener('click', () => checkStep(i));
-    li.querySelector('[data-act=hint]').addEventListener('click', () => {
-      const h = li.querySelector('.hint');
-      h.innerHTML = s.hint;
-      renderMath(h);
-      h.hidden = false;
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      // With more than one box, Enter moves on to the next empty one, then checks.
+      const boxes = [...li.querySelectorAll('input.ans')];
+      const k = boxes.indexOf(el);
+      const next = [...boxes.slice(k + 1), ...boxes.slice(0, k)].find((b) => !b.value.trim());
+      if (el.value.trim() && next) focusBox(next);
+      else checkStep(i);
     });
-    li.querySelector('[data-act=show]').addEventListener('click', () => completeStep(i, 'shown'));
+  });
+  li.querySelector('[data-act=check]').addEventListener('click', () => checkStep(i));
+  li.querySelector('[data-act=hint]').addEventListener('click', () => {
+    const h = li.querySelector('.hint');
+    h.innerHTML = s.hint;
+    renderMath(h);
+    h.hidden = false;
+  });
+  li.querySelector('[data-act=show]').addEventListener('click', () => completeStep(i, 'shown'));
+}
+
+// Add the steps from index `from` on to the page.
+function appendSteps(from) {
+  const ol = $('work').querySelector('.steps');
+  ol.insertAdjacentHTML('beforeend', state.steps.slice(from).map((s, k) => stepHtml(s, from + k)).join(''));
+  const added = [...ol.querySelectorAll('.step')].slice(from);
+  added.forEach((li) => {
+    renderMath(li);
+    wireStep(li);
   });
   refreshMathInput();
+}
+
+function renderSteps() {
+  state.steps = buildSteps(state.p, MODES[state.mode].definite, null);
+  state.current = 0;
+  $('work').innerHTML = '<ol class="steps"></ol>';
+  appendSteps(0);
   activate(0, false);
+}
+
+// The student picked a method for the limits: build the rest of the steps.
+function chooseLimits(i, limits) {
+  if (i !== state.current) return;
+  state.limits = limits;
+  state.steps = buildSteps(state.p, true, limits);
+  appendSteps(i + 1);
+  completeStep(i, 'correct');
 }
 
 function stepEl(i) {
@@ -416,7 +511,7 @@ function completeStep(i, how, notes = []) {
   li.querySelector('.step-body').hidden = true;
   li.querySelector('.step-badge').textContent = how === 'shown' ? 'shown' : '✓';
   const sum = li.querySelector('.step-summary');
-  sum.innerHTML = tex(s.summary, true) + notes.map((m) => `<div class="msg ${m.kind} small">${m.html}</div>`).join('');
+  sum.innerHTML = (s.summaryHtml ? `<p class="summary-text">${s.summaryHtml}</p>` : tex(s.summary, true)) + notes.map((m) => `<div class="msg ${m.kind} small">${m.html}</div>`).join('');
   renderMath(sum);
   sum.hidden = false;
   if (i + 1 < state.steps.length) activate(i + 1);
@@ -560,7 +655,7 @@ function showHint() {
 
 function showSolution() {
   const box = $('solution');
-  box.innerHTML = `<h3 class="solution-title">Solution</h3>${solutionHtml(state.p, MODES[state.mode].definite)}`;
+  box.innerHTML = `<h3 class="solution-title">Solution</h3>${solutionHtml(state.p, MODES[state.mode].definite, state.limits || 'u')}`;
   renderMath(box);
   box.hidden = false;
 }
@@ -643,6 +738,7 @@ function load(code, picker = state.picker) {
     seed: parsed.seed,
     p,
     current: 0,
+    limits: null,
     solved: false,
     hintsShown: 0,
     answerAsked: false,

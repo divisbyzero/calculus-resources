@@ -235,13 +235,19 @@ export function checkLimit(p, which, str) {
   return result('wrong', msg('bad', `Not quite. Plug $x = ${p.def[which].tex}$ into $u = ${p.u.tex}$.`));
 }
 
-// ---------- definite: the u-limits written on the integral or the evaluation bar ----------
+// ---------- definite: the limits written on an integral or an evaluation bar ----------
 
 // lo and hi are what the student wrote; loKey and hiKey name their boxes.
-export function checkULimits(p, lo, hi, loKey, hiKey) {
+// With the u-limits method the limits are u-values; with the other method,
+// once the antiderivative is back in x, they are the original x-limits.
+export const checkULimits = (p, lo, hi, loKey, hiKey) => checkLimitsOn(p, lo, hi, loKey, hiKey, 'u');
+export const checkXLimits = (p, lo, hi, loKey, hiKey) => checkLimitsOn(p, lo, hi, loKey, hiKey, 'x');
+
+function checkLimitsOn(p, lo, hi, loKey, hiKey, v) {
   const D = p.def;
   const n = (e) => compile(e.s)({});
   const [a, b, ua, ub] = [n(D.a), n(D.b), n(D.ua), n(D.ub)];
+  const [wantLo, wantHi, otherLo, otherHi] = v === 'u' ? [ua, ub, a, b] : [a, b, ua, ub];
   const fields = {};
   const parsed = {};
   for (const [k, str] of [[loKey, lo], [hiKey, hi]]) {
@@ -260,39 +266,41 @@ export function checkULimits(p, lo, hi, loKey, hiKey) {
   }
   if (fields[loKey] === 'empty' || fields[hiKey] === 'empty') {
     for (const k of [loKey, hiKey]) fields[k] = fields[k] === 'empty' ? 'error' : 'empty';
-    return {
-      status: 'error',
-      messages: [msg('warn', 'Write the limits too: a definite integral in $u$ needs its $u$-limits, the values you found in step 3.')],
-      fields,
-    };
+    const which =
+      v === 'u'
+        ? 'a definite integral in $u$ needs its $u$-limits, the values you found in step 4.'
+        : `the answer is back in terms of $x$, so these are the original limits, $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`;
+    return { status: 'error', messages: [msg('warn', `Write the limits too: ${which}`)], fields };
   }
   const [vlo, vhi] = [parsed[loKey], parsed[hiKey]];
-  const is = (v, w) => close(v, w, 1e-9);
-  if (is(vlo, ua) && is(vhi, ub)) return { status: 'correct', messages: [], fields: { [loKey]: 'correct', [hiKey]: 'correct' } };
-  if (is(vlo, ub) && is(vhi, ua)) {
-    return {
-      status: 'wrong',
-      messages: [
-        msg(
-          'bad',
-          `<b>Limits:</b> these are the right values in the wrong places. The lower limit comes from the lower $x$-limit: $x = ${D.a.tex}$ gives $u = ${D.ua.tex}$${ub < ua ? ', even though it is the larger number' : ''}.`
-        ),
-      ],
-      fields: { [loKey]: 'wrong', [hiKey]: 'wrong' },
-    };
+  const is = (s, t) => close(s, t, 1e-9);
+  const both = (status, html) => ({ status, messages: [msg('bad', `<b>Limits:</b> ${html}`)], fields: { [loKey]: 'wrong', [hiKey]: 'wrong' } });
+  if (is(vlo, wantLo) && is(vhi, wantHi)) return { status: 'correct', messages: [], fields: { [loKey]: 'correct', [hiKey]: 'correct' } };
+  if (is(vlo, wantHi) && is(vhi, wantLo)) {
+    return both(
+      'wrong',
+      v === 'u'
+        ? `these are the right values in the wrong places. The lower limit comes from the lower $x$-limit: $x = ${D.a.tex}$ gives $u = ${D.ua.tex}$${ub < ua ? ', even though it is the larger number' : ''}.`
+        : `these are the right values in the wrong places. The lower limit is $x = ${D.a.tex}$, as in the original integral.`
+    );
   }
-  if (is(vlo, a) && is(vhi, b)) {
-    return {
-      status: 'wrong',
-      messages: [msg('bad', `<b>Limits:</b> those are the $x$-limits. After substituting, the limits must be values of $u$: $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`)],
-      fields: { [loKey]: 'wrong', [hiKey]: 'wrong' },
-    };
+  if (is(vlo, otherLo) && is(vhi, otherHi)) {
+    return both(
+      'wrong',
+      v === 'u'
+        ? `those are the $x$-limits. After substituting, the limits must be values of $u$: $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`
+        : `those are the $u$-limits. Now that the antiderivative is back in terms of $x$, use the original $x$-limits.`
+    );
   }
   const messages = [];
   const out = {};
-  for (const [k, v, want, x, which] of [[loKey, vlo, ua, D.a, 'lower'], [hiKey, vhi, ub, D.b, 'upper']]) {
-    out[k] = is(v, want) ? 'correct' : 'wrong';
-    if (out[k] === 'wrong') messages.push(msg('bad', `<b>The ${which} limit</b> should be the value of $u$ when $x = ${x.tex}$.`));
+  for (const [k, val, want, x, which] of [[loKey, vlo, wantLo, D.a, 'lower'], [hiKey, vhi, wantHi, D.b, 'upper']]) {
+    out[k] = is(val, want) ? 'correct' : 'wrong';
+    if (out[k] === 'wrong') {
+      messages.push(
+        msg('bad', v === 'u' ? `<b>The ${which} limit</b> should be the value of $u$ when $x = ${x.tex}$.` : `<b>The ${which} limit</b> should be $x = ${x.tex}$, from the original integral.`)
+      );
+    }
   }
   return { status: 'wrong', messages, fields: out };
 }
@@ -360,8 +368,8 @@ function gAntiMath(p, r, us) {
 
 // ---------- the answer in x ----------
 
-export function checkF(p, str) {
-  const r = read(str, ['x', 'C'], 'Enter the antiderivative in terms of $x$, with $+\\,C$.');
+export function checkF(p, str, definite = false) {
+  const r = read(str, ['x', 'C'], `Enter the antiderivative in terms of $x$${definite ? '' : ', with $+\\,C$'}.`);
   if (r.fail) {
     if (r.fail.status === 'error' && /in terms of \$x\$/.test(r.fail.messages[0].html)) {
       return result('wrong', msg('bad', `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`));
@@ -369,6 +377,10 @@ export function checkF(p, str) {
     return r.fail;
   }
   const xs = samples(p);
+  if (definite) {
+    if (r.parsed.vars.has('C')) return result('error', msg('warn', 'Leave out $+\\,C$ here: in a definite integral it would cancel.'));
+    return fMath(p, r, xs);
+  }
   const form = constForm(r, xs.map((x) => ({ x })));
   return withForm(fMath(p, r, xs), form === 'ok' ? null : C_FORM[form]);
 }
@@ -395,7 +407,9 @@ function fMath(p, r, xs) {
 
 // ---------- the value of a definite integral ----------
 
-export function checkValue(p, str) {
+// limits: 'u' when evaluating at the u-limits, 'x' when evaluating the antiderivative in x
+// at the x-limits, or null (quick practice: either method).
+export function checkValue(p, str, limits = null) {
   const r = read(str, [], 'Enter the value of the integral (an exact expression such as 7/3 or ln(2)/2, or a decimal).');
   if (r.fail) return r.fail;
   const v = r.f({});
@@ -412,15 +426,25 @@ export function checkValue(p, str) {
   const [a, b, ua, ub] = [n(D.a), n(D.b), n(D.ua), n(D.ub)];
   const xLimits = G(b) - G(a);
   if (Number.isFinite(xLimits) && !close(xLimits, want) && close(v, xLimits, 1e-9)) {
-    return result(
-      'wrong',
-      msg('bad', `It looks like you put the original $x$-limits into the antiderivative in $u$. Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, or first write the antiderivative in terms of $x$.`)
-    );
+    const fix = {
+      u: `Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`,
+      x: `Use the antiderivative in $x$, $${p.F.tex}$.`,
+    }[limits] || `Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, or first write the antiderivative in terms of $x$.`;
+    return result('wrong', msg('bad', `It looks like you put the original $x$-limits into the antiderivative in $u$. ${fix}`));
+  }
+  const uLimitsInF = F(ub) - F(ua);
+  if (Number.isFinite(uLimitsInF) && !close(uLimitsInF, want) && close(v, uLimitsInF, 1e-9)) {
+    return result('wrong', msg('bad', `It looks like you put the $u$-limits into the antiderivative in $x$. Since it is in terms of $x$, use the $x$-limits, $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`));
   }
   if (close(v, -want, 1e-9)) {
     return result(
       'wrong',
-      msg('bad', `Check the order: it is (value at the upper limit) $-$ (value at the lower limit). The upper limit in $u$ is $u = ${D.ub.tex}$, the one that comes from $x = ${D.b.tex}$${ub < ua ? ', even though it is the smaller number' : ''}.`)
+      msg(
+        'bad',
+        limits === 'x'
+          ? `Check the order: it is (value at the upper limit) $-$ (value at the lower limit), here the value at $x = ${D.b.tex}$ minus the value at $x = ${D.a.tex}$.`
+          : `Check the order: it is (value at the upper limit) $-$ (value at the lower limit). The upper limit in $u$ is $u = ${D.ub.tex}$, the one that comes from $x = ${D.b.tex}$${ub < ua ? ', even though it is the smaller number' : ''}.`
+      )
     );
   }
   if (close(v, F(b), 1e-9) || close(v, G(ub), 1e-9)) {
@@ -431,8 +455,19 @@ export function checkValue(p, str) {
     if (close(v, W(b) - W(a), 1e-9)) return result('wrong', msg('bad', whyWrong(p, w)));
   }
   const c = Math.abs(want) > 1e-12 ? v / want : NaN;
-  if (Number.isFinite(c) && Math.abs(c - Math.round(c * 12) / 12) < 1e-9 && !close(c, 1)) {
-    return result('wrong', msg('bad', `Your answer is $${numTex(c)}$ times the right value. ${constMsg(p, c)}`));
+  // Off by a small constant factor, as from the constant in du (but not, say, 91 times).
+  const small = Number.isFinite(c) && Math.abs(c) <= 12 && Math.abs(c) >= 1 / 12;
+  if (small && Math.abs(c - Math.round(c * 12) / 12) < 1e-9 && !close(c, 1)) {
+    return result('wrong', msg('bad', constMsg(p, c)));
   }
-  return result('wrong', msg('bad', `Not quite. Substitute $u = ${p.u.tex}$, change the limits to $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, and integrate.`));
+  if (limits === 'x') {
+    return result('wrong', msg('bad', `Not quite. Evaluate $${p.F.tex}$ at $x = ${D.b.tex}$, then subtract its value at $x = ${D.a.tex}$.`));
+  }
+  if (limits === 'u') {
+    return result('wrong', msg('bad', `Not quite. Evaluate $${p.G.tex}$ at $u = ${D.ub.tex}$, then subtract its value at $u = ${D.ua.tex}$.`));
+  }
+  return result(
+    'wrong',
+    msg('bad', `Not quite. Substitute $u = ${p.u.tex}$, and either change the limits to $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, or find the antiderivative in $x$ and use the $x$-limits.`)
+  );
 }
