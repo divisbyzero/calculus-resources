@@ -201,7 +201,9 @@ math-field.lim {
 }
 math-field.lim:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #bfdbfe; }
 math-field.lim::part(menu-toggle) { display: none; }
-math-field.lim::part(virtual-keyboard-toggle) { display: none; }
+/* the keyboard icon: the on-screen keyboard opens only from here */
+math-field.lim::part(virtual-keyboard-toggle) { padding: 0 0 0 0.25rem; color: var(--muted); }
+math-field.lim::part(virtual-keyboard-toggle):hover { color: var(--accent); background: transparent; }
 math-field.lim::part(content) { padding: 0; }
 #builders.picking .lim { cursor: pointer; border-color: #7c3aed; box-shadow: 0 0 0 3px #ddd6fe; animation: pick-pulse 1.2s ease-in-out infinite; }
 @keyframes pick-pulse { 50% { box-shadow: 0 0 0 5px #ede9fe; } }

@@ -74,8 +74,9 @@ factor that was lost, an antiderivative or second derivative instead of a deriva
 one part (such as $g'$ in the product rule) is named, with the part.
 
 Answers are typed as plain text (`3x^2 sin(x)`, `e^(2x)`, `1/(x ln(3))`, `log_2(x)`, `arctan(x)`). A bare `log`
-is not accepted: students write `ln` for the natural log and `log_b` for base $b$. A **Math keyboard** switch turns
-the boxes into typeset math fields ([MathLive](https://mathlive.io)) with an on-screen keyboard. The setting is
+is not accepted: students write `ln` for the natural log and `log_b` for base $b$. A **Typeset math** switch turns
+the boxes into typeset math fields ([MathLive](https://mathlive.io)); the keyboard icon in a box opens an on-screen
+keyboard of the keys needed. The setting is
 remembered in the browser, and MathLive (about 1 MB) loads only when it is first turned on.
 
 Each problem has a code such as `steps-chain-4821`, or `steps-chain-i-4821` with a switch on (`i` for inverse trig,
@@ -124,7 +125,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/build.js` | Step by step: the derivative built up above the basic-rules steps, the four pieces in the last step of the other rules, and the choices for the product rule's and chain rule's first steps |
 | `js/check.js` | Checks each kind of answer and writes the feedback |
 | `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `log_2(x)` to base 2, `sin^2 x` to `sin(x)^2`, `2x(x+1)` to a product |
-| `js/mathinput.js` | The optional Math keyboard: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
+| `js/mathinput.js` | The optional Typeset math: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
 | `js/q.js` | Exact fractions |
 | `js/app.js` | Page logic |
 | `tests/problems.test.mjs` | Checks every kind of problem |

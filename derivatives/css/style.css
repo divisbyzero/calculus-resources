@@ -278,7 +278,9 @@ math-field.ans {
 }
 math-field.ans:focus-within { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #bfdbfe; }
 math-field.ans::part(menu-toggle) { display: none; }
-math-field.ans::part(virtual-keyboard-toggle) { display: none; }
+/* the keyboard icon: the on-screen keyboard opens only from here */
+math-field.ans::part(virtual-keyboard-toggle) { padding: 0 0 0 0.25rem; color: var(--muted); }
+math-field.ans::part(virtual-keyboard-toggle):hover { color: var(--accent); background: transparent; }
 math-field.ans::part(content) { padding: 0; }
 
 /* ---------- method panel ---------- */

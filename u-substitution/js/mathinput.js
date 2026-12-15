@@ -1,4 +1,4 @@
-// Optional typeset math entry with an on-screen keyboard (MathLive).
+// Optional typeset math entry (MathLive), with an on-screen keyboard on request.
 // The plain <input class="ans"> boxes stay the source of truth: when math entry
 // is on, each one is hidden and a <math-field> is shown in its place. The field
 // writes plain text back into the input, so checking code never sees LaTeX.
@@ -198,10 +198,9 @@ function attach(input) {
   input._mf = mf;
   mf.setAttribute('aria-label', input.getAttribute('aria-label'));
   input.after(mf);
-  // Touch screens: MathLive's default (its keyboard replaces the phone's own).
-  // Mouse and trackpad: we open the keyboard on focus ourselves (below); typing still works.
-  const touch = matchMedia('(pointer: coarse)').matches;
-  mf.mathVirtualKeyboardPolicy = touch ? 'auto' : 'manual';
+  // The on-screen keyboard opens only from the keyboard icon in the box; otherwise
+  // typing is on the physical keyboard, or the phone's own.
+  mf.mathVirtualKeyboardPolicy = 'manual';
   mf.smartFence = true;
   mf.menuItems = [];
   const p = parseExpr(input.value, ['x', 'u', 'C']);
@@ -213,14 +212,6 @@ function attach(input) {
     input.value = latexToPlain(mf.value);
     input.dispatchEvent(new Event('input'));
   });
-  if (!touch) {
-    mf.addEventListener('focus', () => {
-      if (window.mathVirtualKeyboard.visible) return;
-      window.mathVirtualKeyboard.show();
-      // Opening the keyboard takes focus; hand it back so physical typing works.
-      requestAnimationFrame(() => mf.focus());
-    });
-  }
   mf.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   });
