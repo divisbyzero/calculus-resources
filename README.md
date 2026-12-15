@@ -21,7 +21,7 @@ top page.
 ## Adding a resource
 
 1. Put it in a new folder, using only relative paths (`css/style.css`, not `/css/style.css`).
-2. Add a card for it to `index.html`, and a row to the table above.
+2. Add a card for it to `index.html`, with a 16:10 picture (an image, or an inline SVG like the others), and a row to the table above.
 
 ## Running it locally
 
