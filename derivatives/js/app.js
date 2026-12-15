@@ -1,0 +1,739 @@
+// Derivative review.
+//
+// Step by step (four modes): the derivative is found one step at a time, each
+// step checked before the next opens.
+//   steps-basic     differentiate each term of a sum
+//   steps-product   f and g, f', g', then f'g + fg'
+//   steps-quotient  f', g', then (f'g - fg')/g^2
+//   steps-chain     inside and outside functions, f'(u), g'(x), then f'(g(x)) g'(x)
+// On your own (six modes): basic, product, quotient, chain and mixed (type the
+// derivative), and which (choose the rule to start with, then find the derivative).
+//
+// A problem code is "<mode>-<seed>", or "<mode>-<flags>-<seed>" when a toggle is on
+// (flags: i for inverse trig, b for other bases), e.g. steps-chain-i-4821.
+import { generate, parseFlags, flagsCode, samples } from './problems.js';
+import { d, tex, subst } from './expr.js';
+import { ruleTex, TABLE, COMBINE_SHORT } from './rules.js';
+import { checkDerivative, checkFinal, checkOuter, checkProductParts, checkChainParts } from './check.js';
+import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, productPlugged, quotientPlugged, chainPlugged } from './explain.js';
+import { parseExpr } from './mathenv.js';
+import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
+
+const $ = (id) => document.getElementById(id);
+const katex = globalThis.katex;
+const texHtml = (s, display = false) => katex.renderToString(s, { throwOnError: false, displayMode: display });
+const renderMath = (node) =>
+  globalThis.renderMathInElement(node, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '$', right: '$', display: false },
+    ],
+    throwOnError: false,
+  });
+
+// ---------- modes ----------
+
+const MODES = {
+  'steps-basic': { group: 'guided', kind: 'basic', title: 'Basic rules' },
+  'steps-product': { group: 'guided', kind: 'product', title: 'Product rule' },
+  'steps-quotient': { group: 'guided', kind: 'quotient', title: 'Quotient rule' },
+  'steps-chain': { group: 'guided', kind: 'chain', title: 'Chain rule' },
+  basic: { group: 'own', kind: 'basic', title: 'Basic rules' },
+  product: { group: 'own', kind: 'product', title: 'Product rule' },
+  quotient: { group: 'own', kind: 'quotient', title: 'Quotient rule' },
+  chain: { group: 'own', kind: 'chain', title: 'Chain rule' },
+  mixed: { group: 'own', kind: 'mixed', title: 'Mixed' },
+  which: { group: 'own', kind: 'which', title: 'Which rule?' },
+};
+const STEPPABLE = ['basic', 'product', 'quotient', 'chain'];
+
+const state = {
+  mode: 'steps-basic',
+  code: null,
+  seed: 0,
+  flags: { inv: false, bases: false }, // the current problem's
+  p: null,
+  steps: [],
+  current: 0,
+  solved: false,
+  phase: null, // "Which rule?": 'choose', then 'derive'
+  hints: [],
+  hintsShown: 0,
+  answerAsked: false,
+  answerSeen: false,
+};
+
+// ---------- the toggles (remembered in the browser) ----------
+
+const FLAG_STORE = 'derivatives:functions';
+const savedFlags = () => parseFlags(localStorage.getItem(FLAG_STORE) || '');
+function setFlags(flags) {
+  localStorage.setItem(FLAG_STORE, flagsCode(flags));
+  $('flag-inv').checked = flags.inv;
+  $('flag-bases').checked = flags.bases;
+}
+const chosenFlags = () => ({ inv: $('flag-inv').checked, bases: $('flag-bases').checked });
+
+// ---------- problem codes ----------
+
+const MODE_RE = Object.keys(MODES)
+  .sort((a, b) => b.length - a.length)
+  .join('|');
+const CODE_RE = new RegExp(`^#?(${MODE_RE})(?:-([ib]{1,2}))?(?:-(\\d+))?$`);
+
+// { mode, flags (or null if the code doesn't say), seed (or null) }
+function parseCode(str) {
+  const m = CODE_RE.exec((str || '').trim());
+  if (!m) return null;
+  return { mode: m[1], flags: m[2] ? parseFlags(m[2]) : m[3] ? parseFlags('') : null, seed: m[3] ? +m[3] : null };
+}
+const makeCode = (mode, flags, seed) => `${mode}${flagsCode(flags) ? '-' + flagsCode(flags) : ''}-${seed}`;
+function newCode(mode, flags = chosenFlags()) {
+  let seed;
+  do seed = 1000 + Math.floor(Math.random() * 9000);
+  while (seed === state.seed);
+  return makeCode(mode, flags, seed);
+}
+
+// ---------- helpers ----------
+
+const showMsgs = (host, msgs) => {
+  host.innerHTML = msgs.map((m) => `<div class="msg ${m.kind}">${m.html}</div>`).join('');
+  renderMath(host);
+};
+const ddx = (h) => `\\frac{d}{dx}\\left[${tex(h)}\\right]`;
+// "plugged = simplified", or just one when they're the same
+const andThen = (plugged, h) => {
+  const t = tex(d(h));
+  return plugged === t ? plugged : `${plugged} = ${t}`;
+};
+
+// ---------- the rules panel ----------
+
+const PANEL = {
+  basic: { title: 'The basic rules', formulas: [['constMultiple', 'Constant multiple rule'], ['sum', 'Sum rule']] },
+  product: { title: 'The product rule', formulas: [['product', '']] },
+  quotient: { title: 'The quotient rule', formulas: [['quotient', '']] },
+  chain: { title: 'The chain rule', formulas: [['chain', '']] },
+  mixed: { title: 'The rules', formulas: [['product', 'Product rule'], ['quotient', 'Quotient rule'], ['chain', 'Chain rule']] },
+};
+PANEL.which = { title: 'The rules', formulas: [['sum', 'Sum rule'], ...PANEL.mixed.formulas] };
+
+// The steps of each method, for the panel: [title, description].
+const METHOD = {
+  basic: [
+    ['Rewrite roots and reciprocals as powers', '$\\sqrt{x} = x^{1/2}$, $\\frac{1}{x^2} = x^{-2}$'],
+    ['Differentiate term by term', 'keeping each constant factor'],
+  ],
+  product: [
+    ['Identify $f$ and $g$', 'two functions of $x$, multiplied'],
+    ["Find $f'(x)$", ''],
+    ["Find $g'(x)$", ''],
+    ['Put it together', "$f'g + fg'$"],
+  ],
+  quotient: [
+    ["Find $f'(x)$", 'the derivative of the numerator'],
+    ["Find $g'(x)$", 'the derivative of the denominator'],
+    ['Put it together', "$\\dfrac{f'g - fg'}{g^2}$"],
+  ],
+  chain: [
+    ['Identify the inside and outside', 'the inside function $u = g(x)$, and the outside function $f(u)$'],
+    ["Find $f'(u)$", 'differentiate the outside function'],
+    ["Find $g'(x)$", 'differentiate the inside function'],
+    ['Put it together', "$f'\\bigl(g(x)\\bigr)\\,g'(x)$: put $u = g(x)$ into $f'(u)$, then multiply by $g'(x)$"],
+  ],
+};
+
+function renderMethod() {
+  const M = MODES[state.mode];
+  const panel = PANEL[M.kind];
+  $('method-title').textContent = panel.title;
+  $('formula').innerHTML = panel.formulas
+    .map(([k, name]) => `${name ? `<span class="formula-name">${name}</span>` : ''}${texHtml(COMBINE_SHORT[k], true)}`)
+    .join('');
+  const guided = M.group === 'guided';
+  const items = guided ? state.steps.map((s) => [s.title, s.desc || '']) : METHOD[M.kind] || [];
+  $('method').hidden = !items.length;
+  $('method').innerHTML = items
+    .map(([title, desc], i) => {
+      const cls = !guided ? '' : i < state.current || state.solved ? 'done' : i === state.current ? 'current' : '';
+      return `<li class="${cls}"><span class="m-title">${title}</span>${desc ? `<span class="m-desc">${desc}</span>` : ''}</li>`;
+    })
+    .join('');
+  renderMath($('method'));
+}
+
+// The table of basic derivatives: the inverse trig and other-base rows only when
+// they are in use.
+function renderRules() {
+  const f = state.flags;
+  const names = { inv: 'Inverse trig', bases: 'Other bases ($a > 0$, $a \\ne 1$)' };
+  $('rules').innerHTML = TABLE.filter((row) => row.group === 'core' || f[row.group])
+    .map((row, i) => {
+      const head = row.group === 'core' ? '' : `<div class="rule-group-name">${names[row.group]}</div>`;
+      return `<div class="${i ? 'rule-group' : ''}">${head}${row.names.map((n) => `<div class="rule">${texHtml(`\\displaystyle ${ruleTex(n)}`)}</div>`).join('')}</div>`;
+    })
+    .join('');
+  renderMath($('rules'));
+}
+
+// ---------- step by step ----------
+
+const square = '\\square';
+function partTex(str, vars) {
+  const r = parseExpr(str, vars);
+  if (r.empty) return square;
+  if (r.error) return '\\color{#dc2626}{?}';
+  return r.tex;
+}
+
+function buildSteps(p) {
+  const xs = samples(p.domain);
+  const deriv = (n, v = 'x') => tex(d(n, v));
+  const final = (hint, summary) => ({
+    title: 'Put it together',
+    rows: [{ lead: `\\displaystyle ${ddx(p.h)} =`, key: 'd', vars: ['x'] }],
+    preview: (v) => `${ddx(p.h)} = ${v.d}`,
+    check: (v) => checkFinal(p, v.d),
+    hint,
+    summary: `${ddx(p.h)} = ${summary}`,
+  });
+  const derivStep = (title, prompt, lead, n, v = 'x') => ({
+    title,
+    prompt,
+    rows: [{ lead, key: 'd', vars: [v] }],
+    preview: (val) => `${lead} ${val.d}`,
+    check: (val) => (v === 'u' ? checkOuter(p, val.d) : checkDerivative(n, val.d, xs, { fallback: 'Not quite. Try the hint.' })),
+    hint: hintFor(n, v),
+    summary: `${lead} ${deriv(n, v)}`,
+  });
+
+  switch (p.kind) {
+    case 'basic':
+      return p.terms.map((t, i) => ({
+        title: `Differentiate $${tex(t)}$`,
+        prompt: i === 0 ? 'Differentiate the function one term at a time. Start with this term.' : 'Now this term.',
+        rows: [{ lead: `\\displaystyle ${ddx(t)} =`, key: 'd', vars: ['x'] }],
+        preview: (v) => `${ddx(t)} = ${v.d}`,
+        check: (v) => checkDerivative(t, v.d, xs, { fallback: 'Not quite. Try the hint.' }),
+        hint: hintFor(t),
+        summary: `${ddx(t)} = ${deriv(t)}`,
+      }));
+    case 'product':
+      return [
+        {
+          title: 'Identify $f$ and $g$',
+          desc: 'two functions of $x$, multiplied',
+          prompt: 'Write the function as a product, $f(x)\\,g(x)$, of two functions you know how to differentiate.',
+          rows: [
+            { lead: 'f(x) =', key: 'f', vars: ['x'] },
+            { lead: 'g(x) =', key: 'g', vars: ['x'] },
+          ],
+          preview: (v) => `f(x) = ${v.f}, \\qquad g(x) = ${v.g}`,
+          check: (v) => checkProductParts(p, v.f, v.g),
+          hint: 'Look for two functions of $x$ multiplied together. Keep a constant factor with the function it multiplies.',
+          summary: `f(x) = ${tex(p.f)}, \\qquad g(x) = ${tex(p.g)}`,
+        },
+        derivStep("Find $f'(x)$", `Differentiate $f(x) = ${tex(p.f)}$.`, "f'(x) =", p.f),
+        derivStep("Find $g'(x)$", `Differentiate $g(x) = ${tex(p.g)}$.`, "g'(x) =", p.g),
+        {
+          ...final(
+            `Put $f = ${tex(p.f)}$, $f' = ${deriv(p.f)}$, $g = ${tex(p.g)}$ and $g' = ${deriv(p.g)}$ into $f'g + fg'$.`,
+            andThen(productPlugged(p.f, p.g), p.h)
+          ),
+          desc: "$f'g + fg'$",
+          prompt: "Use the product rule: $\\dfrac{d}{dx}\\bigl[f(x)\\,g(x)\\bigr] = f'(x)\\,g(x) + f(x)\\,g'(x)$. There’s no need to simplify.",
+        },
+      ];
+    case 'quotient':
+      return [
+        { ...derivStep("Find $f'(x)$", `The numerator is $f(x) = ${tex(p.f)}$. Find its derivative.`, "f'(x) =", p.f), desc: 'the derivative of the numerator' },
+        { ...derivStep("Find $g'(x)$", `The denominator is $g(x) = ${tex(p.g)}$. Find its derivative.`, "g'(x) =", p.g), desc: 'the derivative of the denominator' },
+        {
+          ...final(
+            `Put $f = ${tex(p.f)}$, $f' = ${deriv(p.f)}$, $g = ${tex(p.g)}$ and $g' = ${deriv(p.g)}$ into $\\dfrac{f'g - fg'}{g^2}$.`,
+            andThen(quotientPlugged(p.f, p.g), p.h)
+          ),
+          desc: "$\\dfrac{f'g - fg'}{g^2}$",
+          prompt:
+            "Use the quotient rule: $\\dfrac{d}{dx}\\left[\\dfrac{f(x)}{g(x)}\\right] = \\dfrac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl[g(x)\\bigr]^2}$. There’s no need to simplify.",
+        },
+      ];
+    case 'chain': {
+      const dF = d(p.F, 'u');
+      return [
+        {
+          title: 'Identify the inside and outside',
+          desc: 'the inside function $u = g(x)$, and the outside function $f(u)$',
+          prompt: 'Write the function as $f\\bigl(g(x)\\bigr)$. First the inside function, $u = g(x)$; then the outside function $f(u)$, in terms of $u$.',
+          rows: [
+            { lead: 'u = g(x) =', key: 'g', vars: ['x'] },
+            { lead: 'f(u) =', key: 'F', vars: ['u'] },
+          ],
+          preview: (v) => `u = g(x) = ${v.g}, \\qquad f(u) = ${v.F}`,
+          check: (v) => checkChainParts(p, v.g, v.F),
+          hint: 'The outside function is the last thing you would do to compute the value. The inside function is what it is applied to.',
+          summary: `u = g(x) = ${tex(p.g)}, \\qquad f(u) = ${tex(p.F)}`,
+        },
+        { ...derivStep("Find $f'(u)$", `Differentiate the outside function, $f(u) = ${tex(p.F)}$, with respect to $u$.`, "f'(u) =", p.F, 'u'), desc: 'differentiate the outside function' },
+        { ...derivStep("Find $g'(x)$", `Differentiate the inside function, $g(x) = ${tex(p.g)}$.`, "g'(x) =", p.g), desc: 'differentiate the inside function' },
+        {
+          ...final(
+            `In $f'(u) = ${tex(dF)}$, put $u = ${tex(p.g)}$: that gives $f'\\bigl(g(x)\\bigr) = ${tex(subst(dF, 'u', p.g))}$. Then multiply by $g'(x) = ${deriv(p.g)}$.`,
+            andThen(chainPlugged(p.F, p.g), p.h)
+          ),
+          desc: "$f'\\bigl(g(x)\\bigr)\\,g'(x)$",
+          prompt:
+            "Use the chain rule: $\\dfrac{d}{dx}\\,f\\bigl(g(x)\\bigr) = f'\\bigl(g(x)\\bigr)\\,g'(x)$. In $f'(u)$, replace $u$ with $g(x)$, then multiply by $g'(x)$. There’s no need to simplify.",
+        },
+      ];
+    }
+  }
+  return [];
+}
+
+function fieldHtml(key, label, size) {
+  return `<input class="ans${size ? ' ' + size : ''}" data-key="${key}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
+}
+
+const rowHtml = (r) => `<div class="row">${texHtml(r.lead)}${fieldHtml(r.key, r.lead, r.size)}</div>`;
+
+function stepHtml(s, i) {
+  const body = `<p class="step-prompt">${s.prompt}</p>
+        ${s.rows.map(rowHtml).join('')}
+        <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>
+        <div class="step-actions">
+          <button class="btn primary small" data-act="check">Check</button>
+          <button class="btn small" data-act="hint">Hint</button>
+          <button class="btn small last-resort" data-act="show">Show this step</button>
+        </div>
+        <div class="hint msg info" hidden></div>
+        <div class="feedback" aria-live="polite"></div>`;
+  return `
+    <li class="step todo" data-i="${i}">
+      <div class="step-head"><span class="step-num">${i + 1}</span><span class="step-title">${s.title}</span><span class="step-badge"></span></div>
+      <div class="step-body" data-feedback-host hidden>${body}</div>
+      <div class="step-summary" hidden></div>
+    </li>`;
+}
+
+function wireStep(li) {
+  const i = +li.dataset.i;
+  const s = state.steps[i];
+  li.querySelectorAll('input.ans').forEach((el) => {
+    el.setAttribute('aria-label', `Step ${i + 1}: ${s.rows.find((r) => r.key === el.dataset.key).lead}`);
+    el.addEventListener('input', () => {
+      el.classList.remove('ok', 'bad', 'error');
+      updatePreview(i);
+      withdraw();
+    });
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      // With two boxes, Enter moves on to the next empty one, then checks.
+      const boxes = [...li.querySelectorAll('input.ans')];
+      const k = boxes.indexOf(el);
+      const next = [...boxes.slice(k + 1), ...boxes.slice(0, k)].find((b) => !b.value.trim());
+      if (el.value.trim() && next) focusBox(next);
+      else checkStep(i);
+    });
+  });
+  li.querySelector('[data-act=check]').addEventListener('click', () => checkStep(i));
+  li.querySelector('[data-act=hint]').addEventListener('click', () => {
+    const h = li.querySelector('.hint');
+    h.innerHTML = s.hint;
+    renderMath(h);
+    h.hidden = false;
+  });
+  li.querySelector('[data-act=show]').addEventListener('click', () => completeStep(i, 'shown'));
+}
+
+function renderSteps() {
+  state.current = 0;
+  state.steps = buildSteps(state.p);
+  $('work').innerHTML = `<ol class="steps">${state.steps.map(stepHtml).join('')}</ol>`;
+  renderMath($('work'));
+  $('work').querySelectorAll('.step').forEach(wireStep);
+  refreshMathInput();
+  activate(0, false);
+}
+
+const stepEl = (i) => $('work').querySelector(`.step[data-i="${i}"]`);
+
+function values(li) {
+  const v = {};
+  li.querySelectorAll('input.ans').forEach((el) => {
+    v[el.dataset.key] = el.value;
+  });
+  return v;
+}
+
+function updatePreview(i) {
+  const li = stepEl(i);
+  const s = state.steps[i];
+  const raw = values(li);
+  const any = Object.values(raw).some((x) => x.trim());
+  const row = li.querySelector('.preview-row');
+  row.hidden = !any;
+  if (!any) return;
+  const parts = Object.fromEntries(Object.entries(raw).map(([k, x]) => [k, partTex(x, s.rows.find((r) => r.key === k).vars)]));
+  row.querySelector('.preview').innerHTML = texHtml(s.preview(parts), true);
+}
+
+function activate(i, focus = true) {
+  state.current = i;
+  $('work').querySelectorAll('.step').forEach((li) => {
+    const j = +li.dataset.i;
+    li.classList.toggle('current', j === i);
+    li.classList.toggle('todo', j > i);
+    li.querySelector('.step-body').hidden = j !== i;
+  });
+  renderMethod();
+  if (focus) {
+    const first = stepEl(i).querySelector('input.ans');
+    if (first) focusBox(first);
+    stepEl(i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+}
+
+const FIELD_CLASS = { correct: 'ok', alt: 'ok', wrong: 'bad', redo: 'error', error: 'error' };
+
+function checkStep(i) {
+  if (i !== state.current) return;
+  const li = stepEl(i);
+  const s = state.steps[i];
+  const res = s.check(values(li));
+  const fields = res.fields || { [s.rows[0].key]: res.status };
+  li.querySelectorAll('input.ans').forEach((el) => {
+    el.classList.remove('ok', 'bad', 'error');
+    const c = FIELD_CLASS[fields[el.dataset.key]];
+    if (c) el.classList.add(c);
+  });
+  if (res.status === 'correct' || res.status === 'alt') {
+    completeStep(i, 'correct', res.messages.filter((m) => m.html));
+    return;
+  }
+  showMsgs(li.querySelector('.feedback'), res.messages);
+}
+
+function completeStep(i, how, notes = []) {
+  const li = stepEl(i);
+  const s = state.steps[i];
+  li.classList.remove('current', 'todo');
+  li.classList.add('done', how);
+  li.querySelector('.step-body').hidden = true;
+  li.querySelector('.step-badge').textContent = how === 'shown' ? 'shown' : '✓';
+  const sum = li.querySelector('.step-summary');
+  sum.innerHTML = texHtml(s.summary, true) + notes.map((m) => `<div class="msg ${m.kind} small">${m.html}</div>`).join('');
+  renderMath(sum);
+  sum.hidden = false;
+  if (i + 1 < state.steps.length) activate(i + 1);
+  else finishSteps();
+}
+
+function finishSteps() {
+  state.solved = true;
+  state.current = state.steps.length;
+  renderMethod();
+  const shown = $('work').querySelectorAll('.step.shown').length;
+  const lead = shown
+    ? '<b>Done.</b> Here is the whole solution. Try another one, and see if you can do every step yourself.'
+    : '<b>Well done!</b> You did every step yourself. Ready to try one on your own?';
+  showMsgs($('feedback'), [{ kind: 'good', html: lead }]);
+  showSolution();
+  $('next-btn').classList.add('primary');
+  $('feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+// ---------- on your own ----------
+
+// The box for the whole derivative, in host (the work area, or below the choices in "Which rule?").
+function renderTyped(host) {
+  const p = state.p;
+  host.insertAdjacentHTML(
+    'beforeend',
+    `<div class="row big">${texHtml(`\\displaystyle ${ddx(p.h)} =`)}${fieldHtml('d', 'The derivative')}</div>
+     <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`
+  );
+  const el = host.querySelector('input.ans');
+  el.addEventListener('input', () => {
+    el.classList.remove('ok', 'bad', 'error');
+    const row = host.querySelector('.preview-row');
+    row.hidden = !el.value.trim();
+    row.querySelector('.preview').innerHTML = texHtml(`${ddx(p.h)} = ${partTex(el.value, ['x'])}`, true);
+    withdraw();
+  });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') checkTyped();
+  });
+  refreshMathInput();
+  return el;
+}
+
+function checkTyped() {
+  if (state.solved || state.phase === 'choose') return;
+  const el = $('work').querySelector('input.ans');
+  const res = checkFinal(state.p, el.value);
+  el.classList.remove('ok', 'bad', 'error');
+  const c = FIELD_CLASS[res.status];
+  if (c) el.classList.add(c);
+  if (res.status === 'correct') {
+    succeed([{ kind: 'good', html: '<b>Correct!</b> Here is a worked solution to compare with yours.' }]);
+    return;
+  }
+  showMsgs($('feedback'), res.messages);
+}
+
+function succeed(msgs) {
+  state.solved = true;
+  showMsgs($('feedback'), msgs);
+  showSolution();
+  $('next-btn').classList.add('primary');
+  $('hint-btn').disabled = true;
+  $('answer-btn').hidden = true;
+}
+
+// ---------- which rule? ----------
+
+const CHOICES = [
+  ['basic', 'Basic rules', 'sum, constant multiple, power rule, basic derivatives'],
+  ['product', 'Product rule', "$(fg)' = f'g + fg'$"],
+  ['quotient', 'Quotient rule', "$\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2}$"],
+  ['chain', 'Chain rule', "$f'\\bigl(g(x)\\bigr)\\,g'(x)$"],
+];
+
+function renderChoices() {
+  $('work').innerHTML = `<div class="choices">${CHOICES.map(
+    ([k, title, sub]) => `<button class="choice rule" data-rule="${k}"><span class="choice-title">${title}</span><span class="choice-sub">${sub}</span></button>`
+  ).join('')}</div>`;
+  renderMath($('work'));
+  $('work').querySelectorAll('.choice').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      if (state.phase !== 'choose') return;
+      withdraw();
+      const k = btn.dataset.rule;
+      if (k === state.p.rule) {
+        btn.classList.add('correct');
+        ruleFound(`<b>Yes!</b> ${ruleWhy(state.p)}`);
+        return;
+      }
+      const w = pickWhy(state.p, k);
+      btn.classList.add(w.kind === 'warn' ? 'works' : 'wrong');
+      btn.disabled = true;
+      const lead = w.kind === 'warn' ? '<b>That works, but there’s a better choice.</b>' : '<b>Not this one.</b>';
+      showMsgs($('feedback'), [{ kind: w.kind, html: `${lead} ${w.html} Try again.` }]);
+    })
+  );
+}
+
+// The rule is chosen (or shown): now find the derivative, below the choices.
+function ruleFound(html, kind = 'good') {
+  state.phase = 'derive';
+  const choices = $('work').querySelector('.choices');
+  choices.classList.add('done');
+  choices.querySelectorAll('.choice').forEach((b) => (b.disabled = true));
+  $('feedback').innerHTML = '';
+  $('work').insertAdjacentHTML(
+    'beforeend',
+    `<div class="derive-now"><div class="msg ${kind}">${html}</div><p class="step-prompt">Now find the derivative.</p></div>`
+  );
+  const host = $('work').querySelector('.derive-now');
+  renderMath(host);
+  const el = renderTyped(host);
+  // the buttons now work on the derivative
+  state.hints = ownHints(state.p);
+  state.hintsShown = 0;
+  state.answerAsked = false;
+  state.answerSeen = false;
+  $('hints').innerHTML = '';
+  $('check-btn').hidden = false;
+  $('hint-btn').disabled = false;
+  $('hint-btn').textContent = 'Show a hint';
+  $('answer-btn').hidden = false;
+  $('answer-btn').textContent = 'Show answer';
+  $('answer-btn').classList.remove('confirming');
+  $('steps-btn').hidden = !STEPPABLE.includes(state.p.from);
+  $('mathkb').hidden = false;
+  $('help').hidden = false;
+  focusBox(el);
+}
+
+// ---------- hints and the answer ----------
+
+function showHint() {
+  if (state.hintsShown >= state.hints.length) return;
+  const n = ++state.hintsShown;
+  $('hints').innerHTML = state.hints
+    .slice(0, n)
+    .map((h, i) => `<div class="msg info"><b>Hint${state.hints.length > 1 ? ' ' + (i + 1) : ''}:</b> ${h}</div>`)
+    .join('');
+  renderMath($('hints'));
+  const left = state.hints.length - n;
+  $('hint-btn').textContent = left ? 'Another hint' : 'No more hints';
+  $('hint-btn').disabled = !left;
+}
+
+function showSolution() {
+  const box = $('solution');
+  box.innerHTML = `<h3 class="solution-title">Solution</h3>${solutionHtml(state.p)}`;
+  renderMath(box);
+  box.hidden = false;
+}
+
+function showAnswer() {
+  if (!state.answerAsked && !state.answerSeen && !state.solved) {
+    state.answerAsked = true;
+    const btn = $('answer-btn');
+    btn.textContent = 'Yes, show the answer';
+    btn.classList.add('confirming');
+    const options = [];
+    if (state.hintsShown < state.hints.length) options.push('<b>Show a hint</b>');
+    if (!$('steps-btn').hidden) options.push('<b>Do it step by step</b>');
+    const tryFirst = options.length ? `Before you look at the answer, try ${options.join(' or ')}. ` : '';
+    showMsgs($('feedback'), [{ kind: 'info nudge', html: `${tryFirst}Still stuck? Click <b>Yes, show the answer</b>.` }]);
+    return;
+  }
+  withdraw();
+  $('feedback').innerHTML = '';
+  if (state.phase === 'choose') {
+    // "Which rule?": show the rule, then go on to the derivative.
+    $('work').querySelector(`.choice[data-rule="${state.p.rule}"]`).classList.add('revealed');
+    ruleFound(ruleWhy(state.p), 'info');
+    return;
+  }
+  state.answerSeen = true;
+  showSolution();
+  $('answer-btn').hidden = true;
+  $('hint-btn').disabled = true;
+  $('next-btn').classList.add('primary');
+}
+
+function withdraw() {
+  if (!state.answerAsked) return;
+  state.answerAsked = false;
+  $('answer-btn').textContent = 'Show answer';
+  $('answer-btn').classList.remove('confirming');
+  document.querySelectorAll('#feedback .nudge').forEach((m) => m.remove());
+}
+
+// ---------- loading a problem ----------
+
+const PROMPTS = {
+  guided: 'Find the derivative, one step at a time.',
+  own: 'Find the derivative. Any correct form is accepted, so there’s no need to simplify.',
+  which: 'Which rule should you use first to find the derivative of this function?',
+};
+
+function load(code) {
+  const c = parseCode(code);
+  if (!c || c.seed === null) {
+    const mode = c ? c.mode : 'steps-basic';
+    if (c && c.flags) setFlags(c.flags);
+    return load(newCode(mode));
+  }
+  const M = MODES[c.mode];
+  const p = generate(M.kind, c.flags, c.seed);
+  setFlags(c.flags); // the toggles follow the problem, so "Next problem" gives more like it
+  Object.assign(state, {
+    mode: c.mode,
+    code: makeCode(c.mode, c.flags, c.seed),
+    seed: c.seed,
+    flags: c.flags,
+    p,
+    current: 0,
+    steps: [],
+    solved: false,
+    phase: M.kind === 'which' ? 'choose' : null,
+    hintsShown: 0,
+    answerAsked: false,
+    answerSeen: false,
+  });
+  history.replaceState(null, '', '#' + state.code);
+  $('problem-code').textContent = state.code;
+  $('problem-code').href = '#' + state.code;
+  $('options-note').textContent = '';
+  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+
+  const guided = M.group === 'guided';
+  const which = M.kind === 'which';
+  const chip = $('problem-kind');
+  chip.className = `problem-kind ${M.group}`;
+  chip.innerHTML = `${guided ? 'Step by step' : 'On your own'}<span class="sep">·</span>${M.title}`;
+  $('prompt').innerHTML = PROMPTS[guided ? 'guided' : which ? 'which' : 'own'];
+  $('given').innerHTML = guided || which ? texHtml(which ? `y = ${tex(p.h)}` : ddx(p.h), true) : '';
+  ['hints', 'feedback'].forEach((id) => ($(id).innerHTML = ''));
+  $('solution').hidden = true;
+
+  // buttons
+  state.hints = guided ? [] : which ? [WHICH_HINT] : ownHints(p);
+  $('check-btn').hidden = guided || which;
+  $('hint-btn').hidden = guided;
+  $('hint-btn').disabled = false;
+  $('hint-btn').textContent = 'Show a hint';
+  $('steps-btn').hidden = guided || which || !STEPPABLE.includes(M.kind);
+  $('answer-btn').hidden = guided;
+  $('answer-btn').textContent = 'Show answer';
+  $('answer-btn').classList.remove('confirming');
+  $('next-btn').classList.remove('primary');
+  $('mathkb').hidden = which;
+  $('help').hidden = which;
+
+  // Step by step: the buttons (just Next problem) go after the solution.
+  if (guided) $('solution').after($('actions'));
+  else $('hints').before($('actions'));
+
+  if (guided) renderSteps();
+  else if (which) renderChoices();
+  else {
+    $('work').innerHTML = '';
+    renderTyped($('work'));
+  }
+  renderMethod();
+  renderRules();
+}
+
+// ---------- wiring ----------
+
+function init() {
+  document.querySelectorAll('.tex[data-tex]').forEach((n) => (n.innerHTML = texHtml(n.dataset.tex)));
+  setFlags(savedFlags());
+
+  const kb = $('mathkb-toggle');
+  kb.checked = mathInputSaved();
+  if (kb.checked) setMathInput(true);
+  kb.addEventListener('change', () => setMathInput(kb.checked));
+
+  for (const id of ['flag-inv', 'flag-bases']) {
+    $(id).addEventListener('change', () => {
+      setFlags(chosenFlags());
+      $('options-note').textContent = 'New problems will use this setting.';
+    });
+  }
+
+  document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode))));
+  $('check-btn').addEventListener('click', checkTyped);
+  $('hint-btn').addEventListener('click', showHint);
+  $('answer-btn').addEventListener('click', showAnswer);
+  $('next-btn').addEventListener('click', () => load(newCode(state.mode)));
+  $('steps-btn').addEventListener('click', () => {
+    const kind = MODES[state.mode].kind === 'which' ? state.p.from : MODES[state.mode].kind;
+    load(makeCode(`steps-${kind}`, state.flags, state.seed));
+  });
+  // Doing anything else withdraws the "are you sure?" about the answer.
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (state.answerAsked && !e.target.closest('#answer-btn')) withdraw();
+    },
+    true
+  );
+  // A link to a problem code opens that problem; a link to a mode (#chain, #chain-i, …) opens a new problem of that kind.
+  const open = () => {
+    const h = location.hash.slice(1);
+    if (h && h === state.code) return;
+    load(parseCode(h) ? h : 'steps-basic');
+  };
+  window.addEventListener('hashchange', open);
+  open();
+}
+
+init();

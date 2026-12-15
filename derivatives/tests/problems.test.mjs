@@ -1,0 +1,226 @@
+// Checks every kind of problem in js/problems.js, for many seeds and every
+// setting of the two toggles:
+//   the derivative is right (against a numerical derivative), and so are the
+//   parts (f·g, f/g or f(g(x)) gives the function back, and their derivatives);
+//   the toggles are respected (no arcsin or log_2 unless they are on);
+//   the right answer, typed as a student would, is accepted, and every wrong
+//   answer the feedback knows about is rejected with its own message;
+//   "Which rule?" has the right rule; and all the LaTeX renders.
+// Run from the repo:  node derivatives/tests/problems.test.mjs
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+globalThis.math = require('../vendor/math.js');
+const katex = require('../vendor/katex/katex.min.js');
+
+const { generate, KINDS, samples, ruleOf } = await import('../js/problems.js');
+const { d, code, tex, subst } = await import('../js/expr.js');
+const { compile, close, parseExpr } = await import('../js/mathenv.js');
+const { wrongs, split, ruleTex, TABLE, COMBINE_SHORT } = await import('../js/rules.js');
+const { checkDerivative, checkFinal, checkOuter, checkProductParts, checkChainParts, pointsFor } = await import('../js/check.js');
+const { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT } = await import('../js/explain.js');
+
+let failures = 0;
+let checked = 0;
+const fail = (where, m) => {
+  failures++;
+  if (failures < 60) console.log(`FAIL ${where}: ${m}`);
+};
+
+const texOk = (t, where) => {
+  try {
+    katex.renderToString(t, { throwOnError: true });
+  } catch (e) {
+    fail(where, `LaTeX error in ${JSON.stringify(t)}: ${e.message}`);
+  }
+};
+// LaTeX inside $…$ and $$…$$ in an HTML string
+const htmlTexOk = (html, where) => {
+  const parts = html.replace(/\$\$/g, '$').split('$');
+  if (parts.length % 2 === 0) fail(where, `unbalanced $ in ${JSON.stringify(html)}`);
+  for (let i = 1; i < parts.length; i += 2) texOk(parts[i], where);
+};
+
+// An expression typed as a student would (math.js code, but with ln for the natural log).
+const typed = (e) => code(e).replace(/(?<![a-z])log\(/g, 'ln(');
+const val = (e, v, pts) => pts.map((t) => compile(code(e))({ [v]: t }));
+// A numerical derivative (Richardson extrapolation of central differences).
+const numDeriv = (e, v, pts) =>
+  pts.map((t) => {
+    const f = (s) => compile(code(e))({ [v]: s });
+    const h = 1e-4 * (1 + Math.abs(t));
+    return (8 * (f(t + h) - f(t - h)) - (f(t + 2 * h) - f(t - 2 * h))) / (12 * h);
+  });
+const allClose = (a, b, tol = 1e-6) => a.every((x, i) => close(x, b[i], tol));
+const usesFn = (e, names) => JSON.stringify(e).match(new RegExp(`"f":"(${names.join('|')})"`)) !== null;
+const usesBase = (e) => /"k":"\^","b":\{"k":"n","q":\{"p":(2|3|5|10),"q":1\}\},"e":\{"k":"(v|\+|\*|\^|f)"/.test(JSON.stringify(e)) || usesFn(e, ['log']);
+
+// A derivative check, typed as the given string: want is the expected status.
+const expect = (label, res, want, where) => {
+  if (res.status !== want) fail(where, `${label}: got ${res.status} (${res.messages.map((m) => m.html).join(' ')}), want ${want}`);
+  for (const m of res.messages) htmlTexOk(m.html, `${where} ${label}`);
+};
+
+const FLAGS = [{ inv: false, bases: false }, { inv: true, bases: false }, { inv: false, bases: true }, { inv: true, bases: true }];
+const SEEDS = 120;
+
+for (const flags of FLAGS) {
+  for (const kind of KINDS) {
+    for (let seed = 1000; seed < 1000 + SEEDS; seed++) {
+      const where = `${kind}${flags.inv ? '+inv' : ''}${flags.bases ? '+bases' : ''} seed ${seed}`;
+      let p;
+      try {
+        p = generate(kind, flags, seed);
+      } catch (e) {
+        fail(where, `generate threw ${e.stack}`);
+        continue;
+      }
+      checked++;
+      const again = generate(kind, flags, seed);
+      if (code(again.h) !== code(p.h)) fail(where, 'not reproducible');
+      const xs = samples(p.domain);
+      // the derivative
+      if (!allClose(val(p.dh, 'x', xs), numDeriv(p.h, 'x', xs), 1e-5)) fail(where, `dh is wrong for ${tex(p.h)}: ${tex(p.dh)}`);
+      if (code(p.dh) !== code(d(p.h))) fail(where, 'dh is not d(h)');
+      // the toggles
+      if (!flags.inv && usesFn(p.h, ['asin', 'acos', 'atan'])) fail(where, `inverse trig with the toggle off: ${tex(p.h)}`);
+      if (!flags.bases && usesBase(p.h)) fail(where, `another base with the toggle off: ${tex(p.h)}`);
+      // LaTeX
+      for (const e of [p.h, p.dh]) texOk(tex(e), where);
+      htmlTexOk(solutionHtml(p), `${where} solution`);
+      for (const h of ownHints(p)) htmlTexOk(h, `${where} hint`);
+      // the parts
+      if (p.kind === 'basic') {
+        const sum = p.terms.reduce((acc, t) => acc.map((a, i) => a + val(t, 'x', xs)[i]), xs.map(() => 0));
+        if (!allClose(sum, val(p.h, 'x', xs))) fail(where, 'terms do not add up to h');
+        for (const t of p.terms) {
+          texOk(tex(t), where);
+          htmlTexOk(hintFor(t), `${where} term hint`);
+          expect(`term ${tex(t)}`, checkDerivative(t, typed(d(t)), xs), 'correct', where);
+        }
+      }
+      if (p.kind === 'product' || p.kind === 'quotient') {
+        const [F, G, H] = [p.f, p.g, p.h].map((e) => val(e, 'x', xs));
+        const back = F.map((f, i) => (p.kind === 'product' ? f * G[i] : f / G[i]));
+        if (!allClose(back, H)) fail(where, `${p.kind} parts do not give back h`);
+        for (const e of [p.f, p.g]) {
+          texOk(tex(e), where);
+          htmlTexOk(hintFor(e), `${where} part hint`);
+          expect(`part ${tex(e)}`, checkDerivative(e, typed(d(e)), xs), 'correct', where);
+        }
+        if (p.kind === 'product') {
+          expect('parts', checkProductParts(p, typed(p.f), typed(p.g)), 'correct', where);
+          expect('parts swapped', checkProductParts(p, typed(p.g), typed(p.f)), 'alt', where);
+          expect('parts wrong', checkProductParts(p, typed(p.f), typed(p.f)), 'wrong', where);
+        }
+      }
+      if (p.kind === 'chain') {
+        const back = val(subst(p.F, 'u', p.g), 'x', xs);
+        if (!allClose(back, val(p.h, 'x', xs))) fail(where, 'F(g(x)) is not h');
+        texOk(tex(p.F), where);
+        texOk(tex(d(p.F, 'u')), where);
+        htmlTexOk(hintFor(p.F, 'u'), `${where} outer hint`);
+        htmlTexOk(hintFor(p.g), `${where} inner hint`);
+        expect('chain parts', checkChainParts(p, typed(p.g), typed(p.F)), 'correct', where);
+        expect('chain parts u = x', checkChainParts(p, 'x', typed(subst(p.F, 'u', p.g)).replace(/(?<![a-z])x(?![a-z])/g, 'u')), 'wrong', where);
+        expect('outer', checkOuter(p, typed(d(p.F, 'u'))), 'correct', where);
+        expect('outer in x', checkOuter(p, typed(subst(d(p.F, 'u'), 'u', p.g))), 'error', where);
+        expect('inner', checkDerivative(p.g, typed(d(p.g)), xs), 'correct', where);
+        const us = pointsFor(p, 'u');
+        if (!us.every(Number.isFinite)) fail(where, 'u-values not finite');
+      }
+      // the whole derivative, typed back in (and with a sign error)
+      expect('final', checkFinal(p, typed(p.dh)), 'correct', where);
+      expect('final negated', checkFinal(p, `-(${typed(p.dh)})`), 'wrong', where);
+      expect('final is h', checkFinal(p, typed(p.h)), 'wrong', where);
+      // every known wrong answer is caught with its own message (when it is really wrong here)
+      const W = val(p.dh, 'x', xs);
+      for (const w of wrongs(p.h)) {
+        const E = val(w.e, 'x', xs);
+        htmlTexOk(w.why, `${where} wrong why`);
+        texOk(tex(w.e), `${where} wrong tex`);
+        if (!E.every(Number.isFinite) || allClose(E, W)) continue;
+        const res = checkFinal(p, typed(w.e));
+        if (res.status !== 'wrong') fail(where, `wrong answer ${tex(w.e)} got ${res.status}`);
+      }
+      // "Which rule?"
+      if (kind === 'which') {
+        if (!['basic', 'product', 'quotient', 'chain'].includes(p.rule)) fail(where, `bad rule ${p.rule}`);
+        if (p.kind !== 'trick' && p.rule !== ruleOf(p.h)) fail(where, 'rule is not ruleOf(h)');
+        htmlTexOk(ruleWhy(p), `${where} ruleWhy`);
+        for (const other of ['basic', 'product', 'quotient', 'chain']) {
+          if (other === p.rule) continue;
+          const w = pickWhy(p, other);
+          if (!['bad', 'warn'].includes(w.kind)) fail(where, `pickWhy kind ${w.kind}`);
+          htmlTexOk(w.html, `${where} pickWhy ${other}`);
+        }
+        if (p.from !== 'trick' && p.from !== 'mixed') {
+          const same = generate(p.from, flags, seed);
+          if (code(same.h) !== code(p.h)) fail(where, `not the same problem as ${p.from}-${seed}`);
+        }
+      }
+      // the right kind of structure for the steps
+      const s = split(p.h);
+      if (['product', 'quotient', 'chain'].includes(kind) && s.rule !== kind) fail(where, `split says ${s.rule}`);
+      if (kind === 'basic' && s.rule !== 'sum') fail(where, `split says ${s.rule}`);
+      if (kind === 'chain' && ['product', 'quotient', 'chain'].includes(split(p.g).rule)) fail(where, `inside function needs a rule: ${tex(p.g)}`);
+    }
+  }
+}
+
+htmlTexOk(WHICH_HINT, 'which hint');
+for (const row of TABLE) for (const n of row.names) texOk(ruleTex(n), `rule ${n}`);
+for (const t of Object.values(COMBINE_SHORT)) texOk(t, 'combine');
+
+// Parsing of the notation students type
+const cases = [
+  ['sin^2(x)', { x: 0.7 }, Math.sin(0.7) ** 2],
+  ['sin^2 x', { x: 0.7 }, Math.sin(0.7) ** 2],
+  ['2x(x+1)', { x: 2 }, 12],
+  ['x(x+1)^2', { x: 2 }, 18],
+  ['3x^2 sin x + x^3 cos x', { x: 0.5 }, 3 * 0.25 * Math.sin(0.5) + 0.125 * Math.cos(0.5)],
+  ['e^(x^2)', { x: 0.5 }, Math.exp(0.25)],
+  ['e^x(x+1)', { x: 0.5 }, Math.exp(0.5) * 1.5],
+  ['1/(2 sqrt(x))', { x: 4 }, 0.25],
+  ['log_2(x)', { x: 8 }, 3],
+  ['log_2 x', { x: 8 }, 3],
+  ['log_{10}(x^2)', { x: 10 }, 2],
+  ['log10(x)', { x: 100 }, 2],
+  ['1/(x ln 3)', { x: 2 }, 1 / (2 * Math.log(3))],
+  ['2^x ln 2', { x: 3 }, 8 * Math.log(2)],
+  ['arctan(2x)', { x: 0.3 }, Math.atan(0.6)],
+  ['tan^-1(x)', { x: 0.3 }, Math.atan(0.3)],
+  ['sin^(-1)(x)', { x: 0.3 }, Math.asin(0.3)],
+  ['1/sqrt(1-x^2)', { x: 0.6 }, 1.25],
+  ['sec x tan x', { x: 0.4 }, Math.tan(0.4) / Math.cos(0.4)],
+  ['-csc^2 x', { x: 0.4 }, -1 / Math.sin(0.4) ** 2],
+  ['5u^4', { u: 2 }, 80],
+  ['cos(u)', { u: 0.5 }, Math.cos(0.5)],
+];
+for (const [str, scope, want] of cases) {
+  const r = parseExpr(str, Object.keys(scope));
+  if (r.error) fail(`parse ${str}`, r.error);
+  else if (!close(r.code.evaluate(scope), want, 1e-9)) fail(`parse ${str}`, `got ${r.code.evaluate(scope)}, want ${want}`);
+  else if (r.tex) texOk(r.tex, `parse tex ${str}`);
+}
+if (!parseExpr('log(x)', ['x']).error) fail('parse', 'a bare log is accepted');
+
+// What the Math keyboard (MathLive) writes, converted to plain text
+const { latexToPlain } = await import('../js/mathinput.js');
+const latexCases = [
+  ['\\log_{2}\\left(x\\right)', { x: 8 }, 3],
+  ['\\frac{1}{x\\ln\\left(3\\right)}', { x: 2 }, 1 / (2 * Math.log(3))],
+  ['2x\\cos\\left(x^2\\right)', { x: 0.5 }, Math.cos(0.25)],
+  ['\\arctan\\left(2x\\right)', { x: 0.3 }, Math.atan(0.6)],
+  ['\\sec^2\\left(x\\right)', { x: 0.3 }, 1 / Math.cos(0.3) ** 2],
+  ['5u^4', { u: 2 }, 80],
+];
+for (const [lt, scope, want] of latexCases) {
+  const plain = latexToPlain(lt);
+  const r = parseExpr(plain, Object.keys(scope));
+  if (r.error) fail(`latex ${lt}`, `${plain}: ${r.error}`);
+  else if (!close(r.code.evaluate(scope), want, 1e-9)) fail(`latex ${lt}`, `${plain} gives ${r.code.evaluate(scope)}, want ${want}`);
+}
+if (!parseExpr('x^2', ['u']).error) fail('parse', 'x accepted where only u is allowed');
+
+console.log(failures ? `${failures} failure(s)` : `All OK: ${checked} problems checked (${KINDS.length} kinds × ${FLAGS.length} settings × ${SEEDS} seeds).`);
+process.exit(failures ? 1 : 0);

@@ -8,12 +8,13 @@ Practice pages and tools for multivariable calculus, served with GitHub Pages at
 | [`surfaces/`](surfaces/) | Surfaces in 3-Dimensional Space: name and match surfaces, traces, an overview of every surface, a printable summary | <https://divisbyzero.github.io/mv-calc/surfaces/> |
 | [`contour-maps/`](contour-maps/) | Contour Map Generator: make temperature (isotherm), topographic and depth maps for class, homework and exams | <https://divisbyzero.github.io/mv-calc/contour-maps/> |
 | [`double-integrals/`](double-integrals/) | Double Integrals over General Regions: set up and reverse iterated integrals | <https://divisbyzero.github.io/mv-calc/double-integrals/> |
+| [`derivatives/`](derivatives/) | Derivative Review: basic derivatives and the product, quotient and chain rules, step by step or on your own | <https://divisbyzero.github.io/mv-calc/derivatives/> |
 | [`u-substitution/`](u-substitution/) | u-Substitution Review: integration by substitution, step by step or on your own | <https://divisbyzero.github.io/mv-calc/u-substitution/> |
 
 Each folder is a self-contained static site with its own `README.md`, code and `vendor/` libraries,
 so any folder can be copied elsewhere and still work. `contour-maps/` also has npm tooling for its tests and
 lint (see its README), which `.github/workflows/contour-maps.yml` runs on every change to it; the site itself
-needs no build. `u-substitution/` has a test of its problem bank that needs only Node: `node u-substitution/tests/templates.test.mjs`.
+needs no build. `u-substitution/` and `derivatives/` have tests of their problem banks that need only Node: `node u-substitution/tests/templates.test.mjs` and `node derivatives/tests/problems.test.mjs`.
 
 Before the folders existed, the surfaces app was the whole site. Old links to it
 (`mv-calc/index.html?embed…` or `mv-calc/#overview/cone`) are forwarded to `surfaces/` by the

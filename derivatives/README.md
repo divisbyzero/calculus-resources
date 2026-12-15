@@ -1,0 +1,127 @@
+# Derivative Review
+
+A review page for students who are rusty on differentiation from Calculus I: basic derivatives and the
+product, quotient and chain rules. Nothing is graded or recorded.
+
+The **Choose a problem type** panel at the top has two groups of buttons, and two switches.
+
+**Step by step.** The derivative is found one step at a time, and each step is checked before the next one opens.
+
+| Button | Steps |
+| --- | --- |
+| Basic rules | differentiate each term of a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ |
+| Product rule | write the function as $f(x)\,g(x)$, find $f'$, find $g'$, put together $f'g + fg'$ |
+| Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), put together $\frac{f'g - fg'}{g^2}$ |
+| Chain rule | name the inside function $u = g(x)$ and the outside function $f(u)$, find $f'(u)$, find $g'(x)$, put together $f'(g(x))\,g'(x)$ |
+
+- Each step has **Hint** (which rule to use, or for the last step, the pieces to put in) and **Show this step**
+  (fills it in so the student can go on). A finished step stays on the page as one line of the solution,
+  and the panel on the right shows where the student is in the method.
+- Naming the parts accepts other correct ways of writing them, with a note: the factors of a product in the other order,
+  or with a constant moved from one to the other; an inside function that differs by a constant or constant factor.
+  A split that also works but isn't the simplest one is explained, and the student is asked for the intended one.
+- The last step shows the rule with the pieces put in, then the simplified form:
+  $\frac{d}{dx}[e^x \sin x] = (e^x)(\sin x) + (e^x)(\cos x) = e^x \sin x + e^x \cos x$.
+
+**On your own.** The student does the whole problem, then checks.
+
+| Button | The student… |
+| --- | --- |
+| Basic rules, Product rule, Quotient rule, Chain rule | finds the derivative |
+| Mixed | finds a derivative that takes two rules, such as $x^2 e^{3x}$, $\frac{x}{\sqrt{x^2 + 1}}$ or $\sin^3(2x)$ |
+| Which rule? | chooses the rule to start with (basic rules, product, quotient or chain), then finds the derivative |
+
+- **Show a hint** gives up to three hints: the rule and the parts, then the parts' derivatives, then the rule with them put in.
+  **Do it step by step** opens the same problem in Step by step mode.
+  **Show answer** first suggests a hint, then shows a worked solution.
+- In **Which rule?**, a wrong choice is explained. Some functions are there because a little algebra beats the obvious rule:
+  $\frac{x^3 + 1}{4}$ (a constant denominator), $\frac{5}{x^2}$ (a power), $x^2\sqrt{x}$ (combine the powers),
+  $\frac{x^3 + 2x}{x}$ and $\frac{x^2 - 9}{x - 3}$ (simplify first). Choosing the quotient or product rule for these
+  is marked as working, but not the best choice.
+
+**The switches** (under the buttons) add functions to new problems. Both are off by default, and the setting is
+remembered in the browser.
+
+- **Inverse trig functions:** $\arcsin x$, $\arccos x$ and $\arctan x$.
+- **Other bases:** $a^x$ and $\log_a x$ for $a = 2, 3, 5, 10$.
+
+With a switch on, those functions turn up in about 30% of the choices, so the rest of the review is still there.
+The table of basic derivatives on the right shows their rules only when they're switched on.
+
+Answers are checked numerically, so any equivalent form is accepted and nothing needs simplifying.
+Feedback names specific mistakes: the derivative of a product taken as the product of the derivatives, a product rule
+with a minus sign or only one term, the quotient rule's numerator in the wrong order or its denominator not squared,
+a chain rule without the inside function's derivative or with the outside derivative evaluated at $x$, the power rule
+raising the exponent, a sign error in a trig derivative, $\frac{d}{dx}\tan x$ confused with $\frac{d}{dx}\sec x$,
+$a^x$ without its $\ln a$, $\log_a x$ without dividing by $\ln a$, a constant that should have dropped out, a constant
+factor that was lost, an antiderivative or second derivative instead of a derivative, and others. A mistake inside
+one part (such as $g'$ in the product rule) is named, with the part.
+
+Answers are typed as plain text (`3x^2 sin(x)`, `e^(2x)`, `1/(x ln(3))`, `log_2(x)`, `arctan(x)`). A bare `log`
+is not accepted: students write `ln` for the natural log and `log_b` for base $b$. A **Math keyboard** switch turns
+the boxes into typeset math fields ([MathLive](https://mathlive.io)) with an on-screen keyboard. The setting is
+remembered in the browser, and MathLive (about 1 MB) loads only when it is first turned on.
+
+Each problem has a code such as `steps-chain-4821`, or `steps-chain-i-4821` with a switch on (`i` for inverse trig,
+`b` for other bases), which appears in the URL. A link like `…/index.html#steps-chain-4821` always opens the same
+problem, and sets the switches to match it. A link to a mode alone opens a new problem of that kind:
+`#chain`, or `#chain-i` with inverse trig switched on.
+
+## The problems
+
+The problems are built from parts, with random choices, in `js/problems.js`:
+
+- **Basic rules:** sums of three or four terms: a power of $x$; a root, a reciprocal or a fractional power
+  ($\sqrt{x}$, $\sqrt[3]{x}$, $\frac{5}{x^2}$, $\frac{3}{\sqrt{x}}$, $x^{3/2}$); a constant multiple of a trig function, $e^x$ or $\ln x$;
+  and sometimes another function or a constant.
+- **Product rule:** a monomial, binomial or root times a basic function ($x^3 \sin x$, $(x^2 + 3)e^x$),
+  two basic functions ($e^x \cos x$), or two binomials. Pairs that simplify, such as $\tan x \cos x$, are left out.
+- **Quotient rule:** polynomials over binomials ($\frac{x^2}{x + 1}$), basic functions over polynomials ($\frac{\sin x}{x^2}$),
+  polynomials over basic functions ($\frac{x}{\cos x}$), and basic functions over sums ($\frac{\sin x}{1 + \cos x}$, $\frac{e^x}{1 + e^x}$).
+- **Chain rule:** an outside function (a power, root or reciprocal, a trig function, $e^u$, $\ln u$, and with the switches on,
+  inverse trig, $a^u$ and $\log_a u$) of a simple inside function: $(x^2 + 1)^5$, $\sin^3 x$, $e^{-3x}$, $\ln(x^2 + 4)$,
+  $\sqrt{3x^2 + 1}$, $\tan(5x)$, $\arctan(e^x)$. Inside functions that simplify away (as in $\ln(e^x)$) are left out.
+- **Mixed:** a product or quotient with a chain-rule part, or a chain rule whose inside function needs the chain or product rule.
+
+Each problem is checked on an interval where the function is defined, and kept only if nothing there comes near a
+singularity (a zero denominator, the edge of a log's or root's domain, an asymptote of $\tan$) and the function
+doesn't change too fast to be a sensible exercise.
+
+## Running it
+
+It is a static site with no build step. KaTeX, math.js and MathLive are included in `vendor/`.
+
+- **On the web:** it is part of the [mv-calc](https://github.com/divisbyzero/mv-calc) site, at
+  <https://divisbyzero.github.io/mv-calc/derivatives/>.
+- **Locally:** run `python3 -m http.server --bind 127.0.0.1` in the top folder of the repo and open
+  <http://localhost:8000/derivatives/>. Opening `index.html` directly as a file does not work,
+  because browsers block JavaScript modules on `file://` pages.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `js/problems.js` | The problem generators (edit this to change the problems) |
+| `js/expr.js` | Expressions: building them (tidying as they go), differentiating them, and writing them as LaTeX and math.js code |
+| `js/rules.js` | Which rule a function needs and its parts, the basic derivatives, and the common wrong derivatives with their explanations |
+| `js/explain.js` | Worked solutions, hints, and the reasons for "Which rule?" |
+| `js/check.js` | Checks each kind of answer and writes the feedback |
+| `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `log_2(x)` to base 2, `sin^2 x` to `sin(x)^2`, `2x(x+1)` to a product |
+| `js/mathinput.js` | The optional Math keyboard: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
+| `js/q.js` | Exact fractions |
+| `js/app.js` | Page logic |
+| `tests/problems.test.mjs` | Checks every kind of problem |
+
+## Testing
+
+After changing the problems or the checks, run
+
+```sh
+node derivatives/tests/problems.test.mjs
+```
+
+from the top folder of the repo. For 120 seeds of every kind, with each setting of the two switches, it checks that the
+derivative is right (against a numerical derivative), that the parts give back the function, that the switches are
+respected, that the right answers are accepted and every wrong answer the feedback knows about is rejected, that
+"Which rule?" has the right rule, that a problem code always gives the same problem, and that all the LaTeX renders.
+It needs only Node.

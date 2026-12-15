@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Derivative Review</title>
+  <meta name="description" content="Review derivatives from Calculus I: basic derivatives and the product, quotient and chain rules, step by step or on your own.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 26 C10 26 14 6 29 5' stroke='%230f766e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 20 L28 12' stroke='%23c2410c' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23c2410c'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Derivative Review</h1>
+    <a class="home" href="../">Multivariable Calculus Resources</a>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a problem type</h2>
+    <div class="picker-group" data-activity="guided">
+      <div class="group-label">
+        <span class="group-name">Step by step</span>
+        <span class="group-desc">Work through a derivative one step at a time, with feedback on each step.</span>
+      </div>
+      <div class="mode-cards four">
+        <button class="mode-card" data-mode="steps-basic">
+          <span class="mode-title">Basic rules</span>
+          <span class="mode-sub">Powers, roots and basic functions, term by term</span>
+        </button>
+        <button class="mode-card" data-mode="steps-product">
+          <span class="mode-title">Product rule</span>
+          <span class="mode-sub">Find <i>f</i>, <i>g</i>, their derivatives, then <i>f′g</i> + <i>fg′</i></span>
+        </button>
+        <button class="mode-card" data-mode="steps-quotient">
+          <span class="mode-title">Quotient rule</span>
+          <span class="mode-sub">Differentiate the top and bottom, then put it together</span>
+        </button>
+        <button class="mode-card" data-mode="steps-chain">
+          <span class="mode-title">Chain rule</span>
+          <span class="mode-sub">Find the inside and outside functions and their derivatives</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="own">
+      <div class="group-label">
+        <span class="group-name">On your own</span>
+        <span class="group-desc">Find the whole derivative yourself, then check. Hints are there if you need them.</span>
+      </div>
+      <div class="mode-cards six">
+        <button class="mode-card" data-mode="basic">
+          <span class="mode-title">Basic rules</span>
+          <span class="mode-sub">Sums of powers and basic functions</span>
+        </button>
+        <button class="mode-card" data-mode="product">
+          <span class="mode-title">Product rule</span>
+          <span class="mode-sub">A product of two functions</span>
+        </button>
+        <button class="mode-card" data-mode="quotient">
+          <span class="mode-title">Quotient rule</span>
+          <span class="mode-sub">A quotient of two functions</span>
+        </button>
+        <button class="mode-card" data-mode="chain">
+          <span class="mode-title">Chain rule</span>
+          <span class="mode-sub">A function of a function</span>
+        </button>
+        <button class="mode-card" data-mode="mixed">
+          <span class="mode-title">Mixed</span>
+          <span class="mode-sub">More than one rule</span>
+        </button>
+        <button class="mode-card" data-mode="which">
+          <span class="mode-title">Which rule?</span>
+          <span class="mode-sub">Choose the rule to start with</span>
+        </button>
+      </div>
+    </div>
+    <div class="options" role="group" aria-labelledby="options-label">
+      <span class="options-label" id="options-label">Also include</span>
+      <label class="switch" title="Include arcsin, arccos and arctan in new problems">
+        <input type="checkbox" id="flag-inv">
+        <span class="switch-track" aria-hidden="true"></span>
+        Inverse trig functions <span class="opt-eg">(arcsin, arccos, arctan)</span>
+      </label>
+      <label class="switch" title="Include exponentials and logarithms with bases other than e in new problems">
+        <input type="checkbox" id="flag-bases">
+        <span class="switch-track" aria-hidden="true"></span>
+        Other bases <span class="opt-eg">(2<sup><i>x</i></sup>, log<sub>3</sub> <i>x</i>, …)</span>
+      </label>
+      <span class="options-note" id="options-note" aria-live="polite"></span>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel" data-feedback-host>
+      <div class="work-top">
+        <p id="problem-kind" class="problem-kind"></p>
+        <label class="switch" id="mathkb" title="Type answers as typeset math, with an on-screen keyboard">
+          <input type="checkbox" id="mathkb-toggle">
+          <span class="switch-track" aria-hidden="true"></span>
+          Math keyboard
+        </label>
+      </div>
+      <p id="prompt" class="prompt"></p>
+      <div id="given" class="given"></div>
+
+      <div id="work"></div>
+
+      <div id="actions" class="actions">
+        <button id="check-btn" class="btn primary">Check</button>
+        <button id="hint-btn" class="btn">Show a hint</button>
+        <button id="steps-btn" class="btn" title="Open this problem in Step by step mode">Do it step by step</button>
+        <span class="end-buttons">
+          <button id="answer-btn" class="btn last-resort">Show answer</button>
+          <button id="next-btn" class="btn">Next problem</button>
+        </span>
+      </div>
+      <div id="hints" class="hints"></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="solution" class="solution" hidden></div>
+
+      <details class="help" id="help">
+        <summary>How to type math</summary>
+        <table>
+          <tr><td><code>3x^2</code></td><td class="tex" data-tex="3x^2"></td><td><code>sqrt(x^2 + 1)</code></td><td class="tex" data-tex="\sqrt{x^2+1}"></td></tr>
+          <tr><td><code>e^(2x)</code></td><td class="tex" data-tex="e^{2x}"></td><td><code>2^x ln(2)</code></td><td class="tex" data-tex="2^x \ln 2"></td></tr>
+          <tr><td><code>x^(-1/2)</code></td><td class="tex" data-tex="x^{-1/2}"></td><td><code>1/(x ln(3))</code></td><td class="tex" data-tex="\frac{1}{x \ln 3}"></td></tr>
+          <tr><td><code>sin^2(x)</code></td><td class="tex" data-tex="\sin^2 x"></td><td><code>log_2(x)</code></td><td class="tex" data-tex="\log_2 x"></td></tr>
+          <tr><td><code>sec(x) tan(x)</code></td><td class="tex" data-tex="\sec x\tan x"></td><td><code>arctan(x)</code></td><td class="tex" data-tex="\arctan x"></td></tr>
+          <tr><td><code>2x cos(x^2)</code></td><td class="tex" data-tex="2x\cos(x^2)"></td><td><code>(2x)(x + 1)</code></td><td class="tex" data-tex="(2x)(x+1)"></td></tr>
+          <tr><td><code>(x cos(x) - sin(x))/x^2</code></td><td class="tex" data-tex="\frac{x\cos x - \sin x}{x^2}"></td><td><code>5u^4</code></td><td class="tex" data-tex="5u^4"></td></tr>
+        </table>
+        <p>Use parentheses for function arguments and exponents: <code>e^(2x)</code>, not <code>e^2x</code>; <code>sin(3x)</code>, not <code>sin 3x</code>. Watch the “Reads as” line to see how your answer is read.</p>
+        <p>Write <code>ln</code> for the natural log and <code>log_b</code> for base <i>b</i>. Any equivalent form is accepted, so there’s no need to simplify. Press <kbd>Enter</kbd> to check.</p>
+        <p>Prefer to see the math as you type? Turn on <b>Math keyboard</b>.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="The rules">
+      <h2 class="method-title" id="method-title">The rules</h2>
+      <div id="formula" class="formula"></div>
+      <ol id="method" class="method"></ol>
+      <h3 class="rules-title">Basic derivatives</h3>
+      <div id="rules" class="rules"></div>
+      <p class="tip">Before using the power rule, write roots and reciprocals as powers: <span class="tex" data-tex="\sqrt{x} = x^{1/2}"></span>, <span class="tex" data-tex="\frac{1}{x^3} = x^{-3}"></span>.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+  </footer>
+</body>
+</html>
