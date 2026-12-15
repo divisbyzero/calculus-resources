@@ -56,9 +56,11 @@ In a definite integral, the student writes the $u$-limits on the new integral an
 $\left. \tfrac12 u^3 \right|_3^4$ (a vertical bar, not square brackets). Nothing is filled in. Using the $x$-limits,
 or putting the right values in the wrong places, gets its own message.
 
-Answers are typed as plain text (`sin^3(x)`, `ln|u|`, `e^(x^2)`, `sqrt(x^2+1)`). A **Typeset math** switch turns the boxes
-into typeset math fields ([MathLive](https://mathlive.io)); the keyboard icon in a box opens an on-screen keyboard. The setting is remembered in the browser,
-and MathLive (about 1 MB) loads only when it is first turned on.
+Answers are typed in typeset math fields ([MathLive](https://mathlive.io)): the math appears as it is typed, `^`
+starts an exponent and `/` a fraction, and → or Space leaves them (Space does nothing inside parentheses or a root,
+so `1/(x ln 3)` stays together). The keyboard icon in a box opens an on-screen keyboard of the keys needed; it never
+opens by itself. Each field writes plain text back into a hidden box, which is what is checked. MathLive (about
+1 MB) loads with the page; until it has loaded, or if it can't, the plain boxes work as they are. Pressing Enter checks, and moves on to the next box or step.
 
 Each problem has a code such as `steps-def-9-1002` (mode, problem family, seed), which appears in the URL.
 A link like `…/index.html#steps-def-9-1002` always opens the same problem, so you can assign or discuss specific problems.
@@ -89,7 +91,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/templates.js` | The problem families (edit this to add problems) |
 | `js/check.js` | Checks each kind of answer and writes the feedback |
 | `js/mathenv.js` | Parsing student input (math.js), e.g. `ln` to `log`, `sin^2 x` to `sin(x)^2`, `\|u\|` to `abs(u)` |
-| `js/mathinput.js` | The optional Typeset math: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
+| `js/mathinput.js` | Typeset math entry: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
 | `js/q.js` | Exact fractions, and helpers that write each expression as both math.js code and LaTeX |
 | `js/app.js` | Page logic |
 | `tests/templates.test.mjs` | Checks every problem family |

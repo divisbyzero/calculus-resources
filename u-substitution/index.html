@@ -63,11 +63,6 @@
     <section class="panel work-panel" data-feedback-host>
       <div class="work-top">
         <p id="problem-kind" class="problem-kind"></p>
-        <label class="switch" id="mathkb" title="Type answers as typeset math. The keyboard icon in a box opens an on-screen keyboard.">
-          <input type="checkbox" id="mathkb-toggle">
-          <span class="switch-track" aria-hidden="true"></span>
-          Typeset math
-        </label>
       </div>
       <p id="prompt" class="prompt"></p>
       <div id="given" class="given"></div>
@@ -98,9 +93,9 @@
           <tr><td><code>sin(u) + C</code></td><td class="tex" data-tex="\sin u + C"></td><td><code>1/3 du/u</code></td><td class="tex" data-tex="\tfrac13\,\tfrac{du}{u}"></td></tr>
           <tr><td><code>pi/4</code></td><td class="tex" data-tex="\tfrac{\pi}{4}"></td><td><code>u^(3/2)</code></td><td class="tex" data-tex="u^{3/2}"></td></tr>
         </table>
+        <p>The math appears as you type. <kbd>^</kbd> starts an exponent and <kbd>/</kbd> a fraction: press <kbd>→</kbd> or <kbd>Space</kbd> to leave it. Type <code>sqrt</code> for a square root and <code>pi</code> for π. The keyboard icon at the right of a box opens an on-screen keyboard.</p>
         <p>Write the notation in full: <i>du</i> ends with <i>dx</i>, the integral in <i>u</i> ends with <i>du</i>, and an indefinite integral needs <i>+ C</i>.</p>
         <p>Any equivalent form is accepted. Press <kbd>Enter</kbd> to check.</p>
-        <p>Prefer to see the math as you type? Turn on <b>Typeset math</b>.</p>
       </details>
     </section>
 

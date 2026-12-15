@@ -17,7 +17,7 @@ import { parseExpr, plainText } from './mathenv.js';
 import { regionPolygon } from './region.js';
 import { RegionPlot, COLORS } from './plot.js';
 import { checkSetup, ORDER_INFO, whyUnavailable, keptOriginalLimits } from './check.js';
-import { setMathInput, mathInputSaved, setLimit } from './mathinput.js';
+import { startMathInput, setLimit, focusBox } from './mathinput.js';
 
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
@@ -148,8 +148,17 @@ function makeBuilders() {
         updatePreview(o);
       });
       el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') (state.picking ? reveal(o, k) : check());
-        if (e.key === 'Escape') endPick();
+        if (e.key !== 'Enter') {
+          if (e.key === 'Escape') endPick();
+          return;
+        }
+        if (state.picking) return reveal(o, k);
+        // Enter moves on to the next empty limit box, then checks.
+        const boxes = [...$('builders').querySelectorAll('input.lim')].filter((b) => (b._mf || b).offsetParent);
+        const i = boxes.indexOf(el);
+        const next = [...boxes.slice(i + 1), ...boxes.slice(0, i)].find((b) => !b.value.trim() && !b.readOnly);
+        if (el.value.trim() && next) focusBox(next);
+        else check();
       });
       el.addEventListener('mousedown', (e) => {
         if (!state.picking) return;
@@ -598,10 +607,7 @@ function init() {
     n.innerHTML = tex(n.dataset.tex);
   });
   makeBuilders();
-  const kb = $('mathkb-toggle');
-  kb.checked = mathInputSaved();
-  if (kb.checked) setMathInput(true);
-  kb.addEventListener('change', () => setMathInput(kb.checked));
+  startMathInput();
 
   document.querySelectorAll('.mode-card').forEach((b) =>
     b.addEventListener('click', () => load(newCode(b.dataset.mode)))

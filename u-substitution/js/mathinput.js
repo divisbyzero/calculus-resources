@@ -1,12 +1,11 @@
-// Optional typeset math entry (MathLive), with an on-screen keyboard on request.
+// Typeset math entry (MathLive), with an on-screen keyboard on request.
 // The plain <input class="ans"> boxes stay the source of truth: when math entry
-// is on, each one is hidden and a <math-field> is shown in its place. The field
+// has loaded, each one is hidden and a <math-field> is shown in its place. The field
 // writes plain text back into the input, so checking code never sees LaTeX.
 
 import { parseExpr } from './mathenv.js';
 
-const STORE = 'u-substitution:math-keyboard';
-let lib = null; // the MathLive module, loaded on first use
+let lib = null; // the MathLive module
 let on = false;
 
 // ---------- LaTeX (as MathLive writes it) -> plain text for parseExpr ----------
@@ -199,6 +198,18 @@ async function loadLib() {
 
 // ---------- swapping fields in and out ----------
 
+// The kind of group the cursor is in: 'subsup' (an exponent), 'genfrac' (a
+// fraction), 'leftright' (parentheses), 'surd' (a root), 'root' (none), or null if
+// it can't be told. (This reads MathLive's model, which isn't public: the copy in
+// vendor/ is fixed, so it doesn't change underneath us.)
+function groupAt(mf) {
+  try {
+    return mf._mathfield.model.at(mf.position)?.parent?.type ?? null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function attach(input) {
   const mf = document.createElement('math-field');
   input._mf = mf;
@@ -218,22 +229,38 @@ function attach(input) {
     input.value = latexToPlain(mf.value);
     input.dispatchEvent(new Event('input'));
   });
+  // Space jumps out of the group the cursor is in. That's handy in an exponent or a
+  // fraction (e^x ln 2, 1/x + 2), but in parentheses or a root it pulls them apart
+  // (1/(x ln 3)), so there Space does nothing: spaces don't matter in the math.
+  mf.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (['subsup', 'genfrac'].includes(groupAt(mf))) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    { capture: true }
+  );
   mf.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
   });
   mf.addEventListener('beforeinput', (e) => {
     if (e.inputType !== 'insertLineBreak') return;
     e.preventDefault();
-    // Checking: put the keyboard away so the feedback is visible, unless checking
-    // moved on to another box (the next step), which then keeps it.
-    // (After the key's own command, which refocuses the field.)
+    // Checking. If that moved on to another box (the next box, or the next step),
+    // that box gets the focus, after the key's own command, which refocuses this
+    // field. Otherwise the cursor stays here, to fix the answer; an open on-screen
+    // keyboard is put away so the feedback is visible.
+    wanted = null;
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    const target = wanted;
     setTimeout(() => {
-      const next = document.activeElement;
-      if (next && next !== mf && next.tagName === 'MATH-FIELD' && next.isConnected) return;
-      mf.executeCommand('hideVirtualKeyboard');
-      mf.blur();
-      window.mathVirtualKeyboard.hide();
+      if (target && target !== mf && target.isConnected && target.offsetParent) {
+        target.focus();
+        return;
+      }
+      if (window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
       const fb = input.closest('[data-feedback-host]')?.querySelector('.feedback');
       if (fb) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, 250);
@@ -250,37 +277,33 @@ function mirror(input) {
   mf.title = input.title;
 }
 
-function detach(input) {
-  if (!input._mf) return;
-  input._obs.disconnect();
-  input._mf.remove();
-  input._mf = null;
-  input.hidden = false;
-}
-
 const allInputs = () => document.querySelectorAll('#work input.ans');
 
-export async function setMathInput(enable) {
-  on = enable;
-  localStorage.setItem(STORE, enable ? '1' : '0');
-  document.body.classList.toggle('math-input', enable);
-  if (enable) {
+// Typeset math is the way answers are entered: MathLive loads with the page.
+// Until it has loaded, or if it can't, the plain boxes work as they are.
+export async function startMathInput() {
+  try {
     await loadLib();
-    allInputs().forEach((el) => el._mf || attach(el));
-  } else {
-    if (lib) window.mathVirtualKeyboard.hide();
-    allInputs().forEach(detach);
+  } catch (e) {
+    console.warn('MathLive did not load, so the boxes stay plain text.', e);
+    return;
   }
+  on = true;
+  allInputs().forEach((el) => el._mf || attach(el));
 }
-
-export const mathInputSaved = () => localStorage.getItem(STORE) === '1';
 
 // Swap math fields in for any new boxes (after the page builds a problem).
 export function refreshMathInput() {
   if (on && lib) allInputs().forEach((el) => el._mf || attach(el));
 }
 
-// Focus a box, or its math field.
+// Focus a box, or its math field. (Remembered, for Enter in a math field: see attach.)
+let wanted = null;
 export function focusBox(input) {
-  (input._mf || input).focus();
+  const el = (wanted = input._mf || input);
+  el.focus();
+  // A math field in a step that has only just been shown may not take the focus yet.
+  requestAnimationFrame(() => {
+    if (wanted === el && document.activeElement !== el && el.isConnected) el.focus();
+  });
 }

@@ -18,8 +18,7 @@ import { ruleTex, TABLE, COMBINE_SHORT } from './rules.js';
 import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule } from './check.js';
 import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged, productPlugged, quotientPlugged, grouped } from './explain.js';
 import { buildTex, productOptions, pieces, chainOptions } from './build.js';
-import { parseExpr } from './mathenv.js';
-import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
+import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
 
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
@@ -191,14 +190,6 @@ function renderRules() {
 
 // ---------- step by step ----------
 
-const square = '\\square';
-function partTex(str, vars) {
-  const r = parseExpr(str, vars);
-  if (r.empty) return square;
-  if (r.error) return '\\color{#dc2626}{?}';
-  return r.tex;
-}
-
 function buildSteps(p) {
   const xs = samples(p.domain);
   const deriv = (n, v = 'x') => tex(d(n, v));
@@ -206,7 +197,6 @@ function buildSteps(p) {
     title,
     prompt,
     rows: [{ lead, key: 'd', vars: [v] }],
-    preview: (val) => `${lead} ${val.d}`,
     check: (val) => (v === 'u' ? checkOuter(p, val.d) : checkDerivative(n, val.d, xs, { fallback: 'Not quite. Try the hint.' })),
     hint: hintFor(n, v),
     summary: `${lead} ${deriv(n, v)}`,
@@ -223,7 +213,6 @@ function buildSteps(p) {
               ? 'The box has moved to the last term. Differentiate it to finish the derivative.'
               : 'The box has moved to the next term. Differentiate it.',
         rows: [{ lead: `\\displaystyle ${ddx(t)} =`, key: 'd', vars: ['x'] }],
-        preview: (v) => `${ddx(t)} = ${v.d}`,
         check: (v) => checkDerivative(t, v.d, xs, { fallback: 'Not quite. Try the hint.' }),
         hint: hintFor(t),
         summary: `${ddx(t)} = ${deriv(t)}`,
@@ -252,7 +241,6 @@ function buildSteps(p) {
           prompt: "Here are the four pieces. Use the product rule to put them together and write $y'$. There’s no need to simplify.",
           pieces: pieces(p),
           rows: [{ lead: "y' =", key: 'd', vars: ['x'] }],
-          preview: (v) => `y' = ${v.d}`,
           check: (v) => checkProductRule(p, v.d),
           hint: "Here is the product rule: $\\dfrac{d}{dx}\\bigl(f(x)\\,g(x)\\bigr) = f'(x)\\,g(x) + f(x)\\,g'(x)$. Put in the four pieces.",
           reveals: true,
@@ -269,7 +257,6 @@ function buildSteps(p) {
           prompt: "Here are the four pieces. Use the quotient rule to put them together and write $y'$. There’s no need to simplify.",
           pieces: pieces(p),
           rows: [{ lead: "y' =", key: 'd', vars: ['x'] }],
-          preview: (v) => `y' = ${v.d}`,
           check: (v) => checkQuotientRule(p, v.d),
           hint: "Here is the quotient rule: $\\dfrac{d}{dx}\\left(\\dfrac{f(x)}{g(x)}\\right) = \\dfrac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl(g(x)\\bigr)^2}$. Put in the four pieces.",
           reveals: true,
@@ -310,9 +297,8 @@ function buildSteps(p) {
           desc: 'put the pieces together, in terms of $x$',
           prompt: "Here are the four pieces. Use the chain rule to put them together and write $y'$ in terms of $x$. There’s no need to simplify.",
           pieces: pieces(p),
-          // u is allowed in the box so that the preview shows it; the check asks for it to be replaced
+          // u is allowed in the box; the check asks for it to be replaced
           rows: [{ lead: "y' =", key: 'd', vars: ['x', 'u'] }],
-          preview: (v) => `y' = ${v.d}`,
           check: (v) => checkChainRule(p, v.d),
           hint: `Here is the chain rule: $\\dfrac{d}{dx}\\,f\\bigl(g(x)\\bigr) = f'\\bigl(g(x)\\bigr)\\,g'(x)$. Put $u = ${tex(p.g)}$ into $f'(u)$, and use the other pieces.`,
           reveals: true,
@@ -349,8 +335,7 @@ function stepHtml(s, i) {
               .join('')}</div></div>`
         )
         .join('')
-    : `${s.rows.map(rowHtml).join('')}
-        <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
+    : s.rows.map(rowHtml).join('');
   const pieces = s.pieces ? `<div class="build pieces"><div class="build-math">${texHtml(s.pieces, true)}</div></div>` : '';
   const body = `<p class="step-prompt">${s.prompt}</p>
         ${pieces}
@@ -377,7 +362,6 @@ function wireStep(li) {
     el.setAttribute('aria-label', `Step ${i + 1}: ${s.rows.find((r) => r.key === el.dataset.key).lead}`);
     el.addEventListener('input', () => {
       el.classList.remove('ok', 'bad', 'error');
-      updatePreview(i);
       withdraw();
     });
     el.addEventListener('keydown', (e) => {
@@ -451,18 +435,6 @@ function values(li) {
     v[el.dataset.key] = el.value;
   });
   return v;
-}
-
-function updatePreview(i) {
-  const li = stepEl(i);
-  const s = state.steps[i];
-  const raw = values(li);
-  const any = Object.values(raw).some((x) => x.trim());
-  const row = li.querySelector('.preview-row');
-  row.hidden = !any;
-  if (!any) return;
-  const parts = Object.fromEntries(Object.entries(raw).map(([k, x]) => [k, partTex(x, s.rows.find((r) => r.key === k).vars)]));
-  row.querySelector('.preview').innerHTML = texHtml(s.preview(parts), true);
 }
 
 function activate(i, focus = true) {
@@ -546,14 +518,11 @@ function renderTyped(host) {
   host.insertAdjacentHTML(
     'beforeend',
     `<div class="row big">${texHtml(`\\displaystyle ${ddx(p.h)} =`)}${fieldHtml('d', 'The derivative')}</div>
-     <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`
+`
   );
   const el = host.querySelector('input.ans');
   el.addEventListener('input', () => {
     el.classList.remove('ok', 'bad', 'error');
-    const row = host.querySelector('.preview-row');
-    row.hidden = !el.value.trim();
-    row.querySelector('.preview').innerHTML = texHtml(`${ddx(p.h)} = ${partTex(el.value, ['x'])}`, true);
     withdraw();
   });
   el.addEventListener('keydown', (e) => {
@@ -646,7 +615,6 @@ function ruleFound(html, kind = 'good') {
   $('answer-btn').textContent = 'Show answer';
   $('answer-btn').classList.remove('confirming');
   $('steps-btn').hidden = !STEPPABLE.includes(state.p.from);
-  $('mathkb').hidden = false;
   $('help').hidden = false;
   focusBox(el);
 }
@@ -769,7 +737,6 @@ function load(code) {
   $('answer-btn').textContent = 'Show answer';
   $('answer-btn').classList.remove('confirming');
   $('next-btn').classList.remove('primary');
-  $('mathkb').hidden = which;
   $('help').hidden = which;
 
   // Step by step: the buttons (just New problem) go after the solution.
@@ -792,10 +759,7 @@ function init() {
   document.querySelectorAll('.tex[data-tex]').forEach((n) => (n.innerHTML = texHtml(n.dataset.tex)));
   setFlags(savedFlags());
 
-  const kb = $('mathkb-toggle');
-  kb.checked = mathInputSaved();
-  if (kb.checked) setMathInput(true);
-  kb.addEventListener('change', () => setMathInput(kb.checked));
+  startMathInput();
 
   for (const id of ['flag-inv', 'flag-bases']) {
     $(id).addEventListener('change', () => {

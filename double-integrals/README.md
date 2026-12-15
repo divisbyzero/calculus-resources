@@ -33,10 +33,10 @@ A note explains that it works only because the curve can be solved for $x$ on ea
 - The first click on **Show answer** suggests a smaller hint instead (**Show a limit**, **Show region** or **Show strips**,
   whichever is available). Clicking it again (now **Yes, show the answer**) shows the answer. Doing anything else withdraws the question,
   and it is skipped once the problem is solved or the answer has been seen.
-- Limits are typed as plain text (`sqrt(4 - x^2)`). A **Typeset math** switch above the limit boxes turns them into
-  typeset math fields ([MathLive](https://mathlive.io)). The keyboard icon in a box opens an on-screen keyboard of the
-  keys needed for limits, including **Next** (next box) and **Check**, and the setting is remembered in the browser.
-  MathLive (about 1 MB) loads only when the switch is first turned on.
+- Limits are typed in typeset math fields ([MathLive](https://mathlive.io)); `^` starts an exponent and `/` a
+  fraction, and → or Space leaves them. The keyboard icon in a box opens an on-screen keyboard of the keys needed for
+  limits, including **Next** (next box) and **Check**. MathLive (about 1 MB) loads with the page; until it has
+  loaded, or if it can't, the plain boxes work as they are.
 - **Show strips** sweeps a strip across $R$: vertical for $dy\,dx$, horizontal for $dx\,dy$. Only when setting up
   both orders, or reversing the order, can students switch between vertical and horizontal strips. The colored dots show which boundary curve the strip enters and leaves through.
 - **Show a limit** lets students click the one limit they want to see. It and **Check** are disabled until an order is chosen.
@@ -72,7 +72,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/region.js` | Geometry: region outline, strips, nearest boundary curve |
 | `js/plot.js` | SVG drawing |
 | `js/mathenv.js` | Parsing student input (math.js), e.g. turning `ln` into `log` and `arcsin` into `asin` |
-| `js/mathinput.js` | The optional Typeset math: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
+| `js/mathinput.js` | Typeset math entry: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
 | `js/app.js` | Page logic |
 
 ## Adding a template

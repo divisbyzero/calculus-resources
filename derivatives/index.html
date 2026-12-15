@@ -97,11 +97,6 @@
     <section class="panel work-panel" data-feedback-host>
       <div class="work-top">
         <p id="problem-kind" class="problem-kind"></p>
-        <label class="switch" id="mathkb" title="Type answers as typeset math. The keyboard icon in a box opens an on-screen keyboard.">
-          <input type="checkbox" id="mathkb-toggle">
-          <span class="switch-track" aria-hidden="true"></span>
-          Typeset math
-        </label>
       </div>
       <p id="prompt" class="prompt"></p>
       <div id="given" class="given"></div>
@@ -132,9 +127,9 @@
           <tr><td><code>2x cos(x^2)</code></td><td class="tex" data-tex="2x\cos(x^2)"></td><td><code>(2x)(x + 1)</code></td><td class="tex" data-tex="(2x)(x+1)"></td></tr>
           <tr><td><code>(x cos(x) - sin(x))/x^2</code></td><td class="tex" data-tex="\frac{x\cos x - \sin x}{x^2}"></td><td><code>5u^4</code></td><td class="tex" data-tex="5u^4"></td></tr>
         </table>
-        <p>Use parentheses for function arguments and exponents: <code>e^(2x)</code>, not <code>e^2x</code>; <code>sin(3x)</code>, not <code>sin 3x</code>. Watch the “Reads as” line to see how your answer is read.</p>
+        <p>The math appears as you type. <kbd>^</kbd> starts an exponent and <kbd>/</kbd> a fraction: press <kbd>→</kbd> or <kbd>Space</kbd> to leave it. Type <code>sqrt</code> for a square root and <code>pi</code> for π. The keyboard icon at the right of a box opens an on-screen keyboard.</p>
+        <p>Use parentheses for a function’s input: <code>sin(3x)</code>, not <code>sin 3x</code>.</p>
         <p>Write <code>ln</code> for the natural log and <code>log_b</code> for base <i>b</i>. Any equivalent form is accepted, so there’s no need to simplify. Press <kbd>Enter</kbd> to check.</p>
-        <p>Prefer to see the math as you type? Turn on <b>Typeset math</b>.</p>
       </details>
     </section>
 
