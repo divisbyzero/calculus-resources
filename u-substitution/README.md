@@ -47,6 +47,9 @@ and an indefinite integral needs $+ C$. A $du$ or $dx$ must multiply the whole i
 `x^2 + 1 dx` is not accepted, but `(x^2 + 1) dx` is. The $C$ must be added on, and must be a capital letter.
 When the mathematics is right but the notation is incomplete, the feedback says so and says what to add.
 A definite integral takes no $+ C$, and an antiderivative takes no $dx$ or $du$.
+In a definite integral, the student writes the $u$-limits on the new integral and again on the evaluation bar,
+$\left. \tfrac12 u^3 \right|_3^4$ (a vertical bar, not square brackets). Nothing is filled in. Using the $x$-limits,
+or putting the right values in the wrong places, gets its own message.
 
 Answers are typed as plain text (`sin^3(x)`, `ln|u|`, `e^(x^2)`, `sqrt(x^2+1)`). A **Math keyboard** switch turns the boxes
 into typeset math fields ([MathLive](https://mathlive.io)) with an on-screen keyboard. The setting is remembered in the browser,

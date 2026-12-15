@@ -12,7 +12,7 @@
 import { TEMPLATES, RULES } from './templates.js';
 import { makeRng } from './rng.js';
 import { parseExpr, compile, close } from './mathenv.js';
-import { checkU, checkDu, checkLimit, checkG, checkGanti, checkF, checkValue, whyWrong } from './check.js';
+import { checkU, checkDu, checkLimit, checkULimits, withLimits, checkG, checkGanti, checkF, checkValue, whyWrong } from './check.js';
 import { setMathInput, mathInputSaved, refreshMathInput, focusBox } from './mathinput.js';
 
 const $ = (id) => document.getElementById(id);
@@ -112,6 +112,8 @@ const showMsgs = (host, msgs) => {
 const intTex = (p, definite) =>
   definite ? `\\int_{${p.def.a.tex}}^{${p.def.b.tex}} ${p.f.tex}\\,dx` : `\\int ${p.f.tex}\\,dx`;
 const ruleTex = (p) => p.rules.map((k) => `$${RULES[k]}$`).join(' and ');
+// The evaluation bar:  G(u) |_a^b
+const evalTex = (G, a, b) => `\\left. ${G} \\,\\right|_{${a}}^{${b}}`;
 const isExact = (t) => !/\\ln|\\pi|e|\\sqrt/.test(t);
 
 // The worked solution.
@@ -125,7 +127,7 @@ function solutionHtml(p, definite) {
     const approx = isExact(D.value.tex) ? '' : ` \\approx ${v.toFixed(4)}`;
     html += tex(
       `\\begin{aligned} ${intTex(p, true)} &= \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du \\\\ ` +
-        `&= \\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}} \\\\ &= ${D.value.tex}${approx} \\end{aligned}`,
+        `&= ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} \\\\ &= ${D.value.tex}${approx} \\end{aligned}`,
       true
     );
   } else {
@@ -175,7 +177,7 @@ function partTex(str, vars) {
 
 function buildSteps(p, definite) {
   const D = p.def;
-  const f = { u: ['x'], du: ['x', 'dx'], ua: [], ub: [], g: ['u', 'du'], G: definite ? ['u'] : ['u', 'C'], F: ['x', 'C'], val: [] };
+  const f = { u: ['x'], du: ['x', 'dx'], ua: [], ub: [], g: ['u', 'du'], ga: [], gb: [], G: definite ? ['u'] : ['u', 'C'], Ga: [], Gb: [], F: ['x', 'C'], val: [] };
   const steps = {
     u: {
       prompt: 'Choose an inside function whose derivative also appears in the integrand (up to a constant factor).',
@@ -216,34 +218,35 @@ function buildSteps(p, definite) {
       summary: `x = ${D.a.tex} \\;\\Rightarrow\\; u = ${D.ua.tex}, \\qquad x = ${D.b.tex} \\;\\Rightarrow\\; u = ${D.ub.tex}`,
     },
     g: {
-      prompt: 'Rewrite the integral in terms of $u$: replace every $x$ and $dx$, so that only $u$ and $du$ are left.',
+      prompt: definite
+        ? 'Rewrite the integral in terms of $u$, with the $u$-limits: replace every $x$ and $dx$, so that only $u$ and $du$ are left.'
+        : 'Rewrite the integral in terms of $u$: replace every $x$ and $dx$, so that only $u$ and $du$ are left.',
       rows: [
-        {
-          lead: definite
-            ? `\\displaystyle ${intTex(p, true)} = \\int_{${D.ua.tex}}^{${D.ub.tex}}`
-            : `\\displaystyle ${intTex(p, false)} = \\int`,
-          key: 'g',
-        },
+        definite
+          ? { lead: `\\displaystyle ${intTex(p, true)} =`, bigInt: true, limits: ['ga', 'gb'], key: 'g' }
+          : { lead: `\\displaystyle ${intTex(p, false)} = \\int`, key: 'g' },
       ],
-      preview: (v) => (definite ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${v.g}` : `\\int ${v.g}`),
-      check: (v) => checkG(p, v.g),
-      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.`,
+      preview: (v) => (definite ? `\\int_{${v.ga}}^{${v.gb}} ${v.g}` : `\\int ${v.g}`),
+      check: (v) => (definite ? withLimits(checkG(p, v.g), 'g', checkULimits(p, v.ga, v.gb, 'ga', 'gb')) : checkG(p, v.g)),
+      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.${definite ? ' The limits are the $u$-values from step 3.' : ''}`,
       summary: definite
         ? `${intTex(p, true)} = \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du`
         : `${intTex(p, false)} = \\int ${p.g.tex}\\,du`,
     },
     G: {
-      prompt: 'Find an antiderivative with respect to $u$.',
+      prompt: definite
+        ? 'Find an antiderivative with respect to $u$, and write the limits on the evaluation bar.'
+        : 'Find an antiderivative with respect to $u$.',
       rows: [
         definite
-          ? { lead: `\\displaystyle \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du = \\Bigg[`, key: 'G', trail: `\\Bigg]_{${D.ua.tex}}^{${D.ub.tex}}` }
+          ? { lead: `\\displaystyle \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du =`, key: 'G', bar: ['Ga', 'Gb'] }
           : { lead: `\\displaystyle \\int ${p.g.tex}\\,du =`, key: 'G' },
       ],
-      preview: (v) => (definite ? `\\Big[ ${v.G} \\Big]_{${D.ua.tex}}^{${D.ub.tex}}` : v.G),
-      check: (v) => checkGanti(p, v.G, definite),
-      hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''}`,
+      preview: (v) => (definite ? evalTex(v.G, v.Ga, v.Gb) : v.G),
+      check: (v) => (definite ? withLimits(checkGanti(p, v.G, true), 'G', checkULimits(p, v.Ga, v.Gb, 'Ga', 'Gb')) : checkGanti(p, v.G)),
+      hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''}${definite ? ' The limits on the bar are the same $u$-limits.' : ''}`,
       summary: definite
-        ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du = \\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}}`
+        ? `\\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du = ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)}`
         : `\\int ${p.g.tex}\\,du = ${p.G.tex} + C`,
     },
     F: {
@@ -256,11 +259,11 @@ function buildSteps(p, definite) {
     },
     val: definite && {
       prompt: 'Evaluate: the value at the upper limit minus the value at the lower limit.',
-      rows: [{ lead: `\\displaystyle \\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}} =`, key: 'val', size: 'short' }],
+      rows: [{ lead: `\\displaystyle ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} =`, key: 'val', size: 'short' }],
       preview: (v) => `${v.val}`,
       check: (v) => checkValue(p, v.val),
       hint: `Evaluate $${p.G.tex}$ at $u = ${D.ub.tex}$, then subtract its value at $u = ${D.ua.tex}$.`,
-      summary: `\\Big[ ${p.G.tex} \\Big]_{${D.ua.tex}}^{${D.ub.tex}} = ${D.value.tex}`,
+      summary: `${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} = ${D.value.tex}`,
     },
   };
   return stepKeys(definite).map((k) => ({ key: k, title: METHOD[k][0], vars: f, ...steps[k] }));
@@ -268,6 +271,20 @@ function buildSteps(p, definite) {
 
 function fieldHtml(key, label, size) {
   return `<input class="ans${size ? ' ' + size : ''}" data-key="${key}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
+}
+
+// Limit boxes, stacked: upper on top, lower below (the lower one comes first in tab order).
+const limitsHtml = ([lo, hi], cls) =>
+  `<span class="limits ${cls}">${fieldHtml(lo, 'lower limit', 'lim')}${fieldHtml(hi, 'upper limit', 'lim')}</span>`;
+
+function rowHtml(r) {
+  let html = tex(r.lead);
+  if (r.bigInt) html += `<span class="bigint">${tex('\\displaystyle\\int')}</span>`;
+  if (r.limits) html += limitsHtml(r.limits, 'int-limits');
+  html += fieldHtml(r.key, r.key, r.size);
+  if (r.bar) html += limitsHtml(r.bar, 'eval-bar');
+  if (r.trail) html += tex(r.trail);
+  return `<div class="row">${html}</div>`;
 }
 
 function renderSteps() {
@@ -283,7 +300,7 @@ function renderSteps() {
       <div class="step-head"><span class="step-num">${i + 1}</span><span class="step-title">${s.title}</span><span class="step-badge"></span></div>
       <div class="step-body" data-feedback-host hidden>
         <p class="step-prompt">${s.prompt}</p>
-        ${s.rows.map((r) => `<div class="row">${tex(r.lead)}${fieldHtml(r.key, r.key, r.size)}${r.trail ? tex(r.trail) : ''}</div>`).join('')}
+        ${s.rows.map(rowHtml).join('')}
         <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>
         <div class="step-actions">
           <button class="btn primary small" data-act="check">Check</button>
@@ -309,7 +326,13 @@ function renderSteps() {
         withdraw();
       });
       el.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') checkStep(i);
+        if (e.key !== 'Enter') return;
+        // With more than one box, Enter moves on to the next empty one, then checks.
+        const boxes = [...li.querySelectorAll('input.ans')];
+        const k = boxes.indexOf(el);
+        const next = [...boxes.slice(k + 1), ...boxes.slice(0, k)].find((b) => !b.value.trim());
+        if (el.value.trim() && next) focusBox(next);
+        else checkStep(i);
       });
     });
     li.querySelector('[data-act=check]').addEventListener('click', () => checkStep(i));

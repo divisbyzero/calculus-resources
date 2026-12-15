@@ -235,6 +235,79 @@ export function checkLimit(p, which, str) {
   return result('wrong', msg('bad', `Not quite. Plug $x = ${p.def[which].tex}$ into $u = ${p.u.tex}$.`));
 }
 
+// ---------- definite: the u-limits written on the integral or the evaluation bar ----------
+
+// lo and hi are what the student wrote; loKey and hiKey name their boxes.
+export function checkULimits(p, lo, hi, loKey, hiKey) {
+  const D = p.def;
+  const n = (e) => compile(e.s)({});
+  const [a, b, ua, ub] = [n(D.a), n(D.b), n(D.ua), n(D.ub)];
+  const fields = {};
+  const parsed = {};
+  for (const [k, str] of [[loKey, lo], [hiKey, hi]]) {
+    const r = parseExpr(str, []);
+    if (r.empty) fields[k] = 'empty';
+    else if (r.error) {
+      fields[k] = 'error';
+      return { status: 'error', messages: [msg('warn', `<b>Limits:</b> ${r.error}`)], fields };
+    } else {
+      try {
+        parsed[k] = r.code.evaluate({});
+      } catch (e) {
+        parsed[k] = NaN;
+      }
+    }
+  }
+  if (fields[loKey] === 'empty' || fields[hiKey] === 'empty') {
+    for (const k of [loKey, hiKey]) fields[k] = fields[k] === 'empty' ? 'error' : 'empty';
+    return {
+      status: 'error',
+      messages: [msg('warn', 'Write the limits too: a definite integral in $u$ needs its $u$-limits, the values you found in step 3.')],
+      fields,
+    };
+  }
+  const [vlo, vhi] = [parsed[loKey], parsed[hiKey]];
+  const is = (v, w) => close(v, w, 1e-9);
+  if (is(vlo, ua) && is(vhi, ub)) return { status: 'correct', messages: [], fields: { [loKey]: 'correct', [hiKey]: 'correct' } };
+  if (is(vlo, ub) && is(vhi, ua)) {
+    return {
+      status: 'wrong',
+      messages: [
+        msg(
+          'bad',
+          `<b>Limits:</b> these are the right values in the wrong places. The lower limit comes from the lower $x$-limit: $x = ${D.a.tex}$ gives $u = ${D.ua.tex}$${ub < ua ? ', even though it is the larger number' : ''}.`
+        ),
+      ],
+      fields: { [loKey]: 'wrong', [hiKey]: 'wrong' },
+    };
+  }
+  if (is(vlo, a) && is(vhi, b)) {
+    return {
+      status: 'wrong',
+      messages: [msg('bad', `<b>Limits:</b> those are the $x$-limits. After substituting, the limits must be values of $u$: $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`)],
+      fields: { [loKey]: 'wrong', [hiKey]: 'wrong' },
+    };
+  }
+  const messages = [];
+  const out = {};
+  for (const [k, v, want, x, which] of [[loKey, vlo, ua, D.a, 'lower'], [hiKey, vhi, ub, D.b, 'upper']]) {
+    out[k] = is(v, want) ? 'correct' : 'wrong';
+    if (out[k] === 'wrong') messages.push(msg('bad', `<b>The ${which} limit</b> should be the value of $u$ when $x = ${x.tex}$.`));
+  }
+  return { status: 'wrong', messages, fields: out };
+}
+
+// Combine the check of the main box (key) with the check of its limits.
+export function withLimits(main, key, lim) {
+  const ok = (s) => s === 'correct' || s === 'alt';
+  const fields = { [key]: main.status, ...lim.fields };
+  if (ok(main.status) && lim.status === 'correct') return { status: main.status, messages: main.messages, fields };
+  // Anything wrong makes it wrong; otherwise only notation (or a missing limit) is left to fix.
+  const status = [main.status, lim.status].some((st) => st === 'wrong' || st === 'redo') ? 'wrong' : 'form';
+  const mainMsgs = ok(main.status) ? [] : main.messages;
+  return { status, messages: [...mainMsgs, ...lim.messages], fields };
+}
+
 // ---------- the integral in u ----------
 
 export function checkG(p, str) {

@@ -12,7 +12,7 @@ const katex = require('../vendor/katex/katex.min.js');
 const { TEMPLATES, RULES } = await import('../js/templates.js');
 const { makeRng } = await import('../js/rng.js');
 const { compile, close, parseExpr } = await import('../js/mathenv.js');
-const { checkDu, checkG, checkGanti, checkF, checkValue } = await import('../js/check.js');
+const { checkDu, checkG, checkGanti, checkF, checkValue, checkULimits } = await import('../js/check.js');
 
 let failures = 0;
 const fail = (where, msg) => {
@@ -111,6 +111,13 @@ for (const [ti, T] of TEMPLATES.entries()) {
         expect('G (definite)', checkGanti(p, p.G.s, true), 'correct');
         expect('G (definite) with C', checkGanti(p, `${p.G.s} + C`, true), 'error');
         expect('value', checkValue(p, p.def.value.s), 'correct');
+        const L = p.def;
+        expect('u-limits', checkULimits(p, L.ua.s, L.ub.s, 'lo', 'hi'), 'correct');
+        expect('u-limits missing', checkULimits(p, '', L.ub.s, 'lo', 'hi'), 'error');
+        if (!close(compile(L.ua.s)({}), compile(L.ub.s)({}), 1e-9)) expect('u-limits swapped', checkULimits(p, L.ub.s, L.ua.s, 'lo', 'hi'), 'wrong');
+        const xLim = checkULimits(p, L.a.s, L.b.s, 'lo', 'hi');
+        const same = (e, f) => close(compile(e.s)({}), compile(f.s)({}), 1e-9);
+        if (!(same(L.a, L.ua) && same(L.b, L.ub)) && xLim.status !== 'wrong') fail(where, 'the x-limits are accepted as u-limits');
       } else {
         expect('G with C', checkGanti(p, `${p.G.s} + C`), 'correct');
         expect('G without C', checkGanti(p, p.G.s), 'form');
