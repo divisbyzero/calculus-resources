@@ -670,7 +670,7 @@ function load(code) {
   }
   const M = MODES[c.mode];
   const p = generate(M.kind, c.flags, c.seed);
-  setFlags(c.flags); // the toggles follow the problem, so "Next problem" gives more like it
+  setFlags(c.flags); // the toggles follow the problem, so "New problem" gives more like it
   Object.assign(state, {
     mode: c.mode,
     code: makeCode(c.mode, c.flags, c.seed),
@@ -715,7 +715,7 @@ function load(code) {
   $('mathkb').hidden = which;
   $('help').hidden = which;
 
-  // Step by step: the buttons (just Next problem) go after the solution.
+  // Step by step: the buttons (just New problem) go after the solution.
   if (guided) $('solution').after($('actions'));
   else $('hints').before($('actions'));
 

@@ -85,7 +85,7 @@ Each address below starts with `https://divisbyzero.github.io/mv-calc/surfaces/`
 | `index.html?embed` | random questions of every kind |
 | `index.html?embed&types=trace,trace-which` | random questions of these kinds only |
 | `index.html?embed&types=name-graph&quadric` | one kind, quadric surfaces only |
-| `index.html?embed#trace-4821` | that exact problem; **Next problem** gives more of the same kind |
+| `index.html?embed#trace-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed#overview/cone` | the cone's overview page (any surface name from the overview links) |
 
 The kinds of question for `types=`: `name-eq`, `name-graph`, `name-traces` (name the surface from an

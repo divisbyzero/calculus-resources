@@ -34,7 +34,7 @@ const state = {
 // ?embed#overview/cone), for putting in a frame in course notes.
 //   types=trace,trace-which   only these kinds of question (see MODES)
 //   quadric                   quadric surfaces only
-// A problem code (#trace-4821) still opens that problem; Next problem then
+// A problem code (#trace-4821) still opens that problem; New problem then
 // gives another of the same kind.
 const params = new URLSearchParams(location.search);
 const EMBED = params.has('embed');

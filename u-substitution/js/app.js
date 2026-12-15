@@ -743,7 +743,7 @@ function load(code, picker = state.picker, opts = {}) {
   $('mathkb').hidden = kind === 'choose';
   $('help').hidden = kind === 'choose';
 
-  // Step by step: the buttons (just Next problem) go after the solution.
+  // Step by step: the buttons (just New problem) go after the solution.
   if (kind === 'steps') $('solution').after($('actions'));
   else $('hints').before($('actions'));
 
