@@ -82,22 +82,22 @@ function withForm(res, form) {
 
 const C_FORM = {
   missing: {
-    right: 'That’s the right antiderivative, but an indefinite integral needs the constant of integration: add $+\\,C$.',
-    also: 'And remember the constant of integration, $+\\,C$.',
+    right: 'That’s the right antiderivative, but an indefinite integral needs the constant of integration: add $+\\,C.$',
+    also: 'And remember the constant of integration, $+\\,C.$',
   },
   inside: {
-    right: 'That’s the right antiderivative, but the constant of integration should be added on at the end: $\\ldots + C$.',
-    also: 'Also, the constant of integration should be added on at the end: $\\ldots + C$.',
+    right: 'That’s the right antiderivative, but the constant of integration should be added on at the end: $\\ldots + C.$',
+    also: 'Also, the constant of integration should be added on at the end: $\\ldots + C.$',
   },
 };
 function dxForm(kind, example) {
   if (kind === 'missing') {
     return {
-      right: `That’s right, but finish the notation: it should end with $dx$, as in $${example}$.`,
-      also: `Also, remember to end with $dx$, as in $${example}$.`,
+      right: `That’s right, but finish the notation: it should end with $dx,$ as in $${example}.$`,
+      also: `Also, remember to end with $dx,$ as in $${example}.$`,
     };
   }
-  const why = 'The $dx$ should multiply the whole expression, so put parentheses around a sum, as in $(x^2 + 1)\\,dx$.';
+  const why = 'The $dx$ should multiply the whole expression, so put parentheses around a sum, as in $(x^2 + 1)\\,dx.$';
   return { right: why, also: why };
 }
 // Read a box that should end with dx: the result to show, or the reading and its notation.
@@ -174,8 +174,8 @@ const roundName = (k) => (k ? 'the new integral' : 'the integrand');
 export function checkChoice(p, k, ustr, dvstr) {
   const R = p.rounds[k];
   const xs = samples(p);
-  const ru = read(ustr, ['x'], 'Enter your choice of $u$.');
-  const rdv = readDx(dvstr, xs, 'Enter $dv$, ending with $dx$.', `${R.dv.tex}\\,dx`);
+  const ru = read(ustr, ['x'], 'Enter your choice of $u.$');
+  const rdv = readDx(dvstr, xs, 'Enter $dv,$ ending with $dx.$', `${R.dv.tex}\\,dx`);
   if (ru.fail || rdv.fail) {
     return combine([
       { key: 'u', label: '$u$', res: ru.fail || result('correct') },
@@ -189,16 +189,16 @@ export function checkChoice(p, k, ustr, dvstr) {
   if (!allClose(P, I)) {
     const c = ratio(P, I);
     if (c !== null && Math.abs(c) > 1e-9) {
-      return both(withForm(result('wrong', msg('bad', `$u$ times $dv$ is $${numTex(c)}$ times ${roundName(k)}. Together they should make all of it: $${R.I.tex}\\,dx = u\\,dv$.`)), rdv.form));
+      return both(withForm(result('wrong', msg('bad', `$u$ times $dv$ is $${numTex(c)}$ times ${roundName(k)}. Together they should make all of it: $${R.I.tex}\\,dx = u\\,dv.$`)), rdv.form));
     }
-    return both(withForm(result('wrong', msg('bad', `$u$ and $dv$ should split ${roundName(k)} into two factors: $u$ times $dv$ (without the $dx$) should be $${R.I.tex}$.`)), rdv.form));
+    return both(withForm(result('wrong', msg('bad', `$u$ and $dv$ should split ${roundName(k)} into two factors: $u$ times $dv$ (without the $dx$) should be $${R.I.tex}.$`)), rdv.form));
   }
   // the split is right: is it the one that helps?
   const c = ratio(U, at(R.u, xs));
   if (c !== null && Math.abs(c) > 1e-9) {
     const res = close(c, 1)
       ? result('correct')
-      : result('alt', msg('good', 'Fine: a constant factor can go in $u$ or in $dv$. The next step goes with your choice.'));
+      : result('alt', msg('good', 'Fine: a constant factor can go in $u$ or in $dv.$ The next step goes with your choice.'));
     return { ...both(withForm(res, rdv.form)), c };
   }
   if (U.every((v) => close(v, U[0]))) return both(result('wrong', msg('bad', 'If $u$ is a constant, then $dv$ is the whole integral, and finding $v$ is the problem you started with.')));
@@ -211,7 +211,7 @@ export function checkChoice(p, k, ustr, dvstr) {
 
 // ---------- du and v ----------
 
-const C_IN_V = 'Leave out the $+\\,C$: any antiderivative of $dv$ will do for $v$, so take the simplest one, with $C = 0$.';
+const C_IN_V = 'Leave out the $+\\,C{:}$ any antiderivative of $dv$ will do for $v,$ so take the simplest one, with $C = 0.$';
 const hasC = (s) => /(^|[^a-zA-Z])C([^a-zA-Z]|$)/.test(s || '');
 
 export function checkDuV(p, k, c, dustr, vstr) {
@@ -220,19 +220,19 @@ export function checkDuV(p, k, c, dustr, vstr) {
   const uTex = Math.abs(c - 1) < 1e-9 ? R.u.tex : `${numTex(c)}\\left(${R.u.tex}\\right)`;
   // du = c·u'(x) dx
   let duRes;
-  const rdu = readDx(dustr, xs, 'Enter $du$, ending with $dx$.', `${R.du.tex}\\,dx`);
+  const rdu = readDx(dustr, xs, 'Enter $du,$ ending with $dx.$', `${R.du.tex}\\,dx`);
   if (rdu.fail) duRes = rdu.fail;
   else {
     const S = xs.map((x) => rdu.f({ x }));
     const want = at(R.du, xs).map((v) => c * v);
     let res;
     if (allClose(S, want)) res = result('correct');
-    else if (allClose(S, at(R.u, xs).map((v) => c * v))) res = result('wrong', msg('bad', `That’s $u$ itself. Differentiate it: $du = u'(x)\\,dx$.`));
+    else if (allClose(S, at(R.u, xs).map((v) => c * v))) res = result('wrong', msg('bad', `That’s $u$ itself. Differentiate it: $du = u'(x)\\,dx.$`));
     else {
       const r = ratio(S, want);
       res = r !== null && Math.abs(r) > 1e-9
-        ? result('wrong', msg('bad', `That’s $${numTex(r)}$ times $u'(x)\\,dx$. Check the derivative of $u = ${uTex}$.`))
-        : result('wrong', msg('bad', `Not quite: differentiate $u = ${uTex}$, then multiply by $dx$.`));
+        ? result('wrong', msg('bad', `That’s $${numTex(r)}$ times $u'(x)\\,dx.$ Check the derivative of $u = ${uTex}.$`))
+        : result('wrong', msg('bad', `Not quite: differentiate $u = ${uTex},$ then multiply by $dx.$`));
     }
     duRes = withForm(res, rdu.form);
   }
@@ -240,7 +240,7 @@ export function checkDuV(p, k, c, dustr, vstr) {
   let vRes;
   if (hasC(vstr)) vRes = result('error', msg('warn', C_IN_V));
   else {
-    const rv = read(vstr, ['x'], 'Enter $v$, an antiderivative of $dv$.');
+    const rv = read(vstr, ['x'], 'Enter $v,$ an antiderivative of $dv.$');
     if (rv.fail) vRes = rv.fail;
     else {
       const S = xs.map((x) => rv.f({ x }));
@@ -249,16 +249,16 @@ export function checkDuV(p, k, c, dustr, vstr) {
       const dv = at(R.dv, xs).map((v) => v / c);
       const dvTex = `dv = ${Math.abs(c - 1) < 1e-9 ? R.dv.tex : `\\tfrac{1}{${numTex(c)}}\\left(${R.dv.tex}\\right)`}\\,dx`;
       if (allClose(S, want)) vRes = result('correct');
-      else if (allClose(dS, dv, 1e-5)) vRes = result('redo', msg('warn', 'That’s an antiderivative of $dv$, but it has a constant added on. Any antiderivative works, so take the simplest one: leave the constant out.'));
+      else if (allClose(dS, dv, 1e-5)) vRes = result('redo', msg('warn', 'That’s an antiderivative of $dv,$ but it has a constant added on. Any antiderivative works, so take the simplest one: leave the constant out.'));
       else if (allClose(S, xs.map((x) => deriv((t) => compile(R.dv.s)({ x: t }) / c, x)), 1e-4)) {
-        vRes = result('wrong', msg('bad', `That’s the derivative of what’s in $dv$. $v$ is an antiderivative: integrate $${dvTex}$.`));
+        vRes = result('wrong', msg('bad', `That’s the derivative of what’s in $dv.$ $v$ is an antiderivative: integrate $${dvTex}.$`));
       } else {
         const r = ratio(dS, dv);
         vRes = r !== null && close(r, -1)
-          ? result('wrong', msg('bad', `Check the sign: the derivative of your $v$ is the negative of what’s in $${dvTex}$.`))
+          ? result('wrong', msg('bad', `Check the sign: the derivative of your $v$ is the negative of what’s in $${dvTex}.$`))
           : r !== null && Math.abs(r) > 1e-9
-            ? result('wrong', msg('bad', `The derivative of your $v$ is $${numTex(r)}$ times what’s in $${dvTex}$. Check the constant.`))
-            : result('wrong', msg('bad', `Not quite. $v$ is an antiderivative of $${dvTex}$: check it by differentiating.`));
+            ? result('wrong', msg('bad', `The derivative of your $v$ is $${numTex(r)}$ times what’s in $${dvTex}.$ Check the constant.`))
+            : result('wrong', msg('bad', `Not quite. $v$ is an antiderivative of $${dvTex}{:}$ check it by differentiating.`));
       }
     }
   }
@@ -274,18 +274,18 @@ export function checkFormula(p, k, uvstr, wstr) {
   const R = p.rounds[k];
   const xs = samples(p);
   let uvRes;
-  const ruv = read(uvstr, ['x'], 'Enter $uv$, the product of $u$ and $v$.');
+  const ruv = read(uvstr, ['x'], 'Enter $uv,$ the product of $u$ and $v.$');
   if (ruv.fail) uvRes = ruv.fail;
   else {
     const S = xs.map((x) => ruv.f({ x }));
     const want = at(R.uv, xs);
     if (allClose(S, want)) uvRes = result('correct');
     else if (allClose(S, want.map((v) => -v))) uvRes = result('wrong', msg('bad', 'Check the sign: the first term of $uv - \\int v\\,du$ is $uv$ itself.'));
-    else if (allClose(S, at(R.I, xs))) uvRes = result('wrong', msg('bad', 'That’s $u$ times what’s in $dv$. The first term is $u$ times $v$.'));
-    else uvRes = result('wrong', msg('bad', `Multiply $u = ${R.u.tex}$ by $v = ${R.v.tex}$.`));
+    else if (allClose(S, at(R.I, xs))) uvRes = result('wrong', msg('bad', 'That’s $u$ times what’s in $dv.$ The first term is $u$ times $v.$'));
+    else uvRes = result('wrong', msg('bad', `Multiply $u = ${R.u.tex}$ by $v = ${R.v.tex}.$`));
   }
   let wRes;
-  const rw = readDx(wstr, xs, 'Enter the new integrand, $v\\,du$, ending with $dx$.', `${R.w.tex}\\,dx`);
+  const rw = readDx(wstr, xs, 'Enter the new integrand, $v\\,du,$ ending with $dx.$', `${R.w.tex}\\,dx`);
   if (rw.fail) wRes = rw.fail;
   else {
     const S = xs.map((x) => rw.f({ x }));
@@ -293,9 +293,9 @@ export function checkFormula(p, k, uvstr, wstr) {
     let res;
     if (allClose(S, want)) res = result('correct');
     else if (allClose(S, want.map((v) => -v))) res = result('wrong', msg('bad', 'The minus sign is already in front of the integral, so write $v\\,du$ here as it is.'));
-    else if (allClose(S, at(R.I, xs))) res = result('wrong', msg('bad', `That’s $u\\,dv$, the integral you started with. The new integral is $\\int v\\,du$: $v$ times $du$.`));
-    else if (allClose(S, xs.map((x, i) => compile(R.u.s)({ x }) * compile(R.du.s)({ x })))) res = result('wrong', msg('bad', 'That’s $u\\,du$. The new integral is $\\int v\\,du$: $v$ times $du$.'));
-    else res = result('wrong', msg('bad', `The new integrand is $v\\,du$: $v = ${R.v.tex}$ times $du = ${R.du.tex}\\,dx$.`));
+    else if (allClose(S, at(R.I, xs))) res = result('wrong', msg('bad', `That’s $u\\,dv,$ the integral you started with. The new integral is $\\int v\\,du{:}$ $v$ times $du.$`));
+    else if (allClose(S, xs.map((x, i) => compile(R.u.s)({ x }) * compile(R.du.s)({ x })))) res = result('wrong', msg('bad', 'That’s $u\\,du.$ The new integral is $\\int v\\,du{:}$ $v$ times $du.$'));
+    else res = result('wrong', msg('bad', `The new integrand is $v\\,du{:}$ $v = ${R.v.tex}$ times $du = ${R.du.tex}\\,dx.$`));
     wRes = withForm(res, rw.form);
   }
   return combine([
@@ -318,8 +318,8 @@ export function checkAnti(p, str) {
   const wv = at(w, xs);
   const c = ratio(dS, wv);
   const tip = note ? ` ${note}` : '';
-  if (c !== null && close(c, -1)) return result('wrong', msg('bad', `Check the sign: the derivative of your answer is $-${w.tex.startsWith('-') ? `\\left(${w.tex}\\right)` : w.tex}$.${tip}`));
-  if (c !== null && Math.abs(c) > 1e-9) return result('wrong', msg('bad', `The derivative of your answer is $${numTex(c)}$ times $${w.tex}$. Check the constant.${tip}`));
+  if (c !== null && close(c, -1)) return result('wrong', msg('bad', `Check the sign: the derivative of your answer is $-${w.tex.startsWith('-') ? `\\left(${w.tex}\\right)` : w.tex}.$${tip}`));
+  if (c !== null && Math.abs(c) > 1e-9) return result('wrong', msg('bad', `The derivative of your answer is $${numTex(c)}$ times $${w.tex}.$ Check the constant.${tip}`));
   if (allClose(S, xs.map((x) => deriv((t) => compile(w.s)({ x: t }), x)), 1e-4)) return result('wrong', msg('bad', 'That’s the derivative of the integrand. You want an antiderivative.'));
   return result('wrong', msg('bad', `Not quite.${tip} You can check an antiderivative by differentiating it: you should get $${w.tex}$ back.`));
 }
@@ -328,7 +328,7 @@ export function checkAnti(p, str) {
 
 export function checkFinal(p, str) {
   const xs = samples(p);
-  const r = read(str, ['x', 'C'], 'Enter the antiderivative, with $+\\,C$.');
+  const r = read(str, ['x', 'C'], 'Enter the antiderivative, with $+\\,C.$');
   if (r.fail) return r.fail;
   const form = constForm(r, xs.map((x) => ({ x })));
   const S = xs.map((x) => r.f({ x }));
@@ -357,7 +357,7 @@ export function checkNumber(str, want, wantTex, wrongs = []) {
   const v = r.f({});
   if (close(v, want, 1e-9)) return result('correct');
   if (Math.abs(v - want) < 5e-4 * (1 + Math.abs(want)) && /^\s*-?\d*\.\d+\s*$/.test(str)) {
-    return result('alt', msg('good', `That rounds correctly. The exact value is $${wantTex}$.`));
+    return result('alt', msg('good', `That rounds correctly. The exact value is $${wantTex}.$`));
   }
   for (const [w, why] of wrongs) if (Number.isFinite(w) && !close(w, want) && close(v, w, 1e-9)) return result('wrong', msg('bad', why));
   if (Math.abs(want) > 1e-12 && close(v, -want, 1e-9)) return result('wrong', msg('bad', 'Check the sign, and the order: the value at the upper limit minus the value at the lower limit.'));

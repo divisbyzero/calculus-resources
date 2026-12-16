@@ -391,13 +391,13 @@ const TRICKS = [
     return {
       h,
       simple,
-      why: `The denominator is a constant, so this is $${simple}$: a constant times a polynomial. The constant multiple and power rules do it.`,
+      why: `The denominator is a constant, so this is $${simple}{:}$ a constant times a polynomial. The constant multiple and power rules do it.`,
       alt: {
-        quotient: ['warn', `The quotient rule works, but the denominator is just the constant $${k}$. It’s quicker to write the function as $${simple}$.`],
-        product: ['bad', `The only thing multiplying the polynomial is the constant $\\frac{1}{${k}}$, so the constant multiple rule is enough.`],
+        quotient: ['warn', `The quotient rule works, but the denominator is just the constant $${k}.$ It’s quicker to write the function as $${simple}.$`],
+        product: ['bad', `The only thing multiplying the polynomial is the constant $\\frac{1}{${k}},$ so the constant multiple rule is enough.`],
         chain: ['bad', 'Nothing here is a function of another function: it’s a polynomial divided by a constant.'],
       },
-      hints: [`Dividing by $${k}$ is multiplying by $\\frac{1}{${k}}$: $${tex(h)} = ${simple}$.`],
+      hints: [`Dividing by $${k}$ is multiplying by $\\frac{1}{${k}}{:}$ $${tex(h)} = ${simple}.$`],
     };
   },
   // sin x / 5
@@ -410,13 +410,13 @@ const TRICKS = [
     return {
       h,
       simple,
-      why: `The denominator is a constant: this is $${simple}$, so the constant multiple rule and the derivative of $${tex(top)}$ do it.`,
+      why: `The denominator is a constant: this is $${simple},$ so the constant multiple rule and the derivative of $${tex(top)}$ do it.`,
       alt: {
-        quotient: ['warn', `The quotient rule works, but the denominator is just the constant $${k}$. It’s quicker to write the function as $${simple}$.`],
-        product: ['bad', `The only thing multiplying $${tex(top)}$ is the constant $\\frac{1}{${k}}$, so the constant multiple rule is enough.`],
+        quotient: ['warn', `The quotient rule works, but the denominator is just the constant $${k}.$ It’s quicker to write the function as $${simple}.$`],
+        product: ['bad', `The only thing multiplying $${tex(top)}$ is the constant $\\frac{1}{${k}},$ so the constant multiple rule is enough.`],
         chain: ['bad', `The function is applied to $x$ itself, so no chain rule is needed.`],
       },
-      hints: [`Dividing by $${k}$ is multiplying by $\\frac{1}{${k}}$.`],
+      hints: [`Dividing by $${k}$ is multiplying by $\\frac{1}{${k}}.$`],
     };
   },
   // 5/x^2, 3/sqrt(x): rewrite as a power
@@ -428,13 +428,13 @@ const TRICKS = [
     return {
       h,
       simple,
-      why: `Write it as a power: $${tex(h)} = ${simple}$. Then the power rule does it in one step.`,
+      why: `Write it as a power: $${tex(h)} = ${simple}.$ Then the power rule does it in one step.`,
       alt: {
         quotient: ['warn', `The quotient rule works, but it’s quicker to write the function as $${simple}$ and use the power rule.`],
         product: ['bad', `Nothing is multiplied except a constant. Write it as $${simple}$ and use the power rule.`],
         chain: ['warn', `The chain rule can be made to work, but it’s quicker to write the function as $${simple}$ and use the power rule.`],
       },
-      hints: [`Write it as a power of $x$: $${tex(h)} = ${simple}$.`],
+      hints: [`Write it as a power of $x{:}$ $${tex(h)} = ${simple}.$`],
     };
   },
   // x^2 sqrt(x), x^3 / sqrt(x): combine the powers
@@ -449,17 +449,17 @@ const TRICKS = [
     return {
       h,
       simple,
-      why: `Combine the powers first: $${tex(h)} = ${simple}$. Then use the power rule.`,
+      why: `Combine the powers first: $${tex(h)} = ${simple}.$ Then use the power rule.`,
       alt: {
         quotient: quotient
-          ? ['warn', `The quotient rule works, but it’s quicker to combine the powers first: $${tex(h)} = ${simple}$.`]
+          ? ['warn', `The quotient rule works, but it’s quicker to combine the powers first: $${tex(h)} = ${simple}.$`]
           : ['bad', 'Nothing is divided by a function of $x$ here.'],
         product: quotient
-          ? ['bad', `It’s written as a quotient, not a product. Either way, it’s quicker to combine the powers first: $${tex(h)} = ${simple}$.`]
-          : ['warn', `The product rule works, but it’s quicker to combine the powers first: $${tex(h)} = ${simple}$.`],
+          ? ['bad', `It’s written as a quotient, not a product. Either way, it’s quicker to combine the powers first: $${tex(h)} = ${simple}.$`]
+          : ['warn', `The product rule works, but it’s quicker to combine the powers first: $${tex(h)} = ${simple}.$`],
         chain: ['bad', 'Both powers are powers of $x$ itself, so no chain rule is needed.'],
       },
-      hints: [`Write both as powers of $x$, then add the exponents (or subtract them, for a quotient).`],
+      hints: [`Write both as powers of $x,$ then add the exponents (or subtract them, for a quotient).`],
     };
   },
   // (x^3 + 2x)/x: simplify first
@@ -472,13 +472,13 @@ const TRICKS = [
     return {
       h,
       simple,
-      why: `Simplify first: dividing each term by $x$ gives $${simple}$. Then use the power rule, term by term.`,
+      why: `Simplify first: dividing each term by $x$ gives $${simple}.$ Then use the power rule, term by term.`,
       alt: {
-        quotient: ['warn', `The quotient rule works, but it’s quicker to simplify first: $${tex(h)} = ${simple}$.`],
-        product: ['bad', `It’s written as a quotient, not a product. Either way, it’s quicker to simplify first: $${tex(h)} = ${simple}$.`],
+        quotient: ['warn', `The quotient rule works, but it’s quicker to simplify first: $${tex(h)} = ${simple}.$`],
+        product: ['bad', `It’s written as a quotient, not a product. Either way, it’s quicker to simplify first: $${tex(h)} = ${simple}.$`],
         chain: ['bad', 'Nothing here is a function of another function. Try simplifying the fraction.'],
       },
-      hints: ['Divide each term of the numerator by $x$.'],
+      hints: ['Divide each term of the numerator by $x.$'],
     };
   },
   // (x^2 - 9)/(x - 3): factor and cancel
@@ -489,10 +489,10 @@ const TRICKS = [
     return {
       h,
       simple,
-      why: `Factor and cancel: $${tex(h)} = \\frac{(x - ${a})(x + ${a})}{x - ${a}} = ${simple}$ (for $x \\ne ${a}$). Its derivative is $1$.`,
+      why: `Factor and cancel: $${tex(h)} = \\frac{(x - ${a})(x + ${a})}{x - ${a}} = ${simple}$ (for $x \\ne ${a}$). Its derivative is $1.$`,
       alt: {
-        quotient: ['warn', `The quotient rule works, but it’s quicker to factor the numerator and cancel: $${tex(h)} = ${simple}$.`],
-        product: ['bad', `It’s written as a quotient, not a product. Either way, it’s quicker to factor and cancel: $${tex(h)} = ${simple}$.`],
+        quotient: ['warn', `The quotient rule works, but it’s quicker to factor the numerator and cancel: $${tex(h)} = ${simple}.$`],
+        product: ['bad', `It’s written as a quotient, not a product. Either way, it’s quicker to factor and cancel: $${tex(h)} = ${simple}.$`],
         chain: ['bad', 'Nothing here is a function of another function. Try factoring the numerator.'],
       },
       hints: ['Factor the numerator: it’s a difference of squares.'],

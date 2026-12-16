@@ -64,17 +64,17 @@ function genAngles(r) {
             checkNumber(v.a, rad, {
               unit: 'rad',
               wrongs: [
-                [(d * 180) / PI, 'You multiplied by $\\frac{180}{\\pi}$. To go from degrees to radians, multiply by $\\frac{\\pi}{180}$.'],
-                [d / 180, 'You left out $\\pi$: the measure in radians is $\\frac{\\pi}{180}$ times the measure in degrees.'],
+                [(d * 180) / PI, 'You multiplied by $\\frac{180}{\\pi}.$ To go from degrees to radians, multiply by $\\frac{\\pi}{180}.$'],
+                [d / 180, 'You left out $\\pi{:}$ the measure in radians is $\\frac{\\pi}{180}$ times the measure in degrees.'],
                 [d, 'That’s the measure in degrees. Convert it to radians.'],
-                [d * PI, 'Multiply by $\\pi$ and divide by $180$: the measure in radians is $\\frac{\\pi}{180}$ times the measure in degrees.'],
+                [d * PI, 'Multiply by $\\pi$ and divide by $180{:}$ the measure in radians is $\\frac{\\pi}{180}$ times the measure in degrees.'],
               ],
-              fallback: 'Not quite. Multiply the measure in degrees by $\\frac{\\pi}{180}$.',
+              fallback: 'Not quite. Multiply the measure in degrees by $\\frac{\\pi}{180}.$',
             }),
           answer: { a: radPlain(d) },
           hints: [
-            'If $d$ is the measure of an angle in degrees, its measure in radians is $r = \\frac{\\pi}{180}\\,d$.',
-            `$r = \\frac{\\pi}{180}\\cdot ${d} = ${frac(`${d}\\pi`, 180)}$. Now simplify the fraction.`,
+            'If $d$ is the measure of an angle in degrees, its measure in radians is $r = \\frac{\\pi}{180}\\,d.$',
+            `$r = \\frac{\\pi}{180}\\cdot ${d} = ${frac(`${d}\\pi`, 180)}.$ Now simplify the fraction.`,
           ],
         },
       ],
@@ -90,15 +90,15 @@ function genAngles(r) {
           checkNumber(v.a, d, {
             unit: 'deg',
             wrongs: [
-              [(rad * PI) / 180, 'You multiplied by $\\frac{\\pi}{180}$. To go from radians to degrees, multiply by $\\frac{180}{\\pi}$.'],
+              [(rad * PI) / 180, 'You multiplied by $\\frac{\\pi}{180}.$ To go from radians to degrees, multiply by $\\frac{180}{\\pi}.$'],
               [rad, 'That’s the measure in radians, as a decimal. Convert it to degrees.'],
             ],
-            fallback: 'Not quite. Multiply the measure in radians by $\\frac{180}{\\pi}$.',
+            fallback: 'Not quite. Multiply the measure in radians by $\\frac{180}{\\pi}.$',
           }),
         answer: { a: `${d}` },
         hints: [
-          'If $r$ is the measure of an angle in radians, its measure in degrees is $d = \\frac{180}{\\pi}\\,r$. (In other words, $\\pi$ radians is $180^\\circ$.)',
-          `$d = \\frac{180}{\\pi}\\cdot ${radTex(d)}$. The $\\pi$’s cancel.`,
+          'If $r$ is the measure of an angle in radians, its measure in degrees is $d = \\frac{180}{\\pi}\\,r.$ (In other words, $\\pi$ radians is $180^\\circ.$)',
+          `$d = \\frac{180}{\\pi}\\cdot ${radTex(d)}.$ The $\\pi$’s cancel.`,
         ],
       },
     ],
@@ -139,7 +139,7 @@ function genSoh(r) {
   const remind =
     ['sin', 'cos', 'tan'].includes(f)
       ? `$${ruleTex(f)}$ (${MNEMONIC[f]}).`
-      : `$${ruleTex(f)}$.`;
+      : `$${ruleTex(f)}.$`;
   const tri = (sides, extra = {}) =>
     rightTriangle({ h: t.h, v: t.v, corner: t.corner, sides, angles: { [t.at]: '$\\theta$' }, ...extra });
   const numbers = { h: `$${t.h}$`, v: `$${t.v}$`, hyp: `$${hyp}$` };
@@ -149,22 +149,22 @@ function genSoh(r) {
   };
   const withRoles = Object.fromEntries(Object.entries(numbers).map(([k, n]) => [k, `${n}<span class="role">${role(k)}</span>`]));
   return {
-    prompt: `In the right triangle, find $${fn$(f)}\\theta$.`,
+    prompt: `In the right triangle, find $${fn$(f)}\\theta.$`,
     figure: () => tri(numbers),
     steps: [
       {
         rows: [row(`${fn$(f)}\\theta =`)],
         check: (v) =>
           checkNumber(v.a, value(f), {
-            wrongs: FNS.filter((g) => g !== f).map((g) => [value(g), `That’s $${ratioTex(g)}$, which is $${fn$(g)}\\theta$. ${remind}`]),
+            wrongs: FNS.filter((g) => g !== f).map((g) => [value(g), `That’s $${ratioTex(g)},$ which is $${fn$(g)}\\theta.$ ${remind}`]),
             fallback: `Not quite. ${remind}`,
           }),
         answer: { a: `${len[ROLES[f][0]]}/${len[ROLES[f][1]]}` },
         hints: [
           ['sin', 'cos', 'tan'].includes(f)
-            ? `SOH–CAH–TOA: $${ruleTex(f)}$.`
-            : `$${ruleTex(f)}$: flip $${fn$(RECIP[f])}\\theta$, which is SOH–CAH–TOA’s $${ratioTex(RECIP[f])}$.`,
-          `Measured from $\\theta$: the opposite side is $${opp}$, the adjacent side is $${adj}$, and the hypotenuse is $${hyp}$.` +
+            ? `SOH–CAH–TOA: $${ruleTex(f)}.$`
+            : `$${ruleTex(f)}{:}$ flip $${fn$(RECIP[f])}\\theta,$ which is SOH–CAH–TOA’s $${ratioTex(RECIP[f])}.$`,
+          `Measured from $\\theta{:}$ the opposite side is $${opp},$ the adjacent side is $${adj},$ and the hypotenuse is $${hyp}.$` +
             tri(withRoles, { cls: 'small-fig', maxw: 260 }),
         ],
       },
@@ -205,11 +205,11 @@ function genValues(r) {
   const ang = angleTex(d, inRad);
   const F = (g, e = d) => fnTex(g, e, inRad);
   const target = trig(f, d);
-  const sidesSay = `In the ${TRI_NAME[type]} triangle, the side opposite $${ang}$ is $${xt(side.opposite)}$, the side adjacent to it is $${xt(side.adjacent)}$, and the hypotenuse is $${xt(side.hypotenuse)}$.`;
+  const sidesSay = `In the ${TRI_NAME[type]} triangle, the side opposite $${ang}$ is $${xt(side.opposite)},$ the side adjacent to it is $${xt(side.adjacent)},$ and the hypotenuse is $${xt(side.hypotenuse)}.$`;
   const wrongs = [];
   for (const g of FNS) {
     if (g === f) continue;
-    const why = g === RECIP[f] ? `That’s upside down: it’s $${F(g)}$. Use $${ruleTex(f, `\\left(${ang}\\right)`)}$.` : `That’s $${F(g)}$, not $${F(f)}$. ${sidesSay}`;
+    const why = g === RECIP[f] ? `That’s upside down: it’s $${F(g)}.$ Use $${ruleTex(f, `\\left(${ang}\\right)`)}.$` : `That’s $${F(g)},$ not $${F(f)}.$ ${sidesSay}`;
     wrongs.push([val(trig(g, d)), why]);
   }
   const top = side[ROLES[f][0]];
@@ -219,7 +219,7 @@ function genValues(r) {
     ? `${F(f)} = ${ratioTex(f)} = ${ratio}`
     : `${F(f)} = \\frac{1}{${F(RECIP[f])}} = ${ratioTex(f)} = ${ratio}`;
   return {
-    prompt: `Find the exact value of $${F(f)}$.`,
+    prompt: `Find the exact value of $${F(f)}.$`,
     ref: 'triangles',
     steps: [
       {
@@ -228,7 +228,7 @@ function genValues(r) {
         answer: { a: xp(target) },
         hints: [
           `Use the ${TRI_NAME[type]} reference triangle.${refTriangle(type, inRad, { cls: 'small-fig', maxw: 240 })}`,
-          `$${ruleTex(f, `\\left(${ang}\\right)`)}$. ${sidesSay}`,
+          `$${ruleTex(f, `\\left(${ang}\\right)`)}.$ ${sidesSay}`,
         ],
       },
     ],
@@ -288,29 +288,29 @@ function genSides(r, flags, shuffle) {
     [val(div(ref[known], L)), 'That’s upside down: $k$ is the known side of your triangle divided by the corresponding side of the reference triangle.'],
     ...otherNames
       .filter((s) => s !== known && !same(ref[s], ref[known]))
-      .map((s) => [val(div(L, ref[s])), `You divided by the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])}$. Your known side is the ${knownName}${where(known)}, and the reference triangle’s ${knownName} is $${xt(ref[known])}$.`]),
-    [val(L), `Divide by the corresponding side of the reference triangle: its ${knownName} is $${xt(ref[known])}$.`],
+      .map((s) => [val(div(L, ref[s])), `You divided by the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])}.$ Your known side is the ${knownName}${where(known)}, and the reference triangle’s ${knownName} is $${xt(ref[known])}.$`]),
+    [val(L), `Divide by the corresponding side of the reference triangle: its ${knownName} is $${xt(ref[known])}.$`],
   ];
   // step 3: each unknown side
   const sideCheck = (s, str, direct) =>
     checkNumber(str, val(target[s]), direct ? {
       wrongs: [
-        [val(ref[s]), `That’s the ${ROLE_NAME[s]} of the reference triangle. Your triangle is that triangle scaled by $k$: multiply by $k$.`],
-        [val(mul(L, ref[s])), `You multiplied the reference triangle’s ${ROLE_NAME[s]} by your known side. Multiply it by $k$, the known side divided by the corresponding side of the reference triangle.`],
-        [val(div(ref[s], k)), `You divided by $k$. Multiply the reference triangle’s ${ROLE_NAME[s]} by $k$.`],
-        [val(k), `That’s $k$ itself. Multiply the reference triangle’s ${ROLE_NAME[s]} by $k$.`],
+        [val(ref[s]), `That’s the ${ROLE_NAME[s]} of the reference triangle. Your triangle is that triangle scaled by $k{:}$ multiply by $k.$`],
+        [val(mul(L, ref[s])), `You multiplied the reference triangle’s ${ROLE_NAME[s]} by your known side. Multiply it by $k,$ the known side divided by the corresponding side of the reference triangle.`],
+        [val(div(ref[s], k)), `You divided by $k.$ Multiply the reference triangle’s ${ROLE_NAME[s]} by $k.$`],
+        [val(k), `That’s $k$ itself. Multiply the reference triangle’s ${ROLE_NAME[s]} by $k.$`],
         ...unknownRoles.filter((o) => o !== s && !same(target[o], target[s])).map((o) => [val(target[o]), `That’s the length of the ${ROLE_NAME[o]}.`]),
       ],
       fallback: 'Not quite. Try a hint, or walk through it step by step.',
     } : {
       wrongs: [
-        [val(ref[s]), `That’s the ${ROLE_NAME[s]} of the reference triangle. Multiply it by $k = ${kTex}$.`],
-        [val(div(ref[s], k)), `You divided by $k$. Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])}$, by $k$.`],
-        [val(mul(L, ref[s])), `You multiplied by the known side, $${xt(L)}$. Multiply by $k = ${kTex}$ instead.`],
-        [val(k), `That’s $k$ itself. Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])}$, by $k$.`],
+        [val(ref[s]), `That’s the ${ROLE_NAME[s]} of the reference triangle. Multiply it by $k = ${kTex}.$`],
+        [val(div(ref[s], k)), `You divided by $k.$ Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])},$ by $k.$`],
+        [val(mul(L, ref[s])), `You multiplied by the known side, $${xt(L)}.$ Multiply by $k = ${kTex}$ instead.`],
+        [val(k), `That’s $k$ itself. Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])},$ by $k.$`],
         ...unknownRoles.filter((o) => o !== s && !same(target[o], target[s])).map((o) => [val(target[o]), `That’s the length of the ${ROLE_NAME[o]}.`]),
       ],
-      fallback: `Not quite. Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])}$, by $k = ${kTex}$.`,
+      fallback: `Not quite. Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])},$ by $k = ${kTex}.$`,
     });
   const step3Check = (v, direct = false) => {
     const res = unknownRoles.map((s) => [s, sideCheck(s, v[s], direct)]);
@@ -324,14 +324,14 @@ function genSides(r, flags, shuffle) {
     const status = all.some((x) => x.status === 'wrong') ? 'wrong' : all.some((x) => x.status === 'error') ? 'error' : 'empty';
     return { status, messages, fields };
   };
-  const corresponding = `Your known side, $${xt(L)}$, is the ${knownName}${where(known)}. In the reference triangle, the ${knownName} is $${xt(ref[known])}$.`;
+  const corresponding = `Your known side, $${xt(L)},$ is the ${knownName}${where(known)}. In the reference triangle, the ${knownName} is $${xt(ref[known])}.$`;
   const kChain = `k = ${frac(xt(L), xt(ref[known]))}${frac(xt(L), xt(ref[known])) === kTex ? '' : ` = ${kTex}`}`;
   const sideLines = unknownRoles.map((s) => {
     const product = kTex === '1' ? xt(ref[s]) : `${kTex}\\cdot ${xt(ref[s])}`;
     return `${T(rowName(s))} &= ${product}${product === xt(target[s]) ? '' : ` = ${xt(target[s])}`}`;
   });
   const angleWords = `The marked angle is $${angleTex(markDeg, inRad)}$${inRad ? ` $= ${degTex(markDeg)}$` : ''}`;
-  const refSides = type === 45 ? `legs $1$ and hypotenuse $\\sqrt{2}$` : `shorter leg $1$, longer leg $\\sqrt{3}$ and hypotenuse $2$`;
+  const refSides = type === 45 ? `legs $1$ and hypotenuse $\\sqrt{2}$` : `shorter leg $1,$ longer leg $\\sqrt{3}$ and hypotenuse $2$`;
   const sideRows = unknownRoles.map((s) => row(`${T(rowName(s))} =`, s));
   const sideAnswer = Object.fromEntries(unknownRoles.map((s) => [s, xp(target[s])]));
   return {
@@ -344,8 +344,8 @@ function genSides(r, flags, shuffle) {
         check: (v) => step3Check(v, true),
         answer: sideAnswer,
         hints: [
-          `${angleWords}, so your triangle has the same angles as the ${TRI_NAME[type]} reference triangle, so the two triangles’ sides are proportional. Find the constant of proportionality ${K_FORMULA} Then multiply the reference triangle’s sides by $k$.`,
-          `The ${TRI_NAME[type]} reference triangle has ${refSides}. ${corresponding} So $${kChain}$. Multiply ${unknownRoles.map((s) => `its ${ROLE_NAME[s]}, $${xt(ref[s])}$,`).join(' and ')} by $${kTex}$.`,
+          `${angleWords}, so your triangle has the same angles as the ${TRI_NAME[type]} reference triangle, so the two triangles’ sides are proportional. Find the constant of proportionality ${K_FORMULA} Then multiply the reference triangle’s sides by $k.$`,
+          `The ${TRI_NAME[type]} reference triangle has ${refSides}. ${corresponding} So $${kChain}.$ Multiply ${unknownRoles.map((s) => `its ${ROLE_NAME[s]}, $${xt(ref[s])},$`).join(' and ')} by $${kTex}.$`,
         ],
       },
     ],
@@ -356,10 +356,10 @@ function genSides(r, flags, shuffle) {
         choices: {
           options: [`${TRI_NAME[45]}`, `${TRI_NAME[30]}`],
           correct: type === 45 ? 0 : 1,
-          why: () => `${angleWords}, so the triangle’s angles are ${type === 45 ? '$45^\\circ$, $45^\\circ$ and $90^\\circ$' : '$30^\\circ$, $60^\\circ$ and $90^\\circ$'}.`,
+          why: () => `${angleWords}, so the triangle’s angles are ${type === 45 ? '$45^\\circ,$ $45^\\circ$ and $90^\\circ$' : '$30^\\circ,$ $60^\\circ$ and $90^\\circ$'}.`,
           style: 'text',
         },
-        hints: [`${angleWords}. The three angles of a triangle add up to $180^\\circ$.`],
+        hints: [`${angleWords}. The three angles of a triangle add up to $180^\\circ.$`],
         summary: `The ${TRI_NAME[type]} triangle`,
       },
       {
@@ -368,25 +368,25 @@ function genSides(r, flags, shuffle) {
         rows: [row('k =')],
         check: (v) => checkNumber(v.a, val(k), { wrongs: kWrongs, fallback: `Not quite. ${corresponding}` }),
         answer: { a: xp(k) },
-        hints: [corresponding, `$k = ${frac(xt(L), xt(ref[known]))}$.`],
+        hints: [corresponding, `$k = ${frac(xt(L), xt(ref[known]))}.$`],
         summary: `$${kChain}$`,
       },
       {
         title: 'Find the other two sides',
-        prompt: `Multiply the sides of the reference triangle by $k = ${kTex}$.`,
+        prompt: `Multiply the sides of the reference triangle by $k = ${kTex}.$`,
         rows: sideRows,
         check: (v) => step3Check(v),
         answer: sideAnswer,
         hints: [
-          `In the reference triangle, ${unknownRoles.map((s) => `the ${ROLE_NAME[s]} is $${xt(ref[s])}$`).join(' and ')}. Multiply ${unknownRoles.length > 1 ? 'each' : 'it'} by $k = ${kTex}$.`,
+          `In the reference triangle, ${unknownRoles.map((s) => `the ${ROLE_NAME[s]} is $${xt(ref[s])}$`).join(' and ')}. Multiply ${unknownRoles.length > 1 ? 'each' : 'it'} by $k = ${kTex}.$`,
         ],
         summary: `$\\begin{aligned} ${sideLines.join(' \\\\ ')} \\end{aligned}$`,
       },
     ],
     solution:
       `<ol class="sol-steps"><li>${angleWords}, so use the ${TRI_NAME[type]} reference triangle.</li>` +
-      `<li>${corresponding} So the constant of proportionality is $${kChain}$.</li>` +
-      `<li>Multiply every side of the reference triangle by $${kTex}$: $$\\begin{aligned} ${sideLines.join(' \\\\ ')} \\end{aligned}$$</li></ol>`,
+      `<li>${corresponding} So the constant of proportionality is $${kChain}.$</li>` +
+      `<li>Multiply every side of the reference triangle by $${kTex}{:}$ $$\\begin{aligned} ${sideLines.join(' \\\\ ')} \\end{aligned}$$</li></ol>`,
   };
 }
 
@@ -402,14 +402,14 @@ function circleHow(d, inRad) {
   if (quadrant === 0) {
     const [c, s] = cosSin(d);
     const where = val(c) === 1 ? 'on the positive $x$-axis' : val(c) === -1 ? 'on the negative $x$-axis' : val(s) === 1 ? 'on the positive $y$-axis' : 'on the negative $y$-axis';
-    return `The angle $${ang}$ ends ${where}, where the circle crosses it at $(${xt(c)}, ${xt(s)})$.`;
+    return `The angle $${ang}$ ends ${where}, where the circle crosses it at $(${xt(c)}, ${xt(s)}).$`;
   }
   const type = ref === 45 ? 45 : 30;
   const scale = type === 45 ? 'divide its sides by $\\sqrt{2}$' : 'divide its sides by $2$';
-  const tri = `Use the ${TRI_NAME[type]} reference triangle with hypotenuse $1$ (${scale}): for the angle $${angleTex(ref, inRad)}$, the adjacent side is $${xt(cosSin(ref)[0])}$ and the opposite side is $${xt(cosSin(ref)[1])}$.`;
+  const tri = `Use the ${TRI_NAME[type]} reference triangle with hypotenuse $1$ (${scale}): for the angle $${angleTex(ref, inRad)},$ the adjacent side is $${xt(cosSin(ref)[0])}$ and the opposite side is $${xt(cosSin(ref)[1])}.$`;
   if (quadrant === 1) return tri;
   return (
-    `The reference angle is $${angleTex(ref, inRad)}$, and $${ang}$ is in quadrant ${ROMAN[quadrant]}, where $\\cos\\theta ${cs > 0 ? '>' : '<'} 0$ and $\\sin\\theta ${ss > 0 ? '>' : '<'} 0$. ` +
+    `The reference angle is $${angleTex(ref, inRad)},$ and $${ang}$ is in quadrant ${ROMAN[quadrant]}, where $\\cos\\theta ${cs > 0 ? '>' : '<'} 0$ and $\\sin\\theta ${ss > 0 ? '>' : '<'} 0.$ ` +
     tri
   );
 }
@@ -420,14 +420,14 @@ function genCircle(r, flags) {
     const q = r.int(1, 4);
     const sg = { 1: ['>', '>'], 2: ['>', '<'], 3: ['<', '<'], 4: ['<', '>'] };
     const [s, c] = sg[q];
-    const why = (i) => `In quadrant ${ROMAN[i + 1]}, $\\sin\\theta ${sg[i + 1][0]} 0$ and $\\cos\\theta ${sg[i + 1][1]} 0$. Remember that $\\cos\\theta$ is the $x$-coordinate of the point on the unit circle, and $\\sin\\theta$ is its $y$-coordinate.`;
+    const why = (i) => `In quadrant ${ROMAN[i + 1]}, $\\sin\\theta ${sg[i + 1][0]} 0$ and $\\cos\\theta ${sg[i + 1][1]} 0.$ Remember that $\\cos\\theta$ is the $x$-coordinate of the point on the unit circle, and $\\sin\\theta$ is its $y$-coordinate.`;
     return {
-      prompt: `In which quadrant is $\\sin\\theta ${s} 0$ and $\\cos\\theta ${c} 0$?`,
+      prompt: `In which quadrant is $\\sin\\theta ${s} 0$ and $\\cos\\theta ${c} 0?$`,
       ref: 'circle',
       steps: [
         {
           choices: { options: [1, 2, 3, 4].map((i) => `Quadrant ${ROMAN[i]}`), correct: q - 1, why, style: 'text' },
-          hints: ['The point on the unit circle at angle $\\theta$ is $(\\cos\\theta, \\sin\\theta)$: $\\cos\\theta$ is its $x$-coordinate and $\\sin\\theta$ is its $y$-coordinate.'],
+          hints: ['The point on the unit circle at angle $\\theta$ is $(\\cos\\theta, \\sin\\theta){:}$ $\\cos\\theta$ is its $x$-coordinate and $\\sin\\theta$ is its $y$-coordinate.'],
         },
       ],
       solution: `<p>$\\sin\\theta ${s} 0$ means the point is ${s === '>' ? 'above' : 'below'} the $x$-axis, and $\\cos\\theta ${c} 0$ means it is to the ${c === '>' ? 'right' : 'left'} of the $y$-axis: quadrant ${ROMAN[q]}.</p>`,
@@ -442,10 +442,10 @@ function genCircle(r, flags) {
   if (roll < 0.55) {
     const check = (v) => {
       const swapped = checkNumber(v.x, val(s)).status === 'correct' && checkNumber(v.y, val(c)).status === 'correct' && !same(c, s);
-      if (swapped) return { status: 'wrong', messages: [msg('bad', 'You have $(\\sin\\theta, \\cos\\theta)$. The point is $(\\cos\\theta, \\sin\\theta)$: the $x$-coordinate is $\\cos\\theta$.')], fields: { x: 'wrong', y: 'wrong' } };
+      if (swapped) return { status: 'wrong', messages: [msg('bad', 'You have $(\\sin\\theta, \\cos\\theta).$ The point is $(\\cos\\theta, \\sin\\theta){:}$ the $x$-coordinate is $\\cos\\theta.$')], fields: { x: 'wrong', y: 'wrong' } };
       const one = (key, want, name) =>
         checkNumber(v[key], val(want), {
-          wrongs: [[val(key === 'x' ? s : c), `The ${name}-coordinate is $\\${key === 'x' ? 'cos' : 'sin'}\\theta$, not $\\${key === 'x' ? 'sin' : 'cos'}\\theta$.`]],
+          wrongs: [[val(key === 'x' ? s : c), `The ${name}-coordinate is $\\${key === 'x' ? 'cos' : 'sin'}\\theta,$ not $\\${key === 'x' ? 'sin' : 'cos'}\\theta.$`]],
           fallback: `Check the ${name}-coordinate. ${how}`,
         });
       const rx = one('x', c, 'x');
@@ -458,14 +458,14 @@ function genCircle(r, flags) {
       return { status: [rx, ry].some((x) => x.status === 'wrong') ? 'wrong' : 'error', messages: uniq, fields };
     };
     return {
-      prompt: `Find the coordinates of the point on the unit circle at the angle $\\theta = ${ang}$.`,
+      prompt: `Find the coordinates of the point on the unit circle at the angle $\\theta = ${ang}.$`,
       ref: 'circle',
       steps: [
         {
           rows: [[{ tex: '\\bigl(' }, { key: 'x', size: 'short' }, { tex: ',' }, { key: 'y', size: 'short' }, { tex: '\\bigr)' }]],
           check,
           answer: { x: xp(c), y: xp(s) },
-          hints: [`The point on the unit circle at the angle $\\theta$ is $(\\cos\\theta, \\sin\\theta)$.${pic()}`, how],
+          hints: [`The point on the unit circle at the angle $\\theta$ is $(\\cos\\theta, \\sin\\theta).$${pic()}`, how],
         },
       ],
       solution: `<p>${how}</p>$$\\left(\\cos ${ang}, \\sin ${ang}\\right) = \\left(${xt(c)}, ${xt(s)}\\right)$$${pic(`$\\left(${xt(c)}, ${xt(s)}\\right)$`)}`,
@@ -474,10 +474,10 @@ function genCircle(r, flags) {
   const f = r.next() < 0.8 ? r.pick(['sin', 'cos']) : 'tan';
   const target = trig(f, d);
   const F = fnTex(f, d, inRad);
-  const tanHow = f === 'tan' ? ` Then $\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}$.` : '';
+  const tanHow = f === 'tan' ? ` Then $\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}.$` : '';
   const say = f === 'tan' ? '' : ` $\\${f}\\theta$ is the ${f === 'cos' ? '$x$' : '$y$'}-coordinate of the point.`;
   return {
-    prompt: `Find the exact value of $${F}$.`,
+    prompt: `Find the exact value of $${F}.$`,
     ref: 'circle',
     steps: [
       {
@@ -486,14 +486,14 @@ function genCircle(r, flags) {
           checkNumber(v.a, val(target), {
             wrongs:
               f === 'tan'
-                ? [[val(div(c, s)), 'That’s $\\frac{\\cos\\theta}{\\sin\\theta}$, which is $\\cot\\theta$. $\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}$.']]
-                : [[val(f === 'sin' ? c : s), `That’s $\\${f === 'sin' ? 'cos' : 'sin'}\\theta$, the ${f === 'sin' ? '$x$' : '$y$'}-coordinate.${say}`]],
-            undefWhy: `$\\cos ${ang} = 0$, so $\\tan ${ang} = \\frac{\\sin ${ang}}{\\cos ${ang}}$ divides by $0$: it’s undefined. Type <code>undefined</code>.`,
+                ? [[val(div(c, s)), 'That’s $\\frac{\\cos\\theta}{\\sin\\theta},$ which is $\\cot\\theta.$ $\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}.$']]
+                : [[val(f === 'sin' ? c : s), `That’s $\\${f === 'sin' ? 'cos' : 'sin'}\\theta,$ the ${f === 'sin' ? '$x$' : '$y$'}-coordinate.${say}`]],
+            undefWhy: `$\\cos ${ang} = 0,$ so $\\tan ${ang} = \\frac{\\sin ${ang}}{\\cos ${ang}}$ divides by $0{:}$ it’s undefined. Type <code>undefined</code>.`,
             defWhy: `It’s defined here: ${f === 'tan' ? `$\\cos ${ang} \\ne 0$` : `every angle has a point on the unit circle`}.`,
             fallback: `Not quite. ${how}${tanHow}`,
           }),
         answer: { a: xp(target) },
-        hints: [`The point on the unit circle at the angle $\\theta$ is $(\\cos\\theta, \\sin\\theta)$.${say}${tanHow}${pic()}`, how],
+        hints: [`The point on the unit circle at the angle $\\theta$ is $(\\cos\\theta, \\sin\\theta).$${say}${tanHow}${pic()}`, how],
       },
     ],
     solution:
@@ -508,34 +508,34 @@ function genCircle(r, flags) {
 // ---------- graphs ----------
 
 const GRAPH_FACT = {
-  sin: 'The graph of $y = \\sin x$ passes through the origin and rises to its maximum, $1$, at $x = \\frac{\\pi}{2}$.',
-  cos: 'The graph of $y = \\cos x$ starts at its maximum: it passes through $(0, 1)$.',
+  sin: 'The graph of $y = \\sin x$ passes through the origin and rises to its maximum, $1,$ at $x = \\frac{\\pi}{2}.$',
+  cos: 'The graph of $y = \\cos x$ starts at its maximum: it passes through $(0, 1).$',
   tan: 'The graph of $y = \\tan x$ passes through the origin and has vertical asymptotes at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots$',
 };
 const K = '';
 // Questions about the graphs: { q, options (LaTeX), correct, explain, fn }
 const FEATURES = [
-  { fn: 'sin', q: 'What is the period of $y = \\sin x$?', options: ['2\\pi', '\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\sin x$ repeats every $2\\pi$.' },
-  { fn: 'cos', q: 'What is the period of $y = \\cos x$?', options: ['2\\pi', '\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\cos x$ repeats every $2\\pi$.' },
-  { fn: 'tan', q: 'What is the period of $y = \\tan x$?', options: ['\\pi', '2\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\tan x$ repeats every $\\pi$: from one asymptote to the next.' },
-  { fn: 'sin', q: 'Where does the graph of $y = \\sin x$ cross the $x$-axis?', options: [`x = k\\pi${K}`, `x = \\frac{\\pi}{2} + k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`], explain: '$\\sin x = 0$ at $x = 0, \\pm\\pi, \\pm 2\\pi, \\ldots$: the multiples of $\\pi$.' },
-  { fn: 'cos', q: 'Where does the graph of $y = \\cos x$ cross the $x$-axis?', options: [`x = \\frac{\\pi}{2} + k\\pi${K}`, `x = k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`], explain: '$\\cos x = 0$ at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots$: halfway between the multiples of $\\pi$.' },
-  { fn: 'tan', q: 'Where does the graph of $y = \\tan x$ have vertical asymptotes?', options: [`x = \\frac{\\pi}{2} + k\\pi${K}`, `x = k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{4} + k\\pi${K}`], explain: '$\\tan x = \\frac{\\sin x}{\\cos x}$ is undefined where $\\cos x = 0$: at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots$' },
-  { fn: 'tan', q: 'Where does the graph of $y = \\tan x$ cross the $x$-axis?', options: [`x = k\\pi${K}`, `x = \\frac{\\pi}{2} + k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{4} + k\\pi${K}`], explain: '$\\tan x = 0$ where $\\sin x = 0$: at the multiples of $\\pi$.' },
-  { fn: 'sin', q: 'What is the range of $y = \\sin x$?', options: ['[-1, 1]', '[0, 1]', '\\text{all real numbers}', '[-\\pi, \\pi]'], explain: 'The graph of $y = \\sin x$ goes between $-1$ and $1$, reaching both.' },
-  { fn: 'cos', q: 'What is the range of $y = \\cos x$?', options: ['[-1, 1]', '[0, 1]', '\\text{all real numbers}', '[0, 2\\pi]'], explain: 'The graph of $y = \\cos x$ goes between $-1$ and $1$, reaching both.' },
-  { fn: 'tan', q: 'What is the range of $y = \\tan x$?', options: ['\\text{all real numbers}', '[-1, 1]', '\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)', '[0, \\infty)'], explain: 'Between two asymptotes, the graph of $y = \\tan x$ rises from $-\\infty$ to $\\infty$, so it takes every value.' },
-  { fn: 'sin', q: 'Where does $y = \\sin x$ reach its maximum, $1$?', options: [`x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\frac{3\\pi}{2} + 2k\\pi${K}`], explain: '$\\sin x = 1$ at $x = \\frac{\\pi}{2}$, and again every $2\\pi$.' },
-  { fn: 'cos', q: 'Where does $y = \\cos x$ reach its maximum, $1$?', options: [`x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\pi + 2k\\pi${K}`], explain: '$\\cos x = 1$ at $x = 0$, and again every $2\\pi$.' },
+  { fn: 'sin', q: 'What is the period of $y = \\sin x?$', options: ['2\\pi', '\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\sin x$ repeats every $2\\pi.$' },
+  { fn: 'cos', q: 'What is the period of $y = \\cos x?$', options: ['2\\pi', '\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\cos x$ repeats every $2\\pi.$' },
+  { fn: 'tan', q: 'What is the period of $y = \\tan x?$', options: ['\\pi', '2\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\tan x$ repeats every $\\pi{:}$ from one asymptote to the next.' },
+  { fn: 'sin', q: 'Where does the graph of $y = \\sin x$ cross the $x$-axis?', options: [`x = k\\pi${K}`, `x = \\frac{\\pi}{2} + k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`], explain: '$\\sin x = 0$ at $x = 0, \\pm\\pi, \\pm 2\\pi, \\ldots{:}$ the multiples of $\\pi.$' },
+  { fn: 'cos', q: 'Where does the graph of $y = \\cos x$ cross the $x$-axis?', options: [`x = \\frac{\\pi}{2} + k\\pi${K}`, `x = k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`], explain: '$\\cos x = 0$ at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots{:}$ halfway between the multiples of $\\pi.$' },
+  { fn: 'tan', q: 'Where does the graph of $y = \\tan x$ have vertical asymptotes?', options: [`x = \\frac{\\pi}{2} + k\\pi${K}`, `x = k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{4} + k\\pi${K}`], explain: '$\\tan x = \\frac{\\sin x}{\\cos x}$ is undefined where $\\cos x = 0{:}$ at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots$' },
+  { fn: 'tan', q: 'Where does the graph of $y = \\tan x$ cross the $x$-axis?', options: [`x = k\\pi${K}`, `x = \\frac{\\pi}{2} + k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{4} + k\\pi${K}`], explain: '$\\tan x = 0$ where $\\sin x = 0{:}$ at the multiples of $\\pi.$' },
+  { fn: 'sin', q: 'What is the range of $y = \\sin x?$', options: ['[-1, 1]', '[0, 1]', '\\text{all real numbers}', '[-\\pi, \\pi]'], explain: 'The graph of $y = \\sin x$ goes between $-1$ and $1,$ reaching both.' },
+  { fn: 'cos', q: 'What is the range of $y = \\cos x?$', options: ['[-1, 1]', '[0, 1]', '\\text{all real numbers}', '[0, 2\\pi]'], explain: 'The graph of $y = \\cos x$ goes between $-1$ and $1,$ reaching both.' },
+  { fn: 'tan', q: 'What is the range of $y = \\tan x?$', options: ['\\text{all real numbers}', '[-1, 1]', '\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)', '[0, \\infty)'], explain: 'Between two asymptotes, the graph of $y = \\tan x$ rises from $-\\infty$ to $\\infty,$ so it takes every value.' },
+  { fn: 'sin', q: 'Where does $y = \\sin x$ reach its maximum, $1?$', options: [`x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\frac{3\\pi}{2} + 2k\\pi${K}`], explain: '$\\sin x = 1$ at $x = \\frac{\\pi}{2},$ and again every $2\\pi.$' },
+  { fn: 'cos', q: 'Where does $y = \\cos x$ reach its maximum, $1?$', options: [`x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\pi + 2k\\pi${K}`], explain: '$\\cos x = 1$ at $x = 0,$ and again every $2\\pi.$' },
 ];
 // The key points of each graph, for the hints.
 const GRAPH_KEYS = {
-  sin: 'The graph of $y = \\sin x$ is $0$ at $x = 0, \\pm\\pi, \\pm 2\\pi$, reaches $1$ at $x = \\frac{\\pi}{2}$ and $-1$ at $x = \\frac{3\\pi}{2}$, and repeats every $2\\pi$.',
-  cos: 'The graph of $y = \\cos x$ is $1$ at $x = 0$ and $\\pm 2\\pi$, $-1$ at $x = \\pm\\pi$, and $0$ halfway between, at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}$.',
-  tan: 'The graph of $y = \\tan x$ is $0$ at $x = 0, \\pm\\pi, \\pm 2\\pi$, and has vertical asymptotes halfway between, at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}$.',
+  sin: 'The graph of $y = \\sin x$ is $0$ at $x = 0, \\pm\\pi, \\pm 2\\pi,$ reaches $1$ at $x = \\frac{\\pi}{2}$ and $-1$ at $x = \\frac{3\\pi}{2},$ and repeats every $2\\pi.$',
+  cos: 'The graph of $y = \\cos x$ is $1$ at $x = 0$ and $\\pm 2\\pi,$ $-1$ at $x = \\pm\\pi,$ and $0$ halfway between, at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}.$',
+  tan: 'The graph of $y = \\tan x$ is $0$ at $x = 0, \\pm\\pi, \\pm 2\\pi,$ and has vertical asymptotes halfway between, at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}.$',
 };
 const graphChoices = ['sin', 'cos', 'tan'];
-const graphWhy = (picked, want) => `That’s the graph of $y = \\${picked} x$. ${GRAPH_FACT[want]}`;
+const graphWhy = (picked, want) => `That’s the graph of $y = \\${picked} x.$ ${GRAPH_FACT[want]}`;
 
 function genGraphs(r, flags, shuffle) {
   const roll = r.next();
@@ -544,12 +544,12 @@ function genGraphs(r, flags, shuffle) {
   if (roll < 0.3) {
     const order = shuffle(graphChoices);
     return {
-      prompt: `Which is the graph of $y = \\${f} x$?`,
+      prompt: `Which is the graph of $y = \\${f} x?$`,
       ref: 'graphs',
       steps: [
         {
           choices: { options: order.map((g) => graph(g, { w: 300, ht: 160, ticks: 'few', thumb: true, maxw: 300 })), correct: order.indexOf(f), why: (i) => graphWhy(order[i], f), style: 'figs' },
-          hints: ['Look at $x = 0$: $\\sin 0 = 0$, $\\cos 0 = 1$, and $\\tan 0 = 0$.', 'Only one of the three has vertical asymptotes: $y = \\tan x$.'],
+          hints: ['Look at $x = 0{:}$ $\\sin 0 = 0,$ $\\cos 0 = 1,$ and $\\tan 0 = 0.$', 'Only one of the three has vertical asymptotes: $y = \\tan x.$'],
         },
       ],
       solution: `<p>${GRAPH_FACT[f]}</p>`,
@@ -564,7 +564,7 @@ function genGraphs(r, flags, shuffle) {
       steps: [
         {
           choices: { options: order.map((g) => `$y = \\${g} x$`), correct: order.indexOf(f), why: (i) => `${GRAPH_FACT[order[i]]} ${GRAPH_FACT[f].replace('The graph of', 'This is the graph of')}`, style: 'text' },
-          hints: ['Look at $x = 0$: $\\sin 0 = 0$, $\\cos 0 = 1$, and $\\tan 0 = 0$.'],
+          hints: ['Look at $x = 0{:}$ $\\sin 0 = 0,$ $\\cos 0 = 1,$ and $\\tan 0 = 0.$'],
         },
       ],
       solution: `<p>${GRAPH_FACT[f]}</p>`,
@@ -579,7 +579,7 @@ function genGraphs(r, flags, shuffle) {
       steps: [
         {
           choices: { options: order.map((i) => `$${q.options[i]}$`), correct: order.indexOf(0), why: () => q.explain, style: 'text' },
-          hints: [`Here is the graph of $y = \\${q.fn} x$.${showGraph(q.fn, { maxw: 400 })}`],
+          hints: [`Here is the graph of $y = \\${q.fn} x.$${showGraph(q.fn, { maxw: 400 })}`],
         },
       ],
       solution: `<p>${q.explain}</p>${showGraph(q.fn, { maxw: 400 })}`,
@@ -591,7 +591,7 @@ function genGraphs(r, flags, shuffle) {
   const target = trig(f, d);
   const F = `\\${f}\\left(${radTex(d)}\\right)`;
   return {
-    prompt: `Use the graph of $y = \\${f} x$ to find $${F}$.`,
+    prompt: `Use the graph of $y = \\${f} x$ to find $${F}.$`,
     ref: 'graphs',
     // the graph stays hidden until asked for, and has no marks on it: finding the point is the exercise
     hiddenFigure: { label: 'Show the graph', html: showGraph(f) },
@@ -600,18 +600,18 @@ function genGraphs(r, flags, shuffle) {
         rows: [row(`${F} =`)],
         check: (v) =>
           checkNumber(v.a, val(target), {
-            undefWhy: `The graph of $y = \\tan x$ has a vertical asymptote at $x = ${radTex(d)}$: $\\tan\\left(${radTex(d)}\\right)$ is undefined. Type <code>undefined</code>.`,
-            defWhy: 'The graph has a point above (or below, or on the axis at) this $x$: it’s defined.',
-            fallback: `Not quite. Find the point on the graph at $x = ${radTex(d)}$, and read its height.`,
+            undefWhy: `The graph of $y = \\tan x$ has a vertical asymptote at $x = ${radTex(d)}{:}$ $\\tan\\left(${radTex(d)}\\right)$ is undefined. Type <code>undefined</code>.`,
+            defWhy: 'The graph has a point above (or below, or on the axis at) this $x{:}$ it’s defined.',
+            fallback: `Not quite. Find the point on the graph at $x = ${radTex(d)},$ and read its height.`,
           }),
         answer: { a: xp(target) },
         hints: [
-          `Picture the graph of $y = \\${f} x$, and find the point on it at $x = ${radTex(d)}$: its height is $${F}$. If you need to see the graph, press <b>Show the graph</b>.`,
+          `Picture the graph of $y = \\${f} x,$ and find the point on it at $x = ${radTex(d)}{:}$ its height is $${F}.$ If you need to see the graph, press <b>Show the graph</b>.`,
           GRAPH_KEYS[f],
         ],
       },
     ],
-    solution: `<p>${target === null ? `At $x = ${radTex(d)}$ the graph of $y = \\tan x$ has a vertical asymptote, so $${F}$ is undefined.` : `At $x = ${radTex(d)}$ the graph is at height $${xt(target)}$: $${F} = ${xt(target)}$.`}</p>${showGraph(f, { at: k, maxw: 400 })}`,
+    solution: `<p>${target === null ? `At $x = ${radTex(d)}$ the graph of $y = \\tan x$ has a vertical asymptote, so $${F}$ is undefined.` : `At $x = ${radTex(d)}$ the graph is at height $${xt(target)}{:}$ $${F} = ${xt(target)}.$`}</p>${showGraph(f, { at: k, maxw: 400 })}`,
   };
 }
 
@@ -627,15 +627,15 @@ const NAMED = {
   [`\\frac{1}{\\sin${th}}`]: `\\csc${th}`,
 };
 const RECALL = [
-  { lhs: `\\tan${th}`, options: [`\\frac{\\sin${th}}{\\cos${th}}`, `\\frac{\\cos${th}}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`], explain: `$\\tan${th} = \\frac{\\sin${th}}{\\cos${th}}$.` },
-  { lhs: `\\cot${th}`, options: [`\\frac{\\cos${th}}{\\sin${th}}`, `\\frac{\\sin${th}}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`], explain: `$\\cot${th} = \\frac{1}{\\tan${th}} = \\frac{\\cos${th}}{\\sin${th}}$.` },
-  { lhs: `\\cot${th}`, options: [`\\frac{1}{\\tan${th}}`, `\\frac{\\sin${th}}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`], explain: `$\\cot${th} = \\frac{1}{\\tan${th}} = \\frac{\\cos${th}}{\\sin${th}}$.` },
-  { lhs: `\\csc${th}`, options: [`\\frac{1}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`, `\\frac{1}{\\tan${th}}`, `\\frac{\\cos${th}}{\\sin${th}}`], explain: `$\\csc${th} = \\frac{1}{\\sin${th}}$ and $\\sec${th} = \\frac{1}{\\cos${th}}$: each “co” function goes with one that isn’t.` },
-  { lhs: `\\sec${th}`, options: [`\\frac{1}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`, `\\frac{1}{\\tan${th}}`, `\\frac{\\sin${th}}{\\cos${th}}`], explain: `$\\sec${th} = \\frac{1}{\\cos${th}}$ and $\\csc${th} = \\frac{1}{\\sin${th}}$: each “co” function goes with one that isn’t.` },
-  { lhs: `\\sin^2${th} + \\cos^2${th}`, options: ['1', '0', '2', `\\tan^2${th}`], explain: `$\\sin^2${th} + \\cos^2${th} = 1$: the point $(\\cos${th}, \\sin${th})$ is on the unit circle, $x^2 + y^2 = 1$.` },
-  { lhs: `\\sin(-${th})`, options: [`-\\sin${th}`, `\\sin${th}`, `-\\cos${th}`, `\\cos${th}`], explain: `$\\sin(-${th}) = -\\sin${th}$: the point at the angle $-${th}$ is the reflection across the $x$-axis of the point at $${th}$, so its $y$-coordinate changes sign.` },
-  { lhs: `\\cos(-${th})`, options: [`\\cos${th}`, `-\\cos${th}`, `\\sin${th}`, `-\\sin${th}`], explain: `$\\cos(-${th}) = \\cos${th}$: the point at the angle $-${th}$ is the reflection across the $x$-axis of the point at $${th}$, so its $x$-coordinate stays the same.` },
-  { lhs: `\\tan(-${th})`, options: [`-\\tan${th}`, `\\tan${th}`, `-\\cot${th}`, `\\cot${th}`], explain: `$\\tan(-${th}) = \\frac{\\sin(-${th})}{\\cos(-${th})} = \\frac{-\\sin${th}}{\\cos${th}} = -\\tan${th}$.` },
+  { lhs: `\\tan${th}`, options: [`\\frac{\\sin${th}}{\\cos${th}}`, `\\frac{\\cos${th}}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`], explain: `$\\tan${th} = \\frac{\\sin${th}}{\\cos${th}}.$` },
+  { lhs: `\\cot${th}`, options: [`\\frac{\\cos${th}}{\\sin${th}}`, `\\frac{\\sin${th}}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`], explain: `$\\cot${th} = \\frac{1}{\\tan${th}} = \\frac{\\cos${th}}{\\sin${th}}.$` },
+  { lhs: `\\cot${th}`, options: [`\\frac{1}{\\tan${th}}`, `\\frac{\\sin${th}}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`], explain: `$\\cot${th} = \\frac{1}{\\tan${th}} = \\frac{\\cos${th}}{\\sin${th}}.$` },
+  { lhs: `\\csc${th}`, options: [`\\frac{1}{\\sin${th}}`, `\\frac{1}{\\cos${th}}`, `\\frac{1}{\\tan${th}}`, `\\frac{\\cos${th}}{\\sin${th}}`], explain: `$\\csc${th} = \\frac{1}{\\sin${th}}$ and $\\sec${th} = \\frac{1}{\\cos${th}}{:}$ each “co” function goes with one that isn’t.` },
+  { lhs: `\\sec${th}`, options: [`\\frac{1}{\\cos${th}}`, `\\frac{1}{\\sin${th}}`, `\\frac{1}{\\tan${th}}`, `\\frac{\\sin${th}}{\\cos${th}}`], explain: `$\\sec${th} = \\frac{1}{\\cos${th}}$ and $\\csc${th} = \\frac{1}{\\sin${th}}{:}$ each “co” function goes with one that isn’t.` },
+  { lhs: `\\sin^2${th} + \\cos^2${th}`, options: ['1', '0', '2', `\\tan^2${th}`], explain: `$\\sin^2${th} + \\cos^2${th} = 1{:}$ the point $(\\cos${th}, \\sin${th})$ is on the unit circle, $x^2 + y^2 = 1.$` },
+  { lhs: `\\sin(-${th})`, options: [`-\\sin${th}`, `\\sin${th}`, `-\\cos${th}`, `\\cos${th}`], explain: `$\\sin(-${th}) = -\\sin${th}{:}$ the point at the angle $-${th}$ is the reflection across the $x$-axis of the point at $${th},$ so its $y$-coordinate changes sign.` },
+  { lhs: `\\cos(-${th})`, options: [`\\cos${th}`, `-\\cos${th}`, `\\sin${th}`, `-\\sin${th}`], explain: `$\\cos(-${th}) = \\cos${th}{:}$ the point at the angle $-${th}$ is the reflection across the $x$-axis of the point at $${th},$ so its $x$-coordinate stays the same.` },
+  { lhs: `\\tan(-${th})`, options: [`-\\tan${th}`, `\\tan${th}`, `-\\cot${th}`, `\\cot${th}`], explain: `$\\tan(-${th}) = \\frac{\\sin(-${th})}{\\cos(-${th})} = \\frac{-\\sin${th}}{\\cos${th}} = -\\tan${th}.$` },
 ];
 // The identity for each function in terms of sin and cos.
 const IN_SC = { tan: `\\tan${th} = \\frac{\\sin${th}}{\\cos${th}}`, cot: `\\cot${th} = \\frac{\\cos${th}}{\\sin${th}}`, sec: `\\sec${th} = \\frac{1}{\\cos${th}}`, csc: `\\csc${th} = \\frac{1}{\\sin${th}}` };
@@ -649,20 +649,20 @@ function genIdentities(r, flags, shuffle) {
     const order = shuffle([0, 1, 2, 3]);
     const why = (i) => {
       const o = q.options[order[i]];
-      return `${NAMED[o] ? `That’s $${NAMED[o]}$. ` : ''}${q.explain}`;
+      return `${NAMED[o] ? `That’s $${NAMED[o]}.$ ` : ''}${q.explain}`;
     };
     return {
-      prompt: `Which of these is equal to $${q.lhs}$?`,
+      prompt: `Which of these is equal to $${q.lhs}?$`,
       ref: 'identities',
       steps: [
         {
           choices: { options: order.map((i) => `$${q.options[i]}$`), correct: order.indexOf(0), why, style: 'text' },
           hints: [
             /-/.test(q.lhs)
-              ? `Think of the unit circle: the angle $-${th}$ goes clockwise, so its point is the reflection across the $x$-axis of the point at $${th}$.`
+              ? `Think of the unit circle: the angle $-${th}$ goes clockwise, so its point is the reflection across the $x$-axis of the point at $${th}.$`
               : /\^2/.test(q.lhs)
-                ? `The point $(\\cos${th}, \\sin${th})$ is on the unit circle, $x^2 + y^2 = 1$.`
-                : 'Each of $\\csc$, $\\sec$ and $\\cot$ is $1$ over another function: $\\csc$ with $\\sin$, $\\sec$ with $\\cos$, and $\\cot$ with $\\tan$.',
+                ? `The point $(\\cos${th}, \\sin${th})$ is on the unit circle, $x^2 + y^2 = 1.$`
+                : 'Each of $\\csc,$ $\\sec$ and $\\cot$ is $1$ over another function: $\\csc$ with $\\sin,$ $\\sec$ with $\\cos,$ and $\\cot$ with $\\tan.$',
           ],
         },
       ],
@@ -679,18 +679,18 @@ function genIdentities(r, flags, shuffle) {
     const v = { sin, cos, tan: div(sin, cos), cot: div(cos, sin), sec: inv(cos), csc: inv(sin) };
     const plug = { tan: frac(xt(sin), xt(cos)), cot: frac(xt(cos), xt(sin)), sec: frac(1, xt(cos)), csc: frac(1, xt(sin)) };
     return {
-      prompt: `Suppose $\\sin${th} = ${xt(sin)}$ and $\\cos${th} = ${xt(cos)}$. Find $\\${f}${th}$.`,
+      prompt: `Suppose $\\sin${th} = ${xt(sin)}$ and $\\cos${th} = ${xt(cos)}.$ Find $\\${f}${th}.$`,
       ref: 'identities',
       steps: [
         {
           rows: [row(`\\${f}${th} =`)],
           check: (vals) =>
             checkNumber(vals.a, val(v[f]), {
-              wrongs: ['tan', 'cot', 'sec', 'csc', 'sin', 'cos'].filter((g) => g !== f).map((g) => [val(v[g]), `That’s $\\${g}${th}$. Use $${IN_SC[f]}$.`]),
-              fallback: `Not quite. Use $${IN_SC[f]}$.`,
+              wrongs: ['tan', 'cot', 'sec', 'csc', 'sin', 'cos'].filter((g) => g !== f).map((g) => [val(v[g]), `That’s $\\${g}${th}.$ Use $${IN_SC[f]}.$`]),
+              fallback: `Not quite. Use $${IN_SC[f]}.$`,
             }),
           answer: { a: xp(v[f]) },
-          hints: [`$${IN_SC[f]}$.`, `$\\displaystyle \\${f}${th} = ${plug[f]}$. Simplify the fraction.`],
+          hints: [`$${IN_SC[f]}.$`, `$\\displaystyle \\${f}${th} = ${plug[f]}.$ Simplify the fraction.`],
         },
       ],
       solution: `$$${IN_SC[f]} = ${plug[f]} = ${xt(v[f])}$$`,
@@ -705,7 +705,7 @@ function genIdentities(r, flags, shuffle) {
     const sq = S(m * m - n * n, 1, m * m);
     const target = S(1, m * m - n * n, m);
     return {
-      prompt: `The angle $${th}$ is acute, and $\\${g}${th} = ${xt(given)}$. Find $\\${f}${th}$.`,
+      prompt: `The angle $${th}$ is acute, and $\\${g}${th} = ${xt(given)}.$ Find $\\${f}${th}.$`,
       ref: 'identities',
       steps: [
         {
@@ -713,20 +713,20 @@ function genIdentities(r, flags, shuffle) {
           check: (v) =>
             checkNumber(v.a, val(target), {
               wrongs: [
-                [1 - n / m, `You subtracted $\\${g}${th}$ from $1$. It’s the squares that add up to $1$: $\\sin^2${th} + \\cos^2${th} = 1$.`],
-                [val(sq), `That’s $\\${f}^2${th}$. Take the square root.`],
-                [val(given), `That’s $\\${g}${th}$, which you were given. Use $\\sin^2${th} + \\cos^2${th} = 1$ to find $\\${f}${th}$.`],
+                [1 - n / m, `You subtracted $\\${g}${th}$ from $1.$ It’s the squares that add up to $1{:}$ $\\sin^2${th} + \\cos^2${th} = 1.$`],
+                [val(sq), `That’s $\\${f}^2${th}.$ Take the square root.`],
+                [val(given), `That’s $\\${g}${th},$ which you were given. Use $\\sin^2${th} + \\cos^2${th} = 1$ to find $\\${f}${th}.$`],
               ],
-              fallback: `Not quite. Use $\\sin^2${th} + \\cos^2${th} = 1$.`,
+              fallback: `Not quite. Use $\\sin^2${th} + \\cos^2${th} = 1.$`,
             }),
           answer: { a: xp(target) },
           hints: [
-            `$\\sin^2${th} + \\cos^2${th} = 1$, so $\\${f}^2${th} = 1 - \\${g}^2${th}$.`,
-            `$\\${f}^2${th} = 1 - \\left(${xt(given)}\\right)^2 = ${xt(sq)}$. Since $${th}$ is acute, $\\${f}${th} > 0$.`,
+            `$\\sin^2${th} + \\cos^2${th} = 1,$ so $\\${f}^2${th} = 1 - \\${g}^2${th}.$`,
+            `$\\${f}^2${th} = 1 - \\left(${xt(given)}\\right)^2 = ${xt(sq)}.$ Since $${th}$ is acute, $\\${f}${th} > 0.$`,
           ],
         },
       ],
-      solution: `$$\\${f}^2${th} = 1 - \\${g}^2${th} = 1 - \\left(${xt(given)}\\right)^2 = ${xt(sq)}$$<p>Since $${th}$ is acute, $\\${f}${th} > 0$, so $\\${f}${th} = \\sqrt{${xt(sq)}} = ${xt(target)}$.</p>`,
+      solution: `$$\\${f}^2${th} = 1 - \\${g}^2${th} = 1 - \\left(${xt(given)}\\right)^2 = ${xt(sq)}$$<p>Since $${th}$ is acute, $\\${f}${th} > 0,$ so $\\${f}${th} = \\sqrt{${xt(sq)}} = ${xt(target)}.$</p>`,
     };
   }
   // trig(−θ) at a special angle
@@ -739,18 +739,18 @@ function genIdentities(r, flags, shuffle) {
   const F = `\\${f}\\left(-${ang}\\right)`;
   const rule = f === 'cos' ? `\\cos(-${th}) = \\cos${th}` : `\\${f}(-${th}) = -\\${f}${th}`;
   return {
-    prompt: `Find the exact value of $${F}$.`,
+    prompt: `Find the exact value of $${F}.$`,
     ref: 'identities',
     steps: [
       {
         rows: [row(`${F} =`)],
         check: (v) =>
           checkNumber(v.a, val(target), {
-            wrongs: [[val(f === 'cos' ? neg(at) : at), f === 'cos' ? `Check the sign: $${rule}$.` : `Check the sign: $${rule}$.`]],
-            fallback: `Not quite. Use $${rule}$, then find $${fnTex(f, d, inRad)}$.`,
+            wrongs: [[val(f === 'cos' ? neg(at) : at), f === 'cos' ? `Check the sign: $${rule}.$` : `Check the sign: $${rule}.$`]],
+            fallback: `Not quite. Use $${rule},$ then find $${fnTex(f, d, inRad)}.$`,
           }),
         answer: { a: xp(target) },
-        hints: [`$${rule}$.`, `$${fnTex(f, d, inRad)} = ${xt(at)}$.`],
+        hints: [`$${rule}.$`, `$${fnTex(f, d, inRad)} = ${xt(at)}.$`],
       },
     ],
     solution: `$$${F} = ${f === 'cos' ? '' : '-'}${fnTex(f, d, inRad)} = ${xt(target)}$$`,

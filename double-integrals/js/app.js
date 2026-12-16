@@ -62,23 +62,23 @@ const MODES = {
   dydx: {
     activity: 'setup',
     accepts: (p) => usable(p, 'dydx'),
-    task: `${SETUP} in the order $dy\\,dx$.`,
+    task: `${SETUP} in the order $dy\\,dx.$`,
   },
   dxdy: {
     activity: 'setup',
     accepts: (p) => usable(p, 'dxdy'),
-    task: `${SETUP} in the order $dx\\,dy$.`,
+    task: `${SETUP} in the order $dx\\,dy.$`,
   },
   both: {
     activity: 'setup',
     accepts: bothUsable,
-    task: `${SETUP} in <b>both</b> orders: once $dy\\,dx$ and once $dx\\,dy$.`,
+    task: `${SETUP} in <b>both</b> orders: once $dy\\,dx$ and once $dx\\,dy.$`,
   },
   one: {
     activity: 'setup',
     // exactly one order works, and it is not a curve-to-itself one
     accepts: (p) => usable(p, 'dydx') !== usable(p, 'dxdy') && !(p.orders.dydx && p.orders.dxdy),
-    task: `Only one order of integration works for $R$. Decide which one, then s${SETUP.slice(1)}.`,
+    task: `Only one order of integration works for $R.$ Decide which one, then s${SETUP.slice(1)}.`,
   },
   any: {
     activity: 'setup',
@@ -244,7 +244,7 @@ function load(code) {
   if (state.activity === 'reverse') {
     const d = problem.orders[state.given];
     $('statement').innerHTML =
-      `<span>Reverse the order of integration: rewrite this integral over a region $R$ as an integral in the order $${ORDER_INFO[state.target].label}$.</span>` +
+      `<span>Reverse the order of integration: rewrite this integral over a region $R$ as an integral in the order $${ORDER_INFO[state.target].label}.$</span>` +
       `<span class="given">${tex(integralTex(d, state.given), true)}</span>`;
   } else {
     $('statement').innerHTML = `Let $R$ be ${problem.statement}. ${mode.task}`;
@@ -310,9 +310,9 @@ function selfNote(o) {
   const d = state.problem.orders[o];
   const { inner, strips } = ORDER_INFO[o];
   return (
-    `Each ${strips} strip starts and ends on the same curve, $${d.self}$. ` +
+    `Each ${strips} strip starts and ends on the same curve, $${d.self}.$ ` +
     `This order works only because we can solve $${d.self}$ for $${inner}$ on each side: ` +
-    `$${inner} = ${d.lo.tex}$ and $${inner} = ${d.hi.tex}$.`
+    `$${inner} = ${d.lo.tex}$ and $${inner} = ${d.hi.tex}.$`
   );
 }
 
@@ -345,7 +345,7 @@ function check() {
   if (state.mode === 'both') {
     const results = ORDERS.map((o) => [o, runCheck(o)]);
     if (results.every(([, r]) => r.status === 'correct')) {
-      showMessages([{ kind: 'good', html: '<b>Correct!</b> Both iterated integrals describe $R$.' }]);
+      showMessages([{ kind: 'good', html: '<b>Correct!</b> Both iterated integrals describe $R.$' }]);
       return;
     }
     const msgs = [];
@@ -367,7 +367,7 @@ function check() {
         {
           kind: 'bad',
           html:
-            `It looks like you kept the original limits and only changed $${ORDER_INFO[state.given].label}$ to $${ORDER_INFO[o].label}$. ` +
+            `It looks like you kept the original limits and only changed $${ORDER_INFO[state.given].label}$ to $${ORDER_INFO[o].label}.$ ` +
             `Reversing the order means describing the same region with ${ORDER_INFO[o].strips} strips instead, ` +
             `so the limits have to be worked out again from the region. Try sketching it first.`,
         },
@@ -584,7 +584,7 @@ function showAnswer() {
       const why = state.problem.why && state.problem.why[o];
       const text =
         why && why.kind === 'inverse'
-          ? `is not practical: you would need to solve $${why.tex}$ for $${ORDER_INFO[o].inner}$.`
+          ? `is not practical: you would need to solve $${why.tex}$ for $${ORDER_INFO[o].inner}.$`
           : 'would require splitting $R$ into more than one integral.';
       return `<div class="answer-row"><span>The order ${L(o)} ${text}</span></div>`;
     }

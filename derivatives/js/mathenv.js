@@ -22,7 +22,7 @@ const FN_NAMES = /^(ln|log|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|a
 const FN_WORDS = 'ln|exp|sqrt|cbrt|sin|cos|tan|sec|csc|cot|arcsin|arccos|arctan|asin|acos|atan';
 
 const NO_BARE_LOG =
-  'Write $\\ln$ for the natural logarithm, as in <code>ln(x)</code>, and $\\log_b$ for a logarithm with base $b$, as in <code>log_2(x)</code> or <code>log_10(x)</code>.';
+  'Write $\\ln$ for the natural logarithm, as in <code>ln(x)</code>, and $\\log_b$ for a logarithm with base $b,$ as in <code>log_2(x)</code> or <code>log_10(x)</code>.';
 
 // Turn common calculus notation into math.js syntax. Returns { s } or { error }.
 export function preprocess(str) {
@@ -108,9 +108,9 @@ export function parseExpr(str, allowed = ['x']) {
   }
   for (const v of vars) {
     if (!allowed.includes(v)) {
-      if (v === 'x' && allowed.includes('u')) return { error: 'Write this in terms of $u$: the outside function is a function of $u$.', wrongVar: v };
-      if (v === 'u' && allowed.includes('x')) return { error: 'Write this as a function of $x$.', wrongVar: v };
-      return { error: `This should use only $${allowed.join('$ and $')}$.`, wrongVar: v };
+      if (v === 'x' && allowed.includes('u')) return { error: 'Write this in terms of $u{:}$ the outside function is a function of $u.$', wrongVar: v };
+      if (v === 'u' && allowed.includes('x')) return { error: 'Write this as a function of $x.$', wrongVar: v };
+      return { error: `This should use only $${allowed.join('$ and $')}.$`, wrongVar: v };
     }
   }
   let code;

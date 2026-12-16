@@ -58,9 +58,9 @@ const lnTex = (inner) => `\\ln(${inner})`;
 // Explanations used by several templates.
 const constU = 'If $u$ is a constant, then $dv$ is the whole integrand, and finding $v$ is the problem you started with.';
 const LIATE =
-  'A good rule of thumb (LIATE): choose $u$ from the first kind of factor in this list that appears: <b>L</b>ogarithms, <b>I</b>nverse trigonometric functions, <b>A</b>lgebraic (powers of $x$), <b>T</b>rigonometric, <b>E</b>xponential. What’s left is $dv$.';
-const raisesPower = (p) => `Then $v = \\int ${p}\\,dx$ has a higher power of $x$, and the new integral $\\int v\\,du$ is harder than the one you started with.`;
-const wholeAsU = 'With $dv = dx$, $v = x$, and $v\\,du$ is $x$ times the derivative of the whole integrand: more complicated, not less.';
+  'A good rule of thumb (LIATE): choose $u$ from the first kind of factor in this list that appears: <b>L</b>ogarithms, <b>I</b>nverse trigonometric functions, <b>A</b>lgebraic (powers of $x$), <b>T</b>rigonometric, <b>E</b>xponential. What’s left is $dv.$';
+const raisesPower = (p) => `Then $v = \\int ${p}\\,dx$ has a higher power of $x,$ and the new integral $\\int v\\,du$ is harder than the one you started with.`;
+const wholeAsU = 'With $dv = dx,$ $v = x,$ and $v\\,du$ is $x$ times the derivative of the whole integrand: more complicated, not less.';
 
 // Fill in uv and w for a round, and the default wrong answers.
 function round(rd) {
@@ -75,8 +75,8 @@ function problem(p) {
 // of −W) or two (uv₁ − uv₂ + W).
 function oneRoundWrong(uvTerms, minusWTerms) {
   return [
-    { F: lin([...uvTerms, ...minusWTerms.map(([c, b]) => [neg(c), b])]), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du$, so subtract the second integral.' },
-    { F: lin(minusWTerms), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du$.' },
+    { F: lin([...uvTerms, ...minusWTerms.map(([c, b]) => [neg(c), b])]), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du,$ so subtract the second integral.' },
+    { F: lin(minusWTerms), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du.$' },
   ];
 }
 function twoRoundWrong(uv1, uv2, W) {
@@ -84,9 +84,9 @@ function twoRoundWrong(uv1, uv2, W) {
   return [
     {
       F: lin([...uv1, ...n(uv2), ...n(W)]),
-      why: 'Distribute the minus sign: $uv - \\left(u_2v_2 - \\int v_2\\,du_2\\right) = uv - u_2v_2 + \\int v_2\\,du_2$.',
+      why: 'Distribute the minus sign: $uv - \\left(u_2v_2 - \\int v_2\\,du_2\\right) = uv - u_2v_2 + \\int v_2\\,du_2.$',
     },
-    { F: lin([...uv1, ...uv2, ...W]), why: 'Check the signs: the second round is subtracted, $uv - \\left(u_2v_2 - \\int v_2\\,du_2\\right)$.' },
+    { F: lin([...uv1, ...uv2, ...W]), why: 'Check the signs: the second round is subtracted, $uv - \\left(u_2v_2 - \\int v_2\\,du_2\\right).$' },
   ];
 }
 
@@ -167,9 +167,9 @@ export const TEMPLATES = [
             v: term(vT[0], vT[1]),
             uv: term(vT[0], mul(x, vT[1])),
             w: term(vT[0], vT[1]),
-            look: `Differentiating $x$ gives $1$, and $${dvFn.tex}$ is easy to integrate. ${LIATE}`,
+            look: `Differentiating $x$ gives $1,$ and $${dvFn.tex}$ is easy to integrate. ${LIATE}`,
             bad: [
-              { u: dvFn, dv: x, why: `Then $v = \\frac{1}{2}x^2$, and the new integral has $x^2$ times $\\${other}$: harder than the one you started with.` },
+              { u: dvFn, dv: x, why: `Then $v = \\frac{1}{2}x^2,$ and the new integral has $x^2$ times $\\${other}{:}$ harder than the one you started with.` },
               { u: mul(x, dvFn), dv: one, why: wholeAsU },
             ],
           },
@@ -209,11 +209,11 @@ export const TEMPLATES = [
       const bad =
         n === 0
           ? [
-              { u: one, dv: lnx, why: `${constU} Here $v = \\int \\ln x\\,dx$.` },
-              { u: x, dv: E('log(x)/x', '\\frac{\\ln x}{x}'), why: 'That does give $u\\,dv = \\ln x\\,dx$, but $v = \\frac{1}{2}(\\ln x)^2$, and the new integral $\\int \\frac{1}{2}(\\ln x)^2\\,dx$ is harder.' },
+              { u: one, dv: lnx, why: `${constU} Here $v = \\int \\ln x\\,dx.$` },
+              { u: x, dv: E('log(x)/x', '\\frac{\\ln x}{x}'), why: 'That does give $u\\,dv = \\ln x\\,dx,$ but $v = \\frac{1}{2}(\\ln x)^2,$ and the new integral $\\int \\frac{1}{2}(\\ln x)^2\\,dx$ is harder.' },
             ]
           : [
-              { u: n === -2 ? E('x^(-2)', 'x^{-2}') : xpow(n), dv: lnx, why: 'Then you need $v = \\int \\ln x\\,dx$, which takes integration by parts itself. Choose $u = \\ln x$: its derivative, $\\frac{1}{x}$, is simple.' },
+              { u: n === -2 ? E('x^(-2)', 'x^{-2}') : xpow(n), dv: lnx, why: 'Then you need $v = \\int \\ln x\\,dx,$ which takes integration by parts itself. Choose $u = \\ln x{:}$ its derivative, $\\frac{1}{x},$ is simple.' },
               { u: f, dv: one, why: wholeAsU },
             ];
       return problem({
@@ -229,15 +229,15 @@ export const TEMPLATES = [
             uv,
             w,
             look: n === 0
-              ? 'There’s only one factor, $\\ln x$, so let $u = \\ln x$ and $dv = dx$. Differentiating $\\ln x$ gives $\\frac{1}{x}$, which is simple.'
+              ? 'There’s only one factor, $\\ln x,$ so let $u = \\ln x$ and $dv = dx.$ Differentiating $\\ln x$ gives $\\frac{1}{x},$ which is simple.'
               : `$\\ln x$ is hard to integrate but easy to differentiate. ${LIATE}`,
             bad,
           },
         ],
         last: { w, W },
         wrongF: [
-          { F: E(`(${uv.s}) + (${W.s})`), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du$, so subtract the second integral.' },
-          n !== -2 && n !== 0 && { F: E(`x^(${m})/${m}*(log(x) - 1)`), why: `Check $\\int v\\,du$: here it is $\\int ${w.tex}\\,dx = ${W.tex}$.` },
+          { F: E(`(${uv.s}) + (${W.s})`), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du,$ so subtract the second integral.' },
+          n !== -2 && n !== 0 && { F: E(`x^(${m})/${m}*(log(x) - 1)`), why: `Check $\\int v\\,du{:}$ here it is $\\int ${w.tex}\\,dx = ${W.tex}.$` },
         ],
         domain: [0.5, 3],
         // ∫_1^e: [uv]_1^e = e^m/m, rest = (e^m − 1)/m², value = (n/m²)e^m + 1/m²
@@ -275,15 +275,15 @@ export const TEMPLATES = [
               v: x,
               uv: E('x*asin(x)', 'x\\arcsin x'),
               w,
-              look: 'There’s only one factor, so let $u = \\arcsin x$ and $dv = dx$: the derivative of $\\arcsin x$ is an algebraic function.',
+              look: 'There’s only one factor, so let $u = \\arcsin x$ and $dv = dx{:}$ the derivative of $\\arcsin x$ is an algebraic function.',
               bad: [
-                { u: one, dv: u, why: `${constU} Here $v = \\int \\arcsin x\\,dx$.` },
-                { u: x, dv: E('asin(x)/x', '\\frac{\\arcsin x}{x}'), why: 'That does give $u\\,dv = \\arcsin x\\,dx$, but there is no simple antiderivative of $\\frac{\\arcsin x}{x}$ to use as $v$.' },
+                { u: one, dv: u, why: `${constU} Here $v = \\int \\arcsin x\\,dx.$` },
+                { u: x, dv: E('asin(x)/x', '\\frac{\\arcsin x}{x}'), why: 'That does give $u\\,dv = \\arcsin x\\,dx,$ but there is no simple antiderivative of $\\frac{\\arcsin x}{x}$ to use as $v.$' },
               ],
             },
           ],
-          last: { w, W, note: 'Substitute $t = 1 - x^2$, so $dt = -2x\\,dx$.' },
-          wrongF: [{ F: E(`x*asin(x) - ${sq.s}`), why: 'Check $\\int \\frac{x}{\\sqrt{1 - x^2}}\\,dx$: with $t = 1 - x^2$ it is $-\\sqrt{1 - x^2}$, and that is subtracted.' }],
+          last: { w, W, note: 'Substitute $t = 1 - x^2,$ so $dt = -2x\\,dx.$' },
+          wrongF: [{ F: E(`x*asin(x) - ${sq.s}`), why: 'Check $\\int \\frac{x}{\\sqrt{1 - x^2}}\\,dx{:}$ with $t = 1 - x^2$ it is $-\\sqrt{1 - x^2},$ and that is subtracted.' }],
           domain: [-0.8, 0.8],
           // ∫_0^{1/2}: [x arcsin x] = π/12, rest = 1 − √3/2
           def: def && {
@@ -314,17 +314,17 @@ export const TEMPLATES = [
             v: x,
             uv,
             w,
-            look: `There’s only one factor, so let $u = ${u.tex}$ and $dv = dx$: the derivative of $${u.tex}$ is a simple fraction.`,
+            look: `There’s only one factor, so let $u = ${u.tex}$ and $dv = dx{:}$ the derivative of $${u.tex}$ is a simple fraction.`,
             bad: [
-              { u: one, dv: u, why: `${constU} Here $v = \\int ${u.tex}\\,dx$.` },
-              { u: x, dv: E(`atan(${a}*x)/x`, `\\frac{${u.tex}}{x}`), why: `That does give $u\\,dv = ${u.tex}\\,dx$, but there is no simple antiderivative of $\\frac{${u.tex}}{x}$ to use as $v$.` },
+              { u: one, dv: u, why: `${constU} Here $v = \\int ${u.tex}\\,dx.$` },
+              { u: x, dv: E(`atan(${a}*x)/x`, `\\frac{${u.tex}}{x}`), why: `That does give $u\\,dv = ${u.tex}\\,dx,$ but there is no simple antiderivative of $\\frac{${u.tex}}{x}$ to use as $v.$` },
             ],
           },
         ],
-        last: { w, W, note: `Substitute $t = ${inner.tex}$, so $dt = ${2 * a2}x\\,dx$.` },
+        last: { w, W, note: `Substitute $t = ${inner.tex},$ so $dt = ${2 * a2}x\\,dx.$` },
         wrongF: [
-          { F: E(`(${uv.s}) + (${W.s})`), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du$, so subtract the second integral.' },
-          { F: E(`(${uv.s}) - ${a}*log(${inner.s})`), why: `Check $\\int ${w.tex}\\,dx$: with $t = ${inner.tex}$, $dt = ${2 * a2}x\\,dx$, so it is $${W.tex}$.` },
+          { F: E(`(${uv.s}) + (${W.s})`), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du,$ so subtract the second integral.' },
+          { F: E(`(${uv.s}) - ${a}*log(${inner.s})`), why: `Check $\\int ${w.tex}\\,dx{:}$ with $t = ${inner.tex},$ $dt = ${2 * a2}x\\,dx,$ so it is $${W.tex}.$` },
         ],
         domain: [-1, 1],
         // ∫_0^{1/a}: [x arctan(ax)] = π/(4a), rest = ln 2/(2a)
@@ -362,17 +362,17 @@ export const TEMPLATES = [
             v: term(ia, tan),
             uv,
             w: term(ia, tan),
-            look: `Differentiating $x$ gives $1$, and $${sec2.tex}$ has a simple antiderivative. ${LIATE}`,
+            look: `Differentiating $x$ gives $1,$ and $${sec2.tex}$ has a simple antiderivative. ${LIATE}`,
             bad: [
-              { u: sec2, dv: x, why: 'Then $v = \\frac{1}{2}x^2$, and $du$ involves $\\sec^2$ times $\\tan$: the new integral is harder.' },
+              { u: sec2, dv: x, why: 'Then $v = \\frac{1}{2}x^2,$ and $du$ involves $\\sec^2$ times $\\tan{:}$ the new integral is harder.' },
               { u: mul(x, sec2), dv: one, why: wholeAsU },
             ],
           },
         ],
-        last: { w: term(ia, tan), W, note: `$\\int \\tan t\\,dt = -\\ln|\\cos t| + C$.` },
+        last: { w: term(ia, tan), W, note: `$\\int \\tan t\\,dt = -\\ln|\\cos t| + C.$` },
         wrongF: [
-          { F: lin([[ia, mul(x, tan)], [Q(-1, a * a), lncos]]), why: `Check the sign: $\\int \\tan t\\,dt = -\\ln|\\cos t| + C$, and that integral is subtracted.` },
-          { F: lin([[ia, mul(x, tan)], [Q(-1, a * a), E(`sec(${a}*x)^2`)]]), why: 'That subtracts the derivative of $\\tan$, not its integral: $\\int \\tan t\\,dt = -\\ln|\\cos t| + C$.' },
+          { F: lin([[ia, mul(x, tan)], [Q(-1, a * a), lncos]]), why: `Check the sign: $\\int \\tan t\\,dt = -\\ln|\\cos t| + C,$ and that integral is subtracted.` },
+          { F: lin([[ia, mul(x, tan)], [Q(-1, a * a), E(`sec(${a}*x)^2`)]]), why: 'That subtracts the derivative of $\\tan,$ not its integral: $\\int \\tan t\\,dt = -\\ln|\\cos t| + C.$' },
         ],
         domain: [-0.6 / a, 0.6 / a],
         // ∫_0^{π/(4a)}: [uv] = π/(4a²), rest = ln 2/(2a²)
@@ -410,14 +410,14 @@ export const TEMPLATES = [
             v: term(Q(1, m), P(m)),
             uv,
             w: term(Q(1, m), P(m)),
-            look: `Differentiating $x$ gives $1$, and $${P(n).tex}$ is easy to integrate. ${LIATE}`,
+            look: `Differentiating $x$ gives $1,$ and $${P(n).tex}$ is easy to integrate. ${LIATE}`,
             bad: [
-              { u: P(n), dv: x, why: `Then $v = \\frac{1}{2}x^2$ and $du = ${n}(${lin1.tex})^{${n - 1}}\\,dx$: the new integral has a higher power of $x$, so it is no simpler.` },
+              { u: P(n), dv: x, why: `Then $v = \\frac{1}{2}x^2$ and $du = ${n}(${lin1.tex})^{${n - 1}}\\,dx{:}$ the new integral has a higher power of $x,$ so it is no simpler.` },
               { u: mul(x, P(n)), dv: one, why: wholeAsU },
             ],
           },
         ],
-        last: { w: term(Q(1, m), P(m)), W, note: `This one can also be done by substitution, with $t = ${lin1.tex}$.` },
+        last: { w: term(Q(1, m), P(m)), W, note: `This one can also be done by substitution, with $t = ${lin1.tex}.$` },
         wrongF: oneRoundWrong([[Q(1, m), mul(x, P(m))]], [[Q(-1, m * (m + 1)), P(m + 1)]]),
         domain: [-1, 1],
         // ∫_0^1: [uv] = (1 + c)^m/m, rest = ((1 + c)^{m+1} − c^{m+1})/(m(m + 1))
@@ -468,8 +468,8 @@ export const TEMPLATES = [
             v: term(Q(2, a * a), e),
             uv: term(Q(2, a * a), mul(x, e)),
             w: term(Q(2, a * a), e),
-            look: `The new integral has $x$ times $${e.tex}$: use parts again, with $u = x$, the power of $x$ that’s left.`,
-            bad: [{ u: e, dv: x, undo: true, why: `That undoes the first round: you would get back $\\int x^2${e.tex}\\,dx$. Choose the same kind of $u$ as before: the power of $x$.` }],
+            look: `The new integral has $x$ times $${e.tex}{:}$ use parts again, with $u = x,$ the power of $x$ that’s left.`,
+            bad: [{ u: e, dv: x, undo: true, why: `That undoes the first round: you would get back $\\int x^2${e.tex}\\,dx.$ Choose the same kind of $u$ as before: the power of $x.$` }],
           },
         ],
         last: { w: term(Q(2, a * a), e), W: term(Q(2, a * a * a), e) },
@@ -533,8 +533,8 @@ export const TEMPLATES = [
             u: x,
             du: one,
             ...r2,
-            look: 'The new integral has $x$ times a sine or cosine: use parts again, with $u = x$, the power of $x$ that’s left.',
-            bad: [{ u: isSin ? co : s, dv: x, undo: true, why: 'That undoes the first round: you would get back the integral you started with. Choose the same kind of $u$ as before: the power of $x$.' }],
+            look: 'The new integral has $x$ times a sine or cosine: use parts again, with $u = x,$ the power of $x$ that’s left.',
+            bad: [{ u: isSin ? co : s, dv: x, undo: true, why: 'That undoes the first round: you would get back the integral you started with. Choose the same kind of $u$ as before: the power of $x.$' }],
           },
         ],
         last: { w: r2.w, W: r2.W },
@@ -589,15 +589,15 @@ export const TEMPLATES = [
             I: mul(e, dvFn),
             dv: e,
             ...r1,
-            look: `Either choice works here, as long as you make the same kind of choice both times. These steps use $u = ${dvFn.tex}$ and $dv = ${e.tex}\\,dx$.`,
-            alt: { u: e, why: `That works too, as long as you choose $u$ the same way in both rounds. These steps use $u = ${dvFn.tex}$, so enter that.` },
+            look: `Either choice works here, as long as you make the same kind of choice both times. These steps use $u = ${dvFn.tex}$ and $dv = ${e.tex}\\,dx.$`,
+            alt: { u: e, why: `That works too, as long as you choose $u$ the same way in both rounds. These steps use $u = ${dvFn.tex},$ so enter that.` },
             bad: [{ u: mul(e, dvFn), dv: one, why: wholeAsU }],
           },
           {
             I: r1.w,
             ...r2,
             look: `The new integral has $${e.tex}$ times a ${isSin ? 'cosine' : 'sine'}. Use parts again, choosing $u$ the same way as in round 1: the trigonometric factor.`,
-            bad: [{ u: e, dv: isSin ? co : s, undo: true, why: 'That undoes the first round: you would get back $\\int f\\,dx = \\int f\\,dx$, which is true but no help. Choose the same kind of $u$ as in round 1: the trigonometric factor.' }],
+            bad: [{ u: e, dv: isSin ? co : s, undo: true, why: 'That undoes the first round: you would get back $\\int f\\,dx = \\int f\\,dx,$ which is true but no help. Choose the same kind of $u$ as in round 1: the trigonometric factor.' }],
           },
         ],
         boom: { k },
@@ -607,7 +607,7 @@ export const TEMPLATES = [
             F: isSin
               ? lin([[Q(a, wrongDen), mul(e, s)], [Q(-b, wrongDen), mul(e, co)]])
               : lin([[Q(a, wrongDen), mul(e, co)], [Q(b, wrongDen), mul(e, s)]]),
-            why: `Check the sign when you move the integral over: $\\int f\\,dx + ${qtex(k)}\\int f\\,dx = \\left(1 + ${qtex(k)}\\right)\\int f\\,dx$.`,
+            why: `Check the sign when you move the integral over: $\\int f\\,dx + ${qtex(k)}\\int f\\,dx = \\left(1 + ${qtex(k)}\\right)\\int f\\,dx.$`,
           },
         ],
         domain: [-1, 1],
@@ -633,7 +633,7 @@ export const TEMPLATES = [
       const uv = E(`(${lin1.s})*${a}^x/log(${a})`, `\\frac{${lin1P.tex}\\cdot ${a}^{x}}{${lnA}}`);
       const W = E(`${a}^x/log(${a})^2`, `\\frac{${a}^{x}}{(${lnA})^{2}}`);
       const F = E(`(${uv.s}) - (${W.s})`, `${uv.tex} - ${W.tex}`);
-      const sign = 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du$, so subtract the second integral.';
+      const sign = 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du,$ so subtract the second integral.';
       // ∫_0^1: [uv]_0^1 = ((1 + c)a − c)/ln a, ∫_0^1 a^x/ln a dx = (a − 1)/(ln a)²
       const B = (1 + c) * a - c;
       const uvD = E(`${B}/log(${a})`, `\\frac{${B}}{${lnA}}`);
@@ -650,24 +650,24 @@ export const TEMPLATES = [
             v,
             uv,
             w: v,
-            look: `The factor $${lin1.tex}$ gets simpler when you differentiate it, and $${a}^x$ is easy to integrate: $\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}} + C$. ${LIATE}`,
+            look: `The factor $${lin1.tex}$ gets simpler when you differentiate it, and $${a}^x$ is easy to integrate: $\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}} + C.$ ${LIATE}`,
             bad: [
               { u: ax, dv: lin1, why: raisesPower(lin1P.tex) },
               { u: f, dv: one, why: wholeAsU },
             ],
           },
         ],
-        last: { w: v, W, note: `$\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}}$, and $\\frac{1}{${lnA}}$ is a constant.` },
+        last: { w: v, W, note: `$\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}},$ and $\\frac{1}{${lnA}}$ is a constant.` },
         wrongF: [
           { F: E(`(${uv.s}) + (${W.s})`), why: sign },
-          { F: E(`-(${W.s})`), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du$.' },
+          { F: E(`-(${W.s})`), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du.$' },
           {
             F: E(`(${uv.s}) - (${v.s})`),
-            why: `Check $\\int v\\,du$: integrating $\\frac{${a}^x}{${lnA}}$ divides by $${lnA}$ again, so it is $\\frac{${a}^x}{(${lnA})^2}$.`,
+            why: `Check $\\int v\\,du{:}$ integrating $\\frac{${a}^x}{${lnA}}$ divides by $${lnA}$ again, so it is $\\frac{${a}^x}{(${lnA})^2}.$`,
           },
           {
             F: E(`(${lin1.s})*${a}^x - ${a}^x`),
-            why: `Check $v$: $\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}}$, not $${a}^x$. Only $e^x$ is its own antiderivative.`,
+            why: `Check $v{:}$ $\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}},$ not $${a}^x.$ Only $e^x$ is its own antiderivative.`,
           },
         ],
         domain: [-1, 1],
@@ -703,18 +703,18 @@ export const TEMPLATES = [
       const bad =
         n === 0
           ? [
-              { u: one, dv: L, why: `${constU} Here $v = \\int \\log_{${a}} x\\,dx$.` },
+              { u: one, dv: L, why: `${constU} Here $v = \\int \\log_{${a}} x\\,dx.$` },
               {
                 u: x,
                 dv: E(`logb(${a}, x)/x`, `\\frac{\\log_{${a}} x}{x}`),
-                why: `That does give $u\\,dv = \\log_{${a}} x\\,dx$, but $v = \\frac{${lnA}}{2}(\\log_{${a}} x)^2$, and the new integral is harder.`,
+                why: `That does give $u\\,dv = \\log_{${a}} x\\,dx,$ but $v = \\frac{${lnA}}{2}(\\log_{${a}} x)^2,$ and the new integral is harder.`,
               },
             ]
           : [
               {
                 u: xpow(n),
                 dv: L,
-                why: `Then you need $v = \\int \\log_{${a}} x\\,dx$, which takes integration by parts itself. Choose $u = \\log_{${a}} x$: its derivative, $\\frac{1}{x ${lnA}}$, is simple.`,
+                why: `Then you need $v = \\int \\log_{${a}} x\\,dx,$ which takes integration by parts itself. Choose $u = \\log_{${a}} x{:}$ its derivative, $\\frac{1}{x ${lnA}},$ is simple.`,
               },
               { u: f, dv: one, why: wholeAsU },
             ];
@@ -736,19 +736,19 @@ export const TEMPLATES = [
             w,
             look:
               n === 0
-                ? `There’s only one factor, $\\log_{${a}} x$, so let $u = \\log_{${a}} x$ and $dv = dx$. Its derivative, $\\frac{1}{x ${lnA}}$, is simple.`
+                ? `There’s only one factor, $\\log_{${a}} x,$ so let $u = \\log_{${a}} x$ and $dv = dx.$ Its derivative, $\\frac{1}{x ${lnA}},$ is simple.`
                 : `$\\log_{${a}} x$ is hard to integrate but easy to differentiate. ${LIATE}`,
             bad,
           },
         ],
         last: { w, W, note: `$\\frac{1}{${den(m)}}$ is a constant.` },
         wrongF: [
-          { F: E(`(${uv.s}) + (${W.s})`), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du$, so subtract the second integral.' },
+          { F: E(`(${uv.s}) + (${W.s})`), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du,$ so subtract the second integral.' },
           {
             F: E(`(${uv.s}) - x^(${m})/${m * m}`),
-            why: `Check $du$: the derivative of $\\log_{${a}} x$ is $\\frac{1}{x ${lnA}}$, so $\\int v\\,du$ has a factor of $\\frac{1}{${lnA}}$.`,
+            why: `Check $du{:}$ the derivative of $\\log_{${a}} x$ is $\\frac{1}{x ${lnA}},$ so $\\int v\\,du$ has a factor of $\\frac{1}{${lnA}}.$`,
           },
-          { F: E(`-(${W.s})`), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du$.' },
+          { F: E(`-(${W.s})`), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du.$' },
         ],
         domain: [0.5, 3],
         def: def && {

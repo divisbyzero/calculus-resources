@@ -133,7 +133,7 @@ export function wrongs(n, v = 'x', depth = 0) {
   if (!isOne(k)) {
     const out = wrongs(r, v, depth).map((w) => ({ e: mul(k, w.e), why: w.why }));
     if (k.k === 'n' && Math.abs(k.q.p) !== k.q.q) {
-      out.push({ e: d(r, v), why: `Keep the constant factor $${tex(k)}$: $${D(v)}\\bigl(c\\,f\\bigr) = c\\,f'$.` });
+      out.push({ e: d(r, v), why: `Keep the constant factor $${tex(k)}{:}$ $${D(v)}\\bigl(c\\,f\\bigr) = c\\,f'$.` });
     }
     return out;
   }
@@ -147,11 +147,11 @@ export function wrongs(n, v = 'x', depth = 0) {
       const ds = s.terms.map(Dv);
       s.terms.forEach((t, i) => {
         if (!hasVar(t)) {
-          out.push({ e: add(...ds, t), why: `The derivative of a constant is $0$, so the $${tex(t)}$ drops out.` });
+          out.push({ e: add(...ds, t), why: `The derivative of a constant is $0,$ so the $${tex(t)}$ drops out.` });
           return;
         }
         for (const w of wrongs(t, v, depth + 1)) {
-          out.push({ e: add(...ds.map((dt, j) => (j === i ? w.e : dt))), why: `Check the term $${tex(t)}$. ${w.why}` });
+          out.push({ e: add(...ds.map((dt, j) => (j === i ? w.e : dt))), why: `Check the term $${tex(t)}.$ ${w.why}` });
         }
       });
       return out;
@@ -166,8 +166,8 @@ export function wrongs(n, v = 'x', depth = 0) {
         { e: mul(f, gp), why: `The product rule has two terms, ${PRODUCT_RULE}, and you have only one of them.` }
       );
       if (depth < 1) {
-        for (const w of wrongs(f, v, depth + 1)) out.push({ e: add(mul(w.e, g), mul(f, gp)), why: `Check the derivative of $${tex(f)}$. ${w.why}` });
-        for (const w of wrongs(g, v, depth + 1)) out.push({ e: add(mul(fp, g), mul(f, w.e)), why: `Check the derivative of $${tex(g)}$. ${w.why}` });
+        for (const w of wrongs(f, v, depth + 1)) out.push({ e: add(mul(w.e, g), mul(f, gp)), why: `Check the derivative of $${tex(f)}.$ ${w.why}` });
+        for (const w of wrongs(g, v, depth + 1)) out.push({ e: add(mul(fp, g), mul(f, w.e)), why: `Check the derivative of $${tex(g)}.$ ${w.why}` });
       }
       return out;
     }
@@ -182,8 +182,8 @@ export function wrongs(n, v = 'x', depth = 0) {
         { e: over(add(mul(fp, g), mul(f, gp))), why: `The quotient rule has a minus sign: ${QUOTIENT_RULE}.` }
       );
       if (depth < 1) {
-        for (const w of wrongs(f, v, depth + 1)) out.push({ e: over(sub(mul(w.e, g), mul(f, gp))), why: `Check the derivative of the numerator, $${tex(f)}$. ${w.why}` });
-        for (const w of wrongs(g, v, depth + 1)) out.push({ e: over(sub(mul(fp, g), mul(f, w.e))), why: `Check the derivative of the denominator, $${tex(g)}$. ${w.why}` });
+        for (const w of wrongs(f, v, depth + 1)) out.push({ e: over(sub(mul(w.e, g), mul(f, gp))), why: `Check the derivative of the numerator, $${tex(f)}.$ ${w.why}` });
+        for (const w of wrongs(g, v, depth + 1)) out.push({ e: over(sub(mul(fp, g), mul(f, w.e))), why: `Check the derivative of the denominator, $${tex(g)}.$ ${w.why}` });
       }
       return out;
     }
@@ -195,22 +195,22 @@ export function wrongs(n, v = 'x', depth = 0) {
       // the "outside" function and its derivative, as functions of v
       const [Fv, dFv] = [F, dF].map((e) => tex(subst(e, 'u', V(v))));
       out.push(
-        { e: Fp, why: `Chain rule: multiply by the derivative of the “inside” function, $${tex(g)}$.` },
+        { e: Fp, why: `Chain rule: multiply by the derivative of the “inside” function, $${tex(g)}.$` },
         {
           e: mul(subst(dF, 'u', V(v)), gp),
-          why: `Evaluate the derivative of the “outside” function at the “inside” function: the derivative of $${Fv}$ is $${dFv}$, and with $${tex(g)}$ in place of $${v}$ that’s $${tex(Fp)}$.`,
+          why: `Evaluate the derivative of the “outside” function at the “inside” function: the derivative of $${Fv}$ is $${dFv},$ and with $${tex(g)}$ in place of $${v}$ that’s $${tex(Fp)}.$`,
         },
         {
           e: mul(subst(F, 'u', g), gp),
-          why: `Differentiate the “outside” function too: you have $${tex(subst(F, 'u', g))}$ where $${tex(Fp)}$ belongs (the derivative of $${Fv}$, with $${tex(g)}$ in place of $${v}$).`,
+          why: `Differentiate the “outside” function too: you have $${tex(subst(F, 'u', g))}$ where $${tex(Fp)}$ belongs (the derivative of $${Fv},$ with $${tex(g)}$ in place of $${v}$).`,
         }
       );
       if (depth < 1) {
         // worked out as functions of v, so the messages read like the basic rules
         for (const w of wrongs(subst(F, 'u', V(v)), v, depth + 1)) {
-          out.push({ e: mul(subst(w.e, v, g), gp), why: `Check the derivative of the “outside” function, $${Fv}$. ${w.why}` });
+          out.push({ e: mul(subst(w.e, v, g), gp), why: `Check the derivative of the “outside” function, $${Fv}.$ ${w.why}` });
         }
-        for (const w of wrongs(g, v, depth + 1)) out.push({ e: mul(Fp, w.e), why: `Check the derivative of the “inside” function, $${tex(g)}$. ${w.why}` });
+        for (const w of wrongs(g, v, depth + 1)) out.push({ e: mul(Fp, w.e), why: `Check the derivative of the “inside” function, $${tex(g)}.$ ${w.why}` });
       }
       return out;
     }
@@ -230,9 +230,9 @@ function basicWrongs(s, v) {
       const r = s.r;
       if (r.p === r.q) return [];
       const rm1 = qadd(r, Q(-1));
-      const rewrite = r.q !== 1 || r.p < 0 ? `Write it as $${v}^{${qexp(r)}}$. ` : '';
+      const rewrite = r.q !== 1 || r.p < 0 ? `Write it as $${v}^{${qexp(r)}}.$ ` : '';
       return [
-        { e: mul(num(r), pow(x, num(qadd(r, Q(1))))), why: `${rewrite}The power rule lowers the exponent by 1: $${qtex(r)} - 1 = ${qtex(rm1)}$.` },
+        { e: mul(num(r), pow(x, num(qadd(r, Q(1))))), why: `${rewrite}The power rule lowers the exponent by 1: $${qtex(r)} - 1 = ${qtex(rm1)}.$` },
         { e: pow(x, num(rm1)), why: `${rewrite}The exponent also comes down in front, as a factor: ${rule('power')}.` },
         { e: mul(num(r), pow(x, num(r))), why: `${rewrite}Remember to lower the exponent by 1: ${rule('power')}.` },
       ];
@@ -243,38 +243,38 @@ function basicWrongs(s, v) {
       return [{ e: f('sin'), why: `Check the sign: ${rule('cos')}.` }];
     case 'tan':
       return [
-        { e: mul(f('sec'), f('tan')), why: `That’s the derivative of $\\sec ${v}$. ${rule('tan')}.` },
-        { e: neg(pow(f('csc'), 2)), why: `That’s the derivative of $\\cot ${v}$. ${rule('tan')}.` },
+        { e: mul(f('sec'), f('tan')), why: `That’s the derivative of $\\sec ${v}.$ ${rule('tan')}.` },
+        { e: neg(pow(f('csc'), 2)), why: `That’s the derivative of $\\cot ${v}.$ ${rule('tan')}.` },
       ];
     case 'sec':
       return [
-        { e: pow(f('sec'), 2), why: `That’s the derivative of $\\tan ${v}$. ${rule('sec')}.` },
+        { e: pow(f('sec'), 2), why: `That’s the derivative of $\\tan ${v}.$ ${rule('sec')}.` },
         { e: neg(mul(f('sec'), f('tan'))), why: `Check the sign: ${rule('sec')}.` },
       ];
     case 'csc':
       return [
         { e: mul(f('csc'), f('cot')), why: `Check the sign: ${rule('csc')}.` },
-        { e: neg(pow(f('csc'), 2)), why: `That’s the derivative of $\\cot ${v}$. ${rule('csc')}.` },
+        { e: neg(pow(f('csc'), 2)), why: `That’s the derivative of $\\cot ${v}.$ ${rule('csc')}.` },
       ];
     case 'cot':
       return [
         { e: pow(f('csc'), 2), why: `Check the sign: ${rule('cot')}.` },
-        { e: mul(-1, f('csc'), f('cot')), why: `That’s the derivative of $\\csc ${v}$. ${rule('cot')}.` },
-        { e: pow(f('sec'), 2), why: `That’s the derivative of $\\tan ${v}$. ${rule('cot')}.` },
+        { e: mul(-1, f('csc'), f('cot')), why: `That’s the derivative of $\\csc ${v}.$ ${rule('cot')}.` },
+        { e: pow(f('sec'), 2), why: `That’s the derivative of $\\tan ${v}.$ ${rule('cot')}.` },
       ];
     case 'exp':
       return [
         {
           e: mul(x, f('exp', add(x, N(-1)))),
-          why: `The power rule is for $${v}^n$, where the exponent is a constant. Here the variable is in the exponent: ${rule('exp')}.`,
+          why: `The power rule is for $${v}^n,$ where the exponent is a constant. Here the variable is in the exponent: ${rule('exp')}.`,
         },
       ];
     case 'ln':
       return [{ e: pow(f('ln'), -1), why: `${rule('ln')}.` }];
     case 'asin':
       return [
-        { e: neg(pow(one_minus_sq, N(-1, 2))), why: `That’s the derivative of $\\arccos ${v}$. ${rule('asin')}.` },
-        { e: pow(one_plus_sq, -1), why: `That’s the derivative of $\\arctan ${v}$. ${rule('asin')}.` },
+        { e: neg(pow(one_minus_sq, N(-1, 2))), why: `That’s the derivative of $\\arccos ${v}.$ ${rule('asin')}.` },
+        { e: pow(one_plus_sq, -1), why: `That’s the derivative of $\\arctan ${v}.$ ${rule('asin')}.` },
       ];
     case 'acos':
       return [
@@ -283,15 +283,15 @@ function basicWrongs(s, v) {
       ];
     case 'atan':
       return [
-        { e: pow(one_minus_sq, N(-1, 2)), why: `That’s the derivative of $\\arcsin ${v}$. ${rule('atan')}.` },
+        { e: pow(one_minus_sq, N(-1, 2)), why: `That’s the derivative of $\\arcsin ${v}.$ ${rule('atan')}.` },
         { e: pow(one_minus_sq, -1), why: `Check the denominator: ${rule('atan')}.` },
       ];
     case 'log': {
       const b = s.base;
       const lnb = fn('ln', N(b));
       return [
-        { e: pow(x, -1), why: `$\\frac{1}{${v}}$ is the derivative of $\\ln ${v}$. With base $${b}$, also divide by $\\ln ${b}$: ${rule('log', b)}.` },
-        { e: mul(lnb, pow(x, -1)), why: `Divide by $\\ln ${b}$; don’t multiply: ${rule('log', b)}.` },
+        { e: pow(x, -1), why: `$\\frac{1}{${v}}$ is the derivative of $\\ln ${v}.$ With base $${b},$ also divide by $\\ln ${b}{:}$ ${rule('log', b)}.` },
+        { e: mul(lnb, pow(x, -1)), why: `Divide by $\\ln ${b};$ don’t multiply: ${rule('log', b)}.` },
       ];
     }
     case 'expb': {
@@ -300,8 +300,8 @@ function basicWrongs(s, v) {
       const lnb = fn('ln', N(b));
       return [
         { e: bx, why: `Only $e^{${v}}$ is its own derivative. ${rule('expb', b)}.` },
-        { e: mul(x, pow(N(b), add(x, N(-1)))), why: `The power rule is for $${v}^n$, where the exponent is a constant. Here the variable is in the exponent: ${rule('expb', b)}.` },
-        { e: mul(bx, pow(lnb, -1)), why: `Multiply by $\\ln ${b}$; don’t divide: ${rule('expb', b)}.` },
+        { e: mul(x, pow(N(b), add(x, N(-1)))), why: `The power rule is for $${v}^n,$ where the exponent is a constant. Here the variable is in the exponent: ${rule('expb', b)}.` },
+        { e: mul(bx, pow(lnb, -1)), why: `Multiply by $\\ln ${b};$ don’t divide: ${rule('expb', b)}.` },
       ];
     }
   }

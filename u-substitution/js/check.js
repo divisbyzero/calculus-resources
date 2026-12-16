@@ -79,22 +79,22 @@ function withForm(res, form) {
 
 const C_FORM = {
   missing: {
-    right: 'That’s the right antiderivative, but an indefinite integral needs the constant of integration: add $+\\,C$.',
-    also: 'And remember the constant of integration, $+\\,C$.',
+    right: 'That’s the right antiderivative, but an indefinite integral needs the constant of integration: add $+\\,C.$',
+    also: 'And remember the constant of integration, $+\\,C.$',
   },
   inside: {
-    right: 'That’s the right antiderivative, but the constant of integration should be added on at the end: $\\ldots + C$.',
-    also: 'Also, the constant of integration should be added on at the end: $\\ldots + C$.',
+    right: 'That’s the right antiderivative, but the constant of integration should be added on at the end: $\\ldots + C.$',
+    also: 'Also, the constant of integration should be added on at the end: $\\ldots + C.$',
   },
 };
 function diffFormMsg(kind, d, example) {
   if (kind === 'missing') {
     return {
-      right: `That’s right, but finish the notation: it should end with $${d}$, as in $${example}$.`,
-      also: `Also, remember to end with $${d}$, as in $${example}$.`,
+      right: `That’s right, but finish the notation: it should end with $${d},$ as in $${example}.$`,
+      also: `Also, remember to end with $${d},$ as in $${example}.$`,
     };
   }
-  const why = `The $${d}$ should multiply the whole expression, so put parentheses around a sum, as in $(${d[1]}^2 + 1)\\,${d}$.`;
+  const why = `The $${d}$ should multiply the whole expression, so put parentheses around a sum, as in $(${d[1]}^2 + 1)\\,${d}.$`;
   return { right: why, also: why };
 }
 
@@ -137,10 +137,10 @@ export function numTex(v) {
 }
 
 function constMsg(p, r) {
-  if (close(r, -1)) return `Check the sign. Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.`;
+  if (close(r, -1)) return `Check the sign. Since $du = ${p.du.tex}\\,dx,$ we have $${p.solve}.$`;
   return (
     `Your answer is $${numTex(r)}$ times the right one, so check the constant. ` +
-    `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.`
+    `Since $du = ${p.du.tex}\\,dx,$ we have $${p.solve}.$`
   );
 }
 
@@ -155,7 +155,7 @@ export function whyWrong(p, w) {
 // ---------- step 1: u ----------
 
 export function checkU(p, str) {
-  const r = read(str, ['x'], 'Enter your choice of $u$.');
+  const r = read(str, ['x'], 'Enter your choice of $u.$');
   if (r.fail) return r.fail;
   const xs = samples(p);
   const S = xs.map((x) => r.f({ x }));
@@ -168,7 +168,7 @@ export function checkU(p, str) {
     const how = close(A, 1) ? 'only by a constant' : 'only by a constant factor' + (close(S[i], A * U[i], 1e-7) ? '' : ' and a constant');
     return result(
       'alt',
-      msg('good', `That works: it differs from $u = ${p.u.tex}$ ${how}. To keep the numbers simple, we’ll use $u = ${p.u.tex}$.`)
+      msg('good', `That works: it differs from $u = ${p.u.tex}$ ${how}. To keep the numbers simple, we’ll use $u = ${p.u.tex}.$`)
     );
   }
   const matches = (e) => allClose(S, xs.map((x) => compile(e.s)({ x })), 1e-7);
@@ -180,12 +180,12 @@ export function checkU(p, str) {
       'wrong',
       msg(
         'bad',
-        `That’s ${close(ratio(S, D), 1) ? '' : 'a multiple of '}the derivative of the function we want, so it’s the part that should become $du$. ` +
+        `That’s ${close(ratio(S, D), 1) ? '' : 'a multiple of '}the derivative of the function we want, so it’s the part that should become $du.$ ` +
           'Choose $u$ to be the function whose derivative you see.'
       )
     );
   }
-  if (S.every((s) => close(s, S[0]))) return result('wrong', msg('bad', '$u$ should be a function of $x$, not a constant.'));
+  if (S.every((s) => close(s, S[0]))) return result('wrong', msg('bad', '$u$ should be a function of $x,$ not a constant.'));
   return result(
     'wrong',
     msg('bad', 'That substitution doesn’t turn this into a simpler integral. Look for a function whose derivative also appears in the integrand, up to a constant factor.')
@@ -195,7 +195,7 @@ export function checkU(p, str) {
 // ---------- step 2: du ----------
 
 export function checkDu(p, str) {
-  const r = read(str, ['x', 'dx'], "Enter $du$ in terms of $x$ and $dx$: $du = u'(x)\\,dx$.");
+  const r = read(str, ['x', 'dx'], "Enter $du$ in terms of $x$ and $dx{:}$ $du = u'(x)\\,dx.$");
   if (r.fail) return r.fail;
   const xs = samples(p);
   const form = diffForm(r, 'dx', xs.map((x) => ({ x })));
@@ -209,7 +209,7 @@ function duMath(p, r, xs) {
   const D = xs.map((x) => compile(p.du.s)({ x }));
   if (allClose(S, D)) return result('correct');
   const U = xs.map((x) => compile(p.u.s)({ x }));
-  if (allClose(S, U)) return result('wrong', msg('bad', `That’s $u$ itself. Differentiate it: $du = u'(x)\\,dx$.`));
+  if (allClose(S, U)) return result('wrong', msg('bad', `That’s $u$ itself. Differentiate it: $du = u'(x)\\,dx.$`));
   const c = ratio(S, D);
   if (c !== null) {
     if (close(c, -1)) return result('wrong', msg('bad', 'Check the sign of your derivative.'));
@@ -221,7 +221,7 @@ function duMath(p, r, xs) {
 // ---------- definite: the u-limits ----------
 
 export function checkLimit(p, which, str) {
-  const r = read(str, [], `Enter the value of $u$ when $x = ${p.def[which].tex}$.`);
+  const r = read(str, [], `Enter the value of $u$ when $x = ${p.def[which].tex}.$`);
   if (r.fail) return r.fail;
   const v = r.f({});
   const want = compile(p.def[which === 'a' ? 'ua' : 'ub'].s)({});
@@ -229,10 +229,10 @@ export function checkLimit(p, which, str) {
   const xval = compile(p.def[which].s)({});
   const otherU = compile(p.def[which === 'a' ? 'ub' : 'ua'].s)({});
   if (close(v, xval, 1e-9)) {
-    return result('wrong', msg('bad', `That’s the $x$-value. Plug it into $u = ${p.u.tex}$ to find the matching value of $u$.`));
+    return result('wrong', msg('bad', `That’s the $x$-value. Plug it into $u = ${p.u.tex}$ to find the matching value of $u.$`));
   }
   if (close(v, otherU, 1e-9)) return result('wrong', msg('bad', 'That’s the value of $u$ at the other limit.'));
-  return result('wrong', msg('bad', `Not quite. Plug $x = ${p.def[which].tex}$ into $u = ${p.u.tex}$.`));
+  return result('wrong', msg('bad', `Not quite. Plug $x = ${p.def[which].tex}$ into $u = ${p.u.tex}.$`));
 }
 
 // ---------- definite: the limits written on an integral or an evaluation bar ----------
@@ -267,7 +267,7 @@ function checkLimitsOn(p, lo, hi, loKey, hiKey, kind) {
     labels[k] = label;
     if (label && label !== 'x' && label !== 'u') {
       fields[k] = 'error';
-      return { status: 'error', messages: [msg('warn', `<b>Limits:</b> label a limit with $x =$ or $u =$, as in $${xa}$.`)], fields };
+      return { status: 'error', messages: [msg('warn', `<b>Limits:</b> label a limit with $x =$ or $u =,$ as in $${xa}.$`)], fields };
     }
     const r = parseExpr(rest, []);
     if (r.empty) fields[k] = 'empty';
@@ -286,8 +286,8 @@ function checkLimitsOn(p, lo, hi, loKey, hiKey, kind) {
     for (const k of [loKey, hiKey]) fields[k] = fields[k] === 'empty' ? 'error' : 'empty';
     const which = {
       u: 'a definite integral in $u$ needs its $u$-limits, the values you found in step 3.',
-      xl: `keep the original limits, written as $${xa}$ and $${xb}$.`,
-      x: `the answer is back in terms of $x$, so these are the original limits, $${D.a.tex}$ and $${D.b.tex}$.`,
+      xl: `keep the original limits, written as $${xa}$ and $${xb}.$`,
+      x: `the answer is back in terms of $x,$ so these are the original limits, $${D.a.tex}$ and $${D.b.tex}.$`,
     }[kind];
     return { status: 'error', messages: [msg('warn', `Write the limits too: ${which}`)], fields };
   }
@@ -303,13 +303,13 @@ function checkLimitsOn(p, lo, hi, loKey, hiKey, kind) {
 
   if (is(vlo, wantLo) && is(vhi, wantHi)) {
     if (kind === 'xl' && anyLabel('u')) {
-      return both('wrong', `these are values of $x$, not $u$: write $${xa}$ and $${xb}$.`);
+      return both('wrong', `these are values of $x,$ not $u{:}$ write $${xa}$ and $${xb}.$`);
     }
     if (kind === 'xl' && (!labels[loKey] || !labels[hiKey])) {
-      return both('form', `right values. Since the integral is now in terms of $u$, write them as $${xa}$ and $${xb}$, to show they are still values of $x$.`);
+      return both('form', `right values. Since the integral is now in terms of $u,$ write them as $${xa}$ and $${xb},$ to show they are still values of $x.$`);
     }
-    if (inU && anyLabel('x')) return both('form', `these are values of $u$, so label them $u =$, or leave the label off.`);
-    if (kind === 'x' && anyLabel('u')) return both('form', `these are values of $x$, so label them $x =$, or leave the label off.`);
+    if (inU && anyLabel('x')) return both('form', `these are values of $u,$ so label them $u =,$ or leave the label off.`);
+    if (kind === 'x' && anyLabel('u')) return both('form', `these are values of $x,$ so label them $x =,$ or leave the label off.`);
     return { status: 'correct', messages: [], fields: { [loKey]: 'correct', [hiKey]: 'correct' } };
   }
   if (is(vlo, wantHi) && is(vhi, wantLo) && !sameLimits) {
@@ -317,16 +317,16 @@ function checkLimitsOn(p, lo, hi, loKey, hiKey, kind) {
       'wrong',
       inU
         ? `these are the right values in the wrong places. The lower limit comes from the lower $x$-limit: $${xa}$ gives $u = ${D.ua.tex}$${ub < ua ? ', even though it is the larger number' : ''}.`
-        : `these are the right values in the wrong places. The lower limit is $${xa}$, as in the original integral.`
+        : `these are the right values in the wrong places. The lower limit is $${xa},$ as in the original integral.`
     );
   }
   if (is(vlo, otherLo) && is(vhi, otherHi)) {
     return both(
       'wrong',
       {
-        u: `those are the $x$-limits. After substituting, the limits must be values of $u$: $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`,
-        xl: `those are the $u$-limits. With this method the limits stay the same: write $${xa}$ and $${xb}$.`,
-        x: `those are the $u$-limits. Now that the antiderivative is back in terms of $x$, use the original limits, $${D.a.tex}$ and $${D.b.tex}$.`,
+        u: `those are the $x$-limits. After substituting, the limits must be values of $u{:}$ $u = ${D.ua.tex}$ and $u = ${D.ub.tex}.$`,
+        xl: `those are the $u$-limits. With this method the limits stay the same: write $${xa}$ and $${xb}.$`,
+        x: `those are the $u$-limits. Now that the antiderivative is back in terms of $x,$ use the original limits, $${D.a.tex}$ and $${D.b.tex}.$`,
       }[kind]
     );
   }
@@ -336,7 +336,7 @@ function checkLimitsOn(p, lo, hi, loKey, hiKey, kind) {
     out[k] = is(val, want) ? 'correct' : 'wrong';
     if (out[k] === 'wrong') {
       messages.push(
-        msg('bad', inU ? `<b>The ${which} limit</b> should be the value of $u$ when $x = ${x.tex}$.` : `<b>The ${which} limit</b> should be $x = ${x.tex}$, from the original integral.`)
+        msg('bad', inU ? `<b>The ${which} limit</b> should be the value of $u$ when $x = ${x.tex}.$` : `<b>The ${which} limit</b> should be $x = ${x.tex},$ from the original integral.`)
       );
     }
   }
@@ -357,7 +357,7 @@ export function withLimits(main, key, lim) {
 // ---------- the integral in u ----------
 
 export function checkG(p, str) {
-  const r = read(str, ['u', 'du'], 'Enter the integrand in terms of $u$, followed by $du$.');
+  const r = read(str, ['u', 'du'], 'Enter the integrand in terms of $u,$ followed by $du.$');
   if (r.fail) return r.fail;
   const xs = samples(p);
   const form = diffForm(r, 'du', xs.map((x) => ({ u: compile(p.u.s)({ x }) })));
@@ -374,7 +374,7 @@ function gMath(p, r, xs) {
   if (c !== null) return result('wrong', msg('bad', constMsg(p, c)));
   return result(
     'wrong',
-    msg('bad', `Not quite. Use $${p.solve}$, and write the rest of the integrand in terms of $u = ${p.u.tex}$.`)
+    msg('bad', `Not quite. Use $${p.solve},$ and write the rest of the integrand in terms of $u = ${p.u.tex}.$`)
   );
 }
 
@@ -398,7 +398,7 @@ function gAntiMath(p, r, us) {
   const c = ratio(dS, g);
   const rule = p.rules.map((k) => `$${RULES[k]}$`).join(' and ');
   if (c !== null && close(c, -1)) return result('wrong', msg('bad', `Check the sign. Use ${rule}.`));
-  if (c !== null) return result('wrong', msg('bad', `The derivative of your answer is $${numTex(c)}$ times $${p.g.tex}$. Check the constant: use ${rule}.`));
+  if (c !== null) return result('wrong', msg('bad', `The derivative of your answer is $${numTex(c)}$ times $${p.g.tex}.$ Check the constant: use ${rule}.`));
   const dg = us.map((u) => deriv((t) => compile(p.g.s)({ u: t }), u));
   if (allClose(S, dg, 1e-4)) return result('wrong', msg('bad', 'That’s the derivative of the integrand. You want an antiderivative.'));
   return result('wrong', msg('bad', `Not quite. Use ${rule}. You can check your answer by differentiating it: you should get $${p.g.tex}$ back.`));
@@ -410,7 +410,7 @@ export function checkF(p, str, definite = false) {
   const r = read(str, ['x', 'C'], `Enter the antiderivative in terms of $x$${definite ? '' : ', with $+\\,C$'}.`);
   if (r.fail) {
     if (r.fail.status === 'error' && /in terms of \$x\$/.test(r.fail.messages[0].html)) {
-      return result('wrong', msg('bad', `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`));
+      return result('wrong', msg('bad', `Write the answer in terms of $x{:}$ replace $u$ with $${p.u.tex}.$`));
     }
     return r.fail;
   }
@@ -430,7 +430,7 @@ function fMath(p, r, xs) {
   // G with u replaced by x?
   const Gx = xs.map((x) => compile(p.G.s)({ u: x }));
   if (Gx.every(Number.isFinite) && constDiff(S, Gx)) {
-    return result('wrong', msg('bad', `It looks like you replaced $u$ with $x$. Replace it with $${p.u.tex}$ instead.`));
+    return result('wrong', msg('bad', `It looks like you replaced $u$ with $x.$ Replace it with $${p.u.tex}$ instead.`));
   }
   for (const w of p.wrongF) {
     const Ws = xs.map((x) => compile(w.F.s)({ x }));
@@ -457,7 +457,7 @@ export function checkValue(p, str, limits = null) {
   if (close(v, want, 1e-9)) return result('correct');
   // a decimal, rounded
   if (Math.abs(v - want) < 5e-4 * (1 + Math.abs(want)) && /^\s*-?\d*\.\d+\s*$/.test(str)) {
-    return result('alt', msg('good', `That rounds correctly. The exact value is $${D.value.tex}$.`));
+    return result('alt', msg('good', `That rounds correctly. The exact value is $${D.value.tex}.$`));
   }
   const G = (u) => compile(p.G.s)({ u });
   const F = (x) => compile(p.F.s)({ x });
@@ -465,14 +465,14 @@ export function checkValue(p, str, limits = null) {
   const xLimits = G(b) - G(a);
   if (Number.isFinite(xLimits) && !close(xLimits, want) && close(v, xLimits, 1e-9)) {
     const fix = {
-      u: `Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$.`,
-      x: `Use the antiderivative in $x$, $${p.F.tex}$.`,
-    }[limits] || `Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, or first write the antiderivative in terms of $x$.`;
-    return result('wrong', msg('bad', `It looks like you put the original $x$-limits into the antiderivative in $u$. ${fix}`));
+      u: `Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex}.$`,
+      x: `Use the antiderivative in $x,$ $${p.F.tex}.$`,
+    }[limits] || `Use the $u$-limits, $u = ${D.ua.tex}$ and $u = ${D.ub.tex},$ or first write the antiderivative in terms of $x.$`;
+    return result('wrong', msg('bad', `It looks like you put the original $x$-limits into the antiderivative in $u.$ ${fix}`));
   }
   const uLimitsInF = F(ub) - F(ua);
   if (Number.isFinite(uLimitsInF) && !close(uLimitsInF, want) && close(v, uLimitsInF, 1e-9)) {
-    return result('wrong', msg('bad', `It looks like you put the $u$-limits into the antiderivative in $x$. Since it is in terms of $x$, use the $x$-limits, $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`));
+    return result('wrong', msg('bad', `It looks like you put the $u$-limits into the antiderivative in $x.$ Since it is in terms of $x,$ use the $x$-limits, $x = ${D.a.tex}$ and $x = ${D.b.tex}.$`));
   }
   if (close(v, -want, 1e-9)) {
     return result(
@@ -480,8 +480,8 @@ export function checkValue(p, str, limits = null) {
       msg(
         'bad',
         limits === 'x'
-          ? `Check the order: it is (value at the upper limit) $-$ (value at the lower limit), here the value at $x = ${D.b.tex}$ minus the value at $x = ${D.a.tex}$.`
-          : `Check the order: it is (value at the upper limit) $-$ (value at the lower limit). The upper limit in $u$ is $u = ${D.ub.tex}$, the one that comes from $x = ${D.b.tex}$${ub < ua ? ', even though it is the smaller number' : ''}.`
+          ? `Check the order: it is (value at the upper limit) $-$ (value at the lower limit), here the value at $x = ${D.b.tex}$ minus the value at $x = ${D.a.tex}.$`
+          : `Check the order: it is (value at the upper limit) $-$ (value at the lower limit). The upper limit in $u$ is $u = ${D.ub.tex},$ the one that comes from $x = ${D.b.tex}$${ub < ua ? ', even though it is the smaller number' : ''}.`
       )
     );
   }
@@ -499,13 +499,13 @@ export function checkValue(p, str, limits = null) {
     return result('wrong', msg('bad', constMsg(p, c)));
   }
   if (limits === 'x') {
-    return result('wrong', msg('bad', `Not quite. Evaluate $${p.F.tex}$ at $x = ${D.b.tex}$, then subtract its value at $x = ${D.a.tex}$.`));
+    return result('wrong', msg('bad', `Not quite. Evaluate $${p.F.tex}$ at $x = ${D.b.tex},$ then subtract its value at $x = ${D.a.tex}.$`));
   }
   if (limits === 'u') {
-    return result('wrong', msg('bad', `Not quite. Evaluate $${p.G.tex}$ at $u = ${D.ub.tex}$, then subtract its value at $u = ${D.ua.tex}$.`));
+    return result('wrong', msg('bad', `Not quite. Evaluate $${p.G.tex}$ at $u = ${D.ub.tex},$ then subtract its value at $u = ${D.ua.tex}.$`));
   }
   return result(
     'wrong',
-    msg('bad', `Not quite. Substitute $u = ${p.u.tex}$, and either change the limits to $u = ${D.ua.tex}$ and $u = ${D.ub.tex}$, or find the antiderivative in $x$ and use the $x$-limits.`)
+    msg('bad', `Not quite. Substitute $u = ${p.u.tex},$ and either change the limits to $u = ${D.ua.tex}$ and $u = ${D.ub.tex},$ or find the antiderivative in $x$ and use the $x$-limits.`)
   );
 }

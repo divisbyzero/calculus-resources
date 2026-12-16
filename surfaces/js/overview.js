@@ -101,8 +101,8 @@ function facts(spec) {
       return [
         `It crosses the axes at ${pt(spec, a, 0, 0).replace(`${a}`, `\\pm ${a}`)}, ${pt(spec, 0, b, 0).replace(`${b}`, `\\pm ${b}`)} and ${pt(spec, 0, 0, c).replace(`${c}`, `\\pm ${c}`)}.`,
         a === b && b === c
-          ? `Since $a = b = c = ${a}$, it is a sphere of radius ${a}.`
-          : 'When $a = b = c$, it is a sphere. Try it!',
+          ? `Since $a = b = c = ${a},$ it is a sphere of radius ${a}.`
+          : 'When $a = b = c,$ it is a sphere. Try it!',
         `Every trace is an ellipse, a single point (where a plane just touches it), or nothing.`,
       ];
     case 'cone':
@@ -111,30 +111,30 @@ function facts(spec) {
         `It opens along ${ax(w)}: $${w}^2$ is the squared term alone on one side.`,
         `The traces $${w} = k$ are ellipses that grow as $|k|$ grows; $${w} = 0$ gives just the vertex.`,
         a === b
-          ? `Since $a = b$, the traces $${w} = k$ are circles: it is a circular cone.`
-          : `When $a = b$, the traces $${w} = k$ are circles and it is a circular cone. Try it!`,
+          ? `Since $a = b,$ the traces $${w} = k$ are circles: it is a circular cone.`
+          : `When $a = b,$ the traces $${w} = k$ are circles and it is a circular cone. Try it!`,
         `Its sides are made of straight lines through the vertex: the traces $${u} = 0$ and $${v} = 0$ are pairs of crossing lines.`,
       ];
     case 'hyp1':
       return [
         `It opens along ${ax(w)}, the axis of the variable with the minus sign.`,
-        `Its narrowest ellipse, the “waist,” is the trace $${w} = 0$: $${numberForm({ ...spec, type: 'ellcyl' })}$.`,
+        `Its narrowest ellipse, the “waist,” is the trace $${w} = 0{:}$ $${numberForm({ ...spec, type: 'ellcyl' })}.$`,
         `It is one connected piece. Although it is curved, it contains straight lines: the traces $${u} = \\pm ${a}$ are pairs of crossing lines.`,
       ];
     case 'hyp2':
       return [
         `It opens along ${ax(w)}, the axis of the variable whose term is positive.`,
-        `Its two vertices are ${pt(spec, 0, 0, c)} and ${pt(spec, 0, 0, -c)}. There are no points with $|${w}| < ${c}$, so the traces $${w} = k$ are empty there.`,
+        `Its two vertices are ${pt(spec, 0, 0, c)} and ${pt(spec, 0, 0, -c)}. There are no points with $|${w}| < ${c},$ so the traces $${w} = k$ are empty there.`,
         `The traces $${u} = k$ and $${v} = k$ are hyperbolas.`,
       ];
     case 'ellpar':
       return [
         `Its vertex is the origin, and it opens in the ${s > 0 ? 'positive' : 'negative'} $${w}$ direction: $${w}$ is the variable to the first power.`,
-        `The traces $${w} = k$ are ellipses for $k ${s > 0 ? '>' : '<'} 0$, a point for $k = 0$, and nothing for $k ${s > 0 ? '<' : '>'} 0$.`,
+        `The traces $${w} = k$ are ellipses for $k ${s > 0 ? '>' : '<'} 0,$ a point for $k = 0,$ and nothing for $k ${s > 0 ? '<' : '>'} 0.$`,
         `The traces $${u} = k$ and $${v} = k$ are parabolas, all opening the same way.`,
         a === b
-          ? `Since $a = b$, the traces $${w} = k$ are circles: it is a circular paraboloid.`
-          : `When $a = b$, the traces $${w} = k$ are circles and it is a circular paraboloid. Try it!`,
+          ? `Since $a = b,$ the traces $${w} = k$ are circles: it is a circular paraboloid.`
+          : `When $a = b,$ the traces $${w} = k$ are circles and it is a circular paraboloid. Try it!`,
       ];
     case 'hyppar': {
       const [up, down] = s > 0 ? [u, v] : [v, u];
@@ -149,8 +149,8 @@ function facts(spec) {
         `$${w}$ is missing from the equation, so $${w}$ can be anything: the cylinder runs parallel to ${ax(w)}.`,
         `Every trace $${w} = k$ is the same ellipse.`,
         a === b
-          ? `Since $a = b$, that ellipse is a circle of radius ${a}: it is a circular cylinder.`
-          : 'When $a = b$, the cross-sections are circles and it is a circular cylinder. Try it!',
+          ? `Since $a = b,$ that ellipse is a circle of radius ${a}: it is a circular cylinder.`
+          : 'When $a = b,$ the cross-sections are circles and it is a circular cylinder. Try it!',
         `The traces $${u} = k$ are pairs of parallel lines (the rulings), a single line where the plane just touches it, or nothing.`,
       ];
     case 'hypcyl':
@@ -168,7 +168,7 @@ function facts(spec) {
     case 'plane': {
       const { n, d } = spec;
       const missing = AXES.filter((x) => !n[x]);
-      const out = [`A normal vector is $\\langle ${num(n.x)}, ${num(n.y)}, ${num(n.z)} \\rangle$.`];
+      const out = [`A normal vector is $\\langle ${num(n.x)}, ${num(n.y)}, ${num(n.z)} \\rangle.$`];
       const ints = AXES.filter((x) => n[x]).map((x) => {
         const p = { x: 0, y: 0, z: 0 };
         p[x] = d / n[x];
@@ -281,8 +281,8 @@ function showSummary() {
     '<button class="btn primary" type="button" id="sum-print">Print</button></div>' +
     '<h2 class="sum-title">Surfaces in 3-Dimensional Space: Summary</h2>' +
     table +
-    '<p class="sum-note">Each surface is shown opening along (or, for a cylinder, running parallel to) the $z$-axis; the roles of $x$, $y$ and $z$ can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power. A cylinder’s equation is missing one variable, and it runs parallel to that variable’s axis. When $a = b$, the cross-sections are circles: a circular cone, paraboloid or cylinder.</p>' +
-    '<p class="sum-note">In the trace pictures, the curves get darker as $k$ (or $|k|$) gets larger, and a dot is a single point. For a cylinder, the traces in the direction it runs are the same for every $k$.</p>';
+    '<p class="sum-note">Each surface is shown opening along (or, for a cylinder, running parallel to) the $z$-axis; the roles of $x,$ $y$ and $z$ can be interchanged. A quadric surface opens along the axis of the “odd one out”: the variable with the different sign, the squared term alone on one side of a cone, or the variable to the first power. A cylinder’s equation is missing one variable, and it runs parallel to that variable’s axis. When $a = b,$ the cross-sections are circles: a circular cone, paraboloid or cylinder.</p>' +
+    '<p class="sum-note">In the trace pictures, the curves get darker as $k$ (or $|k|$) gets larger, and a dot is a single point. For a cylinder, the traces in the direction it runs are the same for every $k.$</p>';
   for (const tr of $('ov-summary').querySelectorAll('tr[data-type]')) {
     const co = specCoefs(gallerySpec(tr.dataset.type));
     for (const fig of tr.querySelectorAll('.sum-fam')) drawFamily(fig.querySelector('svg'), co, fig.dataset.axis, BOX);

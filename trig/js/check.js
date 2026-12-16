@@ -38,7 +38,7 @@ export function readNumber(str) {
   return { v, deg, pi, decimal: /\d?\.\d/.test(s) };
 }
 
-const EXACT = 'That’s a decimal approximation. Give the exact value: for example $\\frac{\\sqrt{3}}{2}$, not $0.866$.';
+const EXACT = 'That’s a decimal approximation. Give the exact value: for example $\\frac{\\sqrt{3}}{2},$ not $0.866.$';
 
 // A typed number against the right one (target: a number, or null or NaN for undefined).
 //   wrongs     [[value, why]]: known mistakes, each with its message
@@ -55,9 +55,9 @@ export function checkNumber(str, target, { wrongs = [], undefWhy, defWhy, unit =
     return wrong(undefWhy || 'It’s undefined here. Type <code>undefined</code>.');
   }
   if (r.undef) return wrong(defWhy || 'It’s defined here: it’s a number.');
-  if (unit === 'rad' && r.deg) return result('error', msg('warn', 'Radians don’t take the degree sign. Give the angle as a number of radians, such as $\\frac{\\pi}{4}$.'));
+  if (unit === 'rad' && r.deg) return result('error', msg('warn', 'Radians don’t take the degree sign. Give the angle as a number of radians, such as $\\frac{\\pi}{4}.$'));
   if (unit === 'deg' && r.pi) {
-    return wrong('Your answer still has $\\pi$ in it, so it’s in radians. Degrees don’t use $\\pi$: a degree measure is a plain number, such as $45$.');
+    return wrong('Your answer still has $\\pi$ in it, so it’s in radians. Degrees don’t use $\\pi{:}$ a degree measure is a plain number, such as $45.$');
   }
   if (close(r.v, target, 1e-9)) return correct();
   if (r.decimal && unit !== 'deg' && Math.abs(r.v - target) < 0.006 * (1 + Math.abs(target))) return result('error', msg('warn', EXACT));

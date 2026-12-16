@@ -31,7 +31,7 @@ const kt = (k) => (k === 1 ? '' : `${k}`);
 const fracPi = (n, d) => E(`${n === 1 ? '' : n + '*'}pi/${d}`, `\\frac{${n === 1 ? '' : n}\\pi}{${d}}`);
 
 // Choices of u that don't help, used in several templates.
-const ux = () => ({ u: E('x'), why: 'With $u = x$ nothing changes: $du = dx$, and the integral is the same as before.' });
+const ux = () => ({ u: E('x'), why: 'With $u = x$ nothing changes: $du = dx,$ and the integral is the same as before.' });
 const wholeU = (f) => ({
   u: f,
   why: 'Making $u$ the whole integrand doesn’t help: $du$ is even more complicated than the integral you started with.',
@@ -39,18 +39,18 @@ const wholeU = (f) => ({
 const powerU = (inner, n) => ({
   u: P(inner, n),
   why:
-    `That makes it harder: $du$ would contain $(${inner.tex})^{${n - 1}}$, which you would then have to rewrite in terms of $u$. ` +
+    `That makes it harder: $du$ would contain $(${inner.tex})^{${n - 1}},$ which you would then have to rewrite in terms of $u.$ ` +
     'Use the expression inside the power instead.',
 });
 
 // The explanation for a wrong constant factor.
 const constWhy = (p) =>
-  `Check the constant. Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$, so the integral becomes $\\int ${p.g.tex}\\,du$.`;
+  `Check the constant. Since $du = ${p.du.tex}\\,dx,$ we have $${p.solve},$ so the integral becomes $\\int ${p.g.tex}\\,du.$`;
 const powerWhy = (n) =>
-  `The power rule also divides by the new exponent: $\\int u^{${n}}\\,du = \\frac{u^{${n + 1}}}{${n + 1}} + C$.`;
+  `The power rule also divides by the new exponent: $\\int u^{${n}}\\,du = \\frac{u^{${n + 1}}}{${n + 1}} + C.$`;
 const lowerWhy =
-  'That lowers the exponent, which is what differentiating does. Integrating raises it: $\\int u^n\\,du = \\frac{u^{n+1}}{n+1} + C$.';
-const partOfDu = (t) => `The $${t}$ is part of $du$: it is used up in the substitution, so it doesn’t stay in the answer.`;
+  'That lowers the exponent, which is what differentiating does. Integrating raises it: $\\int u^n\\,du = \\frac{u^{n+1}}{n+1} + C.$';
+const partOfDu = (t) => `The $${t}$ is part of $du{:}$ it is used up in the substitution, so it doesn’t stay in the answer.`;
 
 // A finished problem, with its wrong answers' constants explained.
 // (null in badU stands for "the whole integrand"; false in wrongF is left out.)
@@ -138,15 +138,15 @@ export const TEMPLATES = [
         sec2: `${2 * a}\\sec^2(${a}x)\\tan(${a}x)`,
       }[h];
       const third = {
-        cos: { F: scale(qmul(c, Q(-1)), H(ax)), why: 'Check the sign: $\\int \\cos u\\,du = \\sin u + C$.' },
-        sin: { F: scale(qmul(c, Q(-1)), H(ax)), why: 'Check the sign: $\\int \\sin u\\,du = -\\cos u + C$, because the derivative of $\\cos u$ is $-\\sin u$.' },
+        cos: { F: scale(qmul(c, Q(-1)), H(ax)), why: 'Check the sign: $\\int \\cos u\\,du = \\sin u + C.$' },
+        sin: { F: scale(qmul(c, Q(-1)), H(ax)), why: 'Check the sign: $\\int \\sin u\\,du = -\\cos u + C,$ because the derivative of $\\cos u$ is $-\\sin u.$' },
         exp: {
           F: scale(Q(k, a), E(`exp(${a}*x + 1)/(${a}*x + 1)`, `\\frac{e^{${a}x + 1}}{${a}x + 1}`)),
-          why: '$e^u$ is not a power of $u$, so the power rule doesn’t apply: $\\int e^u\\,du = e^u + C$.',
+          why: '$e^u$ is not a power of $u,$ so the power rule doesn’t apply: $\\int e^u\\,du = e^u + C.$',
         },
         sec2: {
           F: scale(Q(k, 3 * a), E(`sec(${a}*x)^3`, `\\sec^3(${a}x)`)),
-          why: '$\\sec^2 u$ is not a power of $u$, so the power rule doesn’t apply: $\\int \\sec^2 u\\,du = \\tan u + C$.',
+          why: '$\\sec^2 u$ is not a power of $u,$ so the power rule doesn’t apply: $\\int \\sec^2 u\\,du = \\tan u + C.$',
         },
       }[h];
       const defs = {
@@ -168,14 +168,14 @@ export const TEMPLATES = [
         domain: h === 'sec2' ? [-0.2, 0.2] : [-1, 1],
         badU:
           h === 'exp'
-            ? [{ u: E('exp(x)', 'e^x'), why: 'Then $du = e^x\\,dx$, which isn’t in the integral.' }]
-            : [{ u: fn[h](ax), why: `Then $du = ${deriv}\\,dx$, which isn’t in the integral.` }],
+            ? [{ u: E('exp(x)', 'e^x'), why: 'Then $du = e^x\\,dx,$ which isn’t in the integral.' }]
+            : [{ u: fn[h](ax), why: `Then $du = ${deriv}\\,dx,$ which isn’t in the integral.` }],
         altU:
           h === 'exp'
             ? [
                 {
                   u: fn.exp(ax),
-                  why: `That works too: $du = ${a}e^{${a}x}\\,dx$, so the integral becomes $\\int ${coefTex(Q(k, a))}\\,du$. These steps use $u = ${a}x$, so enter that.`,
+                  why: `That works too: $du = ${a}e^{${a}x}\\,dx,$ so the integral becomes $\\int ${coefTex(Q(k, a))}\\,du.$ These steps use $u = ${a}x,$ so enter that.`,
                 },
               ]
             : [],
@@ -205,10 +205,10 @@ export const TEMPLATES = [
         G: scale(Q(k, m * (n + 1)), uN(n + 1)),
         F: scale(Q(k, m * (n + 1)), P(inner, n + 1)),
         rules: ['power'],
-        look: `Look inside the parentheses: what is the derivative of $${inner.tex}$, and is it in the integral?`,
+        look: `Look inside the parentheses: what is the derivative of $${inner.tex},$ and is it in the integral?`,
         domain: [-1.5, 1.5],
         badU: [
-          m === 2 ? ux() : { u: E('x^2', 'x^2'), why: 'Then $du = 2x\\,dx$, but the factor in front is $x^2$, not $x$.' },
+          m === 2 ? ux() : { u: E('x^2', 'x^2'), why: 'Then $du = 2x\\,dx,$ but the factor in front is $x^2,$ not $x.$' },
           powerU(inner, n),
         ],
         wrongF: [
@@ -250,12 +250,12 @@ export const TEMPLATES = [
         G: scale(Q(1, 2 * (n + 1)), uN(n + 1)),
         F: scale(Q(1, 2 * (n + 1)), P(inner, n + 1)),
         rules: ['power'],
-        look: `Look inside the parentheses. The derivative of $${inner.tex}$ is $2x ${sg(2 * b)} = 2(${lin.tex})$.`,
+        look: `Look inside the parentheses. The derivative of $${inner.tex}$ is $2x ${sg(2 * b)} = 2(${lin.tex}).$`,
         domain: [-1.5, 1.5],
         badU: [
           {
             u: lin,
-            why: `Then $${inner.tex} = u^2 ${sg(c - b * b)}$, so the integral becomes $\\int u(u^2 ${sg(c - b * b)})^{${n}}\\,du$, which still needs another substitution.`,
+            why: `Then $${inner.tex} = u^2 ${sg(c - b * b)},$ so the integral becomes $\\int u(u^2 ${sg(c - b * b)})^{${n}}\\,du,$ which still needs another substitution.`,
           },
           powerU(inner, n),
           ux(),
@@ -310,7 +310,7 @@ export const TEMPLATES = [
         altU: [
           {
             u: E(`sqrt(${inner.s})`, `\\sqrt{${inner.tex}}`),
-            why: `That works too (then $u^2 = ${inner.tex}$, so $2u\\,du = 2x\\,dx$), but these steps use $u = ${inner.tex}$. Enter that.`,
+            why: `That works too (then $u^2 = ${inner.tex},$ so $2u\\,du = 2x\\,dx$), but these steps use $u = ${inner.tex}.$ Enter that.`,
             redo: true,
           },
         ],
@@ -319,7 +319,7 @@ export const TEMPLATES = [
           { F: scale(Q(4 * k, 3), Fb), why: 'const' },
           {
             F: scale(Q(3 * k, 4), Fb),
-            why: 'Dividing by $\\frac{3}{2}$ means multiplying by $\\frac{2}{3}$: $\\int u^{1/2}\\,du = \\frac{u^{3/2}}{3/2} = \\frac{2}{3}u^{3/2} + C$.',
+            why: 'Dividing by $\\frac{3}{2}$ means multiplying by $\\frac{2}{3}{:}$ $\\int u^{1/2}\\,du = \\frac{u^{3/2}}{3/2} = \\frac{2}{3}u^{3/2} + C.$',
           },
         ],
         def: def && {
@@ -362,7 +362,7 @@ export const TEMPLATES = [
         altU: [
           {
             u: sq,
-            why: `That works too (then $du = \\frac{x}{${sq.tex}}\\,dx$), but these steps use $u = ${inner.tex}$. Enter that.`,
+            why: `That works too (then $du = \\frac{x}{${sq.tex}}\\,dx$), but these steps use $u = ${inner.tex}.$ Enter that.`,
             redo: true,
           },
         ],
@@ -370,11 +370,11 @@ export const TEMPLATES = [
           { F: scale(Q(2 * k), sq), why: 'const' },
           {
             F: scale(Q(k, 4), sq),
-            why: 'Dividing by $\\frac{1}{2}$ means multiplying by 2: $\\int u^{-1/2}\\,du = \\frac{u^{1/2}}{1/2} = 2\\sqrt{u} + C$.',
+            why: 'Dividing by $\\frac{1}{2}$ means multiplying by 2: $\\int u^{-1/2}\\,du = \\frac{u^{1/2}}{1/2} = 2\\sqrt{u} + C.$',
           },
           {
             F: scale(Q(k, 2), ln(inner)),
-            why: `That would be the answer for $\\int \\frac{${kx.tex}}{${inner.tex}}\\,dx$. Here the denominator is a square root, so use the power rule with $n = -\\frac{1}{2}$.`,
+            why: `That would be the answer for $\\int \\frac{${kx.tex}}{${inner.tex}}\\,dx.$ Here the denominator is a square root, so use the power rule with $n = -\\frac{1}{2}.$`,
           },
         ],
         def: def && {
@@ -415,15 +415,15 @@ export const TEMPLATES = [
         wrongF: [
           {
             F: over(Q(k, 2 * (n - 1)), pw(inner, n - 1)),
-            why: `Check the sign: $\\int u^{-${n}}\\,du = \\frac{u^{${1 - n}}}{${1 - n}} + C$, and dividing by the negative exponent makes it negative.`,
+            why: `Check the sign: $\\int u^{-${n}}\\,du = \\frac{u^{${1 - n}}}{${1 - n}} + C,$ and dividing by the negative exponent makes it negative.`,
           },
           {
             F: scale(Q(k, 2), ln(inner)),
-            why: `That would be the answer for $\\int \\frac{${kx.tex}}{${inner.tex}}\\,dx$, with no power on the denominator. Here, write $\\frac{1}{u^{${n}}} = u^{-${n}}$ and use the power rule.`,
+            why: `That would be the answer for $\\int \\frac{${kx.tex}}{${inner.tex}}\\,dx,$ with no power on the denominator. Here, write $\\frac{1}{u^{${n}}} = u^{-${n}}$ and use the power rule.`,
           },
           {
             F: over(Q(-k, 2 * (n + 1)), pw(inner, n + 1)),
-            why: `The power rule raises the exponent by 1: $u^{-${n}}$ becomes $u^{${1 - n}}$, not $u^{${-n - 1}}$.`,
+            why: `The power rule raises the exponent by 1: $u^{-${n}}$ becomes $u^{${1 - n}},$ not $u^{${-n - 1}}.$`,
           },
         ],
         def: def && {
@@ -472,13 +472,13 @@ export const TEMPLATES = [
         look: `Look at what’s inside the ${trig === 'sin' ? 'sine' : 'cosine'}.`,
         domain: [-1.3, 1.3],
         badU: [
-          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx$, but the factor in front is $x^2$, not $x$.' },
-          { u: T(trig, xm), why: `Then $du = ${deriv}\\,dx$, which isn’t in the integral.` },
+          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx,$ but the factor in front is $x^2,$ not $x.$' },
+          { u: T(trig, xm), why: `Then $du = ${deriv}\\,dx,$ which isn’t in the integral.` },
         ],
         wrongF: [
           {
             F: scale(Q(-sgn * k, m), T(anti, xm)),
-            why: trig === 'sin' ? 'Check the sign: $\\int \\sin u\\,du = -\\cos u + C$, because the derivative of $\\cos u$ is $-\\sin u$.' : 'Check the sign: $\\int \\cos u\\,du = \\sin u + C$.',
+            why: trig === 'sin' ? 'Check the sign: $\\int \\sin u\\,du = -\\cos u + C,$ because the derivative of $\\cos u$ is $-\\sin u.$' : 'Check the sign: $\\int \\cos u\\,du = \\sin u + C.$',
           },
           { F: scale(Q(sgn * k), T(anti, xm)), why: 'const' },
           { F: scale(Q(sgn * k * m), T(anti, xm)), why: 'const' },
@@ -507,23 +507,23 @@ export const TEMPLATES = [
         G: scale(Q(sgn * k, n + 1), uN(n + 1)),
         F: scale(Q(sgn * k, n + 1), pw(base, n + 1)),
         rules: ['power'],
-        look: `Notice that the derivative of $\\${base} x$ is $${base === 'sin' ? '\\cos x' : '-\\sin x'}$.`,
+        look: `Notice that the derivative of $\\${base} x$ is $${base === 'sin' ? '\\cos x' : '-\\sin x'}.$`,
         domain: [0.2, 1.4],
         badU: [
           {
             u: E(`${oth}(x)`, `\\${oth} x`),
-            why: `Then $du = ${oth === 'cos' ? '-\\sin x' : '\\cos x'}\\,dx$, which isn’t in the integral (it has $\\${oth} x\\,dx$).`,
+            why: `Then $du = ${oth === 'cos' ? '-\\sin x' : '\\cos x'}\\,dx,$ which isn’t in the integral (it has $\\${oth} x\\,dx$).`,
           },
           {
             u: pw(base, n),
-            why: `Then $du = ${n}\\${base}^{${n - 1}} x\\,${base === 'sin' ? '\\cos x' : '(-\\sin x)'}\\,dx$, which leaves an extra $\\${base} x$ to rewrite in terms of $u$.`,
+            why: `Then $du = ${n}\\${base}^{${n - 1}} x\\,${base === 'sin' ? '\\cos x' : '(-\\sin x)'}\\,dx,$ which leaves an extra $\\${base} x$ to rewrite in terms of $u.$`,
           },
           ux(),
         ],
         wrongF: [
           {
             F: scale(Q(-sgn * k, n + 1), pw(base, n + 1)),
-            why: base === 'sin' ? 'Check the sign: $du = \\cos x\\,dx$ exactly, so there is no minus sign.' : 'Check the sign: $du = -\\sin x\\,dx$, so $\\sin x\\,dx = -du$.',
+            why: base === 'sin' ? 'Check the sign: $du = \\cos x\\,dx$ exactly, so there is no minus sign.' : 'Check the sign: $du = -\\sin x\\,dx,$ so $\\sin x\\,dx = -du.$',
           },
           { F: scale(Q(sgn * k), pw(base, n + 1)), why: powerWhy(n) },
           {
@@ -553,7 +553,7 @@ export const TEMPLATES = [
       if (n >= 2) {
         badU.push({
           u: E('sec(x)^2', '\\sec^2 x'),
-          why: 'Then $du = 2\\sec^2 x\\tan x\\,dx$, and the leftover powers of $\\tan x$ would still have to be written in terms of $u$.',
+          why: 'Then $du = 2\\sec^2 x\\tan x\\,dx,$ and the leftover powers of $\\tan x$ would still have to be written in terms of $u.$',
         });
       }
       return problem({
@@ -565,7 +565,7 @@ export const TEMPLATES = [
         G: scale(Q(k, n + 1), uN(n + 1)),
         F: scale(Q(k, n + 1), pw(n + 1)),
         rules: ['power'],
-        look: 'Notice that the derivative of $\\tan x$ is $\\sec^2 x$.',
+        look: 'Notice that the derivative of $\\tan x$ is $\\sec^2 x.$',
         domain: [-1, 1],
         badU,
         wrongF: [
@@ -576,7 +576,7 @@ export const TEMPLATES = [
           },
           n >= 2 && {
             F: scale(Q(k, n + 1), E(`sec(x)^${n + 1}`, `\\sec^{${n + 1}} x`)),
-            why: 'With $u = \\tan x$, the answer is a power of $\\tan x$, not of $\\sec x$.',
+            why: 'With $u = \\tan x,$ the answer is a power of $\\tan x,$ not of $\\sec x.$',
           },
           { F: scale(Q(-k, n + 1), pw(n + 1)), why: 'Check the sign: $du = \\sec^2 x\\,dx$ exactly, so there is no minus sign.' },
         ],
@@ -605,13 +605,13 @@ export const TEMPLATES = [
         look: 'Look at the exponent.',
         domain: [-1.2, 1.2],
         badU: [
-          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx$, but the factor in front is $x^2$, not $x$.' },
-          { u: E('exp(x)', 'e^x'), why: 'Then $du = e^x\\,dx$, which isn’t in the integral.' },
+          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx,$ but the factor in front is $x^2,$ not $x.$' },
+          { u: E('exp(x)', 'e^x'), why: 'Then $du = e^x\\,dx,$ which isn’t in the integral.' },
         ],
         altU: [
           {
             u: ex,
-            why: `That works too: $du = ${kxm(m, m - 1).tex}e^{x^{${m}}}\\,dx$, so the integral becomes $\\int ${coefTex(Q(k, m)) || '1'}\\,du$. These steps use $u = x^{${m}}$, so enter that.`,
+            why: `That works too: $du = ${kxm(m, m - 1).tex}e^{x^{${m}}}\\,dx,$ so the integral becomes $\\int ${coefTex(Q(k, m)) || '1'}\\,du.$ These steps use $u = x^{${m}},$ so enter that.`,
             redo: true,
           },
         ],
@@ -620,7 +620,7 @@ export const TEMPLATES = [
           { F: scale(Q(k * m), ex), why: 'const' },
           {
             F: scale(Q(k, m), E(`exp(x^${m} + 1)/(x^${m} + 1)`, `\\frac{e^{x^{${m}} + 1}}{x^{${m}} + 1}`)),
-            why: '$e^u$ is not a power of $u$, so the power rule doesn’t apply: $\\int e^u\\,du = e^u + C$.',
+            why: '$e^u$ is not a power of $u,$ so the power rule doesn’t apply: $\\int e^u\\,du = e^u + C.$',
           },
         ],
         def: def && { a: E('0'), b: E('1'), ua: E('0'), ub: E('1'), value: scale(Q(k, m), E('(e - 1)', '(e - 1)')) },
@@ -692,7 +692,7 @@ export const TEMPLATES = [
           { F: scale(Q(k), E(`exp(x)*log(${inner.s})`, `e^x\\ln(${inner.tex})`)), why: partOfDu('e^x') },
           {
             F: over(Q(-k), E(`(${inner.s})`, `(${inner.tex})`)),
-            why: 'That’s the answer for $\\int \\frac{1}{u^2}\\,du$. Here it is $\\int \\frac{1}{u}\\,du = \\ln|u| + C$.',
+            why: 'That’s the answer for $\\int \\frac{1}{u^2}\\,du.$ Here it is $\\int \\frac{1}{u}\\,du = \\ln|u| + C.$',
           },
           { F: scale(Q(k, 2), ln(inner)), why: 'There is no factor of $\\frac{1}{2}$ here: $du = e^x\\,dx$ exactly.' },
         ],
@@ -730,7 +730,7 @@ export const TEMPLATES = [
         look: 'Look at the denominator: what is its derivative?',
         domain: [0, 2],
         badU: [
-          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx$, but the numerator has $x^2$, not $x$.' },
+          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx,$ but the numerator has $x^2,$ not $x.$' },
           null,
         ],
         wrongF: [
@@ -778,17 +778,17 @@ export const TEMPLATES = [
         look: 'Look at the denominator: what is its derivative?',
         domain: [0.2, 1.4],
         badU: [
-          { u: E(`${top}(x)`, `\\${top} x`), why: `Then $du = ${top === 'cos' ? '-\\sin x' : '\\cos x'}\\,dx$, which isn’t in the integral.` },
+          { u: E(`${top}(x)`, `\\${top} x`), why: `Then $du = ${top === 'cos' ? '-\\sin x' : '\\cos x'}\\,dx,$ which isn’t in the integral.` },
           null,
         ],
         wrongF: [
           {
             F: scale(Q(-sgn * k), lnF),
-            why: base === 'sin' ? 'Check the sign: $du = \\cos x\\,dx$ exactly, so there is no minus sign.' : 'Check the sign: $du = -\\sin x\\,dx$, so $\\sin x\\,dx = -du$.',
+            why: base === 'sin' ? 'Check the sign: $du = \\cos x\\,dx$ exactly, so there is no minus sign.' : 'Check the sign: $du = -\\sin x\\,dx,$ so $\\sin x\\,dx = -du.$',
           },
           {
             F: scale(Q(sgn * k), ln(E(`${base}(x)`, `\\${base} x`), true)),
-            why: `Keep the whole denominator: $u = ${inner.tex}$, so the answer contains $\\ln(${inner.tex})$.`,
+            why: `Keep the whole denominator: $u = ${inner.tex},$ so the answer contains $\\ln(${inner.tex}).$`,
           },
           {
             F: scale(Q(sgn * k), E(`${top}(x)*${lnF.s}`, `\\${top} x\\,${lnF.tex}`)),
@@ -813,8 +813,8 @@ export const TEMPLATES = [
       const n = def ? r.int(1, 3) : r.int(1, 5);
       const k = r.pick([1, 1, 2, 3]);
       const lnp = (p) => (p === 1 ? E('log(x)', '\\ln x') : E(`log(x)^${p}`, `(\\ln x)^{${p}}`));
-      const badU = [ux(), { u: E('1/x', '\\frac{1}{x}'), why: 'Then $du = -\\frac{1}{x^2}\\,dx$, which isn’t in the integral.' }];
-      if (n >= 2) badU.push({ u: lnp(n), why: `That makes it harder: $du$ would contain $(\\ln x)^{${n - 1}}$, which you would then have to rewrite in terms of $u$.` });
+      const badU = [ux(), { u: E('1/x', '\\frac{1}{x}'), why: 'Then $du = -\\frac{1}{x^2}\\,dx,$ which isn’t in the integral.' }];
+      if (n >= 2) badU.push({ u: lnp(n), why: `That makes it harder: $du$ would contain $(\\ln x)^{${n - 1}},$ which you would then have to rewrite in terms of $u.$` });
       let defs = null;
       if (def) {
         defs = r.pick([1, 2]) === 1
@@ -830,7 +830,7 @@ export const TEMPLATES = [
         G: scale(Q(k, n + 1), uN(n + 1)),
         F: scale(Q(k, n + 1), lnp(n + 1)),
         rules: ['power'],
-        look: 'Notice that the derivative of $\\ln x$ is $\\frac{1}{x}$.',
+        look: 'Notice that the derivative of $\\ln x$ is $\\frac{1}{x}.$',
         domain: [1.2, 5],
         badU,
         wrongF: [
@@ -860,25 +860,25 @@ export const TEMPLATES = [
         G: scale(Q(k), ln(E('u'), true)),
         F: scale(Q(k), E('log(abs(log(x)))', '\\ln|\\ln x|')),
         rules: ['log'],
-        look: 'Write the integrand as $\\frac{1}{\\ln x}\\cdot\\frac{1}{x}$. What is the derivative of $\\ln x$?',
+        look: 'Write the integrand as $\\frac{1}{\\ln x}\\cdot\\frac{1}{x}.$ What is the derivative of $\\ln x?$',
         domain: [1.5, 6],
         badU: [
-          { u: E('x*log(x)', 'x\\ln x'), why: 'Then $du = (\\ln x + 1)\\,dx$, which isn’t in the integral.' },
-          { u: E('1/x', '\\frac{1}{x}'), why: 'Then $du = -\\frac{1}{x^2}\\,dx$, which isn’t in the integral.' },
+          { u: E('x*log(x)', 'x\\ln x'), why: 'Then $du = (\\ln x + 1)\\,dx,$ which isn’t in the integral.' },
+          { u: E('1/x', '\\frac{1}{x}'), why: 'Then $du = -\\frac{1}{x^2}\\,dx,$ which isn’t in the integral.' },
           ux(),
         ],
         wrongF: [
           {
             F: scale(Q(k), E('log(abs(x))', '\\ln|x|')),
-            why: 'That would be right for $\\int \\frac{1}{x}\\,dx$. After the substitution you get $\\int \\frac{1}{u}\\,du = \\ln|u| + C$, with $u = \\ln x$.',
+            why: 'That would be right for $\\int \\frac{1}{x}\\,dx.$ After the substitution you get $\\int \\frac{1}{u}\\,du = \\ln|u| + C,$ with $u = \\ln x.$',
           },
           {
             F: scale(Q(k, 2), E('log(x)^2', '(\\ln x)^2')),
-            why: 'That’s the answer for $\\int \\frac{\\ln x}{x}\\,dx$. Here $\\ln x$ is in the denominator: $\\int \\frac{1}{u}\\,du = \\ln|u| + C$.',
+            why: 'That’s the answer for $\\int \\frac{\\ln x}{x}\\,dx.$ Here $\\ln x$ is in the denominator: $\\int \\frac{1}{u}\\,du = \\ln|u| + C.$',
           },
           {
             F: over(Q(-k), E('log(x)', '\\ln x')),
-            why: 'That’s the answer for $\\int \\frac{1}{u^2}\\,du$. Here it is $\\int \\frac{1}{u}\\,du = \\ln|u| + C$.',
+            why: 'That’s the answer for $\\int \\frac{1}{u^2}\\,du.$ Here it is $\\int \\frac{1}{u}\\,du = \\ln|u| + C.$',
           },
         ],
         def: def && { a: E('e'), b: E('e^2', 'e^2'), ua: E('1'), ub: E('2'), value: E(`${k}*log(2)`, `${kt(k)}\\ln 2`) },
@@ -907,22 +907,22 @@ export const TEMPLATES = [
         G: scale(Q(-k), ln(E('u'), true)),
         F: scale(Q(-k), lncos),
         rules: ['log'],
-        look: 'First write $\\tan x = \\frac{\\sin x}{\\cos x}$. Then look at the denominator.',
+        look: 'First write $\\tan x = \\frac{\\sin x}{\\cos x}.$ Then look at the denominator.',
         domain: [-1.2, 1.2],
         badU: [
-          { u: E('tan(x)', '\\tan x'), why: 'Then $du = \\sec^2 x\\,dx$, which isn’t in the integral.' },
-          { u: E('sin(x)', '\\sin x'), why: 'Then $du = \\cos x\\,dx$, but in $\\frac{\\sin x}{\\cos x}$ the $\\cos x$ is in the denominator, not the numerator.' },
+          { u: E('tan(x)', '\\tan x'), why: 'Then $du = \\sec^2 x\\,dx,$ which isn’t in the integral.' },
+          { u: E('sin(x)', '\\sin x'), why: 'Then $du = \\cos x\\,dx,$ but in $\\frac{\\sin x}{\\cos x}$ the $\\cos x$ is in the denominator, not the numerator.' },
           ux(),
         ],
         wrongF: [
-          { F: scale(Q(k), E('sec(x)^2', '\\sec^2 x')), why: 'That’s the derivative of $\\tan x$, not an antiderivative.' },
+          { F: scale(Q(k), E('sec(x)^2', '\\sec^2 x')), why: 'That’s the derivative of $\\tan x,$ not an antiderivative.' },
           {
             F: scale(Q(k), lncos),
-            why: 'Check the sign: $du = -\\sin x\\,dx$, so the answer is $-\\ln|\\cos x| + C$ (which also equals $\\ln|\\sec x| + C$).',
+            why: 'Check the sign: $du = -\\sin x\\,dx,$ so the answer is $-\\ln|\\cos x| + C$ (which also equals $\\ln|\\sec x| + C$).',
           },
           {
             F: scale(Q(k, 2), E('tan(x)^2', '\\tan^2 x')),
-            why: 'With $u = \\tan x$ you would need $du = \\sec^2 x\\,dx$ in the integral, and it isn’t there. Write $\\tan x = \\frac{\\sin x}{\\cos x}$ and use $u = \\cos x$.',
+            why: 'With $u = \\tan x$ you would need $du = \\sec^2 x\\,dx$ in the integral, and it isn’t there. Write $\\tan x = \\frac{\\sin x}{\\cos x}$ and use $u = \\cos x.$',
           },
         ],
         def: def && { a: E('0'), b: defs.b, ua: E('1'), ub: defs.ub, value: defs.value },
@@ -950,7 +950,7 @@ export const TEMPLATES = [
           ? { F: scale(c, E('exp(sqrt(x))/sqrt(x)', '\\frac{e^{\\sqrt{x}}}{\\sqrt{x}}')), why: partOfDu('\\frac{1}{\\sqrt{x}}') }
           : {
               F: scale(Q(-2 * sgn * k), Hx),
-              why: h === 'sin' ? 'Check the sign: $\\int \\sin u\\,du = -\\cos u + C$.' : 'Check the sign: $\\int \\cos u\\,du = \\sin u + C$.',
+              why: h === 'sin' ? 'Check the sign: $\\int \\sin u\\,du = -\\cos u + C.$' : 'Check the sign: $\\int \\cos u\\,du = \\sin u + C.$',
             };
       const defs = {
         exp: { a: E('1'), b: E('4'), ua: E('1'), ub: E('2'), value: E(`${2 * k}*(e^2 - e)`, `${2 * k}(e^2 - e)`) },
@@ -966,10 +966,10 @@ export const TEMPLATES = [
         G: scale(c, Hu),
         F: scale(c, Hx),
         rules: [h],
-        look: `Look ${h === 'exp' ? 'at the exponent' : 'inside the ' + (h === 'sin' ? 'sine' : 'cosine')}. The derivative of $\\sqrt{x}$ is $\\frac{1}{2\\sqrt{x}}$.`,
+        look: `Look ${h === 'exp' ? 'at the exponent' : 'inside the ' + (h === 'sin' ? 'sine' : 'cosine')}. The derivative of $\\sqrt{x}$ is $\\frac{1}{2\\sqrt{x}}.$`,
         domain: [0.3, 6],
         badU: [
-          { u: E('1/sqrt(x)', '\\frac{1}{\\sqrt{x}}'), why: 'Then $du = -\\frac{1}{2x^{3/2}}\\,dx$, which isn’t in the integral.' },
+          { u: E('1/sqrt(x)', '\\frac{1}{\\sqrt{x}}'), why: 'Then $du = -\\frac{1}{2x^{3/2}}\\,dx,$ which isn’t in the integral.' },
           ux(),
         ],
         altU:
@@ -977,7 +977,7 @@ export const TEMPLATES = [
             ? [
                 {
                   u: fx,
-                  why: 'That works too: $du = \\frac{e^{\\sqrt{x}}}{2\\sqrt{x}}\\,dx$. These steps use $u = \\sqrt{x}$, so enter that.',
+                  why: 'That works too: $du = \\frac{e^{\\sqrt{x}}}{2\\sqrt{x}}\\,dx.$ These steps use $u = \\sqrt{x},$ so enter that.',
                   redo: true,
                 },
               ]
@@ -1006,21 +1006,21 @@ export const TEMPLATES = [
           G: scale(Q(k), E('atan(u)', '\\arctan u')),
           F: scale(Q(k), E('atan(exp(x))', '\\arctan(e^x)')),
           rules: ['atan'],
-          look: 'Notice that $e^{2x} = (e^x)^2$.',
+          look: 'Notice that $e^{2x} = (e^x)^2.$',
           domain: [-1.5, 1.5],
           badU: [
-            { u: E('1 + exp(2*x)', '1 + e^{2x}'), why: 'Then $du = 2e^{2x}\\,dx$, which isn’t in the integral (it has $e^x$, not $e^{2x}$).' },
-            { u: E('exp(2*x)', 'e^{2x}'), why: 'Then $du = 2e^{2x}\\,dx$, which isn’t in the integral (it has $e^x$, not $e^{2x}$).' },
+            { u: E('1 + exp(2*x)', '1 + e^{2x}'), why: 'Then $du = 2e^{2x}\\,dx,$ which isn’t in the integral (it has $e^x,$ not $e^{2x}$).' },
+            { u: E('exp(2*x)', 'e^{2x}'), why: 'Then $du = 2e^{2x}\\,dx,$ which isn’t in the integral (it has $e^x,$ not $e^{2x}$).' },
             ux(),
           ],
           wrongF: [
             {
               F: scale(Q(k, 2), E('log(1 + exp(2*x))', '\\ln(1 + e^{2x})')),
-              why: 'That would come from $u = 1 + e^{2x}$, but then $du = 2e^{2x}\\,dx$, which isn’t in the integral.',
+              why: 'That would come from $u = 1 + e^{2x},$ but then $du = 2e^{2x}\\,dx,$ which isn’t in the integral.',
             },
             {
               F: scale(Q(k), E('atan(exp(2*x))', '\\arctan(e^{2x})')),
-              why: 'With $u = e^x$, $1 + e^{2x} = 1 + u^2$, so the answer is $\\arctan(e^x)$, not $\\arctan(e^{2x})$.',
+              why: 'With $u = e^x,$ $1 + e^{2x} = 1 + u^2,$ so the answer is $\\arctan(e^x),$ not $\\arctan(e^{2x}).$',
             },
             { F: scale(Q(k), E('exp(x)*atan(exp(x))', 'e^x\\arctan(e^x)')), why: partOfDu('e^x') },
           ],
@@ -1045,24 +1045,24 @@ export const TEMPLATES = [
         G: scale(Q(k, m), E('atan(u)', '\\arctan u')),
         F: scale(Q(k, m), E(`atan(x^${m})`, `\\arctan(x^{${m}})`)),
         rules: ['atan'],
-        look: `Notice that $x^{${2 * m}} = (x^{${m}})^2$.`,
+        look: `Notice that $x^{${2 * m}} = (x^{${m}})^2.$`,
         domain: [-1.2, 1.2],
         badU: [
           {
             u: E(`1 + x^${2 * m}`, `1 + x^{${2 * m}}`),
-            why: `Then $du = ${2 * m}x^{${2 * m - 1}}\\,dx$, which isn’t in the integral.`,
+            why: `Then $du = ${2 * m}x^{${2 * m - 1}}\\,dx,$ which isn’t in the integral.`,
           },
-          { u: E(`x^${2 * m}`, `x^{${2 * m}}`), why: `Then $du = ${2 * m}x^{${2 * m - 1}}\\,dx$, which isn’t in the integral.` },
+          { u: E(`x^${2 * m}`, `x^{${2 * m}}`), why: `Then $du = ${2 * m}x^{${2 * m - 1}}\\,dx,$ which isn’t in the integral.` },
         ],
         wrongF: [
           {
             F: scale(Q(k, 2 * m), E(`log(1 + x^${2 * m})`, `\\ln(1 + x^{${2 * m}})`)),
-            why: `That would come from $u = 1 + x^{${2 * m}}$, but then $du = ${2 * m}x^{${2 * m - 1}}\\,dx$, which isn’t in the integral.`,
+            why: `That would come from $u = 1 + x^{${2 * m}},$ but then $du = ${2 * m}x^{${2 * m - 1}}\\,dx,$ which isn’t in the integral.`,
           },
           { F: scale(Q(k), E(`atan(x^${m})`, `\\arctan(x^{${m}})`)), why: 'const' },
           {
             F: scale(Q(k, m), E(`atan(x^${2 * m})`, `\\arctan(x^{${2 * m}})`)),
-            why: `With $u = x^{${m}}$, $1 + x^{${2 * m}} = 1 + u^2$, so the answer is $\\arctan(x^{${m}})$, not $\\arctan(x^{${2 * m}})$.`,
+            why: `With $u = x^{${m}},$ $1 + x^{${2 * m}} = 1 + u^2,$ so the answer is $\\arctan(x^{${m}}),$ not $\\arctan(x^{${2 * m}}).$`,
           },
         ],
         def: def && { a: E('0'), b: E('1'), ua: E('0'), ub: E('1'), value: piTex(Q(k, 4 * m)) },
@@ -1090,21 +1090,21 @@ export const TEMPLATES = [
           G: scale(Q(k), E('asin(u)', '\\arcsin u')),
           F: scale(Q(k), E('asin(exp(x))', '\\arcsin(e^x)')),
           rules: ['asin'],
-          look: 'Notice that $e^{2x} = (e^x)^2$.',
+          look: 'Notice that $e^{2x} = (e^x)^2.$',
           domain: [-2, -0.3],
           badU: [
-            { u: E('1 - exp(2*x)', '1 - e^{2x}'), why: 'Then $du = -2e^{2x}\\,dx$, which isn’t in the integral (it has $e^x$, not $e^{2x}$).' },
-            { u: E('exp(2*x)', 'e^{2x}'), why: 'Then $du = 2e^{2x}\\,dx$, which isn’t in the integral (it has $e^x$, not $e^{2x}$).' },
+            { u: E('1 - exp(2*x)', '1 - e^{2x}'), why: 'Then $du = -2e^{2x}\\,dx,$ which isn’t in the integral (it has $e^x,$ not $e^{2x}$).' },
+            { u: E('exp(2*x)', 'e^{2x}'), why: 'Then $du = 2e^{2x}\\,dx,$ which isn’t in the integral (it has $e^x,$ not $e^{2x}$).' },
             ux(),
           ],
           wrongF: [
             {
               F: scale(Q(k), E('asin(exp(2*x))', '\\arcsin(e^{2x})')),
-              why: 'With $u = e^x$, $1 - e^{2x} = 1 - u^2$, so the answer is $\\arcsin(e^x)$, not $\\arcsin(e^{2x})$.',
+              why: 'With $u = e^x,$ $1 - e^{2x} = 1 - u^2,$ so the answer is $\\arcsin(e^x),$ not $\\arcsin(e^{2x}).$',
             },
             {
               F: scale(Q(k), E('atan(exp(x))', '\\arctan(e^x)')),
-              why: 'That’s the answer for $\\int \\frac{1}{1 + u^2}\\,du$. Here it is $\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C$.',
+              why: 'That’s the answer for $\\int \\frac{1}{1 + u^2}\\,du.$ Here it is $\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C.$',
             },
             { F: scale(Q(k), E('exp(x)*asin(exp(x))', 'e^x\\arcsin(e^x)')), why: partOfDu('e^x') },
           ],
@@ -1122,24 +1122,24 @@ export const TEMPLATES = [
         G: scale(c, E('asin(u)', '\\arcsin u')),
         F: scale(c, E(`asin(x^${m})`, `\\arcsin(x^{${m}})`)),
         rules: ['asin'],
-        look: `Notice that $x^{${2 * m}} = (x^{${m}})^2$.`,
+        look: `Notice that $x^{${2 * m}} = (x^{${m}})^2.$`,
         domain: [-0.8, 0.8],
         badU: [
           {
             u: E(`1 - x^${2 * m}`, `1 - x^{${2 * m}}`),
-            why: `Then $du = -${2 * m}x^{${2 * m - 1}}\\,dx$, which isn’t in the integral.`,
+            why: `Then $du = -${2 * m}x^{${2 * m - 1}}\\,dx,$ which isn’t in the integral.`,
           },
-          { u: E(`x^${2 * m}`, `x^{${2 * m}}`), why: `Then $du = ${2 * m}x^{${2 * m - 1}}\\,dx$, which isn’t in the integral.` },
+          { u: E(`x^${2 * m}`, `x^{${2 * m}}`), why: `Then $du = ${2 * m}x^{${2 * m - 1}}\\,dx,$ which isn’t in the integral.` },
         ],
         wrongF: [
           { F: scale(Q(k), E(`asin(x^${m})`, `\\arcsin(x^{${m}})`)), why: 'const' },
           {
             F: scale(c, E(`asin(x^${2 * m})`, `\\arcsin(x^{${2 * m}})`)),
-            why: `With $u = x^{${m}}$, $1 - x^{${2 * m}} = 1 - u^2$, so the answer is $\\arcsin(x^{${m}})$, not $\\arcsin(x^{${2 * m}})$.`,
+            why: `With $u = x^{${m}},$ $1 - x^{${2 * m}} = 1 - u^2,$ so the answer is $\\arcsin(x^{${m}}),$ not $\\arcsin(x^{${2 * m}}).$`,
           },
           {
             F: scale(c, E(`atan(x^${m})`, `\\arctan(x^{${m}})`)),
-            why: 'That’s the answer for $\\int \\frac{1}{1 + u^2}\\,du$. Here it is $\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C$.',
+            why: 'That’s the answer for $\\int \\frac{1}{1 + u^2}\\,du.$ Here it is $\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C.$',
           },
         ],
         // ∫_0^{√2/2}: u goes from 0 to 1/2, and arcsin(1/2) = π/6
@@ -1179,12 +1179,12 @@ export const TEMPLATES = [
         G: scale(c, uN(n + 1)),
         F: scale(c, Apow(n + 1)),
         rules: ['power'],
-        look: `What is the derivative of $${A.tex}$?`,
+        look: `What is the derivative of $${A.tex}?$`,
         domain: asin ? [-0.8, 0.8] : [-1, 1.5],
         badU: [
           asin
-            ? { u: E('1 - x^2', '1 - x^2'), why: 'Then $du = -2x\\,dx$, which isn’t in the integral.' }
-            : { u: E('1 + x^2', '1 + x^2'), why: 'Then $du = 2x\\,dx$, which isn’t in the integral.' },
+            ? { u: E('1 - x^2', '1 - x^2'), why: 'Then $du = -2x\\,dx,$ which isn’t in the integral.' }
+            : { u: E('1 + x^2', '1 + x^2'), why: 'Then $du = 2x\\,dx,$ which isn’t in the integral.' },
           n > 1 ? powerU(A, n) : ux(),
         ],
         wrongF: [
@@ -1192,7 +1192,7 @@ export const TEMPLATES = [
           { F: scale(c, E(`${Apow(n + 1).s}/${den.s}`, `\\frac{${Apow(n + 1).tex}}{${den.tex}}`)), why: partOfDu(`\\frac{1}{${den.tex}}`) },
           {
             F: scale(c, E(`${fn}(x^${n + 1})`, `${asin ? '\\arcsin' : '\\arctan'}(x^{${n + 1}})`)),
-            why: `The power is on $${A.tex}$, not on $x$: the answer is $\\frac{u^{${n + 1}}}{${n + 1}}$ with $u = ${A.tex}$, which is $(${A.tex})^{${n + 1}}$.`,
+            why: `The power is on $${A.tex},$ not on $x{:}$ the answer is $\\frac{u^{${n + 1}}}{${n + 1}}$ with $u = ${A.tex},$ which is $(${A.tex})^{${n + 1}}.$`,
           },
         ],
         def: def && {
@@ -1230,18 +1230,18 @@ export const TEMPLATES = [
           G: E(`${k}*log(abs(u))/log(${a})`, `\\frac{${kt(k)}\\ln|u|}{${lnA}}`),
           F: E(`${k}*log(${inner.s})/log(${a})`, `\\frac{${kt(k)}\\ln(${inner.tex})}{${lnA}}`),
           rules: ['log'],
-          ruleNote: `Here $du = ${a}^x ${lnA}\\,dx$: the derivative of $${a}^x$ is $${a}^x ${lnA}$.`,
+          ruleNote: `Here $du = ${a}^x ${lnA}\\,dx{:}$ the derivative of $${a}^x$ is $${a}^x ${lnA}.$`,
           look: 'Look at the denominator: what is its derivative?',
           domain: [-1, 1],
           badU: [ux(), null],
           wrongF: [
             {
               F: E(`${k}*log(${inner.s})`, `${kt(k)}\\ln(${inner.tex})`),
-              why: `Check $du$: $du = ${a}^x ${lnA}\\,dx$, so $${a}^x\\,dx = \\frac{du}{${lnA}}$, and the answer is divided by $${lnA}$.`,
+              why: `Check $du{:}$ $du = ${a}^x ${lnA}\\,dx,$ so $${a}^x\\,dx = \\frac{du}{${lnA}},$ and the answer is divided by $${lnA}.$`,
             },
             {
               F: E(`${k}*log(${a})*log(${inner.s})`, `${kt(k)}${lnA}\\,\\ln(${inner.tex})`),
-              why: `Since $du = ${a}^x ${lnA}\\,dx$, $${a}^x\\,dx = \\frac{du}{${lnA}}$: divide by $${lnA}$, don’t multiply.`,
+              why: `Since $du = ${a}^x ${lnA}\\,dx,$ $${a}^x\\,dx = \\frac{du}{${lnA}}{:}$ divide by $${lnA},$ don’t multiply.`,
             },
             {
               F: E(`${k}*${a}^x*log(${inner.s})/log(${a})`, `\\frac{${top}\\ln(${inner.tex})}{${lnA}}`),
@@ -1283,17 +1283,17 @@ export const TEMPLATES = [
         look: 'Look at the exponent.',
         domain: [-1.2, 1.2],
         badU: [
-          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx$, but the factor in front is $x^2$, not $x$.' },
-          { u: E(`${a}^x`), why: `Then $du = ${a}^x ${lnA}\\,dx$, which isn’t in the integral.` },
+          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx,$ but the factor in front is $x^2,$ not $x.$' },
+          { u: E(`${a}^x`), why: `Then $du = ${a}^x ${lnA}\\,dx,$ which isn’t in the integral.` },
         ],
         wrongF: [
           {
             F: dot(c, ax),
-            why: `Check $\\int ${a}^u\\,du$: it is $\\frac{${a}^u}{${lnA}}$, not $${a}^u$. Only $e^u$ is its own antiderivative.`,
+            why: `Check $\\int ${a}^u\\,du{:}$ it is $\\frac{${a}^u}{${lnA}},$ not $${a}^u.$ Only $e^u$ is its own antiderivative.`,
           },
           {
             F: dot(c, E(`${ax.s}*log(${a})`, `${ax.tex}${lnA}`)),
-            why: `Multiplying by $${lnA}$ is what differentiating does: $\\frac{d}{du}${a}^u = ${a}^u ${lnA}$. Integrating divides by $${lnA}$.`,
+            why: `Multiplying by $${lnA}$ is what differentiating does: $\\frac{d}{du}${a}^u = ${a}^u ${lnA}.$ Integrating divides by $${lnA}.$`,
           },
           { F: overLn(Q(k), ax), why: 'const' },
         ],
@@ -1335,18 +1335,18 @@ export const TEMPLATES = [
         G: lnCoef(n + 1, uN(n + 1)),
         F: lnCoef(n + 1, Lpow(n + 1)),
         rules: ['power'],
-        ruleNote: `The derivative of $\\log_{${a}} x$ is $\\frac{1}{x ${lnA}}$.`,
-        look: `What is the derivative of $\\log_{${a}} x$?`,
+        ruleNote: `The derivative of $\\log_{${a}} x$ is $\\frac{1}{x ${lnA}}.$`,
+        look: `What is the derivative of $\\log_{${a}} x?$`,
         domain: [0.5, 4],
-        badU: [ux(), { u: E('1/x', '\\frac{1}{x}'), why: 'Then $du = -\\frac{1}{x^2}\\,dx$, which isn’t in the integral.' }, ...(n > 1 ? [powerU(L, n)] : [])],
+        badU: [ux(), { u: E('1/x', '\\frac{1}{x}'), why: 'Then $du = -\\frac{1}{x^2}\\,dx,$ which isn’t in the integral.' }, ...(n > 1 ? [powerU(L, n)] : [])],
         wrongF: [
           {
             F: scale(Q(k, n + 1), Lpow(n + 1)),
-            why: `Check $du$: $du = \\frac{1}{x ${lnA}}\\,dx$, so $\\frac{1}{x}\\,dx = ${lnA}\\,du$. The answer has a factor of $${lnA}$.`,
+            why: `Check $du{:}$ $du = \\frac{1}{x ${lnA}}\\,dx,$ so $\\frac{1}{x}\\,dx = ${lnA}\\,du.$ The answer has a factor of $${lnA}.$`,
           },
           {
             F: E(`${k}/(${n + 1}*log(${a}))*${Lpow(n + 1).s}`, `\\frac{${cw.p}}{${cw.q === 1 ? '' : cw.q}${lnA}}${Lpow(n + 1).tex}`),
-            why: `Since $du = \\frac{1}{x ${lnA}}\\,dx$, $\\frac{1}{x}\\,dx = ${lnA}\\,du$: multiply by $${lnA}$, don’t divide.`,
+            why: `Since $du = \\frac{1}{x ${lnA}}\\,dx,$ $\\frac{1}{x}\\,dx = ${lnA}\\,du{:}$ multiply by $${lnA},$ don’t divide.`,
           },
           { F: E(`${k}*log(${a})*${Lpow(n + 1).s}`, `${kt(k)}${lnA}\\,${Lpow(n + 1).tex}`), why: powerWhy(n) },
         ],

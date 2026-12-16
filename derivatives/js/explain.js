@@ -61,10 +61,10 @@ export function hintFor(n, v = 'x') {
   const keep = s.c ? `, and keep the constant factor $${tex(s.c)}$` : '';
   switch (s.rule) {
     case 'const':
-      return 'The derivative of a constant is $0$.';
+      return 'The derivative of a constant is $0.$';
     case 'basic':
       if (needsRewrite(s)) {
-        return `Write it as a power: $${tex(n)} = ${powerForm(coefQ(s), s.r, v)}$. Then use the power rule, $${ruleTex('power', v)}$.`;
+        return `Write it as a power: $${tex(n)} = ${powerForm(coefQ(s), s.r, v)}.$ Then use the power rule, $${ruleTex('power', v)}.$`;
       }
       return `Use $${ruleTex(s.fn, v, s.base)}$${keep}.`;
     case 'sum': {
@@ -76,11 +76,11 @@ export function hintFor(n, v = 'x') {
       );
     }
     case 'product':
-      return `Use the product rule, with $f(${v}) = ${tex(s.f)}$ and $g(${v}) = ${tex(s.g)}$.`;
+      return `Use the product rule, with $f(${v}) = ${tex(s.f)}$ and $g(${v}) = ${tex(s.g)}.$`;
     case 'quotient':
-      return `Use the quotient rule, with numerator $${tex(s.f)}$ and denominator $${tex(s.g)}$.`;
+      return `Use the quotient rule, with numerator $${tex(s.f)}$ and denominator $${tex(s.g)}.$`;
     case 'chain':
-      return `Use the chain rule: it’s the “outside” function $${inX(s.F, v)}$ with the “inside” function $${tex(s.g)}$ in place of $${v}$.`;
+      return `Use the chain rule: it’s the “outside” function $${inX(s.F, v)}$ with the “inside” function $${tex(s.g)}$ in place of $${v}.$`;
   }
   return '';
 }
@@ -127,7 +127,7 @@ function explainNode(h, lhs = dd(h)) {
       const { f, g } = s;
       const pl = productPlugged(f, g);
       return (
-        `<p>This is a product, with $f(x) = ${tex(f)}$ and $g(x) = ${tex(g)}$. ` +
+        `<p>This is a product, with $f(x) = ${tex(f)}$ and $g(x) = ${tex(g)}.$ ` +
         `Their derivatives are $f'(x) = ${dt(f)}$${viaNote(f)} and $g'(x) = ${dt(g)}$${viaNote(g)}. By the product rule,</p>` +
         show(`${lhs} &= f'(x)\\,g(x) + f(x)\\,g'(x) \\\\ &= ${pl}${thenEq(pl, h)}`)
       );
@@ -136,7 +136,7 @@ function explainNode(h, lhs = dd(h)) {
       const { f, g } = s;
       const pl = quotientPlugged(f, g);
       return (
-        `<p>This is a quotient, with numerator $f(x) = ${tex(f)}$ and denominator $g(x) = ${tex(g)}$. ` +
+        `<p>This is a quotient, with numerator $f(x) = ${tex(f)}$ and denominator $g(x) = ${tex(g)}.$ ` +
         `Their derivatives are $f'(x) = ${dt(f)}$${viaNote(f)} and $g'(x) = ${dt(g)}$${viaNote(g)}. By the quotient rule,</p>` +
         show(`${lhs} &= \\frac{f'(x)\\,g(x) - f(x)\\,g'(x)}{\\bigl(g(x)\\bigr)^2} \\\\ &= ${pl}${thenEq(pl, h)}`)
       );
@@ -145,8 +145,8 @@ function explainNode(h, lhs = dd(h)) {
       const { F, g } = s;
       const pl = chainPlugged(F, g);
       return (
-        `<p>This is a composition, $${tex(h)} = f\\bigl(g(x)\\bigr)$, with “outside” function $f(x) = ${inX(F)}$ and “inside” function $g(x) = ${tex(g)}$. ` +
-        `Then $f'(x) = ${inX(d(F, 'u'))}$, so $${FG} = ${tex(subst(d(F, 'u'), 'u', g))}$, and $g'(x) = ${dt(g)}$${viaNote(g)}. By the chain rule,</p>` +
+        `<p>This is a composition, $${tex(h)} = f\\bigl(g(x)\\bigr),$ with “outside” function $f(x) = ${inX(F)}$ and “inside” function $g(x) = ${tex(g)}.$ ` +
+        `Then $f'(x) = ${inX(d(F, 'u'))},$ so $${FG} = ${tex(subst(d(F, 'u'), 'u', g))},$ and $g'(x) = ${dt(g)}$${viaNote(g)}. By the chain rule,</p>` +
         show(`${lhs} &= ${FG}\\,g'(x) \\\\ &= ${pl}${thenEq(pl, h)}`)
       );
     }
@@ -173,21 +173,21 @@ export function ownHints(p) {
   switch (s.rule) {
     case 'product':
       return [
-        `It’s a product. Use the product rule, $(fg)' = f'g + fg'$, with $f(x) = ${tex(s.f)}$ and $g(x) = ${tex(s.g)}$.`,
+        `It’s a product. Use the product rule, $(fg)' = f'g + fg'$, with $f(x) = ${tex(s.f)}$ and $g(x) = ${tex(s.g)}.$`,
         `$f'(x) = ${dt(s.f)}$${viaNote(s.f)}, and $g'(x) = ${dt(s.g)}$${viaNote(s.g)}.`,
-        `$f'g + fg' = ${productPlugged(s.f, s.g)}$.`,
+        `$f'g + fg' = ${productPlugged(s.f, s.g)}.$`,
       ];
     case 'quotient':
       return [
-        `It’s a quotient. Use the quotient rule, $\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2}$, with $f(x) = ${tex(s.f)}$ and $g(x) = ${tex(s.g)}$.`,
+        `It’s a quotient. Use the quotient rule, $\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2},$ with $f(x) = ${tex(s.f)}$ and $g(x) = ${tex(s.g)}.$`,
         `$f'(x) = ${dt(s.f)}$${viaNote(s.f)}, and $g'(x) = ${dt(s.g)}$${viaNote(s.g)}.`,
-        `$\\dfrac{f'g - fg'}{g^2} = ${quotientPlugged(s.f, s.g)}$.`,
+        `$\\dfrac{f'g - fg'}{g^2} = ${quotientPlugged(s.f, s.g)}.$`,
       ];
     case 'chain':
       return [
-        `It’s a composition, $f\\bigl(g(x)\\bigr)$, with “outside” function $f(x) = ${inX(s.F)}$ and “inside” function $g(x) = ${tex(s.g)}$. Use the chain rule: $\\dfrac{d}{dx}f\\bigl(g(x)\\bigr) = ${FG}\\,g'(x)$.`,
-        `$f'(x) = ${inX(d(s.F, 'u'))}$, so $${FG} = ${tex(subst(d(s.F, 'u'), 'u', s.g))}$. And $g'(x) = ${dt(s.g)}$${viaNote(s.g)}.`,
-        `$${FG}\\,g'(x) = ${chainPlugged(s.F, s.g)}$.`,
+        `It’s a composition, $f\\bigl(g(x)\\bigr),$ with “outside” function $f(x) = ${inX(s.F)}$ and “inside” function $g(x) = ${tex(s.g)}.$ Use the chain rule: $\\dfrac{d}{dx}f\\bigl(g(x)\\bigr) = ${FG}\\,g'(x).$`,
+        `$f'(x) = ${inX(d(s.F, 'u'))},$ so $${FG} = ${tex(subst(d(s.F, 'u'), 'u', s.g))}.$ And $g'(x) = ${dt(s.g)}$${viaNote(s.g)}.`,
+        `$${FG}\\,g'(x) = ${chainPlugged(s.F, s.g)}.$`,
       ];
     default: {
       const rw = s.rule === 'sum' ? s.terms.filter((t) => needsRewrite(split(t))) : [];
@@ -214,11 +214,11 @@ export function ruleWhy(p) {
   const s = split(p.h);
   switch (p.rule) {
     case 'product':
-      return `It’s a product of two functions of $x$: $${tex(s.f)}$ times $${tex(s.g)}$. So start with the product rule.${laterNote([s.f, s.g])}`;
+      return `It’s a product of two functions of $x{:}$ $${tex(s.f)}$ times $${tex(s.g)}.$ So start with the product rule.${laterNote([s.f, s.g])}`;
     case 'quotient':
-      return `It’s a quotient: $${tex(s.f)}$ divided by $${tex(s.g)}$, and both depend on $x$. So start with the quotient rule.${laterNote([s.f, s.g])}`;
+      return `It’s a quotient: $${tex(s.f)}$ divided by $${tex(s.g)},$ and both depend on $x.$ So start with the quotient rule.${laterNote([s.f, s.g])}`;
     case 'chain':
-      return `It’s a composition, $f\\bigl(g(x)\\bigr)$: the “outside” function $f(x) = ${inX(s.F)}$ with the “inside” function $g(x) = ${tex(s.g)}$ in place of $x$. So start with the chain rule.${laterNote([s.g])}`;
+      return `It’s a composition, $f\\bigl(g(x)\\bigr){:}$ the “outside” function $f(x) = ${inX(s.F)}$ with the “inside” function $g(x) = ${tex(s.g)}$ in place of $x.$ So start with the chain rule.${laterNote([s.g])}`;
     default: {
       const rw = s.rule === 'sum' ? s.terms.filter((t) => needsRewrite(split(t))) : [];
       return `It’s a sum of constant multiples of basic functions, so differentiate term by term with the sum and constant multiple rules${
@@ -240,37 +240,37 @@ export function pickWhy(p, picked) {
   const warn = (html) => ({ kind: 'warn', html });
   switch (p.rule) {
     case 'basic': {
-      if (picked === 'product') return bad('Nothing here is a product of two functions of $x$. A constant times a function, such as $3x^4$, needs only the constant multiple rule.');
+      if (picked === 'product') return bad('Nothing here is a product of two functions of $x.$ A constant times a function, such as $3x^4,$ needs only the constant multiple rule.');
       if (picked === 'chain') return bad('Every term is a basic function of $x$ itself, not of some other “inside” function, so the chain rule isn’t needed.');
       const recips = (s.terms || []).filter((t) => needsRewrite(split(t)) && split(t).r.p < 0);
       if (recips.length) {
         const t = recips[0];
         return warn(
-          `The function is a sum, so start by differentiating term by term. For $${tex(t)}$, the quotient rule would work, ` +
+          `The function is a sum, so start by differentiating term by term. For $${tex(t)},$ the quotient rule would work, ` +
             `but it’s quicker to write it as $${powerForm(coefQ(split(t)), split(t).r)}$ and use the power rule.`
         );
       }
-      return bad('Nothing here is divided by a function of $x$.');
+      return bad('Nothing here is divided by a function of $x.$');
     }
     case 'product':
       if (picked === 'basic') return bad("There’s no basic rule for a product: the derivative of $f\\,g$ isn’t $f'\\,g'$.");
-      if (picked === 'quotient') return bad('Nothing is divided by a function of $x$: the two factors are multiplied.');
-      return bad(`The last step in computing it is multiplying $${tex(s.f)}$ by $${tex(s.g)}$, so it’s a product first.${laterNote([s.f, s.g])}`);
+      if (picked === 'quotient') return bad('Nothing is divided by a function of $x{:}$ the two factors are multiplied.');
+      return bad(`The last step in computing it is multiplying $${tex(s.f)}$ by $${tex(s.g)},$ so it’s a product first.${laterNote([s.f, s.g])}`);
     case 'quotient':
-      if (picked === 'basic') return bad("There’s no basic rule for a quotient: the derivative of $\\frac{f}{g}$ isn’t $\\frac{f'}{g'}$.");
+      if (picked === 'basic') return bad("There’s no basic rule for a quotient: the derivative of $\\frac{f}{g}$ isn’t $\\frac{f'}{g'}.$");
       if (picked === 'product') {
-        return warn(`You could write it as a product, $${tex(s.f)} \\cdot ${P(tex(s.g))}^{-1}$, but then you’d need the chain rule too. The quotient rule is the direct way.`);
+        return warn(`You could write it as a product, $${tex(s.f)} \\cdot ${P(tex(s.g))}^{-1},$ but then you’d need the chain rule too. The quotient rule is the direct way.`);
       }
-      return bad(`The last step in computing it is dividing $${tex(s.f)}$ by $${tex(s.g)}$, so it’s a quotient first.${laterNote([s.f, s.g])}`);
+      return bad(`The last step in computing it is dividing $${tex(s.f)}$ by $${tex(s.g)},$ so it’s a quotient first.${laterNote([s.f, s.g])}`);
     case 'chain': {
       if (picked === 'basic') {
-        return bad(`It isn’t a basic function of $x$ itself: it’s $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$. That calls for the chain rule.`);
+        return bad(`It isn’t a basic function of $x$ itself: it’s $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x.$ That calls for the chain rule.`);
       }
       if (picked === 'product') {
         if (split(s.g).rule === 'product') {
-          return bad(`The product $${tex(s.g)}$ is the “inside” function: the whole function is $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$. So start with the chain rule. The product rule comes in when you differentiate the “inside” function.`);
+          return bad(`The product $${tex(s.g)}$ is the “inside” function: the whole function is $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x.$ So start with the chain rule. The product rule comes in when you differentiate the “inside” function.`);
         }
-        return bad(`Nothing is multiplied together: it’s a composition, $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$.`);
+        return bad(`Nothing is multiplied together: it’s a composition, $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x.$`);
       }
       const { bot } = (() => {
         const F = s.F;
@@ -278,14 +278,14 @@ export function pickWhy(p, picked) {
         return { bot: fs.filter((f) => f.k === '^' && f.e.k === 'n' && f.e.q.p < 0) };
       })();
       if (bot.length) {
-        return warn(`The quotient rule works, but the numerator is a constant, so it’s quicker to use the chain rule, with “outside” function $${inX(s.F)}$ and “inside” function $${tex(s.g)}$.`);
+        return warn(`The quotient rule works, but the numerator is a constant, so it’s quicker to use the chain rule, with “outside” function $${inX(s.F)}$ and “inside” function $${tex(s.g)}.$`);
       }
-      return bad(`Nothing is divided by a function of $x$: it’s a composition, $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x$.`);
+      return bad(`Nothing is divided by a function of $x{:}$ it’s a composition, $${inX(s.F)}$ with $${tex(s.g)}$ in place of $x.$`);
     }
   }
   return bad('Not this one.');
 }
 
 export const WHICH_HINT =
-  'Think about the last step you would take to compute the value at some $x$. Adding up terms: use the basic rules, term by term. ' +
-  'Multiplying two functions of $x$: the product rule. Dividing: the quotient rule. Applying a function to something other than $x$ itself: the chain rule.';
+  'Think about the last step you would take to compute the value at some $x.$ Adding up terms: use the basic rules, term by term. ' +
+  'Multiplying two functions of $x{:}$ the product rule. Dividing: the quotient rule. Applying a function to something other than $x$ itself: the chain rule.';

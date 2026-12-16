@@ -176,14 +176,14 @@ function tidyAndWhy(con, cls, subst) {
     const why = {
       ellipse: `Both squared terms are positive and so is the right side, so the trace is an ellipse${zero(+h2 - +v2) ? ' (in fact, a circle)' : ''}.`,
       none: 'The left side can never be negative, but the right side is negative. No point satisfies this equation, so there is no trace: the plane misses the surface.',
-      point: `The left side is 0 only when $${h} = 0$ and $${v} = 0$, so the trace is a single point, $${pt3(axis, k, h, v, [0, 0])}$.`,
+      point: `The left side is 0 only when $${h} = 0$ and $${v} = 0,$ so the trace is a single point, $${pt3(axis, k, h, v, [0, 0])}.$`,
       hyperbola: 'The squared terms have opposite signs and the right side is not 0, so the trace is a hyperbola.',
     }[cls];
     if (cls === 'lines') {
       const m = terms[0].c.div(terms[1].c.neg());
       return {
         tex,
-        why: `The squared terms have opposite signs and the right side is 0. Solving gives $${Q} = \\pm ${m.eq(1) ? '' : sqrtTex(m)}${P}$: a pair of lines crossing at $${pt3(axis, k, h, v, [0, 0])}$.`,
+        why: `The squared terms have opposite signs and the right side is 0. Solving gives $${Q} = \\pm ${m.eq(1) ? '' : sqrtTex(m)}${P}{:}$ a pair of lines crossing at $${pt3(axis, k, h, v, [0, 0])}.$`,
       };
     }
     return { tex, why };
@@ -204,9 +204,9 @@ function tidyAndWhy(con, cls, subst) {
       const tex = `${q}^2 = ${fracTex(r)}`;
       const anyL = `every value of $${l}$ works`;
       if (r.sign > 0) {
-        return { tex, why: `So $${q} = \\pm ${sqrtTex(r)}$, and ${anyL}: the trace is a pair of parallel lines.` };
+        return { tex, why: `So $${q} = \\pm ${sqrtTex(r)},$ and ${anyL}: the trace is a pair of parallel lines.` };
       }
-      if (r.isZero()) return { tex, why: `So $${q} = 0$, and ${anyL}: the trace is a single line.` };
+      if (r.isZero()) return { tex, why: `So $${q} = 0,$ and ${anyL}: the trace is a single line.` };
       return { tex, why: 'A square can never be negative, so no point satisfies this equation: there is no trace.' };
     }
   }

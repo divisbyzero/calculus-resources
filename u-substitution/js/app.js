@@ -125,19 +125,19 @@ const isExact = (t) => !/\\ln|\\pi|e|\\sqrt/.test(t);
 // ('u': change to u-limits, 'x': keep the x-limits) comes first, then the other one.
 function solutionHtml(p, definite, limits = 'u') {
   const D = p.def;
-  let html = `<p>Let $u = ${p.u.tex}$. Then $du = ${p.du.tex}\\,dx$, so $${p.solve}$.</p>`;
+  let html = `<p>Let $u = ${p.u.tex}.$ Then $du = ${p.du.tex}\\,dx,$ so $${p.solve}.$</p>`;
   if (!definite) {
     html += tex(
       `\\begin{aligned} ${intTex(p, false)} &= \\int ${p.g.tex}\\,du \\\\ &= ${p.G.tex} + C \\\\ &= ${p.F.tex} + C \\end{aligned}`,
       true
     );
-    html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big( ${p.F.tex} \\Big) = ${p.f.tex}$.</p>`;
+    html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big( ${p.F.tex} \\Big) = ${p.f.tex}.$</p>`;
     return html;
   }
   const v = compile(D.value.s)({});
   const value = `${D.value.tex}${isExact(D.value.tex) ? '' : ` \\approx ${v.toFixed(4)}`}`;
   const uWay =
-    `<p>When $x = ${D.a.tex}$, $u = ${D.ua.tex}$; when $x = ${D.b.tex}$, $u = ${D.ub.tex}$. So</p>` +
+    `<p>When $x = ${D.a.tex},$ $u = ${D.ua.tex};$ when $x = ${D.b.tex},$ $u = ${D.ub.tex}.$ So</p>` +
     tex(
       `\\begin{aligned} ${intTex(p, true)} &= \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du \\\\ ` +
         `&= ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} \\\\ &= ${value} \\end{aligned}`,
@@ -146,7 +146,7 @@ function solutionHtml(p, definite, limits = 'u') {
   const xa = `x = ${D.a.tex}`;
   const xb = `x = ${D.b.tex}`;
   const xWay =
-    `<p>Keep the limits, but while the integral is in terms of $u$, write them as $${xa}$ and $${xb}$: they are still values of $x$. So</p>` +
+    `<p>Keep the limits, but while the integral is in terms of $u,$ write them as $${xa}$ and $${xb}{:}$ they are still values of $x.$ So</p>` +
     tex(
       `\\begin{aligned} ${intTex(p, true)} &= \\int_{${xa}}^{${xb}} ${p.g.tex}\\,du \\\\ ` +
         `&= ${evalTex(p.G.tex, xa, xb)} \\\\ &= ${evalTex(p.F.tex, D.a.tex, D.b.tex)} \\\\ &= ${value} \\end{aligned}`,
@@ -165,12 +165,12 @@ const METHOD = {
   u: ['Choose $u$', 'an inside function whose derivative is also in the integrand, up to a constant factor'],
   du: ['Find $du$', "$du = u'(x)\\,dx$"],
   lim: ['Change the limits', 'from $x$-values to $u$-values'],
-  g: ['Rewrite in terms of $u$', 'replace every $x$ and $dx$, so that only $u$ and $du$ are left'],
+  g: ['Rewrite in terms of $u$', 'replace every $x$ and $dx,$ so that only $u$ and $du$ are left'],
   G: ['Integrate', 'with respect to $u$'],
   F: ['Back-substitute', 'replace $u$ with its formula in $x$'],
   val: ['Evaluate', 'at the $u$-limits: no need to go back to $x$'],
   gx: ['Rewrite in terms of $u$', 'keep the limits, written as $x = a$ and $x = b$'],
-  Gx: ['Integrate', 'with respect to $u$; the limits are still $x$-values'],
+  Gx: ['Integrate', 'with respect to $u;$ the limits are still $x$-values'],
   Fx: ['Back-substitute', 'replace $u$ with its formula in $x$'],
   valx: ['Evaluate', 'at the $x$-limits'],
 };
@@ -233,35 +233,35 @@ function buildSteps(p, definite, limits = 'u') {
       summary: `u = ${p.u.tex}`,
     },
     du: {
-      prompt: `Differentiate $u = ${p.u.tex}$, and write $du$ in terms of $x$ and $dx$.`,
+      prompt: `Differentiate $u = ${p.u.tex},$ and write $du$ in terms of $x$ and $dx.$`,
       rows: [{ lead: 'du =', key: 'du' }],
       preview: (v) => `du = ${v.du}`,
       check: (v) => checkDu(p, v.du),
-      hint: `Find $\\frac{du}{dx}$, the derivative of $${p.u.tex}$, then multiply by $dx$.`,
+      hint: `Find $\\frac{du}{dx},$ the derivative of $${p.u.tex},$ then multiply by $dx.$`,
       summary: `du = ${p.du.tex}\\,dx`,
     },
     gx: definite && {
-      prompt: 'Rewrite the integral in terms of $u$. We’re keeping the $x$-limits, so write them in the form $x = a$ and $x = b$: they are still values of $x$, not of $u$.',
+      prompt: 'Rewrite the integral in terms of $u.$ We’re keeping the $x$-limits, so write them in the form $x = a$ and $x = b{:}$ they are still values of $x,$ not of $u.$',
       rows: [{ lead: `\\displaystyle ${intTex(p, true)} =`, bigInt: true, limits: ['gxa', 'gxb'], key: 'gx' }],
       preview: (v) => `\\int_{${v.gxa}}^{${v.gxb}} ${v.gx}`,
       check: (v) => withLimits(checkG(p, v.gx), 'gx', checkLabeledXLimits(p, v.gxa, v.gxb, 'gxa', 'gxb')),
-      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$. For the limits, write $x = ${D.a.tex}$ below and $x = ${D.b.tex}$ above.`,
+      hint: `Since $du = ${p.du.tex}\\,dx,$ we have $${p.solve}.$ For the limits, write $x = ${D.a.tex}$ below and $x = ${D.b.tex}$ above.`,
       summary: `${intTex(p, true)} = \\int_{x = ${D.a.tex}}^{x = ${D.b.tex}} ${p.g.tex}\\,du`,
     },
     Gx: definite && {
-      prompt: 'Find an antiderivative with respect to $u$, and write the limits on the evaluation bar. They are still values of $x$.',
+      prompt: 'Find an antiderivative with respect to $u,$ and write the limits on the evaluation bar. They are still values of $x.$',
       rows: [{ lead: `\\displaystyle \\int_{x = ${D.a.tex}}^{x = ${D.b.tex}} ${p.g.tex}\\,du =`, key: 'Gx', bar: ['Gxa', 'Gxb'] }],
       preview: (v) => evalTex(v.Gx, v.Gxa, v.Gxb),
       check: (v) => withLimits(checkGanti(p, v.Gx, true), 'Gx', checkLabeledXLimits(p, v.Gxa, v.Gxb, 'Gxa', 'Gxb')),
-      hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''} The limits on the bar are the same: $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`,
+      hint: `Use ${ruleTex(p)}.${p.ruleNote ? ' ' + p.ruleNote : ''} The limits on the bar are the same: $x = ${D.a.tex}$ and $x = ${D.b.tex}.$`,
       summary: `\\int_{x = ${D.a.tex}}^{x = ${D.b.tex}} ${p.g.tex}\\,du = ${evalTex(p.G.tex, `x = ${D.a.tex}`, `x = ${D.b.tex}`)}`,
     },
     Fx: definite && {
-      prompt: `Go back to $x$: replace $u$ with $${p.u.tex}$. Now the limits on the bar are plain $x$-values.`,
+      prompt: `Go back to $x{:}$ replace $u$ with $${p.u.tex}.$ Now the limits on the bar are plain $x$-values.`,
       rows: [{ lead: `\\displaystyle ${evalTex(p.G.tex, `x = ${D.a.tex}`, `x = ${D.b.tex}`)} =`, key: 'Fx', bar: ['Fa', 'Fb'] }],
       preview: (v) => evalTex(v.Fx, v.Fa, v.Fb),
       check: (v) => withLimits(checkF(p, v.Fx, true), 'Fx', checkXLimits(p, v.Fa, v.Fb, 'Fa', 'Fb')),
-      hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}$. The limits are $${D.a.tex}$ and $${D.b.tex}$.`,
+      hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}.$ The limits are $${D.a.tex}$ and $${D.b.tex}.$`,
       summary: `${evalTex(p.G.tex, `x = ${D.a.tex}`, `x = ${D.b.tex}`)} = ${evalTex(p.F.tex, D.a.tex, D.b.tex)}`,
     },
     valx: definite && {
@@ -269,11 +269,11 @@ function buildSteps(p, definite, limits = 'u') {
       rows: [{ lead: `\\displaystyle ${evalTex(p.F.tex, D.a.tex, D.b.tex)} =`, key: 'valx', size: 'short' }],
       preview: (v) => `${v.valx}`,
       check: (v) => checkValue(p, v.valx, 'x'),
-      hint: `Evaluate $${p.F.tex}$ at $x = ${D.b.tex}$, then subtract its value at $x = ${D.a.tex}$.`,
+      hint: `Evaluate $${p.F.tex}$ at $x = ${D.b.tex},$ then subtract its value at $x = ${D.a.tex}.$`,
       summary: `${evalTex(p.F.tex, D.a.tex, D.b.tex)} = ${D.value.tex}`,
     },
     lim: definite && {
-      prompt: `Find the values of $u$ that go with the limits $x = ${D.a.tex}$ and $x = ${D.b.tex}$.`,
+      prompt: `Find the values of $u$ that go with the limits $x = ${D.a.tex}$ and $x = ${D.b.tex}.$`,
       rows: [
         { lead: `\\text{When } x = ${D.a.tex}\\text{:}\\quad u =`, key: 'ua', size: 'short' },
         { lead: `\\text{When } x = ${D.b.tex}\\text{:}\\quad u =`, key: 'ub', size: 'short' },
@@ -291,13 +291,13 @@ function buildSteps(p, definite, limits = 'u') {
         }
         return { status: ok(a) && ok(b) ? 'correct' : 'wrong', messages: msgs, fields: { ua: a.status, ub: b.status } };
       },
-      hint: `Plug each $x$-limit into $u = ${p.u.tex}$.`,
+      hint: `Plug each $x$-limit into $u = ${p.u.tex}.$`,
       summary: `x = ${D.a.tex} \\;\\Rightarrow\\; u = ${D.ua.tex}, \\qquad x = ${D.b.tex} \\;\\Rightarrow\\; u = ${D.ub.tex}`,
     },
     g: {
       prompt: definite
-        ? 'Rewrite the integral in terms of $u$, with the $u$-limits: replace every $x$ and $dx$, so that only $u$ and $du$ are left.'
-        : 'Rewrite the integral in terms of $u$: replace every $x$ and $dx$, so that only $u$ and $du$ are left.',
+        ? 'Rewrite the integral in terms of $u,$ with the $u$-limits: replace every $x$ and $dx,$ so that only $u$ and $du$ are left.'
+        : 'Rewrite the integral in terms of $u{:}$ replace every $x$ and $dx,$ so that only $u$ and $du$ are left.',
       rows: [
         definite
           ? { lead: `\\displaystyle ${intTex(p, true)} =`, bigInt: true, limits: ['ga', 'gb'], key: 'g' }
@@ -305,15 +305,15 @@ function buildSteps(p, definite, limits = 'u') {
       ],
       preview: (v) => (definite ? `\\int_{${v.ga}}^{${v.gb}} ${v.g}` : `\\int ${v.g}`),
       check: (v) => (definite ? withLimits(checkG(p, v.g), 'g', checkULimits(p, v.ga, v.gb, 'ga', 'gb')) : checkG(p, v.g)),
-      hint: `Since $du = ${p.du.tex}\\,dx$, we have $${p.solve}$.${definite ? ' The limits are the $u$-values from step 4.' : ''}`,
+      hint: `Since $du = ${p.du.tex}\\,dx,$ we have $${p.solve}.$${definite ? ' The limits are the $u$-values from step 4.' : ''}`,
       summary: definite
         ? `${intTex(p, true)} = \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du`
         : `${intTex(p, false)} = \\int ${p.g.tex}\\,du`,
     },
     G: {
       prompt: definite
-        ? 'Find an antiderivative with respect to $u$, and write the limits on the evaluation bar.'
-        : 'Find an antiderivative with respect to $u$.',
+        ? 'Find an antiderivative with respect to $u,$ and write the limits on the evaluation bar.'
+        : 'Find an antiderivative with respect to $u.$',
       rows: [
         definite
           ? { lead: `\\displaystyle \\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du =`, key: 'G', bar: ['Ga', 'Gb'] }
@@ -327,11 +327,11 @@ function buildSteps(p, definite, limits = 'u') {
         : `\\int ${p.g.tex}\\,du = ${p.G.tex} + C`,
     },
     F: {
-      prompt: `Write the answer in terms of $x$: replace $u$ with $${p.u.tex}$.`,
+      prompt: `Write the answer in terms of $x{:}$ replace $u$ with $${p.u.tex}.$`,
       rows: [{ lead: `\\displaystyle ${intTex(p, false)} =`, key: 'F' }],
       preview: (v) => v.F,
       check: (v) => checkF(p, v.F),
-      hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}$.`,
+      hint: `Replace each $u$ in $${p.G.tex}$ with $${p.u.tex}.$`,
       summary: `${intTex(p, false)} = ${p.F.tex} + C`,
     },
     val: definite && {
@@ -339,7 +339,7 @@ function buildSteps(p, definite, limits = 'u') {
       rows: [{ lead: `\\displaystyle ${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} =`, key: 'val', size: 'short' }],
       preview: (v) => `${v.val}`,
       check: (v) => checkValue(p, v.val, 'u'),
-      hint: `Evaluate $${p.G.tex}$ at $u = ${D.ub.tex}$, then subtract its value at $u = ${D.ua.tex}$.`,
+      hint: `Evaluate $${p.G.tex}$ at $u = ${D.ub.tex},$ then subtract its value at $u = ${D.ua.tex}.$`,
       summary: `${evalTex(p.G.tex, D.ua.tex, D.ub.tex)} = ${D.value.tex}`,
     },
   };
@@ -599,8 +599,8 @@ function renderChoices(kind) {
             {
               kind: 'good',
               html:
-                `<b>Yes!</b> With $u = ${p.u.tex}$, $du = ${p.du.tex}\\,dx$, so $${p.solve}$. ` +
-                `The integral becomes $\\int ${p.g.tex}\\,du$, which you can do with ${ruleTex(p)}.`,
+                `<b>Yes!</b> With $u = ${p.u.tex},$ $du = ${p.du.tex}\\,dx,$ so $${p.solve}.$ ` +
+                `The integral becomes $\\int ${p.g.tex}\\,du,$ which you can do with ${ruleTex(p)}.`,
             },
           ]);
           $('solution').hidden = true;
@@ -623,11 +623,11 @@ function renderChoices(kind) {
 function ownHints(p, kind) {
   if (kind === 'choose') return [p.look];
   const D = p.def;
-  const h = [p.look, `Let $u = ${p.u.tex}$. Then $du = ${p.du.tex}\\,dx$, so $${p.solve}$.`];
+  const h = [p.look, `Let $u = ${p.u.tex}.$ Then $du = ${p.du.tex}\\,dx,$ so $${p.solve}.$`];
   if (kind === 'value') {
-    h.push(`When $x = ${D.a.tex}$, $u = ${D.ua.tex}$, and when $x = ${D.b.tex}$, $u = ${D.ub.tex}$. So the integral is $\\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du$.`);
+    h.push(`When $x = ${D.a.tex},$ $u = ${D.ua.tex},$ and when $x = ${D.b.tex},$ $u = ${D.ub.tex}.$ So the integral is $\\int_{${D.ua.tex}}^{${D.ub.tex}} ${p.g.tex}\\,du.$`);
   } else {
-    h.push(`The integral becomes $\\int ${p.g.tex}\\,du$. Use ${ruleTex(p)}.`);
+    h.push(`The integral becomes $\\int ${p.g.tex}\\,du.$ Use ${ruleTex(p)}.`);
   }
   return h;
 }
@@ -680,7 +680,7 @@ function showAnswer() {
     showMsgs($('feedback'), [
       {
         kind: 'info',
-        html: `Use $u = ${state.p.u.tex}$. Then $du = ${state.p.du.tex}\\,dx$, so $${state.p.solve}$, and the integral becomes $\\int ${state.p.g.tex}\\,du$.`,
+        html: `Use $u = ${state.p.u.tex}.$ Then $du = ${state.p.du.tex}\\,dx,$ so $${state.p.solve},$ and the integral becomes $\\int ${state.p.g.tex}\\,du.$`,
       },
     ]);
   } else {

@@ -26,7 +26,7 @@ export function readNumber(str) {
   return { v, decimal: /\d?\.\d/.test(s) };
 }
 
-const EXACT = 'That’s a decimal approximation. Give the exact value: for example $\\frac{7}{3}$, not $2.33$.';
+const EXACT = 'That’s a decimal approximation. Give the exact value: for example $\\frac{7}{3},$ not $2.33.$';
 
 // A typed number against the right one. wrongs: [[value, why]], known mistakes with their messages.
 export function checkNumber(str, target, { wrongs = [], fallback = 'Not quite. Try a hint.', empty = 'Enter your answer.' } = {}) {
@@ -91,12 +91,12 @@ export function readPoints(str) {
   }
   if (depth !== 0) return { error: 'There’s a “(” without its “)”.' };
   if (!groups.length || !SEP.test(outside.replace(/\band\b/gi, ','))) {
-    return { error: 'Write each point in parentheses, such as $(1, -2)$, and separate the points with commas. If there are none, type <code>none</code>.' };
+    return { error: 'Write each point in parentheses, such as $(1, -2),$ and separate the points with commas. If there are none, type <code>none</code>.' };
   }
   const points = [];
   for (const g of groups) {
     const parts = splitTop(g);
-    if (parts.length !== 2) return { error: `A point has two coordinates, as in $(1, -2)$: check “(${escape(g)})”.` };
+    if (parts.length !== 2) return { error: `A point has two coordinates, as in $(1, -2){:}$ check “(${escape(g)})”.` };
     const xy = [];
     for (const part of parts) {
       const r = readNumber(part);

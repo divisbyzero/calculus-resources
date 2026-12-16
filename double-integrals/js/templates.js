@@ -312,7 +312,7 @@ export const TEMPLATES = [
       const n = a * a;
       if (v === 'under') {
         return problem({
-          statement: `the region bounded by $y = \\sqrt{x}$, the $x$-axis, and $x = ${n}$`,
+          statement: `the region bounded by $y = \\sqrt{x},$ the $x$-axis, and $x = ${n}$`,
           curves: [yc('sqrt(x)', 'y = \\sqrt{x}'), yc('0', 'y = 0'), xc(String(n), `x = ${n}`)],
           points: [pt(0, 0), pt(n, 0), pt(n, a)],
           dydx: { a: N(0), b: N(n), lo: N(0), hi: L('sqrt(x)', '\\sqrt{x}') },
@@ -321,7 +321,7 @@ export const TEMPLATES = [
       }
       if (v === 'over') {
         return problem({
-          statement: `the region bounded by $y = \\sqrt{x}$, $y = ${a}$, and the $y$-axis`,
+          statement: `the region bounded by $y = \\sqrt{x},$ $y = ${a},$ and the $y$-axis`,
           curves: [yc('sqrt(x)', 'y = \\sqrt{x}'), yc(String(a), `y = ${a}`), xc('0', 'x = 0')],
           points: [pt(0, 0), pt(0, a), pt(n, a)],
           dydx: { a: N(0), b: N(n), lo: L('sqrt(x)', '\\sqrt{x}'), hi: N(a) },
@@ -438,7 +438,7 @@ export const TEMPLATES = [
         const en = n === 1 ? 'e' : 'e²';
         const enm = n === 1 ? '1/e' : 'e⁻²';
         return problem({
-          statement: `the region bounded by $y = e^x$, $y = e^{-x}$, and $x = ${n}$`,
+          statement: `the region bounded by $y = e^x,$ $y = e^{-x},$ and $x = ${n}$`,
           curves: [yc('exp(x)', 'y = e^x'), yc('exp(-x)', 'y = e^{-x}'), xc(String(n), `x = ${n}`)],
           points: [pt(0, 1), pt(n, Math.exp(n), `(${n}, ${en})`), pt(n, Math.exp(-n), `(${n}, ${enm})`)],
           dydx: { a: N(0), b: N(n), lo: L('exp(-x)', 'e^{-x}'), hi: L('exp(x)', 'e^x') },
@@ -447,7 +447,7 @@ export const TEMPLATES = [
       if (v === 'exp-top') {
         const n = r.int(2, 6);
         return problem({
-          statement: `the region bounded by $y = e^x$, $y = ${n}$, and the $y$-axis`,
+          statement: `the region bounded by $y = e^x,$ $y = ${n},$ and the $y$-axis`,
           curves: [yc('exp(x)', 'y = e^x'), yc(String(n), `y = ${n}`), xc('0', 'x = 0')],
           points: [pt(0, 1), pt(0, n), pt(Math.log(n), n, `(ln ${n}, ${n})`)],
           dydx: { a: N(0), b: L(`log(${n})`, `\\ln ${n}`), lo: L('exp(x)', 'e^x'), hi: N(n) },
@@ -457,7 +457,7 @@ export const TEMPLATES = [
       if (v === 'log-under') {
         const n = r.int(2, 6);
         return problem({
-          statement: `the region bounded by $y = \\ln x$, the $x$-axis, and $x = ${n}$`,
+          statement: `the region bounded by $y = \\ln x,$ the $x$-axis, and $x = ${n}$`,
           curves: [yc('log(x)', 'y = \\ln x'), yc('0', 'y = 0'), xc(String(n), `x = ${n}`)],
           points: [pt(1, 0), pt(n, 0), pt(n, Math.log(n), `(${n}, ln ${n})`)],
           dydx: { a: N(1), b: N(n), lo: N(0), hi: L('log(x)', '\\ln x') },
@@ -468,7 +468,7 @@ export const TEMPLATES = [
         const k = r.int(1, 2);
         const ek = k === 1 ? 'e' : `e^{${k}}`;
         return problem({
-          statement: `the region bounded by $y = e^x$, $y = 1$, and $x = ${k}$`,
+          statement: `the region bounded by $y = e^x,$ $y = 1,$ and $x = ${k}$`,
           curves: [yc('exp(x)', 'y = e^x'), yc('1', 'y = 1'), xc(String(k), `x = ${k}`)],
           points: [pt(0, 1), pt(k, 1), pt(k, Math.exp(k), k === 1 ? '(1, e)' : `(${k}, e²)`)],
           dydx: { a: N(0), b: N(k), lo: N(1), hi: L('exp(x)', 'e^x') },
@@ -477,7 +477,7 @@ export const TEMPLATES = [
       }
       const k = r.int(1, 2);
       return problem({
-        statement: `the region bounded by $y = \\ln x$, $y = ${k}$, and the coordinate axes`,
+        statement: `the region bounded by $y = \\ln x,$ $y = ${k},$ and the coordinate axes`,
         curves: [yc('log(x)', 'y = \\ln x'), yc(String(k), `y = ${k}`), yc('0', 'y = 0'), xc('0', 'x = 0')],
         points: [pt(0, 0), pt(1, 0), pt(0, k), pt(Math.exp(k), k, k === 1 ? '(e, 1)' : `(e², ${k})`)],
         dxdy: { a: N(0), b: N(k), lo: N(0), hi: L('exp(y)', 'e^y') },
@@ -506,7 +506,7 @@ export const TEMPLATES = [
       }
       if (v === 'sin-cos-axis') {
         return problem({
-          statement: 'the region bounded by $y = \\sin x$, $y = \\cos x$, and the $y$-axis',
+          statement: 'the region bounded by $y = \\sin x,$ $y = \\cos x,$ and the $y$-axis',
           curves: [yc('sin(x)', 'y = \\sin x'), yc('cos(x)', 'y = \\cos x'), xc('0', 'x = 0')],
           points: [pt(0, 0), pt(0, 1), pt(Math.PI / 4, Math.SQRT1_2, `(π/4, ${r22})`)],
           dydx: { a: N(0), b: L('pi/4', '\\frac{\\pi}{4}'), lo: L('sin(x)', '\\sin x'), hi: L('cos(x)', '\\cos x') },
@@ -552,7 +552,7 @@ export const TEMPLATES = [
       }
       if (v === 'sin-top') {
         return problem({
-          statement: 'the region bounded by $y = \\sin x$, $y = 1$, and the $y$-axis',
+          statement: 'the region bounded by $y = \\sin x,$ $y = 1,$ and the $y$-axis',
           curves: [yc('sin(x)', 'y = \\sin x'), yc('1', 'y = 1'), xc('0', 'x = 0')],
           points: [pt(0, 0), pt(0, 1), pt(Math.PI / 2, 1, '(π/2, 1)')],
           dydx: { a: N(0), b: L('pi/2', '\\frac{\\pi}{2}'), lo: L('sin(x)', '\\sin x'), hi: N(1) },
@@ -560,7 +560,7 @@ export const TEMPLATES = [
         });
       }
       return problem({
-        statement: 'the region bounded by $y = \\tan x$, $y = 1$, and the $y$-axis',
+        statement: 'the region bounded by $y = \\tan x,$ $y = 1,$ and the $y$-axis',
         curves: [yc('tan(x)', 'y = \\tan x'), yc('1', 'y = 1'), xc('0', 'x = 0')],
         points: [pt(0, 0), pt(0, 1), pt(Math.PI / 4, 1, '(π/4, 1)')],
         dydx: { a: N(0), b: L('pi/4', '\\frac{\\pi}{4}'), lo: L('tan(x)', '\\tan x'), hi: N(1) },
@@ -595,7 +595,7 @@ export const TEMPLATES = [
         const f = L(`x^3 + ${k}*x`, `x^3 + ${k === 1 ? '' : k}x`);
         const top = c ** 3 + k * c;
         return problem({
-          statement: `the region bounded by $y = ${f.tex}$, the $x$-axis, and $x = ${c}$`,
+          statement: `the region bounded by $y = ${f.tex},$ the $x$-axis, and $x = ${c}$`,
           curves: [yc(f.s, `y = ${f.tex}`), yc('0', 'y = 0'), xc(String(c), `x = ${c}`)],
           points: [pt(0, 0), pt(c, 0), pt(c, top)],
           dydx: { a: N(0), b: N(c), lo: N(0), hi: f },
@@ -609,7 +609,7 @@ export const TEMPLATES = [
         const f = L(`x^3 - ${k}*x`, `x^3 - ${k === 1 ? '' : k}x`);
         const line = lin(q(m), q(0), 'x');
         return problem({
-          statement: `the region bounded by $y = ${f.tex}$ and $y = ${line.tex}$, for $x \\ge 0$`,
+          statement: `the region bounded by $y = ${f.tex}$ and $y = ${line.tex},$ for $x \\ge 0$`,
           curves: [yc(f.s, `y = ${f.tex}`), yc(line.s, `y = ${line.tex}`)],
           points: [pt(0, 0), pt(2, 2 * m)],
           dydx: { a: N(0), b: N(2), lo: f, hi: line },
@@ -636,7 +636,7 @@ export const TEMPLATES = [
       const c3 = c ** 3;
       if (v === 'top') {
         return problem({
-          statement: `the region bounded by $y = x^3$, $y = ${c3}$, and the $y$-axis`,
+          statement: `the region bounded by $y = x^3,$ $y = ${c3},$ and the $y$-axis`,
           curves: [yc('x^3', 'y = x^3'), yc(String(c3), `y = ${c3}`), xc('0', 'x = 0')],
           points: [pt(0, 0), pt(0, c3), pt(c, c3)],
           dydx: { a: N(0), b: N(c), lo: L('x^3', 'x^3'), hi: N(c3) },
@@ -644,7 +644,7 @@ export const TEMPLATES = [
         });
       }
       return problem({
-        statement: `the region bounded by $y = x^3$, the $x$-axis, and $x = ${c}$`,
+        statement: `the region bounded by $y = x^3,$ the $x$-axis, and $x = ${c}$`,
         curves: [yc('x^3', 'y = x^3'), yc('0', 'y = 0'), xc(String(c), `x = ${c}`)],
         points: [pt(0, 0), pt(c, 0), pt(c, c3)],
         dydx: { a: N(0), b: N(c), lo: N(0), hi: L('x^3', 'x^3') },

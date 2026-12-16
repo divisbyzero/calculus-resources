@@ -387,7 +387,7 @@ export function explainName(spec) {
     case 'cone':
       return `All three variables are squared and there is no constant term, with $${w}^2$ on one side by itself: a <b>cone</b>. It opens along the $${w}$-axis.${spec.a === spec.b ? ' The other two squared terms have the same coefficient, so its cross-sections are circles: it is a circular cone.' : ''}`;
     case 'hyp1':
-      return `All three variables are squared, and in standard form (equal to 1) exactly one squared term, $${w}^2$, is negative: a <b>hyperboloid of one sheet</b>. It opens along the $${w}$-axis, the axis of the variable with the negative sign.`;
+      return `All three variables are squared, and in standard form (equal to 1) exactly one squared term, $${w}^2,$ is negative: a <b>hyperboloid of one sheet</b>. It opens along the $${w}$-axis, the axis of the variable with the negative sign.`;
     case 'hyp2':
       return `All three variables are squared, and in standard form (equal to 1) exactly two squared terms are negative: a <b>hyperboloid of two sheets</b>. It opens along the $${w}$-axis, the axis of the variable whose term is positive.`;
     case 'ellpar':

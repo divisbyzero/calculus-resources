@@ -25,7 +25,7 @@ export function whyUnavailable(problem, order) {
   const why = problem.why && problem.why[order];
   if (why && why.kind === 'inverse') {
     return (
-      `In the $${label}$ order you would need to solve $${why.tex}$ for $${inner}$, ` +
+      `In the $${label}$ order you would need to solve $${why.tex}$ for $${inner},$ ` +
       `and there is no nice formula for that.`
     );
   }
@@ -76,13 +76,13 @@ export function checkSetup(problem, order, inputs, regionBox) {
     const p = parsed[k];
     if (p.vars && p.vars.size) {
       fields[k] = 'error';
-      msg('bad', `The outer limits must be constants: the ${FIELD_NAMES[k]} contains $${[...p.vars].join(', ')}$.`);
+      msg('bad', `The outer limits must be constants: the ${FIELD_NAMES[k]} contains $${[...p.vars].join(', ')}.$`);
     }
   }
   const wrongVar = ['lo', 'hi'].filter((k) => parsed[k].vars && parsed[k].vars.has(inner));
   for (const k of wrongVar) fields[k] = 'error';
   if (wrongVar.length) {
-    msg('bad', `The inner integral is with respect to $${inner}$, so its limits can depend on $${outer}$ but not on $${inner}$.`);
+    msg('bad', `The inner integral is with respect to $${inner},$ so its limits can depend on $${outer}$ but not on $${inner}.$`);
   }
   if (Object.values(fields).includes('error')) {
     return { status: 'incomplete', fields, messages };
@@ -103,11 +103,11 @@ export function checkSetup(problem, order, inputs, regionBox) {
       if (close(A, olo, 1e-4) && close(B, ohi, 1e-4)) {
         msg(
           'bad',
-          `Your outer limits look like the range of $${inner}$-values in $R$. For $${ORDER_INFO[order].label}$, ` +
-            `the outer limits give the range of $${outer}$.`
+          `Your outer limits look like the range of $${inner}$-values in $R.$ For $${ORDER_INFO[order].label},$ ` +
+            `the outer limits give the range of $${outer}.$`
         );
       } else {
-        msg('bad', `Check your outer limits: they should be the smallest and largest values of $${outer}$ in $R$.`);
+        msg('bad', `Check your outer limits: they should be the smallest and largest values of $${outer}$ in $R.$`);
       }
     }
   }
@@ -127,7 +127,7 @@ export function checkSetup(problem, order, inputs, regionBox) {
   fields.hi = matches(shi, thi) ? 'ok' : 'bad';
 
   if (fields.lo === 'bad' && fields.hi === 'bad' && matches(slo, thi) && matches(shi, tlo)) {
-    msg('bad', 'Your inner limits are upside down: the lower limit should be the curve where each strip <i>enters</i> $R$.');
+    msg('bad', 'Your inner limits are upside down: the lower limit should be the curve where each strip <i>enters</i> $R.$');
   } else {
     for (const k of ['lo', 'hi']) {
       if (fields[k] !== 'bad') continue;
@@ -135,9 +135,9 @@ export function checkSetup(problem, order, inputs, regionBox) {
       const t = undefinedAt(f);
       const which = k === 'lo' ? 'enters' : 'leaves';
       if (t !== undefined) {
-        msg('bad', `The ${FIELD_NAMES[k]} is undefined at $${outer} = ${+t.toFixed(3)}$, which is inside the region.`);
+        msg('bad', `The ${FIELD_NAMES[k]} is undefined at $${outer} = ${+t.toFixed(3)},$ which is inside the region.`);
       } else {
-        msg('bad', `The ${FIELD_NAMES[k]} isn’t right. It should describe where each ${ORDER_INFO[order].strips} strip ${which} $R$.`);
+        msg('bad', `The ${FIELD_NAMES[k]} isn’t right. It should describe where each ${ORDER_INFO[order].strips} strip ${which} $R.$`);
       }
     }
   }

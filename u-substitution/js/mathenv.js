@@ -99,8 +99,8 @@ export function parseExpr(str, allowed = ['x']) {
     const fnName = names.find((n) => FN_NAMES.test(n));
     if (fnName) return { error: `${fnName} needs something to act on, in parentheses: for example ${fnName}(x).` };
     let msg = `Unknown symbol: ${names.join(', ')}.`;
-    if (names.includes('c') && allowed.includes('C')) msg = 'Write the constant of integration as a capital $C$.';
-    else if (names.includes('d')) msg = 'Write the differential as $dx$ or $du$, with nothing between the $d$ and the variable.';
+    if (names.includes('c') && allowed.includes('C')) msg = 'Write the constant of integration as a capital $C.$';
+    else if (names.includes('d')) msg = 'Write the differential as $dx$ or $du,$ with nothing between the $d$ and the variable.';
     else if (names.some((n) => /[xu]/.test(n))) msg += ' Use * between variables, e.g. 2*x*u, and parentheses for functions, e.g. sin(x).';
     else msg += allowedVars.length ? ` The only variable here is ${list(allowed)} (plus the constants e and pi).` : ' This answer is a number: use only numbers, e, pi, and functions.';
     return { error: msg };
@@ -135,17 +135,17 @@ export function parseExpr(str, allowed = ['x']) {
 
 // Why a differential doesn't belong in this box.
 function diffMsg(v, allowed) {
-  if (v === 'dx' && allowed.includes('du')) return 'After the substitution, no $dx$ should be left: only $u$ and $du$.';
-  if (v === 'du' && allowed.includes('dx')) return "The right side is in terms of $x$, so it ends with $dx$: $du = u'(x)\\,dx$.";
-  if (allowed.includes('C')) return `Once you integrate, the integral sign and its $${v}$ are both gone, so leave out $${v}$.`;
+  if (v === 'dx' && allowed.includes('du')) return 'After the substitution, no $dx$ should be left: only $u$ and $du.$';
+  if (v === 'du' && allowed.includes('dx')) return "The right side is in terms of $x,$ so it ends with $dx{:}$ $du = u'(x)\\,dx.$";
+  if (allowed.includes('C')) return `Once you integrate, the integral sign and its $${v}$ are both gone, so leave out $${v}.$`;
   return `Leave out $${v}$ here.`;
 }
 
 function wrongVarMsg(v, allowedVars) {
-  if (!allowedVars.length) return `This answer is a number, so it shouldn’t contain $${v}$.`;
+  if (!allowedVars.length) return `This answer is a number, so it shouldn’t contain $${v}.$`;
   if (v === 'x' && allowedVars.includes('u')) return 'Write this using $u$ only: after the substitution, no $x$ should be left.';
-  if (v === 'u' && allowedVars.includes('x')) return 'Write this in terms of $x$: replace $u$ with what it stands for.';
-  return `This should use only $${allowedVars.join('$ and $')}$.`;
+  if (v === 'u' && allowedVars.includes('x')) return 'Write this in terms of $x{:}$ replace $u$ with what it stands for.';
+  return `This should use only $${allowedVars.join('$ and $')}.$`;
 }
 
 // Evaluate compiled code to a real number (NaN if undefined / complex / error).

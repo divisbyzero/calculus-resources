@@ -48,8 +48,8 @@ export function referenceHtml(ref, flags = {}) {
         `<div class="ref-figs">${refTriangle(45, true, { maxw: 200 })}${refTriangle(30, true, { maxw: 240 })}</div>` +
         `<p class="ref-note">To find the sides of a ${TRI_NAME[30]} or ${TRI_NAME[45]} triangle from one side:</p>` +
         '<ol class="ref-steps"><li>Identify the reference triangle to use.</li>' +
-        '<li>Find the constant of proportionality, $k$: the known side of your triangle divided by the corresponding side of the reference triangle.</li>' +
-        '<li>Multiply every side of the reference triangle by $k$.</li></ol>'
+        '<li>Find the constant of proportionality, $k{:}$ the known side of your triangle divided by the corresponding side of the reference triangle.</li>' +
+        '<li>Multiply every side of the reference triangle by $k.$</li></ol>'
       );
     case 'circle': {
       const rows = [...[0], ...ACUTE, ...QUADRANTAL.slice(1)]
@@ -59,7 +59,7 @@ export function referenceHtml(ref, flags = {}) {
         })
         .join('');
       return (
-        '<p>The point on the unit circle at the angle $\\theta$ is $(\\cos\\theta, \\sin\\theta)$.</p>' +
+        '<p>The point on the unit circle at the angle $\\theta$ is $(\\cos\\theta, \\sin\\theta).$</p>' +
         `<table class="ref-table"><thead><tr><th colspan="2">$\\theta$</th><th>$\\cos\\theta$</th><th>$\\sin\\theta$</th></tr></thead><tbody>${rows}</tbody></table>` +
         signsFigure({ w: 260, maxw: 240 }) +
         (flags.all

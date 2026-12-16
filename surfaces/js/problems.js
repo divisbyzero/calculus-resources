@@ -21,7 +21,7 @@ import {
 export const GROUPS = {
   name: { title: 'Name the surface', desc: 'Which kind of surface is it?' },
   match: { title: 'Match equations and graphs', desc: 'Which equation goes with which picture?' },
-  traces: { title: 'Traces', desc: 'Slice the surface with a plane <span class="tex" data-tex="x = k"></span>, <span class="tex" data-tex="y = k"></span> or <span class="tex" data-tex="z = k"></span>.' },
+  traces: { title: 'Traces', desc: 'Slice the surface with a plane <span class="tex" data-tex="x = k,"></span> <span class="tex" data-tex="y = k"></span> or <span class="tex" data-tex="z = k."></span>' },
 };
 
 export const MODES = {
@@ -81,7 +81,7 @@ function equationHint(spec) {
     return 'Which variable is missing from the equation? Then compare the signs of the two squared terms.';
   }
   if (spec.type === 'ellpar' || spec.type === 'hyppar') {
-    return `Only one variable, $${spec.w}$, is not squared. Solve for $${spec.w}$, then compare the signs of the two squared terms.`;
+    return `Only one variable, $${spec.w},$ is not squared. Solve for $${spec.w},$ then compare the signs of the two squared terms.`;
   }
   return 'All three variables are squared. Put the squared terms on one side and the constant on the other. Is the constant 0? If not, make it positive and count the squared terms that are negative.';
 }
@@ -168,7 +168,7 @@ function nameFromTraces(r) {
     hint: 'Look for the one direction whose traces differ from the other two. What kind of curve do the other two directions give?',
     explain:
       '<ul class="plane-list">' +
-      traces.map((t) => `<li>In the planes $${t.axis} = k$: ${t.text}</li>`).join('') +
+      traces.map((t) => `<li>In the planes $${t.axis} = k{:}$ ${t.text}</li>`).join('') +
       '</ul>' +
       `<p>${cap(withArticle(spec.type))} has traces ${INFO[spec.type].traces}.</p>` +
       `<p>One surface with these traces is ${display(eqTex(standardEquation(spec)))}</p>`,

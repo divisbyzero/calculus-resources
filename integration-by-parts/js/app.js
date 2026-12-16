@@ -161,8 +161,8 @@ const cPlain = (c) => numTex(c).replace(/^(-?)\\frac\{(\d+)\}\{(\d+)\}$/, '$1$2/
 function solutionHtml(p, definite) {
   const D = p.def;
   const [R1, R2] = p.rounds;
-  let html = `<p>Let $u = ${R1.u.tex}$ and $dv = ${withDx(R1.dv)}$. Then $du = ${withDx(R1.du)}$ and $v = ${R1.v.tex}$.</p>`;
-  if (R2) html += `<p>For the new integral, $${intOf(R2.I)}$, use parts again: let $u = ${R2.u.tex}$ and $dv = ${withDx(R2.dv)}$. Then $du = ${withDx(R2.du)}$ and $v = ${R2.v.tex}$.</p>`;
+  let html = `<p>Let $u = ${R1.u.tex}$ and $dv = ${withDx(R1.dv)}.$ Then $du = ${withDx(R1.du)}$ and $v = ${R1.v.tex}.$</p>`;
+  if (R2) html += `<p>For the new integral, $${intOf(R2.I)},$ use parts again: let $u = ${R2.u.tex}$ and $dv = ${withDx(R2.dv)}.$ Then $du = ${withDx(R2.du)}$ and $v = ${R2.v.tex}.$</p>`;
   const lines = [];
   if (definite && R1 && !R2 && D.uv) {
     lines.push(`${intOf(p.f, D)} &= ${evalTex(R1.uv.tex, D)} ${minusInt(R1.w, D)}`);
@@ -171,7 +171,7 @@ function solutionHtml(p, definite) {
     if (diff !== D.value.tex) lines.push(`&= ${diff}`);
     lines.push(`&= ${valueTex(D.value)}`);
     html += tex(`\\begin{aligned} ${lines.join(' \\\\ ')} \\end{aligned}`, true);
-    if (p.last.note) html += `<p class="check-line">For $${intOf(p.last.w)}$: ${p.last.note}</p>`;
+    if (p.last.note) html += `<p class="check-line">For $${intOf(p.last.w)}{:}$ ${p.last.note}</p>`;
     return html;
   }
   // (with two rounds, keep the new integral as round 2 works on it, sign and all)
@@ -190,17 +190,17 @@ function solutionHtml(p, definite) {
     html += tex(`\\begin{aligned} ${lines.join(' \\\\ ')} \\end{aligned}`, true);
     html += `<p>The integral we started with has come back. Add $${kt1}${intOf(p.f)}$ to both sides:</p>`;
     html += tex(`\\left(1 + ${kt}\\right)${intOf(p.f)} = ${R1.uv.tex} - ${paren(R2.uv.tex)}`, true);
-    html += `<p>and divide by $${numTex(1 + k.p / k.q)}$:</p>`;
+    html += `<p>and divide by $${numTex(1 + k.p / k.q)}{:}$</p>`;
     html += tex(`${intOf(p.f)} = ${p.F.tex} + C`, true);
   } else {
     if (lines[lines.length - 1] !== `&= ${p.F.tex} + C`) lines.push(`&= ${p.F.tex} + C`); // (unless it is the line above)
     html += tex(`\\begin{aligned} ${lines.join(' \\\\ ')} \\end{aligned}`, true);
-    if (p.last.note) html += `<p class="check-line">For $${intOf(p.last.w)}$: ${p.last.note}</p>`;
+    if (p.last.note) html += `<p class="check-line">For $${intOf(p.last.w)}{:}$ ${p.last.note}</p>`;
   }
   if (definite) {
     html += `<p>So</p>` + tex(`${intOf(p.f, D)} = ${evalTex(p.F.tex, D)} = ${valueTex(D.value)}`, true);
   } else {
-    html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big( ${p.F.tex} \\Big) = ${p.f.tex}$.</p>`;
+    html += `<p class="check-line">Check: $\\dfrac{d}{dx}\\Big( ${p.F.tex} \\Big) = ${p.f.tex}.$</p>`;
   }
   return html;
 }
@@ -210,7 +210,7 @@ function solutionHtml(p, definite) {
 const VARS = { u: ['x'], dv: ['x', 'dx'], du: ['x', 'dx'], v: ['x'], uv: ['x'], w: ['x', 'dx'], W: ['x', 'C'], F: ['x', 'C'], B: [], R: [], V: [] };
 const METHOD_DESC = {
   choose: '$u$ gets simpler when you differentiate it; $dv$ is easy to integrate',
-  duv: "$du = u'(x)\\,dx$, and $v$ is an antiderivative of $dv$",
+  duv: "$du = u'(x)\\,dx,$ and $v$ is an antiderivative of $dv$",
   formula: '$\\int u\\,dv = uv - \\int v\\,du$',
   int: 'the integral that’s left',
   final: 'with $+\\,C$',
@@ -230,8 +230,8 @@ function buildSteps(p, definite) {
       title: `${pre}Choose $u$ and $dv$`,
       prompt:
         k === 0
-          ? 'Write the integrand as $u\\,dv$. Choose $u$, a factor that gets simpler when you differentiate it; $dv$ is the rest, with the $dx$, and you must be able to integrate it.'
-          : `The new integral, $${intOf(R.I)}$, needs integration by parts too. Choose $u$ and $dv$ for it.`,
+          ? 'Write the integrand as $u\\,dv.$ Choose $u,$ a factor that gets simpler when you differentiate it; $dv$ is the rest, with the $dx,$ and you must be able to integrate it.'
+          : `The new integral, $${intOf(R.I)},$ needs integration by parts too. Choose $u$ and $dv$ for it.`,
       rows: [[{ tex: 'u =' }, { key: 'u' }], [{ tex: 'dv =' }, { key: 'dv' }]],
       check: (v) => {
         const res = checkChoice(p, k, v.u, v.dv);
@@ -254,7 +254,7 @@ function buildSteps(p, definite) {
     steps.push({
       key: 'duv',
       title: `${pre}Find $du$ and $v$`,
-      prompt: 'Differentiate $u$ to get $du$, and integrate $dv$ to get $v$. Any antiderivative will do for $v$, so take the simplest one, with no $+\\,C$.',
+      prompt: 'Differentiate $u$ to get $du,$ and integrate $dv$ to get $v.$ Any antiderivative will do for $v,$ so take the simplest one, with no $+\\,C.$',
       rows: [[{ tex: 'du =' }, { key: 'du' }], [{ tex: 'v =' }, { key: 'v' }]],
       check: (v) => {
         const res = checkDuV(p, k, state.cs[k], v.du, v.v);
@@ -266,7 +266,7 @@ function buildSteps(p, definite) {
         if (Math.abs(c - 1) < 1e-9) return { du: `(${R.du.s}) dx`, v: R.v.s };
         return { du: `${cPlain(c)}*(${R.du.s}) dx`, v: `(${R.v.s})/(${cPlain(c)})` };
       },
-      hint: 'Differentiate $u$, then multiply by $dx$. For $v$, find a function whose derivative is what’s in $dv$ (without the $dx$): the basic integrals are in the panel. Check $v$ by differentiating it.',
+      hint: 'Differentiate $u,$ then multiply by $dx.$ For $v,$ find a function whose derivative is what’s in $dv$ (without the $dx$): the basic integrals are in the panel. Check $v$ by differentiating it.',
       summary: (how) =>
         sameC() || how === 'shown' || !state.typed[k]?.v
           ? sameC()
@@ -280,8 +280,8 @@ function buildSteps(p, definite) {
       title: `${pre}Use the formula`,
       prompt:
         k === 0 && D
-          ? 'Use $\\int_a^b u\\,dv = \\left. uv \\right|_a^b - \\int_a^b v\\,du$: write $uv$, and the new integrand $v\\,du$ (ending with $dx$).'
-          : 'Use $\\int u\\,dv = uv - \\int v\\,du$: write $uv$, and the new integrand $v\\,du$ (ending with $dx$).',
+          ? 'Use $\\int_a^b u\\,dv = \\left. uv \\right|_a^b - \\int_a^b v\\,du{:}$ write $uv,$ and the new integrand $v\\,du$ (ending with $dx$).'
+          : 'Use $\\int u\\,dv = uv - \\int v\\,du{:}$ write $uv,$ and the new integrand $v\\,du$ (ending with $dx$).',
       // two lines, the - \int under the =: the boxes are too long for one
       grid: true,
       rows: [
@@ -290,7 +290,7 @@ function buildSteps(p, definite) {
       ],
       check: (v) => checkFormula(p, k, v.uv, v.w),
       fill: () => ({ uv: R.uv.s, w: `(${R.w.s}) dx` }),
-      hint: '$uv$ is $u$ times $v$, and the new integrand is $v$ times $du$. Use your $u$, $v$ and $du$ from the last two steps.',
+      hint: '$uv$ is $u$ times $v,$ and the new integrand is $v$ times $du.$ Use your $u,$ $v$ and $du$ from the last two steps.',
       summary: () =>
         k === 0 && D
           ? `${intOf(p.f, D)} = ${evalTex(R.uv.tex, D)} - \\int_{${D.a.tex}}^{${D.b.tex}} ${R.w.tex}\\,dx`
@@ -307,11 +307,11 @@ function buildSteps(p, definite) {
       title: 'Solve for the integral',
       prompt:
         `Put the two rounds together:$$${intOf(p.f)} = ${R1.uv.tex} - \\left(${R2.uv.tex} ${minusInt(R2.w)}\\right) = ${R1.uv.tex} - ${paren(R2.uv.tex)} - ${kt1}${intOf(p.f)}.$$` +
-        'The integral you started with has come back. Move it to the left side and solve for it, then add $+\\,C$.',
+        'The integral you started with has come back. Move it to the left side and solve for it, then add $+\\,C.$',
       rows: [[{ tex: `\\displaystyle ${intOf(p.f)} =` }, { key: 'F' }]],
       check: (v) => checkFinal(p, v.F),
       fill: () => ({ F: `${p.F.s} + C` }),
-      hint: `Add $${kt1}${intOf(p.f)}$ to both sides: $\\left(1 + ${kt}\\right)${intOf(p.f)} = ${R1.uv.tex} - ${paren(R2.uv.tex)}$. Then divide by $${numTex(1 + k.p / k.q)}$.`,
+      hint: `Add $${kt1}${intOf(p.f)}$ to both sides: $\\left(1 + ${kt}\\right)${intOf(p.f)} = ${R1.uv.tex} - ${paren(R2.uv.tex)}.$ Then divide by $${numTex(1 + k.p / k.q)}.$`,
       summary: () => `${intOf(p.f)} = ${p.F.tex} + C`,
     });
     return steps;
@@ -344,11 +344,11 @@ function buildSteps(p, definite) {
           {
             key: 'V',
             label: 'The integral',
-            res: checkNumber(v.V, nm(D.value), D.value.tex, [[nm(D.uv) + nm(D.rest), 'Subtract the second piece: it is $\\left. uv \\right|_a^b - \\int_a^b v\\,du$.']]),
+            res: checkNumber(v.V, nm(D.value), D.value.tex, [[nm(D.uv) + nm(D.rest), 'Subtract the second piece: it is $\\left. uv \\right|_a^b - \\int_a^b v\\,du.$']]),
           },
         ]),
       fill: () => ({ B: D.uv.s, R: D.rest.s, V: D.value.s }),
-      hint: `Evaluate each at $x = ${D.b.tex}$, then subtract its value at $x = ${D.a.tex}$. The integral is the first value minus the second.`,
+      hint: `Evaluate each at $x = ${D.b.tex},$ then subtract its value at $x = ${D.a.tex}.$ The integral is the first value minus the second.`,
       // one line each: on one line it runs off the side
       summary: () =>
         `\\begin{aligned} ${evalTex(R1.uv.tex, D)} &= ${D.uv.tex} \\\\ \\int_{${D.a.tex}}^{${D.b.tex}} ${R1.w.tex}\\,dx &= ${D.rest.tex} \\\\ \\text{so } ${intOf(p.f, D)} &= ${valueTex(D.value)} \\end{aligned}`,
@@ -358,13 +358,13 @@ function buildSteps(p, definite) {
   steps.push({
     key: 'final',
     title: 'Put it together',
-    prompt: 'Put the pieces together for an antiderivative of the integrand you started with, and add $+\\,C$.',
+    prompt: 'Put the pieces together for an antiderivative of the integrand you started with, and add $+\\,C.$',
     rows: [[{ tex: `\\displaystyle ${intOf(p.f)} =` }, { key: 'F' }]],
     check: (v) => checkFinal(p, v.F),
     fill: () => ({ F: `${p.F.s} + C` }),
     hint: R2
-      ? `Substitute back: $${intOf(p.f)} = ${R1.uv.tex} - \\left(${R2.uv.tex} ${minusInt(R2.w)}\\right)$, and watch the signs.`
-      : `$${intOf(p.f)} = ${R1.uv.tex} ${minusInt(R1.w)}$: replace the integral with the antiderivative you just found.`,
+      ? `Substitute back: $${intOf(p.f)} = ${R1.uv.tex} - \\left(${R2.uv.tex} ${minusInt(R2.w)}\\right),$ and watch the signs.`
+      : `$${intOf(p.f)} = ${R1.uv.tex} ${minusInt(R1.w)}{:}$ replace the integral with the antiderivative you just found.`,
     summary: () => `${intOf(p.f)} = ${p.F.tex} + C`,
   });
   return steps;
@@ -641,7 +641,7 @@ function renderChoices() {
         succeed([
           {
             kind: 'good',
-            html: `<b>Yes!</b> Then $du = ${withDx(R.du)}$ and $v = ${R.v.tex}$, so the integral becomes $${R.uv.tex} ${p.rounds.length > 1 ? `- ${intOf(R.w)}` : minusInt(R.w)}$${p.rounds.length > 1 ? ', and the new integral takes parts once more' : ''}.`,
+            html: `<b>Yes!</b> Then $du = ${withDx(R.du)}$ and $v = ${R.v.tex},$ so the integral becomes $${R.uv.tex} ${p.rounds.length > 1 ? `- ${intOf(R.w)}` : minusInt(R.w)}$${p.rounds.length > 1 ? ', and the new integral takes parts once more' : ''}.`,
           },
         ]);
         $('solution').hidden = true;
@@ -661,8 +661,8 @@ function renderChoices() {
 function ownHints(p, kind) {
   const [R1, R2] = p.rounds;
   if (kind === 'choose') return [R1.look];
-  const h = [R1.look, `Let $u = ${R1.u.tex}$ and $dv = ${withDx(R1.dv)}$. Then $du = ${withDx(R1.du)}$ and $v = ${R1.v.tex}$.`];
-  h.push(`So $${intOf(p.f)} = ${R1.uv.tex} ${R2 ? `- ${intOf(R1.w)}` : minusInt(R1.w)}$.${R2 ? ` The new integral takes parts again: let $u = ${R2.u.tex}$ and $dv = ${withDx(R2.dv)}$.` : p.last.note ? ` ${p.last.note}` : ''}`);
+  const h = [R1.look, `Let $u = ${R1.u.tex}$ and $dv = ${withDx(R1.dv)}.$ Then $du = ${withDx(R1.du)}$ and $v = ${R1.v.tex}.$`];
+  h.push(`So $${intOf(p.f)} = ${R1.uv.tex} ${R2 ? `- ${intOf(R1.w)}` : minusInt(R1.w)}.$${R2 ? ` The new integral takes parts again: let $u = ${R2.u.tex}$ and $dv = ${withDx(R2.dv)}.$` : p.last.note ? ` ${p.last.note}` : ''}`);
   if (p.boom) h.push('After the second round, the integral you started with comes back. Move it to the left side, and solve for it.');
   return h;
 }
@@ -711,7 +711,7 @@ function showAnswer() {
     choices.querySelectorAll('.choice').forEach((b) => (b.disabled = true));
     choices.querySelector('.choice[data-right]').classList.add('revealed');
     const R = state.p.rounds[0];
-    showMsgs($('feedback'), [{ kind: 'info', html: `Use $u = ${R.u.tex}$ and $dv = ${withDx(R.dv)}$. ${R.look}` }]);
+    showMsgs($('feedback'), [{ kind: 'info', html: `Use $u = ${R.u.tex}$ and $dv = ${withDx(R.dv)}.$ ${R.look}` }]);
   } else {
     showSolution();
   }
