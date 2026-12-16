@@ -1,4 +1,4 @@
-// u-substitution review.
+// u-Substitution.
 //
 // Step by step (two modes): the integral is done one step at a time, each step
 // checked before the next opens.

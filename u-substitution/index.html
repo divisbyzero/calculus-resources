@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>u-Substitution Review</title>
-  <meta name="description" content="Review integration by substitution: step-by-step problems, whole problems on your own, and choosing u.">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>u-Substitution</title>
+  <meta name="description" content="Practice integration by substitution: step-by-step problems, whole problems on your own, and choosing u.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='3' y='27' font-size='30' font-family='serif' font-style='italic' fill='%230f766e'%3E%E2%88%AB%3C/text%3E%3Ctext x='15' y='22' font-size='16' font-family='serif' font-style='italic' fill='%230f766e'%3Eu%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
@@ -14,9 +15,15 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1><i>u</i>-Substitution Review</h1>
-    <a class="home" href="../">Multivariable Calculus Resources</a>
+  <header class="site-header" style="--hero-a: #1e1b4b; --hero-b: #4f46e5;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M560.0 120.7 L565.3 119.6 L570.7 118.6 L576.0 117.4 L581.3 116.3 L586.7 115.1 L592.0 113.8 L597.3 112.6 L602.7 111.3 L608.0 110.1 L613.3 108.9 L618.7 107.6 L624.0 106.5 L629.3 105.3 L634.7 104.2 L640.0 103.2 L645.3 102.2 L650.7 101.3 L656.0 100.4 L661.3 99.7 L666.7 99.0 L672.0 98.4 L677.3 97.8 L682.7 97.4 L688.0 97.0 L693.3 96.8 L698.7 96.6 L704.0 96.5 L709.3 96.4 L714.7 96.4 L720.0 96.5 L725.3 96.6 L730.7 96.7 L736.0 96.9 L741.3 97.0 L746.7 97.2 L752.0 97.4 L757.3 97.5 L762.7 97.6 L768.0 97.6 L773.3 97.6 L778.7 97.5 L784.0 97.3 L789.3 97.0 L794.7 96.6 L800.0 96.1 L805.3 95.5 L810.7 94.7 L816.0 93.9 L821.3 92.9 L826.7 91.7 L832.0 90.5 L837.3 89.1 L842.7 87.7 L848.0 86.1 L853.3 84.5 L858.7 82.7 L864.0 81.0 L869.3 79.2 L874.7 77.4 L880.0 75.5 L885.3 73.7 L890.7 72.0 L896.0 70.3 L901.3 68.7 L906.7 67.1 L912.0 65.7 L917.3 64.4 L922.7 63.2 L928.0 62.2 L933.3 61.4 L938.7 60.7 L944.0 60.1 L949.3 59.8 L954.7 59.6 L960.0 59.5 L965.3 59.7 L970.7 60.0 L976.0 60.4 L981.3 61.0 L986.7 61.7 L992.0 62.6 L997.3 63.5 L1002.7 64.6 L1008.0 65.8 L1013.3 67.0 L1018.7 68.3 L1024.0 69.6 L1029.3 71.0 L1034.7 72.5 L1040.0 74.0 L1045.3 75.5 L1050.7 77.0 L1056.0 78.5 L1061.3 80.1 L1066.7 81.6 L1072.0 83.2 L1077.3 84.8 L1082.7 86.4 L1088.0 87.9 L1093.3 89.5 L1098.7 91.1 L1104.0 92.7 L1109.3 94.3 L1114.7 95.9 L1120.0 97.5 L1125.3 99.1 L1130.7 100.7 L1136.0 102.2 L1141.3 103.8 L1146.7 105.4 L1152.0 106.9 L1157.3 108.4 L1162.7 109.9 L1168.0 111.4 L1173.3 112.8 L1178.7 114.2 L1184.0 115.6 L1189.3 116.9 L1194.7 118.1 L1200.0 119.2"/><line x1="560" y1="122" x2="1200" y2="122" stroke-opacity="0.12"/><line x1="780" y1="122" x2="780" y2="97.4" stroke-opacity="0.11"/><line x1="800" y1="122" x2="800" y2="96.1" stroke-opacity="0.11"/><line x1="820" y1="122" x2="820" y2="93.1" stroke-opacity="0.11"/><line x1="840" y1="122" x2="840" y2="88.4" stroke-opacity="0.11"/><line x1="860" y1="122" x2="860" y2="82.3" stroke-opacity="0.11"/><line x1="880" y1="122" x2="880" y2="75.5" stroke-opacity="0.11"/><line x1="900" y1="122" x2="900" y2="69.1" stroke-opacity="0.11"/><line x1="920" y1="122" x2="920" y2="63.8" stroke-opacity="0.11"/><line x1="940" y1="122" x2="940" y2="60.5" stroke-opacity="0.11"/><line x1="960" y1="122" x2="960" y2="59.5" stroke-opacity="0.11"/><line x1="980" y1="122" x2="980" y2="60.9" stroke-opacity="0.11"/><line x1="1000" y1="122" x2="1000" y2="64.1" stroke-opacity="0.11"/><line x1="1020" y1="122" x2="1020" y2="68.6" stroke-opacity="0.11"/><line x1="1040" y1="122" x2="1040" y2="74.0" stroke-opacity="0.11"/><line x1="1060" y1="122" x2="1060" y2="79.7" stroke-opacity="0.11"/><line x1="1080" y1="122" x2="1080" y2="85.6" stroke-opacity="0.11"/><line x1="1100" y1="122" x2="1100" y2="91.5" stroke-opacity="0.11"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark upright" aria-hidden="true">∫</span>
+      <div>
+        <h1><i>u</i>-Substitution</h1>
+        <p class="hero-tagline">Indefinite and definite integrals by substitution, worked step by step or on your own, with practice choosing <i>u</i>.</p>
+      </div>
+    </div>
   </header>
 
   <nav class="picker" aria-label="Get a new problem">
@@ -113,6 +120,11 @@
     <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
     · To share this problem, copy the page’s link.
     <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
   </footer>
 </body>
 </html>

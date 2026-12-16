@@ -1,4 +1,4 @@
-// Derivative review.
+// Derivative Rules.
 //
 // Step by step (four modes): the derivative is found one step at a time, each
 // step checked before the next opens.

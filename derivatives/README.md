@@ -1,6 +1,6 @@
-# Derivative Review
+# Derivative Rules
 
-A review page for students who are rusty on differentiation from Calculus I: basic derivatives and the
+A practice page for students learning differentiation, or brushing up on it: basic derivatives and the
 product, quotient and chain rules. Nothing is graded or recorded.
 
 The **Choose a problem type** panel at the top has two groups of buttons, and two switches.
@@ -76,7 +76,7 @@ remembered in the browser.
 - **Inverse trig functions:** $\arcsin x$, $\arccos x$ and $\arctan x$.
 - **Other bases:** $a^x$ and $\log_a x$ for $a = 2, 3, 5, 10$.
 
-With a switch on, those functions turn up in about 30% of the choices, so the rest of the review is still there.
+With a switch on, those functions turn up in about 30% of the choices, so the rest of the practice is still there.
 The table of basic derivatives on the right shows their rules only when they're switched on.
 
 Answers are checked numerically, so any equivalent form is accepted and nothing needs simplifying.

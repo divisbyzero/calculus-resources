@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
   <title>Surfaces in 3-Dimensional Space</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='14' ry='9' fill='%235b8fd9'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='3' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
@@ -20,8 +21,15 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1>Surfaces in 3-Dimensional Space</h1>
+  <header class="site-header" style="--hero-a: #4a1d0a; --hero-b: #c2410c;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><ellipse cx="1010" cy="18" rx="93.0" ry="18.6" stroke-opacity="0.10"/><ellipse cx="1010" cy="31" rx="79.3" ry="15.9" stroke-opacity="0.12"/><ellipse cx="1010" cy="44" rx="67.2" ry="13.4" stroke-opacity="0.14"/><ellipse cx="1010" cy="57" rx="57.8" ry="11.6" stroke-opacity="0.15"/><ellipse cx="1010" cy="70" rx="52.6" ry="10.5" stroke-opacity="0.17"/><ellipse cx="1010" cy="83" rx="52.8" ry="10.6" stroke-opacity="0.17"/><ellipse cx="1010" cy="96" rx="58.4" ry="11.7" stroke-opacity="0.15"/><ellipse cx="1010" cy="109" rx="68.0" ry="13.6" stroke-opacity="0.13"/><ellipse cx="1010" cy="122" rx="80.3" ry="16.1" stroke-opacity="0.12"/><path d="M908.0 10.0 L910.5 12.2 L913.0 14.4 L915.4 16.6 L917.9 18.8 L920.3 21.0 L922.6 23.2 L925.0 25.4 L927.3 27.6 L929.5 29.8 L931.7 32.0 L933.9 34.2 L936.0 36.4 L938.0 38.6 L940.0 40.8 L942.0 43.0 L943.8 45.2 L945.6 47.4 L947.3 49.6 L948.8 51.8 L950.3 54.0 L951.7 56.2 L953.0 58.4 L954.1 60.6 L955.1 62.8 L956.0 65.0 L956.7 67.2 L957.3 69.4 L957.7 71.6 L957.9 73.8 L958.0 76.0 L957.9 78.2 L957.7 80.4 L957.3 82.6 L956.7 84.8 L956.0 87.0 L955.1 89.2 L954.1 91.4 L953.0 93.6 L951.7 95.8 L950.3 98.0 L948.8 100.2 L947.3 102.4 L945.6 104.6 L943.8 106.8 L942.0 109.0 L940.0 111.2 L938.0 113.4 L936.0 115.6 L933.9 117.8 L931.7 120.0 L929.5 122.2 L927.3 124.4 L925.0 126.6 L922.6 128.8 L920.3 131.0 L917.9 133.2 L915.4 135.4 L913.0 137.6 L910.5 139.8 L908.0 142.0"/><path d="M1112.0 10.0 L1109.5 12.2 L1107.0 14.4 L1104.6 16.6 L1102.1 18.8 L1099.7 21.0 L1097.4 23.2 L1095.0 25.4 L1092.7 27.6 L1090.5 29.8 L1088.3 32.0 L1086.1 34.2 L1084.0 36.4 L1082.0 38.6 L1080.0 40.8 L1078.0 43.0 L1076.2 45.2 L1074.4 47.4 L1072.7 49.6 L1071.2 51.8 L1069.7 54.0 L1068.3 56.2 L1067.0 58.4 L1065.9 60.6 L1064.9 62.8 L1064.0 65.0 L1063.3 67.2 L1062.7 69.4 L1062.3 71.6 L1062.1 73.8 L1062.0 76.0 L1062.1 78.2 L1062.3 80.4 L1062.7 82.6 L1063.3 84.8 L1064.0 87.0 L1064.9 89.2 L1065.9 91.4 L1067.0 93.6 L1068.3 95.8 L1069.7 98.0 L1071.2 100.2 L1072.7 102.4 L1074.4 104.6 L1076.2 106.8 L1078.0 109.0 L1080.0 111.2 L1082.0 113.4 L1084.0 115.6 L1086.1 117.8 L1088.3 120.0 L1090.5 122.2 L1092.7 124.4 L1095.0 126.6 L1097.4 128.8 L1099.7 131.0 L1102.1 133.2 L1104.6 135.4 L1107.0 137.6 L1109.5 139.8 L1112.0 142.0"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="1.8"><path d="M7 5 Q14 16 7 27 M25 5 Q18 16 25 27"/><ellipse cx="16" cy="5" rx="9" ry="2.6"/><path d="M7 27 A9 2.6 0 0 0 25 27"/><path d="M10.5 16 A5.5 1.6 0 0 0 21.5 16" stroke-opacity="0.8"/></svg></span>
+      <div>
+        <h1>Surfaces in 3-Dimensional Space</h1>
+        <p class="hero-tagline">Quadric surfaces, cylinders and planes: their equations, graphs and traces, with 3D graphs you can turn, zoom and slice.</p>
+      </div>
+    </div>
   </header>
 
   <nav class="picker" id="picker" aria-label="Get a new problem">
@@ -167,6 +175,11 @@
   <footer class="site-footer practice-only">
     <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
     · To share this problem, copy the page’s link.
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
   </footer>
 </body>
 </html>

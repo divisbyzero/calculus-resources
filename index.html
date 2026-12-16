@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Multivariable Calculus Resources</title>
-  <meta name="description" content="Practice pages and tools for multivariable calculus: surfaces, contour maps, and double integrals, with reviews of trigonometry, derivatives and u-substitution.">
+  <title>Calculus Workbench</title>
+  <meta name="author" content="David Richeson, Dickinson College">
+  <meta name="description" content="Interactive practice for students learning or brushing up on trigonometry, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26V6M6 26h20M6 26 20 14' stroke='%235b8fd9' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <script>
     // This site used to be the surfaces app alone, so old links such as
@@ -33,12 +34,13 @@
     .hero svg.contours {
       position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
     }
-    .hero-inner { position: relative; max-width: 1120px; margin: 0 auto; padding: 3.2rem 1.5rem 3.6rem; }
+    .hero-inner { position: relative; max-width: 1120px; margin: 0 auto; padding: 3rem 1.5rem 4.6rem; }
     .hero h1 { margin: 0 0 0.6rem; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.01em; }
-    .hero p { margin: 0; max-width: 40rem; font-size: 1.08rem; color: #dbe6ff; }
+    .hero p { margin: 0; max-width: 42rem; font-size: 1.08rem; color: #dbe6ff; }
+    .hero p.byline { margin-top: 0.9rem; font-size: 0.88rem; color: #a9bff0; letter-spacing: 0.01em; }
 
     /* The resources: one grid, side by side */
-    main { max-width: 1120px; margin: -1.8rem auto 0; padding: 0 1.5rem 3rem; position: relative; }
+    main { max-width: 1120px; margin: -2.9rem auto 0; padding: 0 1.5rem 3rem; position: relative; }
     .cards {
       display: grid; gap: 1.4rem;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -60,10 +62,11 @@
       align-self: flex-start; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
       text-transform: uppercase; padding: 0.15rem 0.55rem; border-radius: 999px;
     }
-    .tag.surfaces { color: #0f766e; background: #ccfbf1; }
-    .tag.functions { color: #9a3412; background: #ffedd5; }
+    .tag.trig { color: #1d4ed8; background: #dbeafe; }
+    .tag.diff { color: #0f766e; background: #ccfbf1; }
+    .tag.integ { color: #4338ca; background: #e0e7ff; }
+    .tag.surfaces { color: #c2410c; background: #ffedd5; }
     .tag.integrals { color: #6d28d9; background: #ede9fe; }
-    .tag.review { color: #15803d; background: #dcfce7; }
     .card h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
     .card h2 a { color: var(--ink); text-decoration: none; }
     .card h2 a:hover { color: var(--accent); }
@@ -81,12 +84,41 @@
     .links a.primary:hover { background: #1d4ed8; }
     .links .note { font-weight: 400; opacity: 0.75; }
 
-    footer { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem 2.5rem; color: var(--muted); font-size: 0.85rem; }
-    footer a { color: var(--muted); }
+    /* Sections of cards */
+    section + section { margin-top: 2.4rem; }
+    .section-title {
+      margin: 0 0 0.8rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted);
+    }
+    main > section:first-of-type .section-title { color: #dbe6ff; margin-bottom: 0.9rem; }
+    .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cards.two .thumb { aspect-ratio: 16 / 8; }
 
-    /* Three across (3 + 3), then one: never a card on its own row.
-       (Two across would leave cards unpaired as more are added.) */
-    @media (max-width: 820px) { .cards { grid-template-columns: 1fr; } }
+    /* For instructors: quieter than the student pages */
+    .faculty { margin-top: 2.6rem; padding-top: 1.4rem; border-top: 1px solid #d5dde8; }
+    .faculty-title { margin: 0 0 0.7rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .faculty-item { display: flex; gap: 1rem; align-items: center; max-width: 52rem; }
+    .faculty-thumb { flex: none; width: 7.5rem; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+    .faculty-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .faculty-name { font-weight: 600; color: var(--ink); text-decoration: none; }
+    .faculty-name:hover { color: var(--accent); }
+    .faculty p { margin: 0.15rem 0 0; font-size: 0.9rem; color: #475569; }
+    .faculty p a { color: #475569; }
+
+    .site-credit {
+      max-width: 1120px; margin: 2.4rem auto 0; padding: 1.2rem 1.5rem 2.2rem; border-top: 1px solid #d5dde8;
+      text-align: center; color: var(--muted); font-size: 0.8rem; line-height: 1.5;
+    }
+    .site-credit p { margin: 0.15rem 0; }
+    .site-credit strong { color: #475569; font-weight: 600; }
+    .site-credit a { color: var(--muted); }
+
+    /* Three across (two in the second section), then one */
+    @media (max-width: 820px) {
+      .cards, .cards.two { grid-template-columns: 1fr; }
+      .cards.two .thumb { aspect-ratio: 16 / 10; }
+      .faculty-thumb { width: 5.5rem; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .card, .card:hover { transition: none; transform: none; }
@@ -110,18 +142,113 @@
       </g>
     </svg>
     <div class="hero-inner">
-      <h1>Multivariable Calculus Resources</h1>
-      <p>Practice pages and classroom tools for multivariable calculus. They are for practice only:
-        nothing is graded or recorded.</p>
+      <h1>Calculus Workbench</h1>
+      <p>Interactive practice for students learning or brushing up on trigonometry, derivatives, integration and
+        multivariable calculus. Each problem comes with hints and feedback, and nothing is graded or recorded.</p>
+      <p class="byline">David Richeson · Dickinson College</p>
     </div>
   </header>
 
   <main>
-    <!-- To add a resource: put it in its own folder and add a card here (with a 16:10 picture). -->
-    <div class="cards">
-
+    <!-- To add a page: put it in its own folder and add a card to a section here (with a 16:10 picture). -->
+    <section aria-labelledby="sec-single">
+      <h2 class="section-title" id="sec-single">Trigonometry and single-variable calculus</h2>
+      <div class="cards">
       <article class="card">
-        <a class="thumb" href="surfaces/" tabindex="-1" aria-hidden="true">
+        <a class="thumb" href="trig/" tabindex="-1" aria-hidden="true">
+          <!-- The unit circle, with the point at 30° and its reference triangle -->
+          <svg viewBox="0 0 320 200">
+            <rect width="320" height="200" fill="#f0fdf4"/>
+            <line x1="26" y1="100" x2="174" y2="100" stroke="#64748b" stroke-width="1.3"/>
+            <line x1="100" y1="26" x2="100" y2="174" stroke="#64748b" stroke-width="1.3"/>
+            <circle cx="100" cy="100" r="60" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+            <line x1="152" y1="70" x2="152" y2="100" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <line x1="100" y1="100" x2="152" y2="70" stroke="#dc2626" stroke-width="2.6"/>
+            <line x1="100" y1="100" x2="152" y2="100" stroke="#dc2626" stroke-width="2.6"/>
+            <circle cx="152" cy="70" r="4.5" fill="#1e293b"/>
+            <g font-family="'Times New Roman', serif" fill="#1e293b">
+              <text x="158" y="58" font-size="16">(√3/2, 1/2)</text>
+              <text x="190" y="122" font-size="18"><tspan font-style="italic">r</tspan> = <tspan font-style="italic">π d</tspan>/180</text>
+              <text x="182" y="154" font-size="18">sin<tspan font-size="12" dy="-8">2</tspan><tspan dy="8" font-style="italic">θ</tspan> + cos<tspan font-size="12" dy="-8">2</tspan><tspan dy="8" font-style="italic">θ</tspan> = 1</text>
+              <text x="118" y="95" font-size="13" font-style="italic">θ</text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <span class="tag trig">Trigonometry</span>
+          <h2><a href="trig/">Trigonometric Essentials</a></h2>
+          <p>The trigonometry that calculus uses: radians and degrees, SOH–CAH–TOA, the reference triangles, the unit circle, the graphs of sine, cosine and tangent, and the basic identities. Short problems with hints and feedback.</p>
+          <ul class="links">
+            <li><a class="primary" href="trig/#sides">Reference triangles</a></li>
+            <li><a class="primary" href="trig/#circle">Unit circle</a></li>
+            <li><a href="trig/#mixed">Mixed practice</a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="derivatives/" tabindex="-1" aria-hidden="true">
+          <!-- A curve with its tangent line, and the chain rule at work -->
+          <svg viewBox="0 0 320 200">
+            <rect width="320" height="200" fill="#f0fdf4"/>
+            <path d="M28 112 C78 112 98 34 150 34 S226 104 292 84" fill="none" stroke="#0f766e" stroke-width="2.6"/>
+            <line x1="40.4" y1="125.6" x2="136.1" y2="20.4" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="88.25" cy="73" r="4.5" fill="#c2410c"/>
+            <g font-family="'Times New Roman', serif" text-anchor="middle">
+              <text x="160" y="160" font-size="23" fill="#1e293b">
+                <tspan font-style="italic">d</tspan><tspan dx="1">/</tspan><tspan font-style="italic">dx</tspan><tspan dx="6">sin(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="15" dy="-10">2</tspan><tspan dy="10">)</tspan>
+                <tspan dx="4" fill="#64748b">=</tspan>
+                <tspan dx="4" fill="#c2410c" font-style="italic">2x</tspan><tspan dx="5">cos(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="15" dy="-10">2</tspan><tspan dy="10">)</tspan>
+              </text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <span class="tag diff">Differentiation</span>
+          <h2><a href="derivatives/">Derivative Rules</a></h2>
+          <p>Basic derivatives and the product, quotient and chain rules. Work one step at a time, with feedback on each step, or find whole derivatives on your own and practice choosing the rule.</p>
+          <ul class="links">
+            <li><a class="primary" href="derivatives/#steps-basic">Step by step</a></li>
+            <li><a class="primary" href="derivatives/#basic">On your own</a></li>
+            <li><a href="derivatives/#which">Random</a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="u-substitution/" tabindex="-1" aria-hidden="true">
+          <!-- A substitution: the inside function is u, and its derivative is du -->
+          <svg viewBox="0 0 320 200">
+            <rect width="320" height="200" fill="#f0fdf4"/>
+            <g font-family="'Times New Roman', serif" text-anchor="middle">
+              <text x="160" y="84" font-size="30" fill="#1e293b">
+                <tspan font-size="44" dy="6">∫</tspan><tspan dy="-6" dx="4" fill="#c2410c" font-style="italic">2x</tspan><tspan dx="6">cos(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="19" dy="-12">2</tspan><tspan dy="12">)</tspan><tspan dx="6" fill="#c2410c" font-style="italic">dx</tspan>
+              </text>
+              <text x="160" y="128" font-size="19">
+                <tspan fill="#0f766e"><tspan font-style="italic">u</tspan> = <tspan font-style="italic">x</tspan><tspan font-size="12" dy="-8">2</tspan></tspan><tspan dy="8" fill="#64748b">,</tspan><tspan dx="14" fill="#c2410c"><tspan font-style="italic">du</tspan> = 2<tspan font-style="italic">x dx</tspan></tspan>
+              </text>
+              <text x="160" y="172" font-size="24" fill="#1e293b">
+                <tspan fill="#64748b">=</tspan><tspan dx="8" font-size="34" dy="5">∫</tspan><tspan dy="-5" dx="4">cos </tspan><tspan fill="#0f766e" font-style="italic">u</tspan><tspan dx="6" fill="#c2410c" font-style="italic">du</tspan>
+              </text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <span class="tag integ">Integration</span>
+          <h2><a href="u-substitution/"><i>u</i>-Substitution</a></h2>
+          <p>Integration by substitution. Work through integrals one step at a time, with feedback on each step, or do whole integrals on your own and practice choosing <i>u</i>.</p>
+          <ul class="links">
+            <li><a class="primary" href="u-substitution/#steps">Step by step</a></li>
+            <li><a class="primary" href="u-substitution/#def">On your own</a></li>
+          </ul>
+        </div>
+      </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-multi">
+      <h2 class="section-title" id="sec-multi">Multivariable calculus</h2>
+      <div class="cards two">
+      <article class="card">
+        <a class="thumb" href="surfaces/" tabindex="-1" aria-hidden="true" style="background: #f0fdfa">
           <!-- A hyperboloid of one sheet, with a trace at its waist -->
           <svg viewBox="0 0 320 200">
             <defs>
@@ -168,37 +295,16 @@
         <div class="body">
           <span class="tag surfaces">Surfaces</span>
           <h2><a href="surfaces/">Surfaces in 3-Dimensional Space</a></h2>
-          <p>Name quadric surfaces, cylinders and planes from their equations, graphs or traces; match
-            equations with graphs; and find traces. The 3D graphs can be turned, zoomed and sliced.</p>
+          <p>Name quadric surfaces, cylinders and planes from their equations, graphs or traces; match equations with graphs; and find traces. The 3D graphs can be turned, zoomed and sliced.</p>
           <ul class="links">
             <li><a class="primary" href="surfaces/">Practice problems</a></li>
             <li><a href="surfaces/#overview">Overview of surfaces</a></li>
             <li><a href="surfaces/#overview/summary">Summary sheet <span class="note">(printable)</span></a></li>
-            <li><a href="https://github.com/divisbyzero/mv-calc/tree/main/surfaces#embedding-in-course-notes">Embedding in course notes</a></li>
           </ul>
         </div>
       </article>
-
       <article class="card">
-        <a class="thumb" href="contour-maps/" tabindex="-1" aria-hidden="true">
-          <img src="contour-maps/images/examples/topographic.webp" width="940" height="610" alt="">
-        </a>
-        <div class="body">
-          <span class="tag functions">Functions of several variables</span>
-          <h2><a href="contour-maps/">Contour Map Generator</a></h2>
-          <p>Make contour maps (level curves) for class, homework and exams: isotherms over a map of the
-            United States, topographic maps of made-up terrain, and depth maps of lakes and coasts.
-            Save, print, or download them as SVG or PNG.</p>
-          <ul class="links">
-            <li><a class="primary" href="contour-maps/map.html?type=temperature">Temperature</a></li>
-            <li><a class="primary" href="contour-maps/map.html?type=topographic">Topographic</a></li>
-            <li><a class="primary" href="contour-maps/map.html?type=depth">Depth</a></li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="card">
-        <a class="thumb" href="double-integrals/" tabindex="-1" aria-hidden="true">
+        <a class="thumb" href="double-integrals/" tabindex="-1" aria-hidden="true" style="background: #f5f3ff">
           <!-- A region between two curves, with one vertical strip -->
           <svg viewBox="0 0 320 200">
             <defs>
@@ -235,112 +341,36 @@
         <div class="body">
           <span class="tag integrals">Multiple integrals</span>
           <h2><a href="double-integrals/">Double Integrals over General Regions</a></h2>
-          <p>Set up iterated integrals over nonrectangular regions, given by boundary curves or vertices,
-            and reverse the order of integration. Answers are checked, with feedback on common mistakes.</p>
+          <p>Set up iterated integrals over nonrectangular regions, given by boundary curves or vertices, and reverse the order of integration. Answers are checked, with feedback on common mistakes.</p>
           <ul class="links">
             <li><a class="primary" href="double-integrals/">Practice problems</a></li>
           </ul>
         </div>
       </article>
+      </div>
+    </section>
 
-      <article class="card">
-        <a class="thumb" href="derivatives/" tabindex="-1" aria-hidden="true">
-          <!-- A curve with its tangent line, and the chain rule at work -->
-          <svg viewBox="0 0 320 200">
-            <rect width="320" height="200" fill="#f0fdf4"/>
-            <path d="M28 112 C78 112 98 34 150 34 S226 104 292 84" fill="none" stroke="#0f766e" stroke-width="2.6"/>
-            <line x1="40.4" y1="125.6" x2="136.1" y2="20.4" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="88.25" cy="73" r="4.5" fill="#c2410c"/>
-            <g font-family="'Times New Roman', serif" text-anchor="middle">
-              <text x="160" y="160" font-size="23" fill="#1e293b">
-                <tspan font-style="italic">d</tspan><tspan dx="1">/</tspan><tspan font-style="italic">dx</tspan><tspan dx="6">sin(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="15" dy="-10">2</tspan><tspan dy="10">)</tspan>
-                <tspan dx="4" fill="#64748b">=</tspan>
-                <tspan dx="4" fill="#c2410c" font-style="italic">2x</tspan><tspan dx="5">cos(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="15" dy="-10">2</tspan><tspan dy="10">)</tspan>
-              </text>
-            </g>
-          </svg>
-        </a>
-        <div class="body">
-          <span class="tag review">Differentiation review</span>
-          <h2><a href="derivatives/">Derivative Review</a></h2>
-          <p>A review of Calculus I derivatives: basic derivatives and the product, quotient and chain rules.
-            Work one step at a time, with feedback on each step, or find whole derivatives on your own and practice choosing the rule.</p>
-          <ul class="links">
-            <li><a class="primary" href="derivatives/#steps-basic">Step by step</a></li>
-            <li><a class="primary" href="derivatives/#basic">On your own</a></li>
-            <li><a href="derivatives/#which">Random</a></li>
-          </ul>
+    <!-- Tools for teaching, kept apart from the student pages and quieter -->
+    <section class="faculty" aria-labelledby="sec-faculty">
+      <h2 class="faculty-title" id="sec-faculty">For instructors</h2>
+      <div class="faculty-item">
+        <a class="faculty-thumb" href="contour-maps/" tabindex="-1" aria-hidden="true"><img src="contour-maps/images/examples/topographic.webp" width="940" height="610" alt=""></a>
+        <div>
+          <a class="faculty-name" href="contour-maps/">Contour Map Generator</a>
+          <p>Make contour maps (level curves) for class, homework and exams, and save, print or download them:
+            <a href="contour-maps/map.html?type=temperature">temperature</a>,
+            <a href="contour-maps/map.html?type=topographic">topographic</a> and
+            <a href="contour-maps/map.html?type=depth">depth</a> maps. Surfaces in 3-Dimensional Space can also be
+            <a href="https://github.com/divisbyzero/mv-calc/tree/main/surfaces#embedding-in-course-notes">embedded in course notes</a>.</p>
         </div>
-      </article>
-
-      <article class="card">
-        <a class="thumb" href="u-substitution/" tabindex="-1" aria-hidden="true">
-          <!-- A substitution: the inside function is u, and its derivative is du -->
-          <svg viewBox="0 0 320 200">
-            <rect width="320" height="200" fill="#f0fdf4"/>
-            <g font-family="'Times New Roman', serif" text-anchor="middle">
-              <text x="160" y="84" font-size="30" fill="#1e293b">
-                <tspan font-size="44" dy="6">∫</tspan><tspan dy="-6" dx="4" fill="#c2410c" font-style="italic">2x</tspan><tspan dx="6">cos(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="19" dy="-12">2</tspan><tspan dy="12">)</tspan><tspan dx="6" fill="#c2410c" font-style="italic">dx</tspan>
-              </text>
-              <text x="160" y="128" font-size="19">
-                <tspan fill="#0f766e"><tspan font-style="italic">u</tspan> = <tspan font-style="italic">x</tspan><tspan font-size="12" dy="-8">2</tspan></tspan><tspan dy="8" fill="#64748b">,</tspan><tspan dx="14" fill="#c2410c"><tspan font-style="italic">du</tspan> = 2<tspan font-style="italic">x dx</tspan></tspan>
-              </text>
-              <text x="160" y="172" font-size="24" fill="#1e293b">
-                <tspan fill="#64748b">=</tspan><tspan dx="8" font-size="34" dy="5">∫</tspan><tspan dy="-5" dx="4">cos </tspan><tspan fill="#0f766e" font-style="italic">u</tspan><tspan dx="6" fill="#c2410c" font-style="italic">du</tspan>
-              </text>
-            </g>
-          </svg>
-        </a>
-        <div class="body">
-          <span class="tag review">Integration review</span>
-          <h2><a href="u-substitution/"><i>u</i>-Substitution Review</a></h2>
-          <p>A quick review for students who are rusty on substitution. Work through integrals one step at a time,
-            with feedback on each step, or do whole integrals on your own and practice choosing <i>u</i>.</p>
-          <ul class="links">
-            <li><a class="primary" href="u-substitution/#steps">Step by step</a></li>
-            <li><a class="primary" href="u-substitution/#def">On your own</a></li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="card">
-        <a class="thumb" href="trig/" tabindex="-1" aria-hidden="true">
-          <!-- The unit circle, with the point at 30° and its reference triangle -->
-          <svg viewBox="0 0 320 200">
-            <rect width="320" height="200" fill="#f0fdf4"/>
-            <line x1="26" y1="100" x2="174" y2="100" stroke="#64748b" stroke-width="1.3"/>
-            <line x1="100" y1="26" x2="100" y2="174" stroke="#64748b" stroke-width="1.3"/>
-            <circle cx="100" cy="100" r="60" fill="none" stroke="#2563eb" stroke-width="2.4"/>
-            <line x1="152" y1="70" x2="152" y2="100" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="4 3"/>
-            <line x1="100" y1="100" x2="152" y2="70" stroke="#dc2626" stroke-width="2.6"/>
-            <line x1="100" y1="100" x2="152" y2="100" stroke="#dc2626" stroke-width="2.6"/>
-            <circle cx="152" cy="70" r="4.5" fill="#1e293b"/>
-            <g font-family="'Times New Roman', serif" fill="#1e293b">
-              <text x="158" y="58" font-size="16">(√3/2, 1/2)</text>
-              <text x="190" y="122" font-size="18"><tspan font-style="italic">r</tspan> = <tspan font-style="italic">π d</tspan>/180</text>
-              <text x="182" y="154" font-size="18">sin<tspan font-size="12" dy="-8">2</tspan><tspan dy="8" font-style="italic">θ</tspan> + cos<tspan font-size="12" dy="-8">2</tspan><tspan dy="8" font-style="italic">θ</tspan> = 1</text>
-              <text x="118" y="95" font-size="13" font-style="italic">θ</text>
-            </g>
-          </svg>
-        </a>
-        <div class="body">
-          <span class="tag review">Trigonometry review</span>
-          <h2><a href="trig/">Trigonometry Review</a></h2>
-          <p>The trigonometry calculus needs: radians and degrees, SOH–CAH–TOA, the reference triangles, the unit circle,
-            the graphs of sine, cosine and tangent, and the basic identities. Short problems with hints and feedback.</p>
-          <ul class="links">
-            <li><a class="primary" href="trig/#sides">Reference triangles</a></li>
-            <li><a class="primary" href="trig/#circle">Unit circle</a></li>
-            <li><a href="trig/#mixed">Mixed review</a></li>
-          </ul>
-        </div>
-      </article>
-
-    </div>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    <a href="https://github.com/divisbyzero/mv-calc">Source on GitHub</a>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="https://github.com/divisbyzero/mv-calc">Source on GitHub</a></p>
   </footer>
 </body>
 </html>

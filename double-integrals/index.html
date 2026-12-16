@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
   <title>Double Integrals over General Regions</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-size='28' font-family='serif'%3E%E2%88%AC%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
@@ -13,8 +14,15 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1>Double Integrals over General Regions</h1>
+  <header class="site-header" style="--hero-a: #2e1065; --hero-b: #7c3aed;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M760.0 120.0 L970.0 75.9 L1180.0 31.8"/><path d="M760.0 120.0 L765.2 120.0 L770.5 120.0 L775.8 119.9 L781.0 119.9 L786.2 119.8 L791.5 119.7 L796.8 119.6 L802.0 119.4 L807.2 119.2 L812.5 119.0 L817.8 118.8 L823.0 118.5 L828.2 118.3 L833.5 117.9 L838.8 117.6 L844.0 117.2 L849.2 116.9 L854.5 116.4 L859.8 116.0 L865.0 115.5 L870.2 115.0 L875.5 114.5 L880.8 113.9 L886.0 113.3 L891.2 112.6 L896.5 112.0 L901.8 111.3 L907.0 110.6 L912.2 109.8 L917.5 109.0 L922.8 108.2 L928.0 107.3 L933.2 106.5 L938.5 105.5 L943.8 104.6 L949.0 103.6 L954.2 102.6 L959.5 101.5 L964.8 100.4 L970.0 99.3 L975.2 98.2 L980.5 97.0 L985.8 95.8 L991.0 94.5 L996.2 93.2 L1001.5 91.9 L1006.8 90.5 L1012.0 89.1 L1017.2 87.7 L1022.5 86.2 L1027.8 84.7 L1033.0 83.2 L1038.2 81.6 L1043.5 80.0 L1048.8 78.3 L1054.0 76.7 L1059.2 74.9 L1064.5 73.2 L1069.8 71.4 L1075.0 69.6 L1080.2 67.7 L1085.5 65.8 L1090.8 63.8 L1096.0 61.9 L1101.2 59.8 L1106.5 57.8 L1111.8 55.7 L1117.0 53.6 L1122.2 51.4 L1127.5 49.2 L1132.8 46.9 L1138.0 44.7 L1143.2 42.3 L1148.5 40.0 L1153.8 37.6 L1159.0 35.1 L1164.2 32.7 L1169.5 30.1 L1174.8 27.6 L1180.0 25.0"/><line x1="790" y1="119.7" x2="790" y2="113.7" stroke-opacity="0.13"/><line x1="816" y1="118.9" x2="816" y2="108.2" stroke-opacity="0.13"/><line x1="842" y1="117.4" x2="842" y2="102.8" stroke-opacity="0.13"/><line x1="868" y1="115.2" x2="868" y2="97.3" stroke-opacity="0.13"/><line x1="894" y1="112.3" x2="894" y2="91.9" stroke-opacity="0.13"/><line x1="920" y1="108.6" x2="920" y2="86.4" stroke-opacity="0.13"/><line x1="946" y1="104.2" x2="946" y2="80.9" stroke-opacity="0.13"/><line x1="972" y1="98.9" x2="972" y2="75.5" stroke-opacity="0.13"/><line x1="998" y1="92.8" x2="998" y2="70.0" stroke-opacity="0.13"/><line x1="1024" y1="85.8" x2="1024" y2="64.6" stroke-opacity="0.13"/><line x1="1050" y1="77.9" x2="1050" y2="59.1" stroke-opacity="0.13"/><line x1="1076" y1="69.2" x2="1076" y2="53.6" stroke-opacity="0.13"/><line x1="1102" y1="59.5" x2="1102" y2="48.2" stroke-opacity="0.13"/><line x1="1128" y1="49.0" x2="1128" y2="42.7" stroke-opacity="0.13"/><line x1="1154" y1="37.5" x2="1154" y2="37.3" stroke-opacity="0.13"/><line x1="600" y1="128" x2="1200" y2="128" stroke-opacity="0.1"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark upright" aria-hidden="true">∬</span>
+      <div>
+        <h1>Double Integrals over General Regions</h1>
+        <p class="hero-tagline">Set up iterated integrals over nonrectangular regions, and reverse the order of integration.</p>
+      </div>
+    </div>
   </header>
 
   <nav class="picker" aria-label="Get a new problem">
@@ -128,6 +136,11 @@
     <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
     · To share this problem, copy the page’s link.
     <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
   </footer>
 </body>
 </html>

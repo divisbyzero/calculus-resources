@@ -1,7 +1,7 @@
-# u-Substitution Review
+# u-Substitution
 
-A review page for students who are rusty on integration by substitution, at the start of
-multivariable calculus (or anywhere else it's needed). Nothing is graded or recorded.
+A practice page for students learning integration by substitution, or brushing up on it (at the start of
+multivariable calculus, for example). Nothing is graded or recorded.
 
 The **Choose a problem type** panel at the top has two groups of buttons.
 

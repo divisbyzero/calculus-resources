@@ -1,11 +1,11 @@
-# Trigonometry Review
+# Trigonometric Essentials
 
-A review page for students who need to brush up on the trigonometry that calculus uses. It follows the course's
+A practice page for students learning, or brushing up on, the trigonometry that calculus uses. It follows the course's
 "Trigonometric Essentials" sheet, except for the trigonometric limits and the identities beyond the basic ones.
 Nothing is graded or recorded.
 
 The **Choose a topic** panel at the top has seven topics in two groups (Angles and triangles; Trigonometric
-functions), a third row for Mixed review, which draws from all seven, and one switch.
+functions), a third row for Mixed practice, which draws from all seven, and one switch.
 
 | Button | The student… |
 | --- | --- |
@@ -16,7 +16,7 @@ functions), a third row for Mixed review, which draws from all seven, and one sw
 | Unit circle | gives the point at an angle, a value of $\sin$, $\cos$ or $\tan$ (including "undefined"), or the quadrant for a pair of signs |
 | Graphs | picks out the graph of $\sin$, $\cos$ or $\tan$, names a graphed function, answers a question about the graphs (period, zeros, asymptotes, range, maximum), or finds a value such as $\sin\frac{3\pi}{2}$ from the graph (hidden until **Show the graph** is pressed, and then shown with no marks, so finding the point is up to the student) |
 | Identities | recalls the basic identities ($\tan = \frac{\sin}{\cos}$, the reciprocals, $\sin^2\theta + \cos^2\theta = 1$, and $\sin$, $\cos$, $\tan$ of $-\theta$), and uses them |
-| Mixed review | a problem from any of the above |
+| Mixed practice | a problem from any of the above |
 
 - **All unit-circle angles.** Unit circle problems use the first-quadrant angles and the angles on the axes
   ($0$, $\frac{\pi}{6}$, $\frac{\pi}{4}$, $\frac{\pi}{3}$, $\frac{\pi}{2}$, $\pi$, $\frac{3\pi}{2}$, $2\pi$) unless the switch is on;
@@ -34,7 +34,7 @@ functions), a third row for Mixed review, which draws from all seven, and one sw
 - Each problem has **Hint** (one or two, the second more specific), **Show answer** (asks to be pressed twice), a
   worked solution once it's done, and **New problem**. Enter checks an answer; it never moves on by itself,
   so a student sees that they were right before pressing **New problem**.
-- **The side panel** has the part of the review sheet for the topic (the formulas, the table of radians and degrees,
+- **The side panel** has the part of the course's sheet for the topic (the formulas, the table of radians and degrees,
   the reference triangles, a table of the unit circle with the signs by quadrant, the graphs, or the identities),
   hidden behind **Show the reference** so that the student tries from memory first. It closes again with each new
   problem, and the last hint of each problem (or step) points to it, with a button that opens it. For the side lengths done step by
@@ -52,7 +52,7 @@ angles) brings back the same problem, and a link to a topic, such as `#circle`, 
 - `js/reference.js`: the side panel's reference.
 - `js/app.js`: the page.
 - `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the derivative
-  and $u$-substitution reviews, with a keyboard for trigonometry).
+  and $u$-substitution pages, with a keyboard for trigonometry).
 
 ## Tests
 

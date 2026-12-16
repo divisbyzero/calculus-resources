@@ -578,3 +578,13 @@ body.landing {
     transform: none;
   }
 }
+
+/* Who made it: small, at the foot of the landing page */
+.landing-credit {
+  max-width: 1120px; margin: 2.5rem auto 0; padding: 1.1rem 1.5rem 2rem;
+  border-top: 1px solid var(--border); text-align: center;
+  font-size: 0.78rem; line-height: 1.5; color: var(--muted);
+}
+.landing-credit p { margin: 0.15rem 0; }
+.landing-credit strong { color: var(--fg); font-weight: 600; }
+.landing-credit a { color: var(--muted); }

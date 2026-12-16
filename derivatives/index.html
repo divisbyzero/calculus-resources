@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Derivative Review</title>
-  <meta name="description" content="Review derivatives from Calculus I: basic derivatives and the product, quotient and chain rules, step by step or on your own.">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>Derivative Rules</title>
+  <meta name="description" content="Practice derivatives: basic derivatives and the product, quotient and chain rules, step by step or on your own.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 26 C10 26 14 6 29 5' stroke='%230f766e' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M4 20 L28 12' stroke='%23c2410c' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%23c2410c'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
@@ -14,9 +15,15 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <h1>Derivative Review</h1>
-    <a class="home" href="../">Multivariable Calculus Resources</a>
+  <header class="site-header" style="--hero-a: #06302d; --hero-b: #0f766e;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M540.0 107.7 L545.5 104.3 L551.0 100.8 L556.5 97.3 L562.0 93.7 L567.5 90.1 L573.0 86.6 L578.5 83.2 L584.0 79.9 L589.5 76.7 L595.0 73.8 L600.5 71.0 L606.0 68.5 L611.5 66.2 L617.0 64.2 L622.5 62.5 L628.0 61.0 L633.5 59.8 L639.0 58.9 L644.5 58.3 L650.0 57.8 L655.5 57.6 L661.0 57.6 L666.5 57.8 L672.0 58.1 L677.5 58.5 L683.0 59.0 L688.5 59.6 L694.0 60.2 L699.5 60.8 L705.0 61.3 L710.5 61.9 L716.0 62.3 L721.5 62.6 L727.0 62.9 L732.5 63.0 L738.0 63.0 L743.5 62.9 L749.0 62.7 L754.5 62.4 L760.0 62.0 L765.5 61.5 L771.0 61.0 L776.5 60.5 L782.0 59.9 L787.5 59.4 L793.0 59.0 L798.5 58.7 L804.0 58.4 L809.5 58.4 L815.0 58.5 L820.5 58.8 L826.0 59.3 L831.5 60.1 L837.0 61.1 L842.5 62.5 L848.0 64.0 L853.5 65.9 L859.0 68.0 L864.5 70.4 L870.0 73.0 L875.5 75.8 L881.0 78.9 L886.5 82.1 L892.0 85.5 L897.5 88.9 L903.0 92.5 L908.5 96.1 L914.0 99.6 L919.5 103.2 L925.0 106.6 L930.5 110.0 L936.0 113.2 L941.5 116.2 L947.0 119.0 L952.5 121.6 L958.0 124.0 L963.5 126.1 L969.0 127.9 L974.5 129.4 L980.0 130.7 L985.5 131.7 L991.0 132.4 L996.5 132.9 L1002.0 133.1 L1007.5 133.1 L1013.0 133.0 L1018.5 132.7 L1024.0 132.2 L1029.5 131.7 L1035.0 131.1 L1040.5 130.5 L1046.0 129.8 L1051.5 129.2 L1057.0 128.6 L1062.5 128.1 L1068.0 127.6 L1073.5 127.3 L1079.0 127.1 L1084.5 126.9 L1090.0 126.9 L1095.5 127.0 L1101.0 127.3 L1106.5 127.6 L1112.0 128.0 L1117.5 128.4 L1123.0 128.9 L1128.5 129.3 L1134.0 129.8 L1139.5 130.2 L1145.0 130.6 L1150.5 130.8 L1156.0 130.9 L1161.5 130.8 L1167.0 130.5 L1172.5 130.0 L1178.0 129.3 L1183.5 128.3 L1189.0 127.1 L1194.5 125.6 L1200.0 123.8"/><line x1="630.4" y1="53.6" x2="769.6" y2="68.1" stroke-opacity="0.26"/><circle cx="700.0" cy="60.8" r="3.5" fill="#fff" fill-opacity="0.3" stroke="none"/><line x1="846.3" y1="55.6" x2="963.7" y2="132.0" stroke-opacity="0.26"/><circle cx="905.0" cy="93.8" r="3.5" fill="#fff" fill-opacity="0.3" stroke="none"/><line x1="1010.0" y1="129.0" x2="1150.0" y2="125.1" stroke-opacity="0.26"/><circle cx="1080.0" cy="127.0" r="3.5" fill="#fff" fill-opacity="0.3" stroke="none"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark" aria-hidden="true">f′</span>
+      <div>
+        <h1>Derivative Rules</h1>
+        <p class="hero-tagline">Basic derivatives and the product, quotient and chain rules, worked step by step or on your own.</p>
+      </div>
+    </div>
   </header>
 
   <nav class="picker" aria-label="Get a new problem">
@@ -148,6 +155,11 @@
     <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
     · To share this problem, copy the page’s link.
     <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
   </footer>
 </body>
 </html>

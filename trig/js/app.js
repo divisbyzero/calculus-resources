@@ -1,4 +1,4 @@
-// Trigonometry review: short problems on each topic of the review sheet, one
+// Trigonometric Essentials: short problems on each topic of the course's sheet, one
 // answer at a time, with hints, feedback that names the mistake, and a worked
 // solution. Side lengths from a reference triangle are done step by step.
 //
@@ -54,9 +54,9 @@ const TITLES = {
   circle: 'Unit circle',
   graphs: 'Graphs',
   identities: 'Identities',
-  mixed: 'Mixed review',
+  mixed: 'Mixed practice',
 };
-const GROUP = { angles: 'Angles and triangles', soh: 'Angles and triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Trigonometric functions', graphs: 'Trigonometric functions', identities: 'Trigonometric functions', mixed: 'Mixed review' };
+const GROUP = { angles: 'Angles and triangles', soh: 'Angles and triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Trigonometric functions', graphs: 'Trigonometric functions', identities: 'Trigonometric functions', mixed: 'Mixed practice' };
 // The switch for every angle of the unit circle matters only here.
 const USES_ALL = ['circle', 'mixed'];
 const SIDE_STEPS = [
@@ -114,7 +114,7 @@ function load(code) {
 function render() {
   const p = state.p;
   const from = p.from || p.topic;
-  $('problem-kind').innerHTML = state.topic === 'mixed' ? `Mixed review <span class="sep">·</span> ${TITLES[from]}` : `${GROUP[from]} <span class="sep">·</span> ${TITLES[from]}`;
+  $('problem-kind').innerHTML = state.topic === 'mixed' ? `Mixed practice <span class="sep">·</span> ${TITLES[from]}` : `${GROUP[from]} <span class="sep">·</span> ${TITLES[from]}`;
   $('prompt').innerHTML = p.prompt;
   renderMath($('prompt'));
   renderFigure();
@@ -445,7 +445,7 @@ function init() {
     try {
       localStorage.setItem(FLAG_STORE, $('flag-all').checked ? '1' : '0');
     } catch (e) {}
-    $('options-note').textContent = USES_ALL.includes(state.topic) ? '' : 'This applies to Unit circle and Mixed review problems.';
+    $('options-note').textContent = USES_ALL.includes(state.topic) ? '' : 'This applies to Unit circle and Mixed practice problems.';
     if (USES_ALL.includes(state.topic)) load(newCode(state.topic));
   });
   $('ref-toggle').addEventListener('click', () => {
