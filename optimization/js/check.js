@@ -201,7 +201,8 @@ export const ptTex = (p) => `(${numTex(p.x)}, ${numTex(p.y)})`;
 //   why(p)       a message about a point that shouldn't be there (or null for the default)
 //   missing(n)   what to say when the list is right but n points are missing
 //   noneWhy      what to say when the student typed none but there are some
-export function checkPoints(str, target, { why = () => null, missing, noneWhy, empty = 'Enter the points, or type <code>none</code>.' } = {}) {
+//   optional     points that may be listed or left out (on a piece of the boundary: its ends, the corners)
+export function checkPoints(str, target, { why = () => null, missing, noneWhy, optional = [], empty = 'Enter the points, or type <code>none</code>.' } = {}) {
   const r = readPoints(str);
   if (r.empty) return result('empty', msg('info', empty));
   if (r.error) return result('error', msg('warn', r.error));
@@ -211,7 +212,7 @@ export function checkPoints(str, target, { why = () => null, missing, noneWhy, e
     return wrong(noneWhy || `There ${target.length === 1 ? 'is one' : `are ${target.length}`}.`);
   }
   for (let i = 0; i < pts.length; i++) for (let j = 0; j < i; j++) if (near(pts[i], pts[j])) return result('error', msg('warn', `You listed $${ptTex(pts[i])}$ more than once.`));
-  const extra = pts.filter((p) => !target.some((t) => near(p, t)));
+  const extra = pts.filter((p) => !target.some((t) => near(p, t)) && !optional.some((t) => near(p, t)));
   if (extra.length) {
     const p = extra[0];
     const close2 = target.find((t) => Math.abs(t.x - p.x) < 0.006 * (1 + Math.abs(t.x)) && Math.abs(t.y - p.y) < 0.006 * (1 + Math.abs(t.y)));
@@ -219,7 +220,7 @@ export function checkPoints(str, target, { why = () => null, missing, noneWhy, e
     if (!target.length) return wrong(why(p) || 'There aren’t any here: type <code>none</code>.');
     return wrong(why(p) || `$${ptTex(p)}$ isn’t one of them.`);
   }
-  const n = target.length - pts.length;
+  const n = target.filter((t) => !pts.some((p) => near(p, t))).length;
   if (n > 0) return wrong(missing ? missing(n) : `${n === 1 ? 'There’s one more.' : `There are ${n} more.`}`);
   return correct();
 }

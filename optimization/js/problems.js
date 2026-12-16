@@ -80,7 +80,8 @@ function combine(parts) {
   const messages = [];
   for (const { key, label, res } of parts) {
     fields[key] = res.status;
-    if (res.status !== 'correct') for (const m of res.messages) messages.push({ ...m, html: label ? `<b>${label}:</b> ${m.html}` : m.html });
+    // (key and bare: for checking one line of boxes at a time, where the label isn't needed)
+    if (res.status !== 'correct') for (const m of res.messages) messages.push({ ...m, key, bare: m.html, html: label ? `<b>${label}:</b> ${m.html}` : m.html });
   }
   const st = parts.map((p) => p.res.status);
   if (st.every((s) => s === 'correct')) return { status: 'correct', messages: [], fields };
@@ -643,7 +644,7 @@ function absProblem(r, own) {
     const rootsList = roots.length ? `$${v} = ${roots.map(qtex).join(', ')}$` : '';
     return {
       title: `Boundary piece ${i + 1}: ${pc.name}`,
-      prompt: `On this piece, $${pc.eq}$ for $${lo} \\le ${v} \\le ${hi}.$ So $f$ is a function of $${v}$ alone: $g(${v}) = f${ptOf}.$ Find $g(${v})$ and $g'(${v}),$ then every $${v}$ where $g'(${v}) = 0.$ The candidates on this piece are the points $${ptOf}$ for the solutions strictly between $${lo}$ and $${hi}$ (the ends of the piece are corners, which come later). Type <code>none</code> for a list with nothing in it.`,
+      prompt: `On this piece, $${pc.eq}$ for $${lo} \\le ${v} \\le ${hi}.$ So $f$ is a function of $${v}$ alone: $g(${v}) = f${ptOf}.$ Find $g(${v})$ and $g'(${v}),$ then every $${v}$ where $g'(${v}) = 0.$ The candidates on this piece are the points $${ptOf}$ for the solutions between $${lo}$ and $${hi}.$ (The ends of the piece are corners of $R,$ which are checked again later: you can list them here or leave them out.) Type <code>none</code> for a list with nothing in it.`,
       rows: [
         exprRow(`g(${v}) =`, 'g', [v]),
         exprRow(`g'(${v}) =`, 'dg', [v]),
@@ -672,7 +673,17 @@ function absProblem(r, own) {
             empty: 'Enter the solutions, or type <code>none</code>.',
           }),
         },
-        { key: 'pts', label: 'Candidates', res: checkPoints(vals.pts, pi.pts.map(num), { why, missing: (n) => `${n === 1 ? 'There’s one more' : `There are ${n} more`} on this piece.`, noneWhy: `$g'(${v}) = 0$ somewhere strictly between $${lo}$ and $${hi}.$` }) },
+        {
+          key: 'pts',
+          label: 'Candidates',
+          // the ends of the piece are corners: listing them here is fine too (they're checked again with the corners)
+          res: checkPoints(vals.pts, pi.pts.map(num), {
+            why,
+            optional: ends.map((e) => ({ x: qval(e[0]), y: qval(e[1]) })),
+            missing: (n) => `${n === 1 ? 'There’s one more' : `There are ${n} more`} on this piece.`,
+            noneWhy: `$g'(${v}) = 0$ somewhere strictly between $${lo}$ and $${hi}.$`,
+          }),
+        },
       ]),
       answer: { g: uplain(g, v) || '0', dg: uplain(dg, v) || '0', roots: roots.length ? roots.map(qplain).join(', ') : 'none', pts: listPlain(pi.pts) },
       hints: [

@@ -154,11 +154,15 @@ const selectHtml = (key, label, options) =>
 // TeX for a label read aloud: keep the words and letters
 const spoken = (tex) => tex.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\quad|\\,|[{}\\]/g, ' ').replace(/\s+/g, ' ').trim();
 
-function rowHtml(parts) {
+// own: the line gets its own Check button and feedback (j: its number)
+function rowHtml(parts, j, own) {
   const lead = spoken(parts.filter((x) => x.tex !== undefined).map((x) => x.tex).join(' … '));
   const box = (x) => (x.kind === 'select' ? selectHtml(x.key, lead, x.options) : inputHtml(x.key, lead, x.size || (x.kind === 'points' ? 'wide' : '')));
-  return `<div class="row">${parts.map((x) => (x.key ? box(x) : texHtml(x.tex))).join('')}</div>`;
+  const row = `<div class="row" data-row="${j}">${parts.map((x) => (x.key ? box(x) : texHtml(x.tex))).join('')}${own ? `<button class="btn small row-check" data-act="row-check" data-row="${j}" type="button" aria-label="Check this line">Check</button>` : ''}</div>`;
+  return own ? `${row}<div class="row-feedback" data-row="${j}" aria-live="polite"></div>` : row;
 }
+// In a guided step with more than one line of boxes, each line can be checked by itself.
+const byLine = (s, multi) => multi && !s.choices && s.rows.length > 1;
 
 function stepHtml(s, i, multi) {
   let inputs;
@@ -166,13 +170,13 @@ function stepHtml(s, i, multi) {
     const c = s.choices;
     inputs = `<div class="choices ${c.style}" role="group">${c.options.map((o, k) => `<button class="choice" type="button" data-k="${k}">${o}</button>`).join('')}</div>`;
   } else {
-    inputs = `${s.rows.map(rowHtml).join('')}<div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
+    inputs = `${s.rows.map((r, j) => rowHtml(r, j, byLine(s, multi))).join('')}<div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>`;
   }
   const body = `${s.prompt ? `<p class="step-prompt">${s.prompt}</p>` : ''}
       ${inputs}
       ${state.p.stepwise && !state.stepwise ? '<div class="stepwise-offer"><button class="btn small" data-act="stepwise" type="button">Walk me through it step by step</button></div>' : ''}
       <div class="step-actions">
-        ${s.choices ? '' : '<button class="btn primary small" data-act="check" type="button">Check</button>'}
+        ${s.choices ? '' : `<button class="btn primary small" data-act="check" type="button">${byLine(s, multi) ? 'Check all' : 'Check'}</button>`}
         <button class="btn small" data-act="hint" type="button">Hint</button>
         <button class="btn small last-resort" data-act="show" type="button">Show answer</button>
       </div>
@@ -195,12 +199,25 @@ function wireStep(li) {
   s.hintsShown = 0;
   li.querySelectorAll('input.ans').forEach((el) => {
     el.addEventListener('input', () => {
+      if (el.classList.contains('ok')) {
+        const fb = li.querySelector(`.row-feedback[data-row="${el.closest('.row')?.dataset.row}"]`);
+        if (fb) fb.innerHTML = '';
+      }
       el.classList.remove('ok', 'bad', 'error');
       updatePreview(i);
     });
     el.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       e.preventDefault();
+      const row = el.closest('.row');
+      if (row?.querySelector('.row-check')) {
+        const inRow = [...row.querySelectorAll('input.ans')];
+        const k = inRow.indexOf(el);
+        const next = inRow.slice(k + 1).find((b) => !b.value.trim());
+        if (el.value.trim() && next) focusBox(next);
+        else checkRow(i, +row.dataset.row);
+        return;
+      }
       const boxes = [...li.querySelectorAll('input.ans')];
       const k = boxes.indexOf(el);
       const next = [...boxes.slice(k + 1), ...boxes.slice(0, k)].find((b) => !b.value.trim());
@@ -211,6 +228,7 @@ function wireStep(li) {
   li.querySelectorAll('select.ans-select').forEach((el) => el.addEventListener('change', () => el.classList.remove('ok', 'bad', 'error')));
   li.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => pick(i, +b.dataset.k)));
   li.querySelector('[data-act=check]')?.addEventListener('click', () => checkStep(i));
+  li.querySelectorAll('[data-act=row-check]').forEach((b) => b.addEventListener('click', () => checkRow(i, +b.dataset.row)));
   li.querySelector('[data-act=hint]').addEventListener('click', () => showHint(i));
   li.querySelector('[data-act=stepwise]')?.addEventListener('click', stepByStep);
   const show = li.querySelector('[data-act=show]');
@@ -299,7 +317,38 @@ function checkStep(i) {
     completeStep(i, 'correct');
     return;
   }
+  li.querySelectorAll('.row-feedback').forEach((fb) => (fb.innerHTML = ''));
   showMsgs(li.querySelector('.feedback'), res.messages);
+}
+
+// One line of a step's boxes: its boxes are marked and its messages shown under it. When every
+// line is right, the step is done.
+function checkRow(i, j) {
+  if (i !== state.current || state.solved) return;
+  const li = stepEl(i);
+  const s = state.p.steps[i];
+  const res = s.check(values(li));
+  if (!res.fields) return checkStep(i);
+  if (res.status === 'correct') {
+    completeStep(i, 'correct');
+    return;
+  }
+  const keys = s.rows[j].filter((x) => x.key).map((x) => x.key);
+  li.querySelectorAll(`.row[data-row="${j}"] input.ans, .row[data-row="${j}"] select.ans-select`).forEach((el) => {
+    el.classList.remove('ok', 'bad', 'error');
+    const st = res.fields[el.dataset.key];
+    if (FIELD_CLASS[st]) el.classList.add(FIELD_CLASS[st]);
+  });
+  li.querySelector('.feedback').innerHTML = '';
+  const fb = li.querySelector(`.row-feedback[data-row="${j}"]`);
+  const ok = keys.every((k) => res.fields[k] === 'correct');
+  const msgs = res.messages.filter((m) => keys.includes(m.key)).map((m) => ({ ...m, html: m.bare ?? m.html }));
+  showMsgs(fb, ok ? [{ kind: 'good', html: '<b>Correct.</b>' }] : msgs.length ? msgs : [{ kind: 'info', html: 'Fill in this line.' }]);
+  // on to the next line that isn't right yet
+  if (ok) {
+    const next = [...li.querySelectorAll('input.ans')].find((b) => !b.classList.contains('ok') && !keys.includes(b.dataset.key));
+    if (next) focusBox(next);
+  }
 }
 
 function pick(i, k) {

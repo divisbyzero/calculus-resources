@@ -261,6 +261,18 @@ for (const topic of TOPICS) {
         const cands = pts(A.pts);
         if (cands.length > roots.length) fail(w, 'more candidates than solutions of g\' = 0');
         for (const q of cands) if (!roots.some((t) => Math.abs((v === 'x' ? q.x : q.y) - t) < 1e-9)) fail(w, `candidate (${q.x}, ${q.y}) is not from a solution of g' = 0`);
+        // the ends of the piece (corners of R) may be listed too, or left out
+        const corners = p.steps.find((st) => st.title === 'The corners').answer.pts;
+        const endPts = (corners.match(/\([^()]*\)/g) || []).filter((c) => {
+          const [cx, cy] = c.slice(1, -1).split(',').map((t) => math.evaluate(t));
+          return s.check({ ...A, pts: A.pts === 'none' ? c : `${A.pts}, ${c}` }).status === 'correct' && (cx !== undefined && cy !== undefined);
+        });
+        if (endPts.length < 2) fail(w, `listing the piece's ends (corners) is not accepted: only ${endPts.join(' ')}`);
+        if (A.pts !== 'none') {
+          const one = s.check({ ...A, pts: endPts.join(', ') });
+          if (one.status === 'correct') fail(w, 'the ends alone are accepted when there are other candidates');
+          else if (!/more/.test(msgs(one))) fail(w, `the ends alone got “${msgs(one)}”`);
+        }
         // mistakes in the new boxes get their own messages
         const not = (vals, re, what) => {
           const r = s.check({ ...A, ...vals });
