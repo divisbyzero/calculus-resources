@@ -245,6 +245,36 @@ for (const topic of TOPICS) {
       const kinds = p.stepwise[3].answer;
       if (!Object.keys(kinds).some((k) => k.startsWith('K'))) fail(where, 'no classification in the steps');
     }
+    // the boundary pieces: g, g', every solution of g' = 0, then the candidates (those strictly inside the piece)
+    if (topic === 'abs-steps') {
+      for (const s of p.steps.filter((st) => st.answer && 'roots' in st.answer)) {
+        const w = `${where}: ${s.title}`;
+        const A = s.answer;
+        const v = /g\(y\)/.test(s.rows[0][0].tex) ? 'y' : 'x';
+        // g' really is the derivative of g, and is 0 at the roots
+        const G = (t) => math.evaluate(A.g, { [v]: t });
+        const dG = (t) => math.evaluate(A.dg, { [v]: t });
+        for (const t of [-1.3, 0.4, 2.2]) if (Math.abs((G(t + 1e-5) - G(t - 1e-5)) / 2e-5 - dG(t)) > 1e-4 * (1 + Math.abs(dG(t)))) fail(w, `g' is not the derivative of g at ${t}`);
+        const roots = A.roots === 'none' ? [] : A.roots.split(',').map((t) => math.evaluate(t));
+        for (const t of roots) if (Math.abs(dG(t)) > 1e-9) fail(w, `g' is not 0 at ${t}`);
+        // the candidates come from the roots
+        const cands = pts(A.pts);
+        if (cands.length > roots.length) fail(w, 'more candidates than solutions of g\' = 0');
+        for (const q of cands) if (!roots.some((t) => Math.abs((v === 'x' ? q.x : q.y) - t) < 1e-9)) fail(w, `candidate (${q.x}, ${q.y}) is not from a solution of g' = 0`);
+        // mistakes in the new boxes get their own messages
+        const not = (vals, re, what) => {
+          const r = s.check({ ...A, ...vals });
+          if (r.status === 'correct') fail(w, `${what} was accepted`);
+          else if (re && !re.test(msgs(r))) fail(w, `${what} got “${msgs(r)}”`);
+        };
+        if (A.dg !== A.g) not({ dg: A.g }, /itself/, 'g for g\'');
+        if (roots.length) {
+          not({ roots: 'none' }, /solution/, 'none for the roots');
+          not({ roots: [...roots, roots[0] + 7].map(String).join(', ') }, /isn’t \$0\$/, 'an extra root');
+          if (roots.length > 1) not({ roots: String(roots[0]) }, /more solution/, 'a missing root');
+        }
+      }
+    }
     if (topic === 'abs-steps' || topic === 'abs') {
       const last = topic === 'abs' ? p.steps[0].answer : p.steps[p.steps.length - 1].answer;
       const val = (t) => math.evaluate(t);

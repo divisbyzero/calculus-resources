@@ -16,7 +16,7 @@
 import { makeRng } from './rng.js';
 import { Q, ZERO, qval, qtex, qplain, qcmp, qeq, qzero, qadd, qmul, qsub } from './q.js';
 import { poly, pd, pat, pnum, ptex, pplain, pOnly, padd, psub, pmul, pzero, restrict, uderiv, uat, unum, utex, uplain, rationalRoots, solve2, coef } from './poly.js';
-import { checkNumber, checkExpr, checkPoints, readPoints, msg, result, numTex, ptTex } from './check.js';
+import { checkNumber, checkNumbers, checkExpr, checkPoints, readPoints, msg, result, numTex, ptTex } from './check.js';
 import { regionFigure } from './figures.js';
 
 export const TOPICS = ['local-steps', 'local', 'classify', 'abs-steps', 'abs'];
@@ -197,7 +197,7 @@ const FAMILIES = [
       return {
         f,
         pts: [P(0, 0), P(a, 0), P(0, a), P(a / 3, a / 3)],
-        how: `Factor: $f_x = ${m}y(${a} - 2x - y)$ and $f_y = ${m}x(${a} - x - 2y).$ A product is $0$ when one of its factors is: try each way of making a factor of $f_x$ and a factor of $f_y$ zero.`,
+        how: `Factor: $f_x(x, y) = ${m}y(${a} - 2x - y)$ and $f_y(x, y) = ${m}x(${a} - x - 2y).$ A product is $0$ when one of its factors is: try each way of making a factor of $f_x$ and a factor of $f_y$ zero.`,
       };
     },
   },
@@ -290,14 +290,14 @@ function localProblem(r, own) {
   const steps = [
     {
       title: 'Find the first partial derivatives',
-      rows: [exprRow('f_x =', 'fx'), exprRow('f_y =', 'fy')],
+      rows: [exprRow('f_x(x, y) =', 'fx'), exprRow('f_y(x, y) =', 'fy')],
       check: (v) => combine([
         { key: 'fx', label: '$f_x$', res: checkPartial(v.fx, f, 'x') },
         { key: 'fy', label: '$f_y$', res: checkPartial(v.fy, f, 'y') },
       ]),
       answer: { fx: pplain(fx), fy: pplain(fy) },
-      hints: [...firstHints, `$f_x = ${ptex(fx)}.$ Now find $f_y$ the same way, with respect to $y.$`],
-      summary: `$f_x = ${ptex(fx)}, \\qquad f_y = ${ptex(fy)}$`,
+      hints: [...firstHints, `$f_x(x, y) = ${ptex(fx)}.$ Now find $f_y$ the same way, with respect to $y.$`],
+      summary: `$f_x(x, y) = ${ptex(fx)}, \\qquad f_y(x, y) = ${ptex(fy)}$`,
     },
     {
       title: 'Find the critical points',
@@ -313,7 +313,7 @@ function localProblem(r, own) {
     },
     {
       title: 'Find the second partial derivatives',
-      rows: [exprRow('f_{xx} =', 'xx'), exprRow('f_{yy} =', 'yy'), exprRow('f_{xy} =', 'xy')],
+      rows: [exprRow('f_{xx}(x, y) =', 'xx'), exprRow('f_{yy}(x, y) =', 'yy'), exprRow('f_{xy}(x, y) =', 'xy')],
       check: (v) => combine([
         { key: 'xx', label: '$f_{xx}$', res: checkSecond(v.xx, f, 'xx') },
         { key: 'yy', label: '$f_{yy}$', res: checkSecond(v.yy, f, 'yy') },
@@ -321,7 +321,7 @@ function localProblem(r, own) {
       ]),
       answer: { xx: pplain(fxx), yy: pplain(fyy), xy: pplain(fxy) },
       hints: [`$f_{xx}{:}$ differentiate $f_x$ with respect to $x.$ $f_{yy}{:}$ differentiate $f_y$ with respect to $y.$ $f_{xy}{:}$ differentiate $f_x$ with respect to $y.$`],
-      summary: `$f_{xx} = ${ptex(fxx)}, \\quad f_{yy} = ${ptex(fyy)}, \\quad f_{xy} = ${ptex(fxy)},$ so $$${D_DEF} = ${ptex(Dpoly)}.$$`,
+      summary: `$f_{xx}(x, y) = ${ptex(fxx)}, \\quad f_{yy}(x, y) = ${ptex(fyy)}, \\quad f_{xy}(x, y) = ${ptex(fxy)},$ so $$D(x, y) = f_{xx}f_{yy} - (f_{xy})^2 = ${ptex(Dpoly)}.$$`,
     },
     {
       title: 'Classify each critical point',
@@ -346,13 +346,13 @@ function localProblem(r, own) {
             fallback: `Not quite. At $${ptQ(p)},$ $f_{xx} = ${qtex(t.fxx)},$ $f_{yy} = ${qtex(t.fyy)}$ and $f_{xy} = ${qtex(t.fxy)}.$`,
             empty: 'Enter $D.$',
           }) },
-          { key: `A${i}`, label, res: checkNumber(v[`A${i}`], qval(t.fxx), { fallback: `Not quite: substitute $${ptQ(p)}$ into $f_{xx} = ${ptex(fxx)}.$`, empty: 'Enter $f_{xx}.$' }) },
+          { key: `A${i}`, label, res: checkNumber(v[`A${i}`], qval(t.fxx), { fallback: `Not quite: substitute $${ptQ(p)}$ into $f_{xx}(x, y) = ${ptex(fxx)}.$`, empty: 'Enter $f_{xx}.$' }) },
           { key: `K${i}`, label, res: !v[`K${i}`] ? result('empty', msg('info', 'Choose what the test says.')) : v[`K${i}`] === t.kind ? result('correct') : result('wrong', msg('bad', kindWhy(t, v[`K${i}`]))) },
         ];
       })),
       answer: Object.fromEntries(pts.flatMap((p, i) => [[`D${i}`, qplain(tests[i].D)], [`A${i}`, qplain(tests[i].fxx)], [`K${i}`, tests[i].kind]])),
       hints: [
-        `Substitute each point into $D = ${ptex(Dpoly)}$ and into $f_{xx} = ${ptex(fxx)}.$ Then: $D > 0$ and $f_{xx} > 0{:}$ local minimum. $D > 0$ and $f_{xx} < 0{:}$ local maximum. $D < 0{:}$ saddle point. $D = 0{:}$ the test doesn’t say.`,
+        `Substitute each point into $D(x, y) = ${ptex(Dpoly)}$ and into $f_{xx}(x, y) = ${ptex(fxx)}.$ Then: $D > 0$ and $f_{xx} > 0{:}$ local minimum. $D > 0$ and $f_{xx} < 0{:}$ local maximum. $D < 0{:}$ saddle point. $D = 0{:}$ the test doesn’t say.`,
       ],
       summary: pts.map((p, i) => `$${ptQ(p)}{:}$ $D = ${qtex(tests[i].D)},$ $f_{xx} = ${qtex(tests[i].fxx)}{:}$ ${tests[i].kind === 'none' ? 'the test is inconclusive' : `a ${KIND_NAME[tests[i].kind]}`}.`).join('<br>'),
     },
@@ -360,9 +360,9 @@ function localProblem(r, own) {
 
   const solution =
     `<ol class="sol-steps">` +
-    `<li>$f_x = ${ptex(fx)}$ and $f_y = ${ptex(fy)}.$</li>` +
+    `<li>$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}.$</li>` +
     `<li>Solving $f_x = 0$ and $f_y = 0$ together gives the critical ${pts.length === 1 ? 'point' : 'points'} ${listWords(pts)}.</li>` +
-    `<li>$f_{xx} = ${ptex(fxx)},$ $f_{yy} = ${ptex(fyy)}$ and $f_{xy} = ${ptex(fxy)},$ so $D = ${ptex(Dpoly)}.$</li>` +
+    `<li>$f_{xx}(x, y) = ${ptex(fxx)},$ $f_{yy}(x, y) = ${ptex(fyy)}$ and $f_{xy}(x, y) = ${ptex(fxy)},$ so $D(x, y) = ${ptex(Dpoly)}.$</li>` +
     `<li>${pts.map((p, i) => `At $${ptQ(p)}{:}$ $D = ${qtex(tests[i].D)}$${qzero(tests[i].D) || sign(tests[i].D) < 0 ? '' : ` and $f_{xx} = ${qtex(tests[i].fxx)}$`}; ${testWords(tests[i])}.`).join(' ')}</li>` +
     `</ol>` +
     (tests.some((t) => t.kind === 'none') ? `<p class="sol-note">When $D = 0$ the test can’t decide. (Here, looking at $f$ itself near the point would.)</p>` : '');
@@ -395,8 +395,8 @@ function localProblem(r, own) {
     answer: Object.fromEntries(cats.map(([k]) => [k, listPlain(of(k))])),
     hints: [
       `Find $f_x$ and $f_y$ and solve $f_x = 0$ and $f_y = 0$ together for the critical points. Then at each one find $${D_DEF}{:}$ $D > 0$ and $f_{xx} > 0$ means a local minimum; $D > 0$ and $f_{xx} < 0,$ a local maximum; $D < 0,$ a saddle point.`,
-      `$f_x = ${ptex(fx)}$ and $f_y = ${ptex(fy)}.$ ${how}`,
-      `The critical points are ${listWords(pts)}, and $D = ${ptex(Dpoly)}.$ Find $D$ (and $f_{xx} = ${ptex(fxx)}$) at each one.`,
+      `$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}.$ ${how}`,
+      `The critical points are ${listWords(pts)}, and $D(x, y) = ${ptex(Dpoly)}.$ Find $D$ (and $f_{xx}(x, y) = ${ptex(fxx)}$) at each one.`,
     ],
   };
   return { prompt, ref: 'local', steps: [direct], stepwise: steps, solution, method: LOCAL_METHOD, test };
@@ -532,6 +532,9 @@ function analyze(R, f) {
     if (!dg.length) return null; // f constant along the piece
     const { roots, complete } = rationalRoots(dg, pc.lo, pc.hi);
     if (!complete) return null;
+    // the student lists every solution of g' = 0, so they must all be rational, and small
+    if (!rationalRoots(dg, Q(-1000), Q(1000)).complete) return null;
+    if (roots.some((t) => t.q > 6 || Math.abs(qval(t)) > 20)) return null;
     const inOpen = roots.filter((t) => qcmp(t, pc.lo) > 0 && qcmp(t, pc.hi) < 0);
     const outside = roots.filter((t) => !(qcmp(t, pc.lo) > 0 && qcmp(t, pc.hi) < 0));
     const at = (t) => [uat(pc.X, t), uat(pc.Y, t)];
@@ -569,7 +572,7 @@ function makeF(r, kind) {
 
 const ABS_METHOD = [
   ['Critical points inside $R$', 'solve $f_x = 0,$ $f_y = 0;$ keep the points inside $R$'],
-  ['Each piece of the boundary', '$f$ as a function of one variable, and its critical points'],
+  ['Each piece of the boundary', "$g,$ then $g',$ then where $g' = 0;$ the candidates on the piece"],
   ['The corners', 'where the pieces of the boundary meet'],
   ['Evaluate $f$ at every candidate', ''],
   ['Largest and smallest', 'the absolute maximum and minimum values'],
@@ -636,20 +639,47 @@ function absProblem(r, own) {
     const rootsWords = roots.length
       ? `$g'(${v}) = 0$ at $${v} = ${roots.map(qtex).join(', ')}$${outside.length ? `; ${outside.length === roots.length ? 'none of these is' : `only ${inOpen.map(qtex).join(', ')} ${inOpen.length === 1 ? 'is' : 'are'}`} strictly between $${lo}$ and $${hi}$` : ''}.`
       : `$g'(${v}) = ${utex(dg, v)}$ is never $0.$`;
+    const ptOf = `(${v === 'x' ? `x, ${utex(other, 'x') || '0'}` : `${utex(other, 'y') || '0'}, y`})`;
+    const rootsList = roots.length ? `$${v} = ${roots.map(qtex).join(', ')}$` : '';
     return {
       title: `Boundary piece ${i + 1}: ${pc.name}`,
-      prompt: `On this piece, $${pc.eq}$ for $${lo} \\le ${v} \\le ${hi}.$ So $f$ is a function of $${v}$ alone: $g(${v}) = f(${v === 'x' ? `x, ${utex(other, 'x') || '0'}` : `${utex(other, 'y') || '0'}, y`}).$ Find $g(${v}),$ then the points of this piece where $g'(${v}) = 0$ with $${lo} < ${v} < ${hi}.$ Give each point as $(x, y).$`,
-      rows: [exprRow(`g(${v}) =`, 'g', [v]), ptsRow(T('critical points on this piece:'), 'pts')],
+      prompt: `On this piece, $${pc.eq}$ for $${lo} \\le ${v} \\le ${hi}.$ So $f$ is a function of $${v}$ alone: $g(${v}) = f${ptOf}.$ Find $g(${v})$ and $g'(${v}),$ then every $${v}$ where $g'(${v}) = 0.$ The candidates on this piece are the points $${ptOf}$ for the solutions strictly between $${lo}$ and $${hi}$ (the ends of the piece are corners, which come later). Type <code>none</code> for a list with nothing in it.`,
+      rows: [
+        exprRow(`g(${v}) =`, 'g', [v]),
+        exprRow(`g'(${v}) =`, 'dg', [v]),
+        [{ tex: `g'(${v}) = 0 ${T(' when ')} ${v} =` }, { key: 'roots', kind: 'nums' }],
+        ptsRow(T('candidates on this piece:'), 'pts'),
+      ],
       check: (vals) => combine([
         { key: 'g', label: `$g(${v})$`, res: checkExpr(vals.g, (x, y) => unum(g, v === 'x' ? x : y), { vars: [v], fallback: `Not quite. Substitute $${sub}$ into $f$ and simplify.`, empty: `Enter $g(${v}).$` }) },
-        { key: 'pts', label: 'Points', res: checkPoints(vals.pts, pi.pts.map(num), { why, missing: (n) => `${n === 1 ? 'There’s one more' : `There are ${n} more`} on this piece.`, noneWhy: `$g'(${v}) = 0$ somewhere strictly between $${lo}$ and $${hi}.$` }) },
+        {
+          key: 'dg',
+          label: `$g'(${v})$`,
+          res: checkExpr(vals.dg, (x, y) => unum(dg, v === 'x' ? x : y), {
+            vars: [v],
+            wrongs: [[(x, y) => unum(g, v === 'x' ? x : y), `That’s $g(${v})$ itself: differentiate it.`]],
+            fallback: `Not quite. Differentiate $g(${v})$ with respect to $${v}.$`,
+            empty: `Enter $g'(${v}).$`,
+          }),
+        },
+        {
+          key: 'roots',
+          label: `$g'(${v}) = 0$`,
+          res: checkNumbers(vals.roots, roots.map(qval), {
+            why: (t) => `$g'(${v})$ isn’t $0$ at $${v} = ${numTex(t)}.$`,
+            missing: (n) => `${n === 1 ? 'There’s one more solution' : `There are ${n} more solutions`} of $g'(${v}) = 0.$`,
+            noneWhy: `$g'(${v}) = 0$ has ${roots.length === 1 ? 'a solution' : 'solutions'}.`,
+            empty: 'Enter the solutions, or type <code>none</code>.',
+          }),
+        },
+        { key: 'pts', label: 'Candidates', res: checkPoints(vals.pts, pi.pts.map(num), { why, missing: (n) => `${n === 1 ? 'There’s one more' : `There are ${n} more`} on this piece.`, noneWhy: `$g'(${v}) = 0$ somewhere strictly between $${lo}$ and $${hi}.$` }) },
       ]),
-      answer: { g: uplain(g, v) || '0', pts: listPlain(pi.pts) },
+      answer: { g: uplain(g, v) || '0', dg: uplain(dg, v) || '0', roots: roots.length ? roots.map(qplain).join(', ') : 'none', pts: listPlain(pi.pts) },
       hints: [
-        `Substitute $${sub}$ into $f(x, y)$ and simplify: that’s $g(${v}).$ Then solve $g'(${v}) = 0,$ keep the solutions strictly between $${lo}$ and $${hi},$ and find the point $(x, y)$ for each one.`,
+        `Substitute $${sub}$ into $f(x, y)$ and simplify: that’s $g(${v}).$ Differentiate it, and solve $g'(${v}) = 0.$ For each solution strictly between $${lo}$ and $${hi},$ the candidate is the point $${ptOf}.$`,
         `$g(${v}) = ${utex(g, v)},$ so $g'(${v}) = ${utex(dg, v)}.$ ${rootsWords}`,
       ],
-      summary: `$g(${v}) = ${utex(g, v)};$ ${pi.pts.length ? `critical ${pi.pts.length === 1 ? 'point' : 'points'} ${listWords(pi.pts)}` : 'no critical points strictly inside this piece'}.`,
+      summary: `$g(${v}) = ${utex(g, v)},$ $g'(${v}) = ${utex(dg, v)}.$ ${roots.length ? `$g'(${v}) = 0$ at ${rootsList}.` : `$g'(${v})$ is never $0.$`} ${pi.pts.length ? `${pi.pts.length === 1 ? 'Candidate' : 'Candidates'}: ${listWords(pi.pts)}.` : 'No candidates strictly inside this piece.'}`,
     };
   };
 
@@ -658,7 +688,7 @@ function absProblem(r, own) {
     {
       title: 'Critical points inside $R$',
       prompt: 'Find $f_x$ and $f_y,$ then the critical points of $f$ that are inside $R$ (not on its boundary). Type <code>none</code> if there aren’t any.',
-      rows: [exprRow('f_x =', 'fx'), exprRow('f_y =', 'fy'), ptsRow(T('inside ') + 'R:', 'pts')],
+      rows: [exprRow('f_x(x, y) =', 'fx'), exprRow('f_y(x, y) =', 'fy'), ptsRow(T('inside ') + 'R:', 'pts')],
       check: (v) => combine([
         { key: 'fx', label: '$f_x$', res: checkPartial(v.fx, f, 'x') },
         { key: 'fy', label: '$f_y$', res: checkPartial(v.fy, f, 'y') },
@@ -667,9 +697,9 @@ function absProblem(r, own) {
       answer: { fx: pplain(fx), fy: pplain(fy), pts: listPlain(interior) },
       hints: [
         'Solve $f_x = 0$ and $f_y = 0$ together: two linear equations here. Then check whether the solution is inside $R,$ using the picture.',
-        `$f_x = ${ptex(fx)}$ and $f_y = ${ptex(fy)}.$ The solution is ${sWords}.`,
+        `$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}.$ The solution is ${sWords}.`,
       ],
-      summary: `$f_x = ${ptex(fx)},$ $f_y = ${ptex(fy)}.$ The critical point of $f$ is $${sTex}{:}$ ${interior.length ? 'inside $R$' : 'not inside $R,$ so not a candidate'}.`,
+      summary: `$f_x(x, y) = ${ptex(fx)},$ $f_y(x, y) = ${ptex(fy)}.$ The critical point of $f$ is $${sTex}{:}$ ${interior.length ? 'inside $R$' : 'not inside $R,$ so not a candidate'}.`,
     },
     ...pieces.map(pieceStep),
     {
@@ -713,7 +743,7 @@ function absProblem(r, own) {
 
   const solution =
     `<ol class="sol-steps">` +
-    `<li>$f_x = ${ptex(fx)}$ and $f_y = ${ptex(fy)}$ are both $0$ at $${sTex},$ ${interior.length ? 'which is inside $R{:}$ a candidate' : 'which is not inside $R$'}.</li>` +
+    `<li>$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}$ are both $0$ at $${sTex},$ ${interior.length ? 'which is inside $R{:}$ a candidate' : 'which is not inside $R$'}.</li>` +
     pieces.map((pi, i) => `<li>On piece ${i + 1} ($${pi.pc.eq},$ $${qtex(pi.pc.lo)} \\le ${pi.pc.v} \\le ${qtex(pi.pc.hi)}$): $g(${pi.pc.v}) = ${utex(pi.g, pi.pc.v)}$ and $g'(${pi.pc.v}) = ${utex(pi.dg, pi.pc.v)}.$ ${pi.pts.length ? `Critical ${pi.pts.length === 1 ? 'point' : 'points'}: ${listWords(pi.pts)}.` : 'No critical points strictly inside this piece.'}</li>`).join('') +
     `<li>The corners: ${listWords(R.corners)}.</li>` +
     `<li>The values: ${cands.map((c, i) => `$f${candTex[i]} = ${qtex(c.v)}$`).join(', ')}.</li>` +
@@ -762,7 +792,7 @@ function absProblem(r, own) {
     answer: { cands: listPlain(cands.map((c) => c.p)), max: qplain(max), maxAt: listPlain(maxAt), min: qplain(min), minAt: listPlain(minAt) },
     hints: [
       'The absolute maximum and minimum happen at a candidate, and there are three kinds: the critical points of $f$ inside $R;$ on each piece of the boundary, the points where $f,$ as a function of one variable, has a critical point; and the corners. Find them all, evaluate $f$ at each, and compare.',
-      `$f_x = ${ptex(fx)}$ and $f_y = ${ptex(fy)},$ which are $0$ at ${sWords}. On the boundary: ${pieces.map((pi) => `on $${pi.pc.eq},$ $g(${pi.pc.v}) = ${utex(pi.g, pi.pc.v)}$`).join('; ')}.`,
+      `$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)},$ which are $0$ at ${sWords}. On the boundary: ${pieces.map((pi) => `on $${pi.pc.eq},$ $g(${pi.pc.v}) = ${utex(pi.g, pi.pc.v)}$`).join('; ')}.`,
       `The candidates are ${cands.map((c) => `$${ptQ(c.p)}$`).join(', ')}. Evaluate $f$ at each one.`,
     ],
   };

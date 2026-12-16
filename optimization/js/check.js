@@ -108,6 +108,58 @@ export function readPoints(str) {
   }
   return { points };
 }
+// ---------- lists of numbers ----------
+
+// A list of numbers such as 1/2, -3 (or x = 1/2, x = -3), or none: { empty } | { error } | { nums: [{ v, decimal, t }] }
+export function readNumbers(str) {
+  const s = (str || '').trim();
+  if (!s) return { empty: true };
+  if (NONE.test(s.replace(/\.$/, '').trim())) return { nums: [] };
+  const parts = splitTop(s.replace(/\band\b/gi, ',').replace(/;/g, ',')).filter((t) => t !== '');
+  const nums = [];
+  for (const part of parts) {
+    const t = part.replace(/^[xy]\s*=\s*/, '');
+    const r = readNumber(t);
+    if (r.empty) return { error: 'A number is missing: separate the numbers with commas.' };
+    if (r.error) return { error: parts.length > 1 ? `In “${escape(part)}”: ${r.error}` : r.error };
+    nums.push({ ...r, t });
+  }
+  return { nums };
+}
+
+// The typed numbers as TeX, for the preview: null if they can't be read.
+export function numbersTex(str) {
+  const r = readNumbers(str);
+  if (r.empty) return '\\square';
+  if (r.error) return null;
+  if (!r.nums.length) return '\\text{none}';
+  return r.nums.map((n) => parseExpr(n.t, []).tex).join(',\\ ');
+}
+
+// The typed list against the right set of numbers (target: [number]), with messages as for points:
+// why(v) about a number that shouldn't be there, missing(n), noneWhy.
+export function checkNumbers(str, target, { why = () => null, missing, noneWhy, empty = 'Enter the numbers, or type <code>none</code>.' } = {}) {
+  const r = readNumbers(str);
+  if (r.empty) return result('empty', msg('info', empty));
+  if (r.error) return result('error', msg('warn', r.error));
+  const got = r.nums;
+  if (!got.length) {
+    if (!target.length) return correct();
+    return wrong(noneWhy || `There ${target.length === 1 ? 'is one' : `are ${target.length}`}.`);
+  }
+  for (let i = 0; i < got.length; i++) for (let j = 0; j < i; j++) if (close(got[i].v, got[j].v, 1e-9)) return result('error', msg('warn', `You listed $${numTex(got[i].v)}$ more than once.`));
+  const extra = got.filter((n) => !target.some((t) => close(n.v, t, 1e-9)));
+  if (extra.length) {
+    const n = extra[0];
+    if (n.decimal && target.some((t) => Math.abs(t - n.v) < 0.006 * (1 + Math.abs(t)))) return result('error', msg('warn', EXACT));
+    if (!target.length) return wrong(why(n.v) || 'There aren’t any: type <code>none</code>.');
+    return wrong(why(n.v) || `$${numTex(n.v)}$ isn’t one of them.`);
+  }
+  const k = target.length - got.length;
+  if (k > 0) return wrong(missing ? missing(k) : `${k === 1 ? 'There’s one more.' : `There are ${k} more.`}`);
+  return correct();
+}
+
 // The typed points as TeX, for the preview: null if they can't be read.
 export function pointsTex(str) {
   const r = readPoints(str);

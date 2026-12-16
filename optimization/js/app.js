@@ -7,7 +7,7 @@
 import { generate, TOPICS } from './problems.js';
 import { referenceHtml, REF_TITLE, REF_WHAT } from './reference.js';
 import { parseExpr } from './mathenv.js';
-import { pointsTex } from './check.js';
+import { pointsTex, numbersTex } from './check.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
 
 const $ = (id) => document.getElementById(id);
@@ -53,7 +53,7 @@ const TITLES = {
   'abs-steps': 'Step by step',
   abs: 'On your own',
 };
-const GROUP = { 'local-steps': 'Critical points', local: 'Critical points', classify: 'Critical points', 'abs-steps': 'Absolute extrema', abs: 'Absolute extrema' };
+const GROUP = { 'local-steps': 'Local extrema', local: 'Local extrema', classify: 'Local extrema', 'abs-steps': 'Absolute extrema', abs: 'Absolute extrema' };
 
 const state = { topic: 'local-steps', seed: 0, p: null, current: 0, solved: false, refOpen: false, shownAny: false };
 
@@ -252,6 +252,7 @@ function updatePreview(i) {
     if (x.kind === 'select') return v[x.key] ? `\\quad\\text{${x.options.find(([k]) => k === v[x.key])[1]}}` : '';
     if (!t) return '\\square';
     if (x.kind === 'points') return pointsTex(t) ?? BAD;
+    if (x.kind === 'nums') return numbersTex(t) ?? BAD;
     const r = parseExpr(t, x.kind === 'expr' ? x.vars || ['x', 'y'] : []);
     return r.empty ? '\\square' : r.error ? BAD : r.tex;
   };
