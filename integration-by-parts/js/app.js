@@ -256,7 +256,12 @@ function buildSteps(p, definite) {
         k === 0 && D
           ? 'Use $\\int_a^b u\\,dv = \\left. uv \\right|_a^b - \\int_a^b v\\,du$: write $uv$, and the new integrand $v\\,du$ (ending with $dx$).'
           : 'Use $\\int u\\,dv = uv - \\int v\\,du$: write $uv$, and the new integrand $v\\,du$ (ending with $dx$).',
-      rows: [[{ tex: lead }, { key: 'uv' }, { tex: k === 0 && D ? `\\Bigg|_{${D.a.tex}}^{${D.b.tex}} - \\displaystyle\\int_{${D.a.tex}}^{${D.b.tex}}` : '- \\displaystyle\\int' }, { key: 'w' }]],
+      // two lines, the - \int under the =: the boxes are too long for one
+      grid: true,
+      rows: [
+        [{ tex: lead }, { key: 'uv' }, ...(k === 0 && D ? [{ tex: `\\Bigg|_{${D.a.tex}}^{${D.b.tex}}` }] : [])],
+        [{ tex: k === 0 && D ? `- \\displaystyle\\int_{${D.a.tex}}^{${D.b.tex}}` : '- \\displaystyle\\int' }, { key: 'w' }],
+      ],
       check: (v) => checkFormula(p, k, v.uv, v.w),
       fill: () => ({ uv: R.uv.s, w: `(${R.w.s}) dx` }),
       hint: '$uv$ is $u$ times $v$, and the new integrand is $v$ times $du$. Use your $u$, $v$ and $du$ from the last two steps.',
@@ -362,10 +367,16 @@ function fieldHtml(key, label, size) {
   return `<input class="ans${size ? ' ' + size : ''}" data-key="${key}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
 }
 const rowHtml = (row) => `<div class="row">${row.map((x) => (x.key ? fieldHtml(x.key, x.key, x.size) : tex(x.tex))).join('')}</div>`;
+const cellHtml = (x) => (x.key ? fieldHtml(x.key, x.key, x.size) : tex(x.tex));
+// Rows laid out as a grid: text | box | text, so a second line lines up under the first.
+const gridHtml = (rows) =>
+  `<div class="eq-grid">${rows
+    .map((r, i) => [0, 1, 2].map((j) => `<div class="eq-cell r${i} c${j}">${r[j] ? cellHtml(r[j]) : ''}</div>`).join(''))
+    .join('')}</div>`;
 
 function stepHtml(s, i) {
   const body = `<p class="step-prompt">${s.prompt}</p>
-        ${s.rows.map(rowHtml).join('')}
+        ${s.grid ? gridHtml(s.rows) : s.rows.map(rowHtml).join('')}
         <div class="preview-row" hidden><span class="preview-label">Reads as</span><span class="preview"></span></div>
         <div class="step-actions">
           <button class="btn primary small" data-act="check">Check</button>
@@ -451,7 +462,9 @@ function updatePreview(i) {
   row.hidden = !any;
   if (!any) return;
   const lines = s.rows.map((r) => r.map((x) => (x.key ? partTex(raw[x.key], VARS[x.key]) : x.tex.replace(/\\displaystyle\s*/g, ''))).join(' '));
-  const t = lines.length > 1 ? `\\begin{gathered}${lines.join(' \\\\ ')}\\end{gathered}` : lines[0];
+  const t = s.grid
+    ? `\\begin{aligned}${lines[0].replace(/=\s*$|= /, '&= ')} \\\\ &\\quad ${lines[1]}\\end{aligned}`
+    : lines.length > 1 ? `\\begin{gathered}${lines.join(' \\\\ ')}\\end{gathered}` : lines[0];
   row.querySelector('.preview').innerHTML = tex(t, true);
 }
 
