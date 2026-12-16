@@ -254,8 +254,8 @@ function pickFamily(r, own) {
 const LOCAL_METHOD = [
   ['First partial derivatives', '$f_x$ and $f_y$'],
   ['Critical points', 'solve $f_x = 0$ and $f_y = 0$ together'],
-  ['Second partial derivatives', '$f_{xx},$ $f_{yy}$ and $f_{xy}$'],
-  ['Classify each critical point', '$D = f_{xx}f_{yy} - (f_{xy})^2$'],
+  ['Second partial derivatives and $D$', '$f_{xx},$ $f_{yy},$ $f_{xy},$ then $D(x, y)$'],
+  ['Classify each critical point', '$D$ and $f_{xx}$ at each one'],
 ];
 
 function localProblem(r, own) {
@@ -313,20 +313,35 @@ function localProblem(r, own) {
       summary: `${pts.length === 1 ? 'Critical point' : 'Critical points'}: $${listTex(pts)}$`,
     },
     {
-      title: 'Find the second partial derivatives',
-      rows: [exprRow('f_{xx}(x, y) =', 'xx'), exprRow('f_{yy}(x, y) =', 'yy'), exprRow('f_{xy}(x, y) =', 'xy')],
+      title: 'Find the second partial derivatives and $D$',
+      prompt: 'Find the three second partial derivatives, then $D(x, y)$ for the second derivatives test. There’s no need to simplify $D.$',
+      rows: [exprRow('f_{xx}(x, y) =', 'xx'), exprRow('f_{yy}(x, y) =', 'yy'), exprRow('f_{xy}(x, y) =', 'xy'), exprRow('D(x, y) =', 'D')],
       check: (v) => combine([
         { key: 'xx', label: '$f_{xx}$', res: checkSecond(v.xx, f, 'xx') },
         { key: 'yy', label: '$f_{yy}$', res: checkSecond(v.yy, f, 'yy') },
         { key: 'xy', label: '$f_{xy}$', res: checkSecond(v.xy, f, 'xy') },
+        { key: 'D', label: '$D$', res: checkExpr(v.D, fn(Dpoly), {
+          wrongs: [
+            [fn(padd(pmul(fxx, fyy), pmul(fxy, fxy))), 'Subtract $(f_{xy})^2;$ don’t add it.'],
+            [fn(pmul(fxx, fyy)), 'Don’t forget to subtract $(f_{xy})^2.$'],
+            [fn(psub(pmul(fxx, fyy), fxy)), 'Square $f_{xy}$ before you subtract it.'],
+            [fn(psub(pmul(fxy, fxy), pmul(fxx, fyy))), 'That’s the negative of $D{:}$ it’s $f_{xx}f_{yy}$ minus $(f_{xy})^2,$ in that order.'],
+          ],
+          fallback: `Not quite. Use $${D_DEF},$ with the second partial derivatives above.`,
+          empty: 'Enter $D(x, y).$',
+        }) },
       ]),
-      answer: { xx: pplain(fxx), yy: pplain(fyy), xy: pplain(fxy) },
-      hints: [`$f_{xx}{:}$ differentiate $f_x$ with respect to $x.$ $f_{yy}{:}$ differentiate $f_y$ with respect to $y.$ $f_{xy}{:}$ differentiate $f_x$ with respect to $y.$`],
-      summary: `$f_{xx}(x, y) = ${ptex(fxx)}, \\quad f_{yy}(x, y) = ${ptex(fyy)}, \\quad f_{xy}(x, y) = ${ptex(fxy)},$ so $$D(x, y) = f_{xx}f_{yy} - (f_{xy})^2 = ${ptex(Dpoly)}.$$`,
+      answer: { xx: pplain(fxx), yy: pplain(fyy), xy: pplain(fxy), D: pplain(Dpoly) },
+      hints: [
+        `$f_{xx}{:}$ differentiate $f_x$ with respect to $x.$ $f_{yy}{:}$ differentiate $f_y$ with respect to $y.$ $f_{xy}{:}$ differentiate $f_x$ with respect to $y.$`,
+        `$${D_DEF}.$ Put in the three second partial derivatives.`,
+      ],
+      // one per line, lined up at the equals signs
+      summary: `$$\\begin{aligned} f_{xx}(x, y) &= ${ptex(fxx)} \\\\ f_{yy}(x, y) &= ${ptex(fyy)} \\\\ f_{xy}(x, y) &= ${ptex(fxy)} \\\\ D(x, y) &= f_{xx}f_{yy} - (f_{xy})^2 = ${ptex(Dpoly)} \\end{aligned}$$`,
     },
     {
       title: 'Classify each critical point',
-      prompt: `At each critical point, find $${D_DEF}$ and $f_{xx},$ then use the second derivatives test.`,
+      prompt: `At each critical point, find $D$ and $f_{xx},$ then use the second derivatives test.`,
       rows: pts.map((p, i) => [
         { tex: `${ptQ(p)}:\\quad D =` },
         { key: `D${i}`, kind: 'num', size: 'short' },

@@ -7,7 +7,7 @@ The **Choose a topic** panel at the top has five kinds of problem in two groups.
 
 | Button | The student… |
 | --- | --- |
-| Local extrema: Step by step | finds $f_x$ and $f_y$, the critical points, the second partial derivatives, and then at each critical point $D$, $f_{xx}$ and what the test says (local minimum, local maximum, saddle point, or inconclusive) |
+| Local extrema: Step by step | finds $f_x$ and $f_y$, the critical points, the second partial derivatives and $D(x, y) = f_{xx}f_{yy} - (f_{xy})^2$, and then at each critical point $D$, $f_{xx}$ and what the test says (local minimum, local maximum, saddle point, or inconclusive) |
 | Local extrema: On your own | lists the local maxima, the local minima and the saddle points; **Walk me through it step by step** switches to the steps above |
 | The second derivatives test | is given $f_{xx}$, $f_{yy}$ and $f_{xy}$ at a critical point and says what the test concludes, including $D = 0$ |
 | Absolute extrema: Step by step | works through the extreme value theorem's candidates: the critical points inside $R$; for each piece of the boundary, $f$ as a function $g$ of one variable, then $g'$, then every solution of $g' = 0$, and finally the candidates on that piece (the points for the solutions strictly inside it); the corners; $f$ at every candidate; then the absolute maximum and minimum and where they happen |
