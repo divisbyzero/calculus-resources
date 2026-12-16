@@ -527,23 +527,29 @@ function parabola(r) {
   };
 }
 
-// A quadratic f, and all its candidates on R, exactly; null if the numbers aren't nice.
-function analyze(R, f) {
+// f and all its candidates on R, exactly; null if the numbers aren't nice. crit: the
+// critical points of f, if known (a cubic's); for a quadratic they are found here.
+function analyze(R, f, crit) {
   const fx = pd(f, 'x');
   const fy = pd(f, 'y');
-  const s = solve2(coef(fx, 1, 0), coef(fx, 0, 1), qsub(ZERO, coef(fx, 0, 0)), coef(fy, 1, 0), coef(fy, 0, 1), qsub(ZERO, coef(fy, 0, 0)));
-  if (!s) return null;
+  if (!crit) {
+    const s = solve2(coef(fx, 1, 0), coef(fx, 0, 1), qsub(ZERO, coef(fx, 0, 0)), coef(fy, 1, 0), coef(fy, 0, 1), qsub(ZERO, coef(fy, 0, 0)));
+    if (!s) return null;
+    crit = [s];
+  }
+  crit = sortPts(crit);
   const onBoundary = (p) => R.pieces.some((pc) => {
     // p on this piece?
     const t = pc.v === 'x' ? p[0] : p[1];
     if (qcmp(t, pc.lo) < 0 || qcmp(t, pc.hi) > 0) return false;
     return qeq(uat(pc.X, t), p[0]) && qeq(uat(pc.Y, t), p[1]);
   });
-  // The critical point must be in R: inside it, or on its boundary (where it turns
-  // up again as a candidate on a piece of the boundary, or as a corner).
-  const sOnBoundary = onBoundary(s);
-  if (!sOnBoundary && !R.inside(s)) return null;
-  const interior = R.inside(s) ? [s] : [];
+  // At least one critical point must be in R: inside it, or on its boundary (where it
+  // turns up again as a candidate on a piece of the boundary, or as a corner). Others
+  // may be outside R.
+  const at = crit.map((p) => (R.inside(p) ? 'inside' : !onBoundary(p) ? 'outside' : R.corners.some((c) => samePt(c, p)) ? 'corner' : 'boundary'));
+  if (at.every((w) => w === 'outside')) return null;
+  const interior = crit.filter((_, i) => at[i] === 'inside');
   const pieces = [];
   for (const pc of R.pieces) {
     const g = restrict(f, pc.X, pc.Y);
@@ -568,7 +574,7 @@ function analyze(R, f) {
   R.corners.forEach((p) => add(p, 'corner'));
   for (const c of cands) c.v = pat(f, c.p);
   // nice: few candidates, small values with small denominators, and something to find besides the corners
-  if (cands.length > 9) return null;
+  if (cands.length > 10) return null;
   if (cands.some((c) => c.v.q > 16 || Math.abs(qval(c.v)) > 80)) return null;
   if (cands.some((c) => c.p[0].q > 6 || c.p[1].q > 6)) return null;
   if (cands.length === R.corners.length) return null;
@@ -576,8 +582,7 @@ function analyze(R, f) {
   const max = vals.reduce((a, b) => (qcmp(b, a) > 0 ? b : a));
   const min = vals.reduce((a, b) => (qcmp(b, a) < 0 ? b : a));
   if (qeq(max, min)) return null;
-  const sCorner = R.corners.some((c) => samePt(c, s));
-  return { fx, fy, s, sOnBoundary, sCorner, interior, pieces, cands, max, min };
+  return { fx, fy, crit, at, interior, pieces, cands, max, min };
 }
 
 function makeF(r, kind) {
@@ -590,6 +595,37 @@ function makeF(r, kind) {
   return poly([[a, 2, 0], [b, 1, 1], [c, 0, 2], [d, 1, 0], [e, 0, 1], [g, 0, 0]]);
 }
 
+// A cubic with two critical points, known exactly: { f, crit, how }.
+function makeCubic(r) {
+  if (r.next() < 0.65) {
+    // s((x − h)^3 − 3k^2(x − h)) + c(y − q)^2 + const, expanded: critical points (h ± k, q)
+    const h = r.int(-1, 2);
+    const k = r.int(1, 2);
+    const q = r.int(-1, 2);
+    const s = r.sign();
+    const c = r.pick([1, 2, -1, -2]);
+    let f = poly([[s, 3, 0], [-3 * h * s, 2, 0], [3 * (h * h - k * k) * s, 1, 0], [c, 0, 2], [-2 * c * q, 0, 1], [r.int(-3, 5), 0, 0]]);
+    let crit = [P(h - k, q), P(h + k, q)];
+    if (r.next() < 0.5) {
+      f = swap(f);
+      crit = crit.map(([x, y]) => [y, x]);
+    }
+    return { f, crit, how: SEP_HINT };
+  }
+  // s(x^3 + y^3) − 3ks·xy: critical points (0, 0) and (k, k). (Shifted, it gets
+  // messy, so it is left at the origin; it comes up less often, since (0, 0) is a
+  // corner or on an edge of the triangles and parabolic regions.)
+  const k = r.pick([1, 2, -1, -2]);
+  const s = r.sign();
+  const f = poly([[s, 3, 0], [s, 0, 3], [-3 * k * s, 1, 1], [r.int(-3, 5), 0, 0]]);
+  return {
+    f,
+    crit: [P(0, 0), P(k, k)],
+    how: `From $f_x = 0,$ $y = ${k === 1 ? 'x^2' : k === -1 ? '-x^2' : `\\frac{x^2}{${k}}`}.$ Substitute that into $f_y = 0$ and solve for $x$ (factor out $x$), then find $y$ for each $x.$`,
+  };
+}
+const QUAD_HOW = 'Both $f_x$ and $f_y$ are linear here, so solve the two linear equations $f_x = 0,$ $f_y = 0$ together.';
+
 const ABS_METHOD = [
   ['Critical points inside $R$', 'solve $f_x = 0,$ $f_y = 0;$ keep the points inside $R$'],
   ['Each piece of the boundary', "$g,$ then $g',$ then where $g' = 0;$ the candidates on the piece"],
@@ -601,14 +637,23 @@ const ABS_METHOD = [
 function absProblem(r, own) {
   const kinds = ['rectangle', 'triangle', 'parabola'];
   const kind = r.pick(kinds);
-  let R, f, A;
-  for (let tries = 0; tries < 4000; tries++) {
+  // a quadratic (one critical point) or a cubic with two
+  const cubic = r.next() < 0.45;
+  let R, f, A, how;
+  for (let tries = 0; tries < 6000; tries++) {
     R = kind === 'rectangle' ? rectangle(r) : kind === 'triangle' ? triangle(r) : parabola(r);
-    f = makeF(r, kind);
-    A = analyze(R, f);
+    let crit = null;
+    if (cubic) ({ f, crit, how } = makeCubic(r));
+    else {
+      f = makeF(r, kind);
+      how = QUAD_HOW;
+    }
+    A = analyze(R, f, crit);
+    // with two critical points, at least one is strictly inside R
+    if (A && cubic && !A.interior.length) A = null;
     // a critical point on the boundary comes up often by chance; keep only some of those,
-    // so that usually it is strictly inside R
-    if (A && A.sOnBoundary && r.next() < 0.75) A = null;
+    // so that usually they are strictly inside R or outside it
+    if (A && A.at.some((w) => w === 'boundary' || w === 'corner') && r.next() < 0.75) A = null;
     if (A) break;
   }
   if (!A) {
@@ -616,8 +661,9 @@ function absProblem(r, own) {
     R = triangle({ pick: () => 4, int: () => 1, next: () => 0 });
     f = poly([[1, 2, 0], [1, 0, 2], [-2, 1, 0], [-2, 0, 1], [3, 0, 0]]);
     A = analyze(R, f);
+    how = QUAD_HOW;
   }
-  const { fx, fy, s, sOnBoundary, sCorner, interior, pieces, cands, max, min } = A;
+  const { fx, fy, crit, at, interior, pieces, cands, max, min } = A;
   const ftex = ptex(f);
   const where = (v) => cands.filter((c) => qeq(c.v, v)).map((c) => c.p);
   const maxAt = sortPts(where(max));
@@ -630,12 +676,17 @@ function absProblem(r, own) {
   );
 
   const inR = (p) => R.inside([Q(Math.round(p.x * 60), 60), Q(Math.round(p.y * 60), 60)]);
-  const sTex = ptQ(s);
-  // where the critical point is: inside R, or on its boundary (then it's a candidate there instead)
-  const bWhere = sCorner ? 'a corner of $R$' : 'the boundary of $R$';
-  const sWords = interior.length
-    ? `$${sTex},$ which is inside $R$`
-    : `$${sTex},$ which is on ${bWhere}, not inside it. You can list it here or leave it out: it turns up again ${sCorner ? 'with the corners' : 'on the boundary'}`;
+  // where each critical point is: inside R, on its boundary (then it's a candidate there
+  // instead) or outside R (not a candidate)
+  const onB = crit.filter((_, i) => at[i] === 'boundary' || at[i] === 'corner');
+  const status = (i, long) => ({
+    inside: 'inside $R$',
+    outside: long ? 'outside $R,$ so it isn’t a candidate' : 'outside $R,$ so not a candidate',
+    boundary: long ? 'on the boundary of $R,$ not inside it: you can list it here or leave it out, since it turns up again on the boundary' : 'on the boundary of $R,$ so it’s a candidate there',
+    corner: long ? 'a corner of $R,$ not inside it: you can list it here or leave it out, since it turns up again with the corners' : 'a corner of $R,$ so it’s a candidate there',
+  })[at[i]];
+  const critWords = (long) => crit.map((p, i) => `$${ptQ(p)}$ (${status(i, long)})`).join(' and ');
+  const critIntro = crit.length === 1 ? 'The critical point of $f$ is' : 'The critical points of $f$ are';
   const interiorWhy = (p) => {
     const vx = pnum(fx, p.x, p.y);
     const vy = pnum(fy, p.x, p.y);
@@ -730,14 +781,23 @@ function absProblem(r, own) {
         { key: 'fx', label: '$f_x$', res: checkPartial(v.fx, f, 'x') },
         { key: 'fy', label: '$f_y$', res: checkPartial(v.fy, f, 'y') },
         // a critical point on the boundary may be listed here too: it is a candidate either way
-        { key: 'pts', label: 'Points', res: checkPoints(v.pts, interior.map(num), { why: interiorWhy, optional: sOnBoundary ? [num(s)] : [], noneWhy: 'There is a critical point of $f$ inside $R.$' }) },
+        {
+          key: 'pts',
+          label: 'Points',
+          res: checkPoints(v.pts, interior.map(num), {
+            why: interiorWhy,
+            optional: onB.map(num),
+            missing: (n) => `${n === 1 ? 'There’s one more critical point' : `There are ${n} more critical points`} inside $R.$`,
+            noneWhy: `There ${interior.length === 1 ? 'is a critical point' : 'are critical points'} of $f$ inside $R.$`,
+          }),
+        },
       ]),
       answer: { fx: pplain(fx), fy: pplain(fy), pts: listPlain(interior) },
       hints: [
-        'Solve $f_x = 0$ and $f_y = 0$ together: two linear equations here. Then check whether the solution is inside $R,$ using the picture.',
-        `$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}.$ The solution is ${sWords}.`,
+        `${how} Then check which of the solutions are inside $R,$ using the picture.`,
+        `$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}.$ ${critIntro} ${critWords(true)}.`,
       ],
-      summary: `$f_x(x, y) = ${ptex(fx)},$ $f_y(x, y) = ${ptex(fy)}.$ The critical point of $f$ is $${sTex}{:}$ ${interior.length ? 'inside $R$' : `on ${bWhere}, so it’s a candidate there`}.`,
+      summary: `$f_x(x, y) = ${ptex(fx)},$ $f_y(x, y) = ${ptex(fy)}.$ ${critIntro} ${critWords(false)}.`,
     },
     ...pieces.map(pieceStep),
     {
@@ -751,7 +811,7 @@ function absProblem(r, own) {
     },
     {
       title: 'Evaluate $f$ at every candidate',
-      prompt: `These are all the candidates: the critical point inside $R$${interior.length ? '' : ` (here it’s on ${bWhere} instead)`}, the critical points on the boundary, and the corners. Find $f$ at each.`,
+      prompt: `These are all the candidates: the critical ${interior.length === 1 ? 'point' : 'points'} of $f$ inside $R$${interior.length ? '' : ' (there aren’t any here)'}, the critical points on the boundary, and the corners. Find $f$ at each.`,
       rows: cands.map((c, i) => numRow(`f${candTex[i]} =`, `v${i}`)),
       check: (v) => combine(cands.map((c, i) => ({
         key: `v${i}`,
@@ -781,7 +841,7 @@ function absProblem(r, own) {
 
   const solution =
     `<ol class="sol-steps">` +
-    `<li>$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}$ are both $0$ at $${sTex},$ ${interior.length ? 'which is inside $R{:}$ a candidate' : `which is on ${bWhere}, so it’s a candidate there`}.</li>` +
+    `<li>$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)}$ are both $0$ at ${critWords(false)}.</li>` +
     pieces.map((pi, i) => `<li>On piece ${i + 1} ($${pi.pc.eq},$ $${qtex(pi.pc.lo)} \\le ${pi.pc.v} \\le ${qtex(pi.pc.hi)}$): $g(${pi.pc.v}) = ${utex(pi.g, pi.pc.v)}$ and $g'(${pi.pc.v}) = ${utex(pi.dg, pi.pc.v)}.$ ${pi.pts.length ? `Critical ${pi.pts.length === 1 ? 'point' : 'points'}: ${listWords(pi.pts)}.` : 'No critical points strictly inside this piece.'}</li>`).join('') +
     `<li>The corners: ${listWords(R.corners)}.</li>` +
     `<li>The values: ${cands.map((c, i) => `$f${candTex[i]} = ${qtex(c.v)}$`).join(', ')}.</li>` +
@@ -830,7 +890,7 @@ function absProblem(r, own) {
     answer: { cands: listPlain(cands.map((c) => c.p)), max: qplain(max), maxAt: listPlain(maxAt), min: qplain(min), minAt: listPlain(minAt) },
     hints: [
       'The absolute maximum and minimum happen at a candidate, and there are three kinds: the critical points of $f$ inside $R;$ on each piece of the boundary, the points where $f,$ as a function of one variable, has a critical point; and the corners. Find them all, evaluate $f$ at each, and compare.',
-      `$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)},$ which are $0$ at ${sWords}. On the boundary: ${pieces.map((pi) => `on $${pi.pc.eq},$ $g(${pi.pc.v}) = ${utex(pi.g, pi.pc.v)}$`).join('; ')}.`,
+      `$f_x(x, y) = ${ptex(fx)}$ and $f_y(x, y) = ${ptex(fy)},$ which are $0$ at ${critWords(false)}. On the boundary: ${pieces.map((pi) => `on $${pi.pc.eq},$ $g(${pi.pc.v}) = ${utex(pi.g, pi.pc.v)}$`).join('; ')}.`,
       `The candidates are ${cands.map((c) => `$${ptQ(c.p)}$`).join(', ')}. Evaluate $f$ at each one.`,
     ],
   };

@@ -247,6 +247,15 @@ for (const topic of TOPICS) {
     }
     // the boundary pieces: g, g', every solution of g' = 0, then the candidates (those strictly inside the piece)
     if (topic === 'abs-steps') {
+      // the critical points inside R are the ones Newton's method finds there
+      {
+        const { f, inside } = p.test;
+        const found = zeros(f).filter(([x, y]) => inside(x, y));
+        const listed = pts(p.steps[0].answer.pts);
+        if (found.length !== listed.length || !found.every(([x, y]) => listed.some((q) => Math.hypot(q.x - x, q.y - y) < 1e-4))) {
+          fail(where, `critical points inside R: listed ${p.steps[0].answer.pts}, found ${found.map((q) => q.map((t) => t.toFixed(3)).join(',')).join('; ')}`);
+        }
+      }
       for (const s of p.steps.filter((st) => st.answer && 'roots' in st.answer)) {
         const w = `${where}: ${s.title}`;
         const A = s.answer;

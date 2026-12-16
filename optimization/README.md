@@ -16,12 +16,15 @@ The **Choose a topic** panel at the top has five kinds of problem in two groups.
 - **The functions.** For critical points: quadratics (one critical point), and cubics and quartics such as
   $x^3 - 3xy + y^3$, $x^3 - 12x + y^3 - 3y$, $xy(6 - x - y)$ or $x^4 + y^4 - 4xy$, with two to four critical points,
   usually of more than one kind. The step-by-step problems sometimes have a critical point where $D = 0$. For
-  absolute extrema: quadratics on a rectangle, a right triangle with legs on the axes, or a region between a parabola
-  and a line. Every critical point and every value is a fraction, so the answers are exact. The quadratic's one
-  critical point is always in $R$: usually strictly inside, and sometimes (about one problem in eight) on the boundary
-  or at a corner. A critical point on the boundary may be listed in the "critical points inside $R$" step or left out,
-  since it turns up again as a candidate on its piece of the boundary or as a corner; in the full list of candidates
-  it is needed, like every candidate. In the same way, a piece of the boundary's step accepts its ends (corners) or
+  absolute extrema: on a rectangle, a right triangle with legs on the axes, or a region between a parabola and a
+  line, either a quadratic (one critical point) or, about 45% of the time, a cubic with two critical points: usually
+  a cubic in one variable plus a quadratic in the other, such as $y^3 - x^2 + 4x - 3y + 2$, and now and then
+  $x^3 + y^3 - 3kxy$. Every critical point and every value is a fraction, so the answers are exact. At least one
+  critical point is in $R$. A quadratic's is usually strictly inside, and sometimes on the boundary or at a corner. A
+  cubic always has one strictly inside, and its other one is usually outside $R$, which isn't a candidate, and
+  sometimes inside or on the boundary. A critical point on the boundary may be listed in the "critical points inside
+  $R$" step or left out, since it turns up again as a candidate on its piece of the boundary or as a corner; in the
+  full list of candidates it is needed, like every candidate. In the same way, a piece of the boundary's step accepts its ends (corners) or
   leaves them out, and the corners step needs them all.
 - **The region** is drawn, with each piece of its boundary in its own color and numbered as in the steps. Once the
   problem is done, the picture marks every candidate, and the maximum and minimum.
@@ -45,7 +48,7 @@ and a link to a topic, such as `#abs`, opens a new problem of that kind. The top
 ## Files
 
 - `js/problems.js`: the problem generators. The absolute-extrema problems are made by a search: a random region and
-  quadratic, kept only if every candidate and value is a fraction of reasonable size and the answer isn't all corners.
+  quadratic or cubic (the cubics' critical points known exactly), kept only if every candidate and value is a fraction of reasonable size and the answer isn't all corners.
 - `js/poly.js`, `js/q.js`: exact polynomials in $x$ and $y$ (and in one variable, for the boundary), with fractions,
   and their rational roots.
 - `js/check.js`: reading answers (numbers, expressions, lists of points) and naming mistakes.
@@ -61,6 +64,6 @@ and a link to a topic, such as `#abs`, opens a new problem of that kind. The top
 more): each right answer is accepted, and the points in another order too; empty boxes are reported as empty; a
 missing point, $f_y$ for $f_x$, and a rounded decimal are caught; every multiple-choice question has one right answer
 and a reason for each wrong one; and all the math renders. It also checks the math a second way, numerically: the
-critical points make both partial derivatives $0$, Newton's method from many starting points finds no others, each is
+critical points make both partial derivatives $0$, Newton’s method from many starting points finds no others (and, for absolute extrema, finds exactly the ones listed as inside $R$), each is
 classified as the numerical second derivatives say, and no point of $R$ on a fine grid beats the absolute maximum or
 minimum.

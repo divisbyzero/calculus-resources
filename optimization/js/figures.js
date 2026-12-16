@@ -94,6 +94,9 @@ export function regionFigure(R, { points = [], avoid = points, numbered = true, 
   // each piece, in its own color, and its number beside it, outside R
   const cx = all.reduce((s, p) => s + p[0], 0) / all.length;
   const cy = all.reduce((s, p) => s + p[1], 0) / all.length;
+  // where each piece's number ends up, roughly (the page moves it out along the normal
+  // until it clears the line: about half its size plus a gap), so the max and min labels can keep clear
+  const badges = [];
   R.pieces.forEach((pc, i) => {
     const s = samples[i];
     const color = numbered ? PIECE_COLORS[i % PIECE_COLORS.length] : '#92400e';
@@ -114,6 +117,7 @@ export function regionFigure(R, { points = [], avoid = points, numbered = true, 
     n = [n[0] / len, n[1] / len];
     if (n[0] * (mx - cx) - n[1] * (my - cy) < 0) n = [-n[0], -n[1]];
     labels.push({ x: X(mx), y: Y(my), html: `<span class="piece-num" style="--c:${color}">${i + 1}</span>`, n });
+    badges.push([X(mx) + n[0] * 16, Y(my) + n[1] * 16]);
   });
   // the corners
   for (const [a, b] of R.corners) svg += `<circle cx="${f1(X(qval(a)))}" cy="${f1(Y(qval(b)))}" r="3.6" fill="#1e293b"/>`;
@@ -121,7 +125,33 @@ export function regionFigure(R, { points = [], avoid = points, numbered = true, 
   for (const p of points) {
     const fill = p.kind === 'max' ? '#dc2626' : p.kind === 'min' ? '#2563eb' : p.kind === 'both' ? '#7c3aed' : '#475569';
     svg += `<circle cx="${f1(X(p.x))}" cy="${f1(Y(p.y))}" r="${p.kind === 'other' ? 4 : 6}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
-    if (p.kind !== 'other') labels.push({ x: X(p.x) + 9, y: Y(p.y) - 11, html: p.kind === 'max' ? 'max' : p.kind === 'min' ? 'min' : 'max, min', cls: `extreme ${p.kind}`, anchor: 'l' });
+  }
+  // "max" and "min" beside their points: up and to the right unless something is in the way
+  // there (a piece's number, another point, another label), else the clearest of the four corners
+  const placed = [];
+  for (const p of points.filter((q) => q.kind !== 'other')) {
+    const html = p.kind === 'max' ? 'max' : p.kind === 'min' ? 'min' : 'max, min';
+    const lw = html.length * 6.5 + 6; // about the label's width, and half its height
+    const lh = 8;
+    const px = X(p.x);
+    const py = Y(p.y);
+    const spots = [[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => {
+      const ax = px + sx * 9;
+      const cxl = ax + (sx * lw) / 2;
+      const cyl = py + sy * 11;
+      // the gap between the label's box and a thing at (x, y) of half-size r
+      const gap = (x, y, r) => Math.max(Math.abs(x - cxl) - lw / 2, Math.abs(y - cyl) - lh) - r;
+      const clear = Math.min(
+        ...badges.map(([x, y]) => gap(x, y, 10)),
+        ...points.filter((q) => q !== p).map((q) => gap(X(q.x), Y(q.y), 6)),
+        ...placed.map((l) => Math.max(Math.abs(l.cx - cxl) - (l.w + lw) / 2, Math.abs(l.cy - cyl) - 2 * lh)),
+        cxl - lw / 2, w - (cxl + lw / 2), // inside the picture
+      );
+      return { sx, ax, cxl, cyl, clear };
+    });
+    const best = spots[0].clear >= 3 ? spots[0] : spots.reduce((a, b) => (b.clear > a.clear ? b : a));
+    placed.push({ cx: best.cxl, cy: best.cyl, w: lw });
+    labels.push({ x: best.ax, y: best.cyl, html, cls: `extreme ${p.kind}`, anchor: best.sx > 0 ? 'l' : 'r' });
   }
   return figure({ w, h, svg, labels, maxw, cls: 'region' });
 }
