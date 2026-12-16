@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>Integration by Parts</title>
+  <meta name="description" content="Practice integration by parts: choose u and dv, find du and v, use the formula, and finish, step by step or on your own, including integrals that take parts twice and ones that come back.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Calculus Resources">
+  <meta property="og:title" content="Integration by Parts">
+  <meta property="og:description" content="Practice integration by parts: choose u and dv, find du and v, use the formula, and finish, step by step or on your own, including integrals that take parts twice and ones that come back.">
+  <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/integration-by-parts/">
+  <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/integration-by-parts/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Integration by Parts, from Calculus Resources by David Richeson">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header" style="--hero-a: #083344; --hero-b: #0891b2;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M640.0 112.0 L648.3 108.6 L656.7 106.4 L665.0 104.6 L673.3 103.0 L681.7 101.4 L690.0 100.0 L698.3 98.7 L706.7 97.4 L715.0 96.1 L723.3 94.9 L731.7 93.7 L740.0 92.5 L748.3 91.4 L756.7 90.2 L765.0 89.1 L773.3 88.0 L781.7 86.9 L790.0 85.8 L798.3 84.7 L806.7 83.6 L815.0 82.5 L823.3 81.3 L831.7 80.2 L840.0 79.1 L848.3 77.9 L856.7 76.8 L865.0 75.6 L873.3 74.4 L881.7 73.2 L890.0 72.0 L898.3 70.8 L906.7 69.6 L915.0 68.3 L923.3 67.1 L931.7 65.8 L940.0 64.5 L948.3 63.2 L956.7 61.8 L965.0 60.5 L973.3 59.1 L981.7 57.7 L990.0 56.3 L998.3 54.9 L1006.7 53.5 L1015.0 52.1 L1023.3 50.6 L1031.7 49.2 L1040.0 47.7 L1048.3 46.2 L1056.7 44.7 L1065.0 43.2 L1073.3 41.7 L1081.7 40.2 L1090.0 38.7 L1098.3 37.1 L1106.7 35.6 L1115.0 34.0 L1123.3 32.5 L1131.7 31.0 L1140.0 29.4" stroke-opacity="0.32" stroke-width="2"/><line x1="600" y1="124" x2="1200" y2="124" stroke-opacity="0.14"/><line x1="600" y1="124" x2="600" y2="10" stroke-opacity="0.14"/><line x1="665.0" y1="124" x2="665.0" y2="104.6" stroke-opacity="0.10"/><line x1="690.0" y1="124" x2="690.0" y2="100.0" stroke-opacity="0.10"/><line x1="715.0" y1="124" x2="715.0" y2="96.1" stroke-opacity="0.10"/><line x1="740.0" y1="124" x2="740.0" y2="92.5" stroke-opacity="0.10"/><line x1="765.0" y1="124" x2="765.0" y2="89.1" stroke-opacity="0.10"/><line x1="790.0" y1="124" x2="790.0" y2="85.8" stroke-opacity="0.10"/><line x1="815.0" y1="124" x2="815.0" y2="82.5" stroke-opacity="0.10"/><line x1="840.0" y1="124" x2="840.0" y2="79.1" stroke-opacity="0.10"/><line x1="865.0" y1="124" x2="865.0" y2="75.6" stroke-opacity="0.10"/><line x1="890.0" y1="124" x2="890.0" y2="72.0" stroke-opacity="0.10"/><line x1="915.0" y1="124" x2="915.0" y2="68.3" stroke-opacity="0.10"/><line x1="940.0" y1="124" x2="940.0" y2="64.5" stroke-opacity="0.10"/><line x1="965.0" y1="124" x2="965.0" y2="60.5" stroke-opacity="0.10"/><line x1="990.0" y1="124" x2="990.0" y2="56.3" stroke-opacity="0.10"/><line x1="1015.0" y1="124" x2="1015.0" y2="52.1" stroke-opacity="0.10"/><line x1="1040.0" y1="124" x2="1040.0" y2="47.7" stroke-opacity="0.10"/><line x1="1065.0" y1="124" x2="1065.0" y2="43.2" stroke-opacity="0.10"/><line x1="1090.0" y1="124" x2="1090.0" y2="38.7" stroke-opacity="0.10"/><line x1="1115.0" y1="124" x2="1115.0" y2="34.0" stroke-opacity="0.10"/><line x1="600" y1="102.8" x2="673.3" y2="102.8" stroke-opacity="0.10" stroke-dasharray="4 5"/><line x1="600" y1="93.6" x2="731.7" y2="93.6" stroke-opacity="0.10" stroke-dasharray="4 5"/><line x1="600" y1="84.5" x2="798.3" y2="84.5" stroke-opacity="0.10" stroke-dasharray="4 5"/><line x1="600" y1="75.3" x2="865.0" y2="75.3" stroke-opacity="0.10" stroke-dasharray="4 5"/><line x1="600" y1="66.1" x2="923.3" y2="66.1" stroke-opacity="0.10" stroke-dasharray="4 5"/><line x1="600" y1="56.9" x2="981.7" y2="56.9" stroke-opacity="0.10" stroke-dasharray="4 5"/><line x1="600" y1="47.8" x2="1031.7" y2="47.8" stroke-opacity="0.10" stroke-dasharray="4 5"/><line x1="600" y1="38.6" x2="1090.0" y2="38.6" stroke-opacity="0.10" stroke-dasharray="4 5"/><path d="M600 29.4 L1140.0 29.4 L1140.0 124" stroke-opacity="0.18" stroke-dasharray="3 5"/><path d="M600 112.0 L640.0 112.0 L640.0 124" stroke-opacity="0.18" stroke-dasharray="3 5"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark" aria-hidden="true">uv</span>
+      <div>
+        <h1>Integration by Parts</h1>
+        <p class="hero-tagline">Choosing <i>u</i> and <i>dv</i>, using the formula, parts twice, and the integrals that come back, step by step or on your own.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a problem type</h2>
+    <div class="picker-group" data-activity="guided">
+      <div class="group-label">
+        <span class="group-name">Step by step</span>
+        <span class="group-desc">Work through integration by parts one step at a time, with feedback on each step.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="steps">
+          <span class="mode-title">Indefinite integral</span>
+          <span class="mode-sub">Choose <i>u</i> and <i>dv</i>, find <i>du</i> and <i>v</i>, use the formula, finish (sometimes twice)</span>
+        </button>
+        <button class="mode-card" data-mode="steps-def">
+          <span class="mode-title">Definite integral</span>
+          <span class="mode-sub">The same, then evaluate <i>uv</i> and ∫ <i>v du</i> between the limits</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="own">
+      <div class="group-label">
+        <span class="group-name">On your own</span>
+        <span class="group-desc">Do the whole problem yourself, then check. Hints are there if you need them.</span>
+      </div>
+      <div class="mode-cards three">
+        <button class="mode-card" data-mode="def">
+          <span class="mode-title">Definite integral</span>
+          <span class="mode-sub">Find its exact value</span>
+        </button>
+        <button class="mode-card" data-mode="anti">
+          <span class="mode-title">Indefinite integral</span>
+          <span class="mode-sub">Find the antiderivative, with <i>+ C</i></span>
+        </button>
+        <button class="mode-card" data-mode="choose-u">
+          <span class="mode-title">Choose <i>u</i> and <i>dv</i></span>
+          <span class="mode-sub">Pick the split that makes the integral simpler</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel" data-feedback-host>
+      <div class="work-top">
+        <p id="problem-kind" class="problem-kind"></p>
+      </div>
+      <p id="prompt" class="prompt"></p>
+      <div id="given" class="given"></div>
+
+      <div id="work"></div>
+
+      <div id="actions" class="actions">
+        <button id="check-btn" class="btn primary">Check</button>
+        <button id="hint-btn" class="btn">Show a hint</button>
+        <button id="steps-btn" class="btn" title="Open this problem in Step by step mode">Do it step by step</button>
+        <span class="end-buttons">
+          <button id="answer-btn" class="btn last-resort">Show answer</button>
+          <button id="next-btn" class="btn">New problem</button>
+        </span>
+      </div>
+      <div id="hints" class="hints"></div>
+      <div id="feedback" class="feedback" aria-live="polite"></div>
+      <div id="solution" class="solution" hidden></div>
+
+      <details class="help" id="help">
+        <summary>How to type math</summary>
+        <table>
+          <tr><td><code>x^2</code></td><td class="tex" data-tex="x^2"></td><td><code>e^(2x)</code></td><td class="tex" data-tex="e^{2x}"></td></tr>
+          <tr><td><code>ln(x)</code></td><td class="tex" data-tex="\ln x"></td><td><code>arctan(3x)</code></td><td class="tex" data-tex="\arctan(3x)"></td></tr>
+          <tr><td><code>-1/2 cos(2x)</code></td><td class="tex" data-tex="-\tfrac12\cos(2x)"></td><td><code>x^3/3</code></td><td class="tex" data-tex="\tfrac{x^3}{3}"></td></tr>
+          <tr><td><code>e^x dx</code></td><td class="tex" data-tex="e^x\,dx"></td><td><code>dx</code></td><td class="tex" data-tex="dx"></td></tr>
+          <tr><td><code>(x^2 + 1) dx</code></td><td class="tex" data-tex="(x^2+1)\,dx"></td><td><code>1/x dx</code></td><td class="tex" data-tex="\tfrac{1}{x}\,dx"></td></tr>
+          <tr><td><code>x e^x - e^x + C</code></td><td class="tex" data-tex="xe^x - e^x + C"></td><td><code>pi/4 - ln(2)/2</code></td><td class="tex" data-tex="\tfrac{\pi}{4} - \tfrac{\ln 2}{2}"></td></tr>
+        </table>
+        <p class="typeset-only">The math appears as you type. <kbd>^</kbd> starts an exponent and <kbd>/</kbd> a fraction: press <kbd>→</kbd> or <kbd>Space</kbd> to leave it. Type <code>sqrt</code> for a square root and <code>pi</code> for π. The keyboard icon at the right of a box opens an on-screen keyboard.</p>
+        <p class="plain-only">Type the math as plain text, as in the table. Use parentheses around exponents and function inputs: <code>e^(2x)</code>, not <code>e^2x</code>; <code>sin(3x)</code>, not <code>sin 3x</code>. Watch the “Reads as” line to see how your answer is read.</p>
+        <p>Write the notation in full: <i>dv</i>, <i>du</i> and the new integral end with <i>dx</i> (for <i>dv</i> = <i>dx</i>, just type <code>dx</code>), and an indefinite integral needs <i>+ C</i>. Leave the <i>+ C</i> off <i>v</i>.</p>
+        <p>Any equivalent form is accepted. Press <kbd>Enter</kbd> to check.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="The method">
+      <h2 class="method-title">Integration by parts</h2>
+      <ol id="method" class="method"></ol>
+      <h3 class="rules-title">Basic integrals</h3>
+      <div id="rules" class="rules"></div>
+      <p class="tip"><b>Choosing u (LIATE):</b> take <i>u</i> from the first kind of factor in this list: <b>L</b>ogarithms, <b>I</b>nverse trigonometric functions, <b>A</b>lgebraic (powers of <i>x</i>), <b>T</b>rigonometric, <b>E</b>xponential. What’s left is <i>dv</i>.</p>
+      <p class="tip">Check an antiderivative by differentiating it: you should get the integrand back.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+    <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
+  </footer>
+</body>
+</html>
