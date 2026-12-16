@@ -395,7 +395,6 @@ function finish(how) {
   $('solution').hidden = false;
   renderMath($('solution'));
   $('next-btn').classList.add('primary');
-  $('next-btn').focus({ preventScroll: true });
 }
 
 // ---------- the page ----------
@@ -414,13 +413,6 @@ function init() {
   $('ref-toggle').addEventListener('click', () => {
     state.refOpen = !state.refOpen;
     renderPanel();
-  });
-  // Enter, once a problem is done, gets the next one.
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || !state.solved) return;
-    const t = e.target;
-    if (t.closest && (t.closest('button') || t.closest('a') || t.closest('input') || t.tagName === 'MATH-FIELD')) return;
-    load(newCode(state.topic));
   });
   window.addEventListener('hashchange', () => {
     const c = parseCode(location.hash);

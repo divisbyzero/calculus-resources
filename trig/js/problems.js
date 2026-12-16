@@ -482,7 +482,7 @@ const GRAPH_FACT = {
   cos: 'The graph of $y = \\cos x$ starts at its maximum: it passes through $(0, 1)$.',
   tan: 'The graph of $y = \\tan x$ passes through the origin and has vertical asymptotes at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots$',
 };
-const K = '\\text{ for any integer } k';
+const K = '';
 // Questions about the graphs: { q, options (LaTeX), correct, explain, fn }
 const FEATURES = [
   { fn: 'sin', q: 'What is the period of $y = \\sin x$?', options: ['2\\pi', '\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\sin x$ repeats every $2\\pi$.' },
@@ -544,7 +544,7 @@ function genGraphs(r, flags, shuffle) {
     const q = r.pick(FEATURES);
     const order = shuffle([0, 1, 2, 3]);
     return {
-      prompt: q.q,
+      prompt: q.options.some((o) => /k\\pi/.test(o)) ? `${q.q} (Here $k$ is any integer.)` : q.q,
       ref: 'graphs',
       steps: [
         {
@@ -626,7 +626,7 @@ function genIdentities(r, flags, shuffle) {
       ref: 'identities',
       steps: [
         {
-          choices: { options: order.map((i) => `$${q.lhs} = ${q.options[i]}$`), correct: order.indexOf(0), why, style: 'text' },
+          choices: { options: order.map((i) => `$${q.options[i]}$`), correct: order.indexOf(0), why, style: 'text' },
           hints: [
             /-/.test(q.lhs)
               ? `Think of the unit circle: the angle $-${th}$ goes clockwise, so its point is the reflection across the $x$-axis of the point at $${th}$.`

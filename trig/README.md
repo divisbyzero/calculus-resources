@@ -31,8 +31,8 @@ The **Choose a topic** panel at the top has eight buttons in two groups, and one
   dividing by the wrong reference side, dividing instead of multiplying, or forgetting to multiply by $k$.
   A wrong choice in a multiple-choice question gets a reason, and the student tries again.
 - Each problem has **Hint** (one or two, the second more specific), **Show answer** (asks to be pressed twice), a
-  worked solution once it's done, and **New problem**. Enter checks an answer, and once the problem is done, Enter
-  gets the next one.
+  worked solution once it's done, and **New problem**. Enter checks an answer; it never moves on by itself,
+  so a student sees that they were right before pressing **New problem**.
 - **The side panel** has the part of the review sheet for the topic (the formulas, the table of radians and degrees,
   the reference triangles, a table of the unit circle with the signs by quadrant, the graphs, or the identities),
   hidden behind **Show the reference** so that the student tries from memory first. It closes again with each new
