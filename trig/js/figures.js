@@ -5,10 +5,16 @@
 const f1 = (n) => +n.toFixed(1);
 
 // A picture w×h (in SVG units), shown at most maxw pixels wide.
-// labels: [{ x, y, html, anchor: 'c' | 'l' | 'r', cls }]
+// labels: [{ x, y, html, anchor: 'c' | 'l' | 'r', cls, n }]
+//   n: [nx, ny], for a label beside a line: (x, y) is a point on the line and n the unit normal
+//   pointing to the side the label belongs on. The page then moves the label out along n until
+//   its whole box clears the line (it can only measure the box once the math is set).
 export function figure({ w, h, svg, labels = [], maxw = w, cls = '', caption = '' }) {
   const lbl = labels
-    .map((l) => `<span class="lbl ${l.anchor || 'c'} ${l.cls || ''}" style="left:${f1((l.x / w) * 100)}%;top:${f1((l.y / h) * 100)}%">${l.html}</span>`)
+    .map((l) => {
+      const n = l.n ? ` data-nx="${l.n[0].toFixed(3)}" data-ny="${l.n[1].toFixed(3)}"` : '';
+      return `<span class="lbl ${l.n ? 'c beside' : l.anchor || 'c'} ${l.cls || ''}"${n} style="left:${f1((l.x / w) * 100)}%;top:${f1((l.y / h) * 100)}%">${l.html}</span>`;
+    })
     .join('');
   return (
     `<figure class="fig ${cls}" style="max-width:${maxw}px">` +
@@ -68,21 +74,24 @@ export function rightTriangle({ h, v, corner = 'br', sides = {}, angles = {}, ma
       const [bx, by] = unit(ux + vx, uy + vy);
       // far enough along the bisector for the label to fit inside a narrow angle
       const half = Math.acos(Math.max(-1, Math.min(1, ux * vx + uy * vy))) / 2;
-      const d = ra + 4 + 9 / Math.max(Math.sin(half), 0.25);
+      // (but not past the far end of the shorter side beside it)
+      const room = 0.75 * Math.min(Math.hypot(R[0] - P[0], R[1] - P[1]), Math.hypot(other[k][0] - P[0], other[k][1] - P[1]));
+      const d = Math.min(ra + 4 + 9 / Math.max(Math.sin(half), 0.1), room);
       labels.push({ x: P[0] + d * bx, y: P[1] + d * by, html: angles[k], cls: 'angle' });
     }
   }
-  // side labels: just outside the middle of each side
-  const side = (A, B, html, off) => {
+  // side labels: at the middle of each side, pushed straight out from it (perpendicular to the
+  // side, away from the triangle) far enough that the whole label clears the line
+  const side = (A, B, html) => {
     if (!html) return;
     const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
-    const [ox, oy] = unit(M[0] - C[0], M[1] - C[1]);
-    const anchor = Math.abs(ox) > 0.5 ? (ox > 0 ? 'l' : 'r') : 'c';
-    labels.push({ x: M[0] + off * ox, y: M[1] + off * oy, html, anchor });
+    let [nx, ny] = unit(B[1] - A[1], A[0] - B[0]);
+    if (nx * (M[0] - C[0]) + ny * (M[1] - C[1]) < 0) [nx, ny] = [-nx, -ny];
+    labels.push({ x: M[0], y: M[1], html, n: [nx, ny] });
   };
-  side(R, Hp, sides.h, 13);
-  side(R, Vp, sides.v, 9);
-  side(Hp, Vp, sides.hyp, 11);
+  side(R, Hp, sides.h);
+  side(R, Vp, sides.v);
+  side(Hp, Vp, sides.hyp);
   return figure({ w, h: ht, svg, labels, maxw: maxw || w, caption, cls: `tri ${cls || ''}` });
 }
 

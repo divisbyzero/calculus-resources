@@ -142,7 +142,7 @@ export function latexToPlain(s) {
 
 const fnKey = (name, label = name) => ({ latex: `\\${name}\\left(#0\\right)`, label, class: 'small' });
 const KEYBOARD = {
-  label: 'Trig',
+  label: 'Trigonometry',
   tooltip: 'Keys for trigonometry',
   rows: [
     [

@@ -13,7 +13,7 @@ import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
 const texHtml = (s, display = false) => katex.renderToString(s, { throwOnError: false, displayMode: display });
-const renderMath = (node) =>
+const renderMath = (node) => {
   globalThis.renderMathInElement(node, {
     delimiters: [
       { left: '$$', right: '$$', display: true },
@@ -21,6 +21,30 @@ const renderMath = (node) =>
     ],
     throwOnError: false,
   });
+  placeSideLabels(node);
+};
+
+// A figure label beside a line (see figure() in figures.js) sits at a point of the line with
+// the line's normal (nx, ny). Move it out along the normal by half its extent in that direction
+// plus a gap, so the whole box clears the line, however wide the label and however the figure
+// is scaled.
+const LABEL_GAP = 5;
+function placeSide(el) {
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  if (!w) return; // not laid out yet (a hidden panel): the observer places it once it shows
+  const nx = +el.dataset.nx;
+  const ny = +el.dataset.ny;
+  const d = LABEL_GAP + (Math.abs(nx) * w + Math.abs(ny) * h) / 2;
+  el.style.transform = `translate(calc(-50% + ${(nx * d).toFixed(1)}px), calc(-50% + ${(ny * d).toFixed(1)}px))`;
+}
+const sideObserver = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => placeSide(e.target))) : null;
+function placeSideLabels(node) {
+  node.querySelectorAll('.lbl.beside').forEach((el) => {
+    placeSide(el);
+    sideObserver?.observe(el);
+  });
+}
 
 const TITLES = {
   angles: 'Radians and degrees',
@@ -32,7 +56,7 @@ const TITLES = {
   identities: 'Identities',
   mixed: 'Mixed review',
 };
-const GROUP = { angles: 'Angles and triangles', soh: 'Angles and triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Trig functions', graphs: 'Trig functions', identities: 'Trig functions', mixed: 'Trig functions' };
+const GROUP = { angles: 'Angles and triangles', soh: 'Angles and triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Trigonometric functions', graphs: 'Trigonometric functions', identities: 'Trigonometric functions', mixed: 'Trigonometric functions' };
 // The switch for every angle of the unit circle matters only here.
 const USES_ALL = ['circle', 'mixed'];
 const SIDE_STEPS = [
