@@ -6,6 +6,16 @@
   <title>Calculus Resources</title>
   <meta name="author" content="David Richeson, Dickinson College">
   <meta name="description" content="Interactive practice for students learning or brushing up on trigonometry, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Calculus Resources">
+  <meta property="og:title" content="Calculus Resources">
+  <meta property="og:description" content="Interactive practice for students learning or brushing up on trigonometry, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
+  <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/">
+  <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Calculus Resources, by David Richeson, Dickinson College">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26V6M6 26h20M6 26 20 14' stroke='%235b8fd9' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <script>
     // This site used to be the surfaces app alone, so old links such as
@@ -67,6 +77,7 @@
     .tag.integ { color: #4338ca; background: #e0e7ff; }
     .tag.surfaces { color: #c2410c; background: #ffedd5; }
     .tag.integrals { color: #6d28d9; background: #ede9fe; }
+    .tag.optim { color: #be123c; background: #ffe4e6; }
     .card h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
     .card h2 a { color: var(--ink); text-decoration: none; }
     .card h2 a:hover { color: var(--accent); }
@@ -179,9 +190,7 @@
           <h2><a href="trig/">Trigonometric Essentials</a></h2>
           <p>The trigonometry that calculus uses: radians and degrees, SOH–CAH–TOA, the reference triangles, the unit circle, the graphs of sine, cosine and tangent, and the basic identities. Short problems with hints and feedback.</p>
           <ul class="links">
-            <li><a class="primary" href="trig/#sides">Reference triangles</a></li>
-            <li><a class="primary" href="trig/#circle">Unit circle</a></li>
-            <li><a href="trig/#mixed">Mixed practice</a></li>
+            <li><a class="primary" href="trig/">Start practicing</a></li>
           </ul>
         </div>
       </article>
@@ -207,9 +216,7 @@
           <h2><a href="derivatives/">Derivative Rules</a></h2>
           <p>Basic derivatives and the product, quotient and chain rules. Work one step at a time, with feedback on each step, or find whole derivatives on your own and practice choosing the rule.</p>
           <ul class="links">
-            <li><a class="primary" href="derivatives/#steps-basic">Step by step</a></li>
-            <li><a class="primary" href="derivatives/#basic">On your own</a></li>
-            <li><a href="derivatives/#which">Random</a></li>
+            <li><a class="primary" href="derivatives/">Start practicing</a></li>
           </ul>
         </div>
       </article>
@@ -236,8 +243,7 @@
           <h2><a href="u-substitution/"><i>u</i>-Substitution</a></h2>
           <p>Integration by substitution. Work through integrals one step at a time, with feedback on each step, or do whole integrals on your own and practice choosing <i>u</i>.</p>
           <ul class="links">
-            <li><a class="primary" href="u-substitution/#steps">Step by step</a></li>
-            <li><a class="primary" href="u-substitution/#def">On your own</a></li>
+            <li><a class="primary" href="u-substitution/">Start practicing</a></li>
           </ul>
         </div>
       </article>
@@ -246,7 +252,7 @@
 
     <section aria-labelledby="sec-multi">
       <h2 class="section-title" id="sec-multi">Multivariable calculus</h2>
-      <div class="cards two">
+      <div class="cards">
       <article class="card">
         <a class="thumb" href="surfaces/" tabindex="-1" aria-hidden="true" style="background: #f0fdfa">
           <!-- A hyperboloid of one sheet, with a trace at its waist -->
@@ -297,9 +303,7 @@
           <h2><a href="surfaces/">Surfaces in 3-Dimensional Space</a></h2>
           <p>Name quadric surfaces, cylinders and planes from their equations, graphs or traces; match equations with graphs; and find traces. The 3D graphs can be turned, zoomed and sliced.</p>
           <ul class="links">
-            <li><a class="primary" href="surfaces/">Practice problems</a></li>
-            <li><a href="surfaces/#overview">Overview of surfaces</a></li>
-            <li><a href="surfaces/#overview/summary">Summary sheet <span class="note">(printable)</span></a></li>
+            <li><a class="primary" href="surfaces/">Start practicing</a></li>
           </ul>
         </div>
       </article>
@@ -343,7 +347,58 @@
           <h2><a href="double-integrals/">Double Integrals over General Regions</a></h2>
           <p>Set up iterated integrals over nonrectangular regions, given by boundary curves or vertices, and reverse the order of integration. Answers are checked, with feedback on common mistakes.</p>
           <ul class="links">
-            <li><a class="primary" href="double-integrals/">Practice problems</a></li>
+            <li><a class="primary" href="double-integrals/">Start practicing</a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="optimization/" tabindex="-1" aria-hidden="true" style="background: #fff1f2">
+          <!-- Level curves around a maximum, and a triangular region with its candidates -->
+          <svg viewBox="0 0 320 200">
+            <defs>
+              <marker id="arrow-opt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#94a3b8"/>
+              </marker>
+            </defs>
+            <rect width="320" height="200" fill="#fff1f2"/>
+            <g stroke="#94a3b8" stroke-width="1.2">
+              <line x1="60" y1="170" x2="296" y2="170" marker-end="url(#arrow-opt)"/>
+              <line x1="70" y1="180" x2="70" y2="14" marker-end="url(#arrow-opt)"/>
+            </g>
+            <path d="M70 170 L270 170 L70 30 Z" fill="#fde68a" fill-opacity="0.7"/>
+            <g fill="none" stroke="#be123c" stroke-linecap="round" transform="rotate(-20 150 112)">
+              <ellipse cx="150" cy="112" rx="18" ry="11" stroke-opacity="0.9" stroke-width="1.6"/>
+              <ellipse cx="150" cy="112" rx="42" ry="26" stroke-opacity="0.7" stroke-width="1.5"/>
+              <ellipse cx="150" cy="112" rx="70" ry="44" stroke-opacity="0.5" stroke-width="1.4"/>
+              <ellipse cx="150" cy="112" rx="102" ry="64" stroke-opacity="0.32" stroke-width="1.3"/>
+              <ellipse cx="150" cy="112" rx="138" ry="86" stroke-opacity="0.2" stroke-width="1.2"/>
+            </g>
+            <g fill="none" stroke-width="2.4" stroke-linejoin="round">
+              <path d="M70 170 L270 170" stroke="#2563eb"/>
+              <path d="M270 170 L70 30" stroke="#c2410c"/>
+              <path d="M70 30 L70 170" stroke="#0f766e"/>
+            </g>
+            <g fill="#1e293b">
+              <circle cx="70" cy="170" r="4"/>
+              <circle cx="270" cy="170" r="4"/>
+              <circle cx="70" cy="30" r="4"/>
+            </g>
+            <circle cx="150" cy="112" r="6" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="166" cy="170" r="5" fill="#475569" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="70" cy="104" r="5" fill="#475569" stroke="#fff" stroke-width="1.5"/>
+            <circle cx="187" cy="112" r="5" fill="#475569" stroke="#fff" stroke-width="1.5"/>
+            <g font-family="'Times New Roman', serif" font-style="italic" font-size="15" fill="#475569">
+              <text x="294" y="188">x</text>
+              <text x="78" y="20">y</text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <span class="tag optim">Optimization</span>
+          <h2><a href="optimization/">Optimization in Two Variables</a></h2>
+          <p>Find and classify critical points with the second derivative test, and find absolute extrema on closed and bounded regions by checking inside, along the boundary and at the corners.</p>
+          <ul class="links">
+            <li><a class="primary" href="optimization/">Start practicing</a></li>
           </ul>
         </div>
       </article>
@@ -357,10 +412,8 @@
         <a class="faculty-thumb" href="contour-maps/" tabindex="-1" aria-hidden="true"><img src="contour-maps/images/examples/topographic.webp" width="940" height="610" alt=""></a>
         <div>
           <a class="faculty-name" href="contour-maps/">Contour Map Generator</a>
-          <p>Make contour maps (level curves) for class, homework and exams, and save, print or download them:
-            <a href="contour-maps/map.html?type=temperature">temperature</a>,
-            <a href="contour-maps/map.html?type=topographic">topographic</a> and
-            <a href="contour-maps/map.html?type=depth">depth</a> maps. Surfaces in 3-Dimensional Space can also be
+          <p>Make temperature, topographic and depth maps (level curves) for class, homework and exams, and save,
+            print or download them. Surfaces in 3-Dimensional Space can also be
             <a href="https://github.com/divisbyzero/calculus-resources/tree/main/surfaces#embedding-in-course-notes">embedded in course notes</a>.</p>
         </div>
       </div>

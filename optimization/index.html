@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>Optimization in Two Variables</title>
+  <meta name="description" content="Practice optimization in two variables: find and classify critical points with the second derivative test, and find absolute extrema on closed and bounded regions by checking the critical points, the boundary and the corners.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Calculus Resources">
+  <meta property="og:title" content="Optimization in Two Variables">
+  <meta property="og:description" content="Practice optimization in two variables: find and classify critical points with the second derivative test, and find absolute extrema on closed and bounded regions by checking the critical points, the boundary and the corners.">
+  <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/optimization/">
+  <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/optimization/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Optimization in Two Variables, from Calculus Resources by David Richeson">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header" style="--hero-a: #4c0519; --hero-b: #be123c;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><ellipse cx="1010" cy="70" rx="30" ry="16" transform="rotate(-12 1010 70)" stroke-opacity="0.22"/><ellipse cx="1010" cy="70" rx="62" ry="32" transform="rotate(-12 1010 70)" stroke-opacity="0.18"/><ellipse cx="1010" cy="70" rx="96" ry="50" transform="rotate(-12 1010 70)" stroke-opacity="0.15"/><ellipse cx="1010" cy="70" rx="132" ry="68" transform="rotate(-12 1010 70)" stroke-opacity="0.11"/><path d="M756.1 40.1 L754.4 41.8 L752.7 43.4 L751.2 44.9 L749.8 46.4 L748.4 47.8 L747.1 49.1 L745.9 50.4 L744.8 51.6 L743.7 52.7 L742.7 53.9 L741.8 54.9 L741.0 56.0 L740.2 56.9 L739.4 57.9 L738.7 58.8 L738.1 59.7 L737.5 60.5 L737.0 61.4 L736.5 62.2 L736.0 63.0 L735.6 63.7 L735.3 64.5 L735.0 65.2 L734.7 65.9 L734.5 66.6 L734.3 67.3 L734.2 68.0 L734.1 68.7 L734.0 69.3 L734.0 70.0 L734.0 70.7 L734.1 71.3 L734.2 72.0 L734.3 72.7 L734.5 73.4 L734.7 74.1 L735.0 74.8 L735.3 75.5 L735.6 76.3 L736.0 77.0 L736.5 77.8 L737.0 78.6 L737.5 79.5 L738.1 80.3 L738.7 81.2 L739.4 82.1 L740.2 83.1 L741.0 84.0 L741.8 85.1 L742.7 86.1 L743.7 87.3 L744.8 88.4 L745.9 89.6 L747.1 90.9 L748.4 92.2 L749.8 93.6 L751.2 95.1 L752.7 96.6 L754.4 98.2 L756.1 99.9" stroke-dasharray="5 6"/><path d="M686.7 102.5 L688.6 100.9 L690.4 99.5 L692.1 98.1 L693.7 96.8 L695.3 95.6 L696.8 94.4 L698.2 93.3 L699.5 92.3 L700.8 91.4 L702.1 90.5 L703.3 89.6 L704.4 88.9 L705.5 88.1 L706.5 87.5 L707.6 86.9 L708.5 86.3 L709.5 85.8 L710.4 85.3 L711.3 84.8 L712.2 84.4 L713.0 84.1 L713.8 83.8 L714.7 83.5 L715.4 83.3 L716.2 83.1 L717.0 82.9 L717.8 82.8 L718.5 82.7 L719.3 82.6 L720.0 82.6 L720.7 82.6 L721.5 82.7 L722.2 82.8 L723.0 82.9 L723.8 83.1 L724.6 83.3 L725.3 83.5 L726.2 83.8 L727.0 84.1 L727.8 84.4 L728.7 84.8 L729.6 85.3 L730.5 85.8 L731.5 86.3 L732.4 86.9 L733.5 87.5 L734.5 88.1 L735.6 88.9 L736.7 89.6 L737.9 90.5 L739.2 91.4 L740.5 92.3 L741.8 93.3 L743.2 94.4 L744.7 95.6 L746.3 96.8 L747.9 98.1 L749.6 99.5 L751.4 100.9 L753.3 102.5" stroke-opacity="0.1"/><path d="M683.9 40.1 L685.6 41.8 L687.3 43.4 L688.8 44.9 L690.2 46.4 L691.6 47.8 L692.9 49.1 L694.1 50.4 L695.2 51.6 L696.3 52.7 L697.3 53.9 L698.2 54.9 L699.0 56.0 L699.8 56.9 L700.6 57.9 L701.3 58.8 L701.9 59.7 L702.5 60.5 L703.0 61.4 L703.5 62.2 L704.0 63.0 L704.4 63.7 L704.7 64.5 L705.0 65.2 L705.3 65.9 L705.5 66.6 L705.7 67.3 L705.8 68.0 L705.9 68.7 L706.0 69.3 L706.0 70.0 L706.0 70.7 L705.9 71.3 L705.8 72.0 L705.7 72.7 L705.5 73.4 L705.3 74.1 L705.0 74.8 L704.7 75.5 L704.4 76.3 L704.0 77.0 L703.5 77.8 L703.0 78.6 L702.5 79.5 L701.9 80.3 L701.3 81.2 L700.6 82.1 L699.8 83.1 L699.0 84.0 L698.2 85.1 L697.3 86.1 L696.3 87.3 L695.2 88.4 L694.1 89.6 L692.9 90.9 L691.6 92.2 L690.2 93.6 L688.8 95.1 L687.3 96.6 L685.6 98.2 L683.9 99.9" stroke-dasharray="5 6"/><path d="M686.7 37.5 L688.6 39.1 L690.4 40.5 L692.1 41.9 L693.7 43.2 L695.3 44.4 L696.8 45.6 L698.2 46.7 L699.5 47.7 L700.8 48.6 L702.1 49.5 L703.3 50.4 L704.4 51.1 L705.5 51.9 L706.5 52.5 L707.6 53.1 L708.5 53.7 L709.5 54.2 L710.4 54.7 L711.3 55.2 L712.2 55.6 L713.0 55.9 L713.8 56.2 L714.7 56.5 L715.4 56.7 L716.2 56.9 L717.0 57.1 L717.8 57.2 L718.5 57.3 L719.3 57.4 L720.0 57.4 L720.7 57.4 L721.5 57.3 L722.2 57.2 L723.0 57.1 L723.8 56.9 L724.6 56.7 L725.3 56.5 L726.2 56.2 L727.0 55.9 L727.8 55.6 L728.7 55.2 L729.6 54.7 L730.5 54.2 L731.5 53.7 L732.4 53.1 L733.5 52.5 L734.5 51.9 L735.6 51.1 L736.7 50.4 L737.9 49.5 L739.2 48.6 L740.5 47.7 L741.8 46.7 L743.2 45.6 L744.7 44.4 L746.3 43.2 L747.9 41.9 L749.6 40.5 L751.4 39.1 L753.3 37.5" stroke-opacity="0.1"/><path d="M797.3 5.9 L793.6 9.5 L790.1 12.9 L786.9 16.2 L783.8 19.4 L780.9 22.3 L778.1 25.2 L775.5 27.9 L773.1 30.5 L770.9 33.0 L768.7 35.4 L766.8 37.7 L764.9 39.9 L763.2 42.0 L761.6 44.1 L760.1 46.0 L758.8 47.9 L757.5 49.7 L756.4 51.5 L755.3 53.2 L754.4 54.9 L753.5 56.5 L752.8 58.1 L752.1 59.7 L751.5 61.2 L751.1 62.7 L750.7 64.2 L750.4 65.7 L750.2 67.1 L750.0 68.6 L750.0 70.0 L750.0 71.4 L750.2 72.9 L750.4 74.3 L750.7 75.8 L751.1 77.3 L751.5 78.8 L752.1 80.3 L752.8 81.9 L753.5 83.5 L754.4 85.1 L755.3 86.8 L756.4 88.5 L757.5 90.3 L758.8 92.1 L760.1 94.0 L761.6 95.9 L763.2 98.0 L764.9 100.1 L766.8 102.3 L768.7 104.6 L770.9 107.0 L773.1 109.5 L775.5 112.1 L778.1 114.8 L780.9 117.7 L783.8 120.6 L786.9 123.8 L790.1 127.1 L793.6 130.5 L797.3 134.1" stroke-dasharray="5 6"/><path d="M648.7 139.6 L652.8 136.3 L656.6 133.1 L660.2 130.2 L663.7 127.4 L667.0 124.8 L670.2 122.3 L673.3 120.0 L676.1 117.8 L678.9 115.8 L681.6 113.9 L684.1 112.1 L686.6 110.4 L688.9 108.9 L691.2 107.4 L693.4 106.1 L695.5 104.9 L697.5 103.8 L699.5 102.7 L701.4 101.8 L703.2 100.9 L705.0 100.2 L706.8 99.5 L708.5 98.9 L710.2 98.4 L711.9 98.0 L713.6 97.6 L715.2 97.3 L716.8 97.2 L718.4 97.0 L720.0 97.0 L721.6 97.0 L723.2 97.2 L724.8 97.3 L726.4 97.6 L728.1 98.0 L729.8 98.4 L731.5 98.9 L733.2 99.5 L735.0 100.2 L736.8 100.9 L738.6 101.8 L740.5 102.7 L742.5 103.8 L744.5 104.9 L746.6 106.1 L748.8 107.4 L751.1 108.9 L753.4 110.4 L755.9 112.1 L758.4 113.9 L761.1 115.8 L763.9 117.8 L766.7 120.0 L769.8 122.3 L773.0 124.8 L776.3 127.4 L779.8 130.2 L783.4 133.1 L787.2 136.3 L791.3 139.6" stroke-opacity="0.1"/><path d="M642.7 5.9 L646.4 9.5 L649.9 12.9 L653.1 16.2 L656.2 19.4 L659.1 22.3 L661.9 25.2 L664.5 27.9 L666.9 30.5 L669.1 33.0 L671.3 35.4 L673.2 37.7 L675.1 39.9 L676.8 42.0 L678.4 44.1 L679.9 46.0 L681.2 47.9 L682.5 49.7 L683.6 51.5 L684.7 53.2 L685.6 54.9 L686.5 56.5 L687.2 58.1 L687.9 59.7 L688.5 61.2 L688.9 62.7 L689.3 64.2 L689.6 65.7 L689.8 67.1 L690.0 68.6 L690.0 70.0 L690.0 71.4 L689.8 72.9 L689.6 74.3 L689.3 75.8 L688.9 77.3 L688.5 78.8 L687.9 80.3 L687.2 81.9 L686.5 83.5 L685.6 85.1 L684.7 86.8 L683.6 88.5 L682.5 90.3 L681.2 92.1 L679.9 94.0 L678.4 95.9 L676.8 98.0 L675.1 100.1 L673.2 102.3 L671.3 104.6 L669.1 107.0 L666.9 109.5 L664.5 112.1 L661.9 114.8 L659.1 117.7 L656.2 120.6 L653.1 123.8 L649.9 127.1 L646.4 130.5 L642.7 134.1" stroke-dasharray="5 6"/><path d="M648.7 0.4 L652.8 3.7 L656.6 6.9 L660.2 9.8 L663.7 12.6 L667.0 15.2 L670.2 17.7 L673.3 20.0 L676.1 22.2 L678.9 24.2 L681.6 26.1 L684.1 27.9 L686.6 29.6 L688.9 31.1 L691.2 32.6 L693.4 33.9 L695.5 35.1 L697.5 36.2 L699.5 37.3 L701.4 38.2 L703.2 39.1 L705.0 39.8 L706.8 40.5 L708.5 41.1 L710.2 41.6 L711.9 42.0 L713.6 42.4 L715.2 42.7 L716.8 42.8 L718.4 43.0 L720.0 43.0 L721.6 43.0 L723.2 42.8 L724.8 42.7 L726.4 42.4 L728.1 42.0 L729.8 41.6 L731.5 41.1 L733.2 40.5 L735.0 39.8 L736.8 39.1 L738.6 38.2 L740.5 37.3 L742.5 36.2 L744.5 35.1 L746.6 33.9 L748.8 32.6 L751.1 31.1 L753.4 29.6 L755.9 27.9 L758.4 26.1 L761.1 24.2 L763.9 22.2 L766.7 20.0 L769.8 17.7 L773.0 15.2 L776.3 12.6 L779.8 9.8 L783.4 6.9 L787.2 3.7 L791.3 0.4" stroke-opacity="0.1"/><path d="M808.9 2.7 L805.0 6.9 L801.4 10.8 L798.0 14.7 L794.8 18.3 L791.9 21.9 L789.1 25.2 L786.6 28.5 L784.2 31.6 L782.0 34.7 L780.0 37.6 L778.2 40.4 L776.5 43.2 L775.0 45.9 L773.6 48.5 L772.4 51.0 L771.4 53.5 L770.5 55.9 L769.7 58.3 L769.1 60.7 L768.6 63.1 L768.3 65.4 L768.1 67.7 L768.0 70.0 L768.1 72.3 L768.3 74.6 L768.6 76.9 L769.1 79.3 L769.7 81.7 L770.5 84.1 L771.4 86.5 L772.4 89.0 L773.6 91.5 L775.0 94.1 L776.5 96.8 L778.2 99.6 L780.0 102.4 L782.0 105.3 L784.2 108.4 L786.6 111.5 L789.1 114.8 L791.9 118.1 L794.8 121.7 L798.0 125.3 L801.4 129.2 L805.0 133.1 L808.9 137.3" stroke-dasharray="5 6"/><path d="M662.6 137.3 L666.5 134.7 L670.3 132.2 L673.9 129.9 L677.4 127.8 L680.7 125.8 L684.0 124.0 L687.1 122.4 L690.2 120.8 L693.2 119.5 L696.1 118.3 L698.9 117.2 L701.7 116.2 L704.4 115.4 L707.0 114.7 L709.7 114.2 L712.3 113.8 L714.9 113.4 L717.4 113.3 L720.0 113.2 L722.6 113.3 L725.1 113.4 L727.7 113.8 L730.3 114.2 L733.0 114.7 L735.6 115.4 L738.3 116.2 L741.1 117.2 L743.9 118.3 L746.8 119.5 L749.8 120.8 L752.9 122.4 L756.0 124.0 L759.3 125.8 L762.6 127.8 L766.1 129.9 L769.7 132.2 L773.5 134.7 L777.4 137.3" stroke-opacity="0.1"/><path d="M631.1 2.7 L635.0 6.9 L638.6 10.8 L642.0 14.7 L645.2 18.3 L648.1 21.9 L650.9 25.2 L653.4 28.5 L655.8 31.6 L658.0 34.7 L660.0 37.6 L661.8 40.4 L663.5 43.2 L665.0 45.9 L666.4 48.5 L667.6 51.0 L668.6 53.5 L669.5 55.9 L670.3 58.3 L670.9 60.7 L671.4 63.1 L671.7 65.4 L671.9 67.7 L672.0 70.0 L671.9 72.3 L671.7 74.6 L671.4 76.9 L670.9 79.3 L670.3 81.7 L669.5 84.1 L668.6 86.5 L667.6 89.0 L666.4 91.5 L665.0 94.1 L663.5 96.8 L661.8 99.6 L660.0 102.4 L658.0 105.3 L655.8 108.4 L653.4 111.5 L650.9 114.8 L648.1 118.1 L645.2 121.7 L642.0 125.3 L638.6 129.2 L635.0 133.1 L631.1 137.3" stroke-dasharray="5 6"/><path d="M662.6 2.7 L666.5 5.3 L670.3 7.8 L673.9 10.1 L677.4 12.2 L680.7 14.2 L684.0 16.0 L687.1 17.6 L690.2 19.2 L693.2 20.5 L696.1 21.7 L698.9 22.8 L701.7 23.8 L704.4 24.6 L707.0 25.3 L709.7 25.8 L712.3 26.2 L714.9 26.6 L717.4 26.7 L720.0 26.8 L722.6 26.7 L725.1 26.6 L727.7 26.2 L730.3 25.8 L733.0 25.3 L735.6 24.6 L738.3 23.8 L741.1 22.8 L743.9 21.7 L746.8 20.5 L749.8 19.2 L752.9 17.6 L756.0 16.0 L759.3 14.2 L762.6 12.2 L766.1 10.1 L769.7 7.8 L773.5 5.3 L777.4 2.7" stroke-opacity="0.1"/><circle cx="1010" cy="70" r="3.5" fill="#fff" fill-opacity="0.35" stroke="none"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark upright" aria-hidden="true">∇</span>
+      <div>
+        <h1>Optimization in Two Variables</h1>
+        <p class="hero-tagline">Critical points and the second derivative test, and absolute extrema on closed and bounded regions.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a topic</h2>
+    <div class="picker-group" data-activity="local">
+      <div class="group-label">
+        <span class="group-name">Critical points</span>
+        <span class="group-desc">Find the critical points of a function and classify them with the second derivative test.</span>
+      </div>
+      <div class="mode-cards three">
+        <button class="mode-card" data-mode="local-steps">
+          <span class="mode-title">Step by step</span>
+          <span class="mode-sub">The partial derivatives, the critical points, then the test at each one</span>
+        </button>
+        <button class="mode-card" data-mode="local">
+          <span class="mode-title">On your own</span>
+          <span class="mode-sub">List the local maxima, local minima and saddle points</span>
+        </button>
+        <button class="mode-card" data-mode="classify">
+          <span class="mode-title">The second derivative test</span>
+          <span class="mode-sub">Given <i>f<sub>xx</sub></i>, <i>f<sub>yy</sub></i> and <i>f<sub>xy</sub></i> at a point, what kind of point is it?</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="abs">
+      <div class="group-label">
+        <span class="group-name">Absolute extrema</span>
+        <span class="group-desc">The largest and smallest values on a closed and bounded region: check inside, along the boundary, and at the corners.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="abs-steps">
+          <span class="mode-title">Step by step</span>
+          <span class="mode-sub">Inside the region, each piece of the boundary, the corners, then compare</span>
+        </button>
+        <button class="mode-card" data-mode="abs">
+          <span class="mode-title">On your own</span>
+          <span class="mode-sub">List every candidate, then give the absolute maximum and minimum</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel">
+      <div class="work-top">
+        <p id="problem-kind" class="problem-kind"></p>
+      </div>
+      <p id="prompt" class="prompt"></p>
+      <div id="figure" class="figure-host"></div>
+
+      <div id="work"></div>
+
+      <div id="solution" class="solution" hidden></div>
+      <div class="actions">
+        <span class="end-buttons">
+          <button id="next-btn" class="btn" type="button">New problem</button>
+        </span>
+      </div>
+
+      <details class="help" id="help">
+        <summary>How to type answers</summary>
+        <table>
+          <tr><td><code>3x^2 - 6y</code></td><td class="tex" data-tex="3x^2 - 6y"></td><td><code>(1, 2), (-1, 2)</code></td><td>two points</td></tr>
+          <tr><td><code>2xy + y^2</code></td><td class="tex" data-tex="2xy + y^2"></td><td><code>(3/2, 0)</code></td><td class="tex" data-tex="\left(\tfrac{3}{2}, 0\right)"></td></tr>
+          <tr><td><code>-7/4</code></td><td class="tex" data-tex="-\frac{7}{4}"></td><td><code>none</code></td><td>no points</td></tr>
+        </table>
+        <p class="typeset-only">The math appears as you type. <kbd>/</kbd> starts a fraction: press <kbd>→</kbd> to leave it, and <kbd>^</kbd> starts an exponent. The keyboard icon at the right of a box opens an on-screen keyboard.</p>
+        <p class="plain-only">Type the answer as plain text, as in the table, and watch the “Reads as” line to see how it is read.</p>
+        <p>Give exact values, such as $\frac{3}{2}$, not decimals. Write each point in parentheses, and separate the points with commas; their order doesn’t matter. Press <kbd>Enter</kbd> to check.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="Reference">
+      <h2 class="method-title" id="ref-title">Reference</h2>
+      <ol id="method" class="method" hidden></ol>
+      <button id="ref-toggle" class="btn small ref-toggle" type="button" aria-controls="reference" aria-expanded="false">Show the reference</button>
+      <div id="reference" class="reference" hidden></div>
+      <p class="tip">Try each problem from memory first. The reference is here when you need it.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+    <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
+  </footer>
+</body>
+</html>

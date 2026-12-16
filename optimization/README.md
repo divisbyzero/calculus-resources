@@ -1,0 +1,61 @@
+# Optimization in Two Variables
+
+A practice page for multivariable calculus students: finding and classifying critical points with the second
+derivative test, and finding absolute extrema on closed and bounded regions. Nothing is graded or recorded.
+
+The **Choose a topic** panel at the top has five kinds of problem in two groups.
+
+| Button | The student… |
+| --- | --- |
+| Critical points: Step by step | finds $f_x$ and $f_y$, the critical points, the second partial derivatives, and then at each critical point $D$, $f_{xx}$ and what the test says (local minimum, local maximum, saddle point, or inconclusive) |
+| Critical points: On your own | lists the local maxima, the local minima and the saddle points; **Walk me through it step by step** switches to the steps above |
+| The second derivative test | is given $f_{xx}$, $f_{yy}$ and $f_{xy}$ at a critical point and says what the test concludes, including $D = 0$ |
+| Absolute extrema: Step by step | works through the extreme value theorem's candidates: the critical points inside $R$; for each piece of the boundary, $f$ as a function $g$ of one variable and the points where $g' = 0$; the corners; $f$ at every candidate; then the absolute maximum and minimum and where they happen |
+| Absolute extrema: On your own | lists every candidate, then gives the absolute maximum and minimum values and where they happen; a missing candidate is named by where it comes from (inside $R$, which piece of the boundary, or a corner) |
+
+- **The functions.** For critical points: quadratics (one critical point), and cubics and quartics such as
+  $x^3 - 3xy + y^3$, $x^3 - 12x + y^3 - 3y$, $xy(6 - x - y)$ or $x^4 + y^4 - 4xy$, with two to four critical points,
+  usually of more than one kind. The step-by-step problems sometimes have a critical point where $D = 0$. For
+  absolute extrema: quadratics on a rectangle, a right triangle with legs on the axes, or a region between a parabola
+  and a line. Every critical point and every value is a fraction, so the answers are exact.
+- **The region** is drawn, with each piece of its boundary in its own color and numbered as in the steps. Once the
+  problem is done, the picture marks every candidate, and the maximum and minimum.
+- **Answers** are expressions in $x$ and $y$, numbers, lists of points such as `(1, 2), (-1/2, 3)` (in any order), or
+  `none`, typed as typeset math or as plain text. A decimal close to a fraction is turned away as an approximation;
+  an exact decimal such as `0.25` is accepted.
+- **Feedback** names the mistake: $f_y$ given for $f_x$, differentiating without holding the other variable fixed, a
+  point that isn't critical (with the values of $f_x$ and $f_y$ there), a critical point outside $R$, a point that
+  isn't on the piece of boundary, an end of a piece (a corner, which has its own step), a missing point, adding
+  $(f_{xy})^2$ instead of subtracting it, or a point given as a maximum that is a saddle point (with $D$ there).
+- Each problem has **Hint**, **Show answer** (asks to be pressed twice), a worked solution once it's done, and
+  **New problem**. Enter checks an answer; it never moves on by itself.
+- **The side panel** lists the steps of the method and where the student is, and has the reference (the
+  definition of a critical point and the second derivative test, or the extreme value theorem and the candidates to
+  check), hidden behind **Show the reference** so that the student tries from memory first.
+
+A problem code (at the bottom of the page and in the address) such as `abs-steps-4821` brings back the same problem,
+and a link to a topic, such as `#abs`, opens a new problem of that kind. The topics are `local-steps`, `local`,
+`classify`, `abs-steps` and `abs`.
+
+## Files
+
+- `js/problems.js`: the problem generators. The absolute-extrema problems are made by a search: a random region and
+  quadratic, kept only if every candidate and value is a fraction of reasonable size and the answer isn't all corners.
+- `js/poly.js`, `js/q.js`: exact polynomials in $x$ and $y$ (and in one variable, for the boundary), with fractions,
+  and their rational roots.
+- `js/check.js`: reading answers (numbers, expressions, lists of points) and naming mistakes.
+- `js/figures.js`: the region, with its numbered boundary and the candidates (SVG, with KaTeX labels over it).
+- `js/reference.js`: the side panel's reference.
+- `js/app.js`: the page.
+- `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the other practice
+  pages, with a keyboard for $x$, $y$, points and `none`).
+
+## Tests
+
+`node optimization/tests/problems.test.mjs` (from the repository) checks every topic, for 200 seeds (set `SEEDS` for
+more): each right answer is accepted, and the points in another order too; empty boxes are reported as empty; a
+missing point, $f_y$ for $f_x$, and a rounded decimal are caught; every multiple-choice question has one right answer
+and a reason for each wrong one; and all the math renders. It also checks the math a second way, numerically: the
+critical points make both partial derivatives $0$, Newton's method from many starting points finds no others, each is
+classified as the numerical second derivatives say, and no point of $R$ on a fine grid beats the absolute maximum or
+minimum.
