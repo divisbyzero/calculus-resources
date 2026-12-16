@@ -15,7 +15,7 @@ Live demo
 ---------
 The site is published at:
 
-https://divisbyzero.github.io/mv-calc/contour-maps/
+https://divisbyzero.github.io/calculus-resources/contour-maps/
 
 Quick features
 --------------
@@ -119,7 +119,7 @@ Export notes
 
 Publishing to GitHub Pages
 --------------------------
-This folder is part of the [mv-calc](https://github.com/divisbyzero/mv-calc) repository, which GitHub Pages serves as it is from the `main` branch, so a push to `main` publishes the generator at https://divisbyzero.github.io/mv-calc/contour-maps/. Nothing is built. The development files (`tests/`, `scripts/`, npm and lint configuration) are published too, but the site doesn't use them.
+This folder is part of the [calculus-resources](https://github.com/divisbyzero/calculus-resources) repository, which GitHub Pages serves as it is from the `main` branch, so a push to `main` publishes the generator at https://divisbyzero.github.io/calculus-resources/contour-maps/. Nothing is built. The development files (`tests/`, `scripts/`, npm and lint configuration) are published too, but the site doesn't use them.
 
 The workflow in `.github/workflows/contour-maps.yml` at the top of the repository runs lint and the tests on every push to `main` and every pull request that changes this folder.
 

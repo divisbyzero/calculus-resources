@@ -126,8 +126,8 @@ doesn't change too fast to be a sensible exercise.
 
 It is a static site with no build step. KaTeX, math.js and MathLive are included in `vendor/`.
 
-- **On the web:** it is part of the [mv-calc](https://github.com/divisbyzero/mv-calc) site, at
-  <https://divisbyzero.github.io/mv-calc/derivatives/>.
+- **On the web:** it is part of the [calculus-resources](https://github.com/divisbyzero/calculus-resources) site, at
+  <https://divisbyzero.github.io/calculus-resources/derivatives/>.
 - **Locally:** run `python3 -m http.server --bind 127.0.0.1` in the top folder of the repo and open
   <http://localhost:8000/derivatives/>. Opening `index.html` directly as a file does not work,
   because browsers block JavaScript modules on `file://` pages.

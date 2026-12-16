@@ -58,8 +58,8 @@ A link like `…/index.html#dydx-3-4821` always opens the same problem in the sa
 
 It is a static site with no build step. KaTeX, math.js and MathLive are included in `vendor/`.
 
-- **On the web:** it is part of the [mv-calc](https://github.com/divisbyzero/mv-calc) site, at
-  <https://divisbyzero.github.io/mv-calc/double-integrals/>. (It began in the
+- **On the web:** it is part of the [calculus-resources](https://github.com/divisbyzero/calculus-resources) site, at
+  <https://divisbyzero.github.io/calculus-resources/double-integrals/>. (It began in the
   [double-integrals](https://github.com/divisbyzero/double-integrals) repo, which still has a copy.)
 - **Locally:** run `python3 -m http.server --bind 127.0.0.1` in the top folder of the repo and open
   <http://localhost:8000/double-integrals/>.
