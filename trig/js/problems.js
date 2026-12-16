@@ -2,7 +2,7 @@
 // same problem for the same seed.
 //
 // A problem is
-//   { topic, prompt, figure(stage), steps, solution, ref }
+//   { topic, prompt, figure(stage), steps, solution, ref, stepwise? }
 // where figure(stage) is the picture (HTML) once stage steps are done, ref names
 // the reference shown in the side panel, and each step is
 //   { title?, prompt?, rows?, choices?, check?, answer?, hints, summary? }
@@ -240,6 +240,13 @@ function genValues(r) {
 const ROLE_NAME = { short: 'shorter leg', long: 'longer leg', hyp: 'hypotenuse', leg: 'leg' };
 const ROLE_WHERE = { short: 'opposite the $30^\\circ$ angle', long: 'opposite the $60^\\circ$ angle', hyp: 'opposite the right angle', leg: 'one of the two equal legs' };
 
+// k as a displayed formula, with the words wrapped inside the fraction on a phone
+const K_FORMULA =
+  '<span class="phone-hide">$$k = \\frac{\\text{known side of your triangle}}{\\text{corresponding side of the reference triangle}}.$$</span>' +
+  '<span class="phone-only">$$k = \\frac{\\begin{gathered}\\text{known side}\\\\[-2pt] \\text{of your triangle}\\end{gathered}}{\\begin{gathered}\\text{corresponding side}\\\\[-2pt] \\text{of the reference triangle}\\end{gathered}}.$$</span>';
+
+// Find the two unknown sides. Asked directly (steps), with hints that follow the review
+// sheet's procedure; or, if the student asks for it, step by step (stepwise).
 function genSides(r, flags, shuffle) {
   const type = r.next() < 0.6 ? 30 : 45;
   const inRad = r.next() < 0.6;
@@ -285,8 +292,17 @@ function genSides(r, flags, shuffle) {
     [val(L), `Divide by the corresponding side of the reference triangle: its ${knownName} is $${xt(ref[known])}$.`],
   ];
   // step 3: each unknown side
-  const sideCheck = (s, str) =>
-    checkNumber(str, val(target[s]), {
+  const sideCheck = (s, str, direct) =>
+    checkNumber(str, val(target[s]), direct ? {
+      wrongs: [
+        [val(ref[s]), `That’s the ${ROLE_NAME[s]} of the reference triangle. Your triangle is that triangle scaled by $k$: multiply by $k$.`],
+        [val(mul(L, ref[s])), `You multiplied the reference triangle’s ${ROLE_NAME[s]} by your known side. Multiply it by $k$, the known side divided by the corresponding side of the reference triangle.`],
+        [val(div(ref[s], k)), `You divided by $k$. Multiply the reference triangle’s ${ROLE_NAME[s]} by $k$.`],
+        [val(k), `That’s $k$ itself. Multiply the reference triangle’s ${ROLE_NAME[s]} by $k$.`],
+        ...unknownRoles.filter((o) => o !== s && !same(target[o], target[s])).map((o) => [val(target[o]), `That’s the length of the ${ROLE_NAME[o]}.`]),
+      ],
+      fallback: 'Not quite. Try a hint, or walk through it step by step.',
+    } : {
       wrongs: [
         [val(ref[s]), `That’s the ${ROLE_NAME[s]} of the reference triangle. Multiply it by $k = ${kTex}$.`],
         [val(div(ref[s], k)), `You divided by $k$. Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])}$, by $k$.`],
@@ -296,8 +312,8 @@ function genSides(r, flags, shuffle) {
       ],
       fallback: `Not quite. Multiply the reference triangle’s ${ROLE_NAME[s]}, $${xt(ref[s])}$, by $k = ${kTex}$.`,
     });
-  const step3Check = (v) => {
-    const res = unknownRoles.map((s) => [s, sideCheck(s, v[s])]);
+  const step3Check = (v, direct = false) => {
+    const res = unknownRoles.map((s) => [s, sideCheck(s, v[s], direct)]);
     const fields = Object.fromEntries(res.map(([s, x]) => [s, x.status]));
     const all = res.map(([, x]) => x);
     if (all.every((x) => x.status === 'correct')) return { status: 'correct', messages: [], fields };
@@ -315,11 +331,25 @@ function genSides(r, flags, shuffle) {
     return `${T(rowName(s))} &= ${product}${product === xt(target[s]) ? '' : ` = ${xt(target[s])}`}`;
   });
   const angleWords = `The marked angle is $${angleTex(markDeg, inRad)}$${inRad ? ` $= ${degTex(markDeg)}$` : ''}`;
+  const refSides = type === 45 ? `legs $1$ and hypotenuse $\\sqrt{2}$` : `shorter leg $1$, longer leg $\\sqrt{3}$ and hypotenuse $2$`;
+  const sideRows = unknownRoles.map((s) => row(`${T(rowName(s))} =`, s));
+  const sideAnswer = Object.fromEntries(unknownRoles.map((s) => [s, xp(target[s])]));
   return {
     prompt: `Find the lengths of the other two sides of the right triangle.`,
     ref: 'triangles',
     figure,
     steps: [
+      {
+        rows: sideRows,
+        check: (v) => step3Check(v, true),
+        answer: sideAnswer,
+        hints: [
+          `${angleWords}, so your triangle has the same angles as the ${TRI_NAME[type]} reference triangle, so the two triangles’ sides are proportional. Find the constant of proportionality ${K_FORMULA} Then multiply the reference triangle’s sides by $k$.`,
+          `The ${TRI_NAME[type]} reference triangle has ${refSides}. ${corresponding} So $${kChain}$. Multiply ${unknownRoles.map((s) => `its ${ROLE_NAME[s]}, $${xt(ref[s])}$,`).join(' and ')} by $${kTex}$.`,
+        ],
+      },
+    ],
+    stepwise: [
       {
         title: 'Identify the reference triangle',
         prompt: 'Which reference triangle has the same angles as your triangle?',
@@ -334,7 +364,7 @@ function genSides(r, flags, shuffle) {
       },
       {
         title: 'Find the constant of proportionality',
-        prompt: `Triangles with the same angles are similar, so their sides are proportional. Find <span class="phone-hide">$$k = \\frac{\\text{known side of your triangle}}{\\text{corresponding side of the reference triangle}}.$$</span><span class="phone-only">$$k = \\frac{\\begin{gathered}\\text{known side}\\\\[-2pt] \\text{of your triangle}\\end{gathered}}{\\begin{gathered}\\text{corresponding side}\\\\[-2pt] \\text{of the reference triangle}\\end{gathered}}.$$</span>`,
+        prompt: `Triangles with the same angles are similar, so their sides are proportional. Find ${K_FORMULA}`,
         rows: [row('k =')],
         check: (v) => checkNumber(v.a, val(k), { wrongs: kWrongs, fallback: `Not quite. ${corresponding}` }),
         answer: { a: xp(k) },
@@ -344,9 +374,9 @@ function genSides(r, flags, shuffle) {
       {
         title: 'Find the other two sides',
         prompt: `Multiply the sides of the reference triangle by $k = ${kTex}$.`,
-        rows: unknownRoles.map((s) => row(`${T(rowName(s))} =`, s)),
-        check: step3Check,
-        answer: Object.fromEntries(unknownRoles.map((s) => [s, xp(target[s])])),
+        rows: sideRows,
+        check: (v) => step3Check(v),
+        answer: sideAnswer,
         hints: [
           `In the reference triangle, ${unknownRoles.map((s) => `the ${ROLE_NAME[s]} is $${xt(ref[s])}$`).join(' and ')}. Multiply ${unknownRoles.length > 1 ? 'each' : 'it'} by $k = ${kTex}$.`,
         ],

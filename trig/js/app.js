@@ -102,7 +102,7 @@ function load(code) {
   const all = c.all ?? $('flag-all').checked;
   const full = makeCode(c.topic, all, seed);
   // Each new problem starts with the reference closed, so it's tried from memory first.
-  Object.assign(state, { topic: c.topic, seed, flags: { all }, current: 0, solved: false, shownAny: false, refOpen: false, figShown: false });
+  Object.assign(state, { topic: c.topic, seed, flags: { all }, current: 0, solved: false, shownAny: false, refOpen: false, figShown: false, stepwise: false });
   state.p = generate(c.topic, state.flags, seed);
   if (location.hash.slice(1) !== full) history.replaceState(null, '', `#${full}`);
   $('problem-code').textContent = full;
@@ -135,7 +135,7 @@ function render() {
 
 function renderFigure() {
   const hf = state.p.hiddenFigure;
-  let html = state.p.figure(state.solved ? state.p.steps.length : state.current);
+  let html = state.p.figure(state.solved ? Infinity : state.current);
   // a picture to be asked for: a button until then (once the problem is done, the solution has it)
   if (hf && !state.solved) {
     html = state.figShown ? hf.html : `<button class="btn small" id="show-figure" type="button">${hf.label}</button>`;
@@ -192,6 +192,7 @@ function stepHtml(s, i, multi) {
   }
   const body = `${s.prompt ? `<p class="step-prompt">${s.prompt}</p>` : ''}
       ${inputs}
+      ${state.p.stepwise && !state.stepwise ? '<div class="stepwise-offer"><button class="btn small" data-act="stepwise" type="button">Walk me through it step by step</button></div>' : ''}
       <div class="step-actions">
         ${s.choices ? '' : '<button class="btn primary small" data-act="check" type="button">Check</button>'}
         <button class="btn small" data-act="hint" type="button">Hint</button>
@@ -232,6 +233,7 @@ function wireStep(li) {
   li.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => pick(i, +b.dataset.k)));
   li.querySelector('[data-act=check]')?.addEventListener('click', () => checkStep(i));
   li.querySelector('[data-act=hint]').addEventListener('click', () => showHint(i));
+  li.querySelector('[data-act=stepwise]')?.addEventListener('click', stepByStep);
   const show = li.querySelector('[data-act=show]');
   show.addEventListener('click', () => {
     if (!show.classList.contains('confirming')) {
@@ -271,7 +273,9 @@ function updatePreview(i) {
     const r = parseExpr(t, []);
     return r.empty ? '\\square' : r.error ? '\\color{#dc2626}{?}' : r.tex;
   };
-  const t = s.rows.map((rw) => rw.map((x) => (x.key ? part(v[x.key] || '') : x.tex)).join(' ')).join('\\qquad ');
+  const lines = s.rows.map((rw) => rw.map((x) => (x.key ? part(v[x.key] || '') : x.tex)).join(' '));
+  // one line per box, so two answers fit on a phone
+  const t = lines.length > 1 ? `\\begin{gathered}${lines.join(' \\\\ ')}\\end{gathered}` : lines[0];
   row.querySelector('.preview').innerHTML = texHtml(t, true);
 }
 
@@ -358,6 +362,15 @@ function showHint(i) {
   btn.disabled = s.hintsShown >= s.hints.length;
 }
 
+// Swap a problem asked directly for its steps, starting from the first.
+function stepByStep() {
+  if (!state.p.stepwise || state.solved) return;
+  state.stepwise = true;
+  state.p.steps = state.p.stepwise;
+  render();
+  activate(0);
+}
+
 // Fill in the right answer (or mark the right choice), then go on.
 function reveal(i) {
   const li = stepEl(i);
@@ -388,6 +401,7 @@ function completeStep(i, how) {
   li.querySelectorAll('.choice').forEach((b) => (b.disabled = true));
   li.querySelector('.choices')?.classList.add('done');
   li.querySelector('.step-actions').hidden = true;
+  li.querySelector('.stepwise-offer')?.remove();
   const fb = li.querySelector('.feedback');
   const last = i === state.p.steps.length - 1;
   if (!li.classList.contains('single-step')) {
@@ -415,7 +429,7 @@ function finish(how) {
   const head = p.steps.length > 1
     ? `<div class="msg ${state.shownAny ? 'info' : 'good'}">${state.shownAny ? 'Here is the whole solution. Try another one, and see if you can do every step yourself.' : '<b>Done!</b> Here is the whole solution.'}</div>`
     : '';
-  $('solution').innerHTML = `${head}<p class="solution-title">${how === 'shown' && p.steps.length === 1 ? 'Answer' : 'Solution'}</p>${p.solution}`;
+  $('solution').innerHTML = `${head}<p class="solution-title">${how === 'shown' && p.steps.length === 1 && !p.stepwise ? 'Answer' : 'Solution'}</p>${p.solution}`;
   $('solution').hidden = false;
   renderMath($('solution'));
   $('next-btn').classList.add('primary');

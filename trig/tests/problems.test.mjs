@@ -88,7 +88,8 @@ for (const topic of TOPICS) {
       if (again.prompt !== p.prompt) fail(where, 'not reproducible');
       htmlTexOk(p.prompt, `${where} prompt`);
       htmlTexOk(p.solution, `${where} solution`);
-      for (let st = 0; st <= p.steps.length; st++) htmlTexOk(p.figure(st), `${where} figure ${st}`);
+      for (let st = 0; st <= Math.max(p.steps.length, p.stepwise?.length ?? 0); st++) htmlTexOk(p.figure(st), `${where} figure ${st}`);
+      htmlTexOk(p.figure(Infinity), `${where} figure (solved)`);
       if (p.hiddenFigure) {
         htmlTexOk(p.hiddenFigure.html, `${where} hidden figure`);
         if (/stroke-dasharray="2 3"/.test(p.hiddenFigure.html)) fail(where, 'the hidden graph has the guide line on it');
@@ -97,8 +98,9 @@ for (const topic of TOPICS) {
         const m = /(1[2-5]0|2[1-4]0|3[0-3][05])\^\\circ/.exec(p.prompt);
         if (m) fail(where, `an angle outside the default set without the switch: ${m[0]}`);
       }
-      p.steps.forEach((s, i) => {
-        const at = `${where} step ${i + 1}`;
+      [...p.steps.map((s) => [s, '']), ...(p.stepwise || []).map((s) => [s, 'step by step, '])].forEach(([s, mode], j) => {
+        const i = mode ? j - p.steps.length : j;
+        const at = `${where} ${mode}step ${i + 1}`;
         if (s.title) htmlTexOk(s.title, at);
         if (s.prompt) htmlTexOk(s.prompt, at);
         if (s.summary) htmlTexOk(s.summary, `${at} summary`);

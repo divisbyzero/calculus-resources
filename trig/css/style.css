@@ -176,6 +176,7 @@ body {
 .step.done.shown .step-badge { color: #6d28d9; }
 .step-body { padding: 0 0.9rem 0.8rem 3.1rem; }
 .step-prompt { margin: 0 0 0.4rem; color: #334155; }
+.stepwise-offer { margin: 0.6rem 0 0; }
 .step-prompt .katex-display { margin: 0.55rem 0; font-size: 1.08em; overflow-x: auto; overflow-y: hidden; }
 .step-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.4rem; }
 .step-summary { padding: 0 0.9rem 0.5rem 3.1rem; overflow-x: auto; }
