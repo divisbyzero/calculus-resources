@@ -9,7 +9,7 @@ The **Choose a topic** panel at the top has eight buttons in two groups, and one
 | Button | The student… |
 | --- | --- |
 | Radians and degrees | converts an angle from degrees to radians or back: the special angles, and others such as $20^\circ$ or $\frac{5\pi}{12}$ |
-| SOH–CAH–TOA | finds $\sin\theta$, $\cos\theta$, $\tan\theta$ (or, less often, $\csc$, $\sec$, $\cot$) from the three sides of a right triangle drawn in a random position |
+| SOH–CAH–TOA and more | finds any of the six functions, $\sin\theta$, $\cos\theta$, $\tan\theta$, $\csc\theta$, $\sec\theta$ or $\cot\theta$ (equally often), from the three sides of a right triangle drawn in a random position |
 | Reference triangles: values | finds the exact value of one of the six functions at $30^\circ$, $45^\circ$ or $60^\circ$ (in degrees or radians), as in Example 1 of the sheet |
 | Reference triangles: sides | works step by step, as in Examples 2 and 3: identifies the reference triangle, finds the constant of proportionality $k$, then multiplies to find the other two sides |
 | Unit circle | gives the point at an angle, a value of $\sin$, $\cos$ or $\tan$ (including "undefined"), or the quadrant for a pair of signs |
@@ -35,7 +35,8 @@ The **Choose a topic** panel at the top has eight buttons in two groups, and one
   gets the next one.
 - **The side panel** has the part of the review sheet for the topic (the formulas, the table of radians and degrees,
   the reference triangles, a table of the unit circle with the signs by quadrant, the graphs, or the identities),
-  hidden behind **Show the reference** so that the student tries from memory first. For the side lengths, it also
+  hidden behind **Show the reference** so that the student tries from memory first. It closes again with each new
+  problem, and the last hint of each problem (or step) points to it, with a button that opens it. For the side lengths, it also
   lists the three steps and where the student is.
 
 A problem code (at the bottom of the page and in the address) such as `sides-4821` or `circle-a-4821` (`a`: all

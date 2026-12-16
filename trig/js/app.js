@@ -6,7 +6,7 @@
 // unit circle (the switch), e.g. circle-a-4821. A link to a topic (#circle) opens a
 // new problem of that kind.
 import { generate, TOPICS } from './problems.js';
-import { referenceHtml, REF_TITLE } from './reference.js';
+import { referenceHtml, REF_TITLE, REF_WHAT } from './reference.js';
 import { parseExpr } from './mathenv.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
 
@@ -24,7 +24,7 @@ const renderMath = (node) =>
 
 const TITLES = {
   angles: 'Radians and degrees',
-  soh: 'SOH–CAH–TOA',
+  soh: 'SOH–CAH–TOA and more',
   values: 'Exact values',
   sides: 'Side lengths',
   circle: 'Unit circle',
@@ -77,7 +77,8 @@ function load(code) {
   const seed = c.seed ?? +newCode(c.topic).split('-').pop();
   const all = c.all ?? $('flag-all').checked;
   const full = makeCode(c.topic, all, seed);
-  Object.assign(state, { topic: c.topic, seed, flags: { all }, current: 0, solved: false, shownAny: false });
+  // Each new problem starts with the reference closed, so it's tried from memory first.
+  Object.assign(state, { topic: c.topic, seed, flags: { all }, current: 0, solved: false, shownAny: false, refOpen: false });
   state.p = generate(c.topic, state.flags, seed);
   if (location.hash.slice(1) !== full) history.replaceState(null, '', `#${full}`);
   $('problem-code').textContent = full;
@@ -305,6 +306,18 @@ function showHint(i) {
   const div = document.createElement('div');
   div.className = 'msg info hint';
   div.innerHTML = s.hints[s.hintsShown++];
+  // The last hint points to the reference panel, with a button that opens it.
+  if (s.hintsShown === s.hints.length) {
+    div.insertAdjacentHTML(
+      'beforeend',
+      `<p class="ref-reminder">The reference panel <span class="wide-only">on the right</span><span class="narrow-only">below</span> has ${REF_WHAT[state.p.ref]}: <button class="link-btn open-ref" type="button">show the reference</button>.</p>`
+    );
+    div.querySelector('.open-ref').addEventListener('click', () => {
+      state.refOpen = true;
+      renderPanel();
+      $('ref-title').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
   host.append(div);
   renderMath(div);
   const btn = li.querySelector('[data-act=hint]');

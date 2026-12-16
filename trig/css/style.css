@@ -432,3 +432,8 @@ body:not(.plain-entry) .preview-row { display: none !important; }
 .ref-table th { font-weight: 600; color: var(--muted); border-bottom: 1.5px solid #94a3b8; }
 .reference .fig { margin: 0.3rem auto 0.6rem; }
 .method-panel .tip { margin-top: 0.4rem; }
+
+/* the last hint's reminder of the reference panel (on the right, or below on a phone) */
+.ref-reminder { margin: 0.45rem 0 0; font-size: 0.88rem; color: #334155; }
+.narrow-only { display: none; }
+@media (max-width: 900px) { .wide-only { display: none; } .narrow-only { display: inline; } }

@@ -10,11 +10,21 @@ const ratio = (f) => `\\${f}\\theta = \\frac{\\text{${ROLES[f][0]}}}{\\text{${RO
 
 export const REF_TITLE = {
   angles: 'Radians and degrees',
-  soh: 'SOH–CAH–TOA',
+  soh: 'SOH–CAH–TOA and more',
   triangles: 'Reference triangles',
   circle: 'The unit circle',
   graphs: 'The graphs',
   identities: 'Basic identities',
+};
+
+// What the reference holds, for the reminder in the last hint.
+export const REF_WHAT = {
+  angles: 'the conversion formulas and a table of angles',
+  soh: 'all six ratios',
+  triangles: 'both reference triangles',
+  circle: 'a table of the unit circle and the signs in each quadrant',
+  graphs: 'the three graphs',
+  identities: 'the basic identities',
 };
 
 export function referenceHtml(ref, flags = {}) {

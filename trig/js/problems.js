@@ -106,7 +106,7 @@ function genAngles(r) {
   };
 }
 
-// ---------- SOH–CAH–TOA ----------
+// ---------- SOH–CAH–TOA and more: all six functions from a right triangle ----------
 
 const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [20, 21, 29], [6, 8, 10], [9, 12, 15]];
 // Each function as a ratio of sides, measured from the angle.
@@ -132,7 +132,7 @@ function genSoh(r) {
   const opp = t.at === 'H' ? t.v : t.h;
   const adj = t.at === 'H' ? t.h : t.v;
   const len = { opposite: opp, adjacent: adj, hypotenuse: hyp };
-  const f = r.next() < 0.75 ? r.pick(['sin', 'cos', 'tan']) : r.pick(['csc', 'sec', 'cot']);
+  const f = r.pick(FNS); // all six, equally often
   const value = (g) => len[ROLES[g][0]] / len[ROLES[g][1]];
   const reduced = (g) => xt(S(len[ROLES[g][0]], 1, len[ROLES[g][1]]));
   const unreduced = (g) => frac(len[ROLES[g][0]], len[ROLES[g][1]]);
