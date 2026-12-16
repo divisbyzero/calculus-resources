@@ -17,7 +17,12 @@ The **Choose a topic** panel at the top has five kinds of problem in two groups.
   $x^3 - 3xy + y^3$, $x^3 - 12x + y^3 - 3y$, $xy(6 - x - y)$ or $x^4 + y^4 - 4xy$, with two to four critical points,
   usually of more than one kind. The step-by-step problems sometimes have a critical point where $D = 0$. For
   absolute extrema: quadratics on a rectangle, a right triangle with legs on the axes, or a region between a parabola
-  and a line. Every critical point and every value is a fraction, so the answers are exact.
+  and a line. Every critical point and every value is a fraction, so the answers are exact. The quadratic's one
+  critical point is always in $R$: usually strictly inside, and sometimes (about one problem in eight) on the boundary
+  or at a corner. A critical point on the boundary may be listed in the "critical points inside $R$" step or left out,
+  since it turns up again as a candidate on its piece of the boundary or as a corner; in the full list of candidates
+  it is needed, like every candidate. In the same way, a piece of the boundary's step accepts its ends (corners) or
+  leaves them out, and the corners step needs them all.
 - **The region** is drawn, with each piece of its boundary in its own color and numbered as in the steps. Once the
   problem is done, the picture marks every candidate, and the maximum and minimum.
 - **Answers** are expressions in $x$ and $y$, numbers, lists of points such as `(1, 2), (-1/2, 3)` (in any order), or
