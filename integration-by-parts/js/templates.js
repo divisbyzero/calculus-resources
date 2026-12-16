@@ -19,6 +19,10 @@
 //   def      (definite only) limits a, b; uv (the boundary term [uv]_a^b), rest (∫_a^b w dx, one round
 //            only), value
 //
+// A family with needs: 'inv' (inverse trig) or 'bases' (exponentials and logarithms with bases
+// other than e) is used for new problems only when that toggle is on. New families go at the
+// end, so the problem codes of the others ("<mode>-<family#>-<seed>") still work.
+//
 // Every expression is E(mathjs_code, latex). Use log for ln and exp(x) for e^x in code.
 // tests/templates.test.mjs checks every template for consistency: run it after any change.
 import { Q, E, qtex, qs, qmul, qadd } from './q.js';
@@ -251,6 +255,7 @@ export const TEMPLATES = [
   {
     id: 'inverse-trig',
     name: 'An inverse trigonometric function',
+    needs: 'inv',
     generate(r, def) {
       const kind = r.pick(['atan', 'atan', 'asin']);
       if (kind === 'asin') {
@@ -609,9 +614,155 @@ export const TEMPLATES = [
       });
     },
   },
+
+  // ---------- other bases (the "Other bases" toggle) ----------
+
+  {
+    id: 'x-base-exp',
+    name: 'A linear function times an exponential with another base',
+    needs: 'bases',
+    generate(r, def) {
+      const a = def ? r.pick([2, 3]) : r.pick([2, 3, 5, 10]);
+      const c = def ? r.pick([0, 1, 2]) : r.pick([0, 0, 1, 2, 3, -1, -2]);
+      const lnA = `\\ln ${a}`;
+      const lin1 = c === 0 ? x : E(`x + (${c})`, `x ${sg(c)}`);
+      const lin1P = c === 0 ? x : E(lin1.s, `(${lin1.tex})`);
+      const ax = E(`${a}^x`, `${a}^{x}`);
+      const f = E(`(${lin1.s})*${a}^x`, `${lin1P.tex}\\cdot ${a}^{x}`);
+      const v = E(`${a}^x/log(${a})`, `\\frac{${a}^{x}}{${lnA}}`);
+      const uv = E(`(${lin1.s})*${a}^x/log(${a})`, `\\frac{${lin1P.tex}\\cdot ${a}^{x}}{${lnA}}`);
+      const W = E(`${a}^x/log(${a})^2`, `\\frac{${a}^{x}}{(${lnA})^{2}}`);
+      const F = E(`(${uv.s}) - (${W.s})`, `${uv.tex} - ${W.tex}`);
+      const sign = 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du$, so subtract the second integral.';
+      // ∫_0^1: [uv]_0^1 = ((1 + c)a − c)/ln a, ∫_0^1 a^x/ln a dx = (a − 1)/(ln a)²
+      const B = (1 + c) * a - c;
+      const uvD = E(`${B}/log(${a})`, `\\frac{${B}}{${lnA}}`);
+      const rest = E(`${a - 1}/log(${a})^2`, `\\frac{${a - 1}}{(${lnA})^{2}}`);
+      return problem({
+        f,
+        F,
+        rounds: [
+          {
+            I: f,
+            u: lin1,
+            dv: ax,
+            du: one,
+            v,
+            uv,
+            w: v,
+            look: `The factor $${lin1.tex}$ gets simpler when you differentiate it, and $${a}^x$ is easy to integrate: $\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}} + C$. ${LIATE}`,
+            bad: [
+              { u: ax, dv: lin1, why: raisesPower(lin1P.tex) },
+              { u: f, dv: one, why: wholeAsU },
+            ],
+          },
+        ],
+        last: { w: v, W, note: `$\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}}$, and $\\frac{1}{${lnA}}$ is a constant.` },
+        wrongF: [
+          { F: E(`(${uv.s}) + (${W.s})`), why: sign },
+          { F: E(`-(${W.s})`), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du$.' },
+          {
+            F: E(`(${uv.s}) - (${v.s})`),
+            why: `Check $\\int v\\,du$: integrating $\\frac{${a}^x}{${lnA}}$ divides by $${lnA}$ again, so it is $\\frac{${a}^x}{(${lnA})^2}$.`,
+          },
+          {
+            F: E(`(${lin1.s})*${a}^x - ${a}^x`),
+            why: `Check $v$: $\\int ${a}^x\\,dx = \\frac{${a}^x}{${lnA}}$, not $${a}^x$. Only $e^x$ is its own antiderivative.`,
+          },
+        ],
+        domain: [-1, 1],
+        def: def && {
+          a: E('0'),
+          b: E('1'),
+          uv: uvD,
+          rest,
+          value: E(`(${uvD.s}) - (${rest.s})`, `${uvD.tex} - ${rest.tex}`),
+        },
+      });
+    },
+  },
+
+  {
+    id: 'power-base-log',
+    name: 'A power of x times a logarithm with another base',
+    needs: 'bases',
+    generate(r, def) {
+      const a = def ? r.pick([2, 3]) : r.pick([2, 3, 5, 10]);
+      const n = r.pick([0, 1, 1, 2, 3]);
+      const m = n + 1;
+      const lnA = `\\ln ${a}`;
+      const L = E(`logb(${a}, x)`, `\\log_{${a}} x`);
+      const f = n === 0 ? L : E(`x^(${n})*logb(${a}, x)`, `${xpow(n).tex}\\log_{${a}} x`);
+      const v = term(Q(1, m), xpow(m));
+      const uv = n === 0 ? E(`x*logb(${a}, x)`, `x\\log_{${a}} x`) : term(Q(1, m), E(`x^(${m})*logb(${a}, x)`, `x^{${m}}\\log_{${a}} x`));
+      // w = x^n/(m ln a), W = x^m/(m² ln a)
+      const den = (k) => `${k === 1 ? '' : k}${lnA}`;
+      const w = E(`x^(${n})/(${m}*log(${a}))`, `\\frac{${n === 0 ? 1 : xpow(n).tex}}{${den(m)}}`);
+      const W = E(`x^(${m})/(${m * m}*log(${a}))`, `\\frac{${xpow(m).tex}}{${den(m * m)}}`);
+      const F = E(`(${uv.s}) - (${W.s})`, `${uv.tex} - ${W.tex}`);
+      const bad =
+        n === 0
+          ? [
+              { u: one, dv: L, why: `${constU} Here $v = \\int \\log_{${a}} x\\,dx$.` },
+              {
+                u: x,
+                dv: E(`logb(${a}, x)/x`, `\\frac{\\log_{${a}} x}{x}`),
+                why: `That does give $u\\,dv = \\log_{${a}} x\\,dx$, but $v = \\frac{${lnA}}{2}(\\log_{${a}} x)^2$, and the new integral is harder.`,
+              },
+            ]
+          : [
+              {
+                u: xpow(n),
+                dv: L,
+                why: `Then you need $v = \\int \\log_{${a}} x\\,dx$, which takes integration by parts itself. Choose $u = \\log_{${a}} x$: its derivative, $\\frac{1}{x ${lnA}}$, is simple.`,
+              },
+              { u: f, dv: one, why: wholeAsU },
+            ];
+      // ∫_1^a: log_a a = 1 and log_a 1 = 0, so [uv]_1^a = a^m/m, rest = (a^m − 1)/(m² ln a)
+      const uvD = term(Q(a ** m, m));
+      const rc = Q(a ** m - 1, m * m);
+      const rest = E(`${a ** m - 1}/(${m * m}*log(${a}))`, `\\frac{${rc.p}}{${den(rc.q)}}`);
+      return problem({
+        f,
+        F,
+        rounds: [
+          {
+            I: f,
+            u: L,
+            dv: xpow(n),
+            du: E(`1/(x*log(${a}))`, `\\frac{1}{x ${lnA}}`),
+            v,
+            uv,
+            w,
+            look:
+              n === 0
+                ? `There’s only one factor, $\\log_{${a}} x$, so let $u = \\log_{${a}} x$ and $dv = dx$. Its derivative, $\\frac{1}{x ${lnA}}$, is simple.`
+                : `$\\log_{${a}} x$ is hard to integrate but easy to differentiate. ${LIATE}`,
+            bad,
+          },
+        ],
+        last: { w, W, note: `$\\frac{1}{${den(m)}}$ is a constant.` },
+        wrongF: [
+          { F: E(`(${uv.s}) + (${W.s})`), why: 'Check the sign: the formula is $\\int u\\,dv = uv - \\int v\\,du$, so subtract the second integral.' },
+          {
+            F: E(`(${uv.s}) - x^(${m})/${m * m}`),
+            why: `Check $du$: the derivative of $\\log_{${a}} x$ is $\\frac{1}{x ${lnA}}$, so $\\int v\\,du$ has a factor of $\\frac{1}{${lnA}}$.`,
+          },
+          { F: E(`-(${W.s})`), why: 'Don’t forget the $uv$ term: $\\int u\\,dv = uv - \\int v\\,du$.' },
+        ],
+        domain: [0.5, 3],
+        def: def && {
+          a: E('1'),
+          b: E(`${a}`),
+          uv: uvD,
+          rest,
+          value: E(`(${uvD.s}) - (${rest.s})`, `${uvD.tex} - ${rest.tex}`),
+        },
+      });
+    },
+  },
 ];
 
-// The basic integrals the last steps use.
 export const RULES = [
   '\\int u\\,dv = uv - \\int v\\,du',
   '\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C \\quad (n \\ne -1)',
@@ -621,3 +772,8 @@ export const RULES = [
   '\\int \\sec^2(ax)\\,dx = \\frac{1}{a}\\tan(ax) + C',
   '\\int \\frac{1}{x}\\,dx = \\ln|x| + C',
 ];
+// Shown with the basic integrals only when their toggle is on.
+export const RULE_GROUPS = {
+  inv: ['\\frac{d}{dx}\\arctan x = \\frac{1}{1 + x^2}', '\\frac{d}{dx}\\arcsin x = \\frac{1}{\\sqrt{1 - x^2}}'],
+  bases: ['\\int a^x\\,dx = \\frac{a^x}{\\ln a} + C', '\\frac{d}{dx}\\log_a x = \\frac{1}{x\\ln a}'],
+};

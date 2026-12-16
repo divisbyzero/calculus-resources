@@ -186,6 +186,11 @@ const cases = [
   ['tan^-1(u)', { u: 0.3 }, Math.atan(0.3)],
   ['(ln x)^3/3', { x: 2 }, Math.log(2) ** 3 / 3],
   ['sqrt(u)', { u: 4 }, 2],
+  ['log_2(x)', { x: 8 }, 3],
+  ['(log_3 x)^2/x', { x: 9 }, 4 / 9],
+  ['log10(u)', { u: 1000 }, 3],
+  ['2^(x^2)/ln(2)', { x: 1 }, 2 / Math.log(2)],
+  ['2e-1', {}, 2 * Math.E - 1],
 ];
 for (const [str, scope, want] of cases) {
   const r = parseExpr(str, [...Object.keys(scope)]);

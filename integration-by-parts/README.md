@@ -57,12 +57,20 @@ A link like `…/index.html#steps-7-1002` always opens the same problem, so you 
 
 ## The problems
 
-There are 9 families of problems (in `js/templates.js`), each with random coefficients:
+There are 11 families of problems (in `js/templates.js`), each with random coefficients:
 
 - once: $(x + c)e^{ax}$; $x\sin(ax)$ and $x\cos(ax)$; $x^n \ln x$ (including $\int \ln x\,dx$ and $\int \frac{\ln x}{x^2}\,dx$);
-  $\arctan(ax)$ and $\arcsin x$ (with $dv = dx$, and a substitution at the end); $x\sec^2(ax)$; and $x(x + c)^n$;
+  $x\sec^2(ax)$; and $x(x + c)^n$;
 - twice: $x^2 e^{ax}$, and $x^2 \sin(ax)$ and $x^2 \cos(ax)$;
 - coming back: $e^{ax}\sin(bx)$ and $e^{ax}\cos(bx)$.
+
+Two switches under the problem types (both off at first, and remembered on the device) add more families to new problems:
+
+- **Inverse trig functions:** $\arctan(ax)$ and $\arcsin x$ (with $dv = dx$, and a substitution at the end);
+- **Other bases:** $(x + c)\,a^x$, and $x^n \log_a x$ (including $\int \log_a x\,dx$).
+
+The rules for them appear in the side panel only when their switch is on. Opening a link to one of these problems turns
+its switch on.
 
 The once-only families also have a definite version, with limits chosen so the value comes out nicely; the twice
 families have one for **On your own**.
@@ -92,7 +100,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 ## Adding a problem family
 
 Add an object `{ id, name, generate(r, definite) }` to the end of `TEMPLATES` in `js/templates.js`
-(adding at the end keeps existing problem codes the same). The comment at the top of the file lists what `generate` returns;
+(adding at the end keeps existing problem codes the same; add `needs: 'inv'` or `needs: 'bases'` to put it behind a switch). The comment at the top of the file lists what `generate` returns;
 the other templates are examples. Then run
 
 ```sh

@@ -37,6 +37,19 @@ export function latexToPlain(s) {
     }
     return token();
   };
+  // A braced group or a single character, as LaTeX (not converted).
+  const rawGroup = () => {
+    space();
+    if (s[i] !== '{') return s[i++] ?? '';
+    let depth = 0;
+    const start = i;
+    for (; i < s.length; i++) {
+      if (s[i] === '\\') i++;
+      else if (s[i] === '{') depth++;
+      else if (s[i] === '}' && --depth === 0) break;
+    }
+    return s.slice(start + 1, i++);
+  };
   const seq = (end) => {
     let out = '';
     while (i < s.length && s[i] !== end) out += token();
@@ -99,6 +112,16 @@ export function latexToPlain(s) {
       group();
       return '';
     }
+    // \log_{2}(x) -> log_2 (x). Typing "log2(x)" or "log_2(x)" puts more than the
+    // base in the subscript (MathLive starts one after "log" and keeps typing into it),
+    // so split it: the leading number is the base, the rest is the argument.
+    if (cmd === 'log' && s[i] === '_') {
+      i++;
+      let raw = rawGroup();
+      for (let k = 0; k < 3; k++) raw = raw.replace(/^\s*_\s*/, '').replace(/^\{([^]*)\}$/, '$1');
+      const m = /^\s*(\d+|e)\s*([^]*)$/.exec(latexToPlain(raw));
+      return m ? ` log_${m[1]} ${m[2]} ` : ` log_${latexToPlain(raw)} `;
+    }
     if (cmd in NAMES) {
       if (NAMES[cmd]) return NAMES[cmd];
       return ` ${group()} `;
@@ -132,6 +155,7 @@ const KEYBOARD = {
       { latex: '\\sqrt{#0}', class: 'small' },
       { latex: 'e^{#0}', class: 'small' },
       { latex: '\\left|#0\\right|', label: '|□|', class: 'small' },
+      { latex: '\\log_{#?}\\left(#0\\right)', label: 'log<sub>□</sub>', class: 'small' },
     ],
     [
       { latex: '\\pi' },

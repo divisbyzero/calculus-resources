@@ -15,9 +15,13 @@
 //           why: 'const' marks a wrong constant factor, explained from du
 //   def     (definite only) limits a, b; u-limits ua, ub; the exact value
 //
+// A template with needs: 'inv' (inverse trig) or 'bases' (exponentials and logarithms with
+// bases other than e) is used for new problems only when that toggle is on. New templates
+// go at the end, so the problem codes of the others ("<mode>-<template#>-<seed>") still work.
+//
 // Every expression is E(mathjs_code, latex). Use log for ln and exp(x) for e^x in code.
 // tests/templates.test.mjs checks every template for consistency: run it after any change.
-import { Q, E, num, scale, over, sg, kxm, coefTex, piTex, qmul } from './q.js';
+import { Q, E, num, scale, over, sg, kxm, coefTex, piTex, qmul, qs } from './q.js';
 
 const uN = (n) => (n === 1 ? E('u') : E(`u^${n}`, `u^{${n}}`));
 const P = (base, n) => E(`(${base.s})^(${n})`, `(${base.tex})^{${n}}`);
@@ -65,7 +69,12 @@ export const RULES = {
   cos: '\\int \\cos u\\,du = \\sin u + C',
   sec2: '\\int \\sec^2 u\\,du = \\tan u + C',
   atan: '\\int \\frac{1}{1 + u^2}\\,du = \\arctan u + C',
+  asin: '\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C',
+  aexp: '\\int a^u\\,du = \\frac{a^u}{\\ln a} + C',
+  dlog: '\\frac{d}{dx}\\log_a x = \\frac{1}{x\\ln a}', // (for du; no template integrates with it)
 };
+// The rules that belong to a toggle: shown only when it is on.
+export const RULE_NEEDS = { atan: 'inv', asin: 'inv', aexp: 'bases', dlog: 'bases' };
 
 export const TEMPLATES = [
   {
@@ -984,6 +993,7 @@ export const TEMPLATES = [
   {
     id: 'arctan',
     name: 'An arctangent',
+    needs: 'inv',
     generate(r, def) {
       const kind = r.pick(['exp', 2, 3]);
       const k = r.pick([1, 1, 2, 3]);
@@ -1058,6 +1068,298 @@ export const TEMPLATES = [
           },
         ],
         def: def && { a: E('0'), b: E('1'), ua: E('0'), ub: E('1'), value: piTex(Q(k, 4 * m)) },
+      });
+    },
+  },
+
+  // ---------- inverse trig (the "Inverse trig" toggle) ----------
+
+  {
+    id: 'arcsin',
+    name: 'An arcsine',
+    needs: 'inv',
+    generate(r, def) {
+      const kind = def ? 2 : r.pick([2, 2, 3, 'exp']);
+      const k = r.pick([1, 1, 2, 3]);
+      const root = E('sqrt(1 - u^2)', '\\sqrt{1 - u^2}');
+      if (kind === 'exp') {
+        return problem({
+          f: E(`${k}*exp(x)/sqrt(1 - exp(2*x))`, `\\frac{${kt(k)}e^x}{\\sqrt{1 - e^{2x}}}`),
+          u: E('exp(x)', 'e^x'),
+          du: E('exp(x)', 'e^x'),
+          solve: 'e^x\\,dx = du',
+          g: over(Q(k), root),
+          G: scale(Q(k), E('asin(u)', '\\arcsin u')),
+          F: scale(Q(k), E('asin(exp(x))', '\\arcsin(e^x)')),
+          rules: ['asin'],
+          look: 'Notice that $e^{2x} = (e^x)^2$.',
+          domain: [-2, -0.3],
+          badU: [
+            { u: E('1 - exp(2*x)', '1 - e^{2x}'), why: 'Then $du = -2e^{2x}\\,dx$, which isn’t in the integral (it has $e^x$, not $e^{2x}$).' },
+            { u: E('exp(2*x)', 'e^{2x}'), why: 'Then $du = 2e^{2x}\\,dx$, which isn’t in the integral (it has $e^x$, not $e^{2x}$).' },
+            ux(),
+          ],
+          wrongF: [
+            {
+              F: scale(Q(k), E('asin(exp(2*x))', '\\arcsin(e^{2x})')),
+              why: 'With $u = e^x$, $1 - e^{2x} = 1 - u^2$, so the answer is $\\arcsin(e^x)$, not $\\arcsin(e^{2x})$.',
+            },
+            {
+              F: scale(Q(k), E('atan(exp(x))', '\\arctan(e^x)')),
+              why: 'That’s the answer for $\\int \\frac{1}{1 + u^2}\\,du$. Here it is $\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C$.',
+            },
+            { F: scale(Q(k), E('exp(x)*asin(exp(x))', 'e^x\\arcsin(e^x)')), why: partOfDu('e^x') },
+          ],
+        });
+      }
+      const m = kind;
+      const kx = kxm(k, m - 1);
+      const c = Q(k, m);
+      return problem({
+        f: E(`${kx.s}/sqrt(1 - x^${2 * m})`, `\\frac{${kx.tex}}{\\sqrt{1 - x^{${2 * m}}}}`),
+        u: E(`x^${m}`, `x^{${m}}`),
+        du: kxm(m, m - 1),
+        solve: `${kx.tex}\\,dx = ${coefTex(c)}\\,du`,
+        g: over(c, root),
+        G: scale(c, E('asin(u)', '\\arcsin u')),
+        F: scale(c, E(`asin(x^${m})`, `\\arcsin(x^{${m}})`)),
+        rules: ['asin'],
+        look: `Notice that $x^{${2 * m}} = (x^{${m}})^2$.`,
+        domain: [-0.8, 0.8],
+        badU: [
+          {
+            u: E(`1 - x^${2 * m}`, `1 - x^{${2 * m}}`),
+            why: `Then $du = -${2 * m}x^{${2 * m - 1}}\\,dx$, which isn’t in the integral.`,
+          },
+          { u: E(`x^${2 * m}`, `x^{${2 * m}}`), why: `Then $du = ${2 * m}x^{${2 * m - 1}}\\,dx$, which isn’t in the integral.` },
+        ],
+        wrongF: [
+          { F: scale(Q(k), E(`asin(x^${m})`, `\\arcsin(x^{${m}})`)), why: 'const' },
+          {
+            F: scale(c, E(`asin(x^${2 * m})`, `\\arcsin(x^{${2 * m}})`)),
+            why: `With $u = x^{${m}}$, $1 - x^{${2 * m}} = 1 - u^2$, so the answer is $\\arcsin(x^{${m}})$, not $\\arcsin(x^{${2 * m}})$.`,
+          },
+          {
+            F: scale(c, E(`atan(x^${m})`, `\\arctan(x^{${m}})`)),
+            why: 'That’s the answer for $\\int \\frac{1}{1 + u^2}\\,du$. Here it is $\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C$.',
+          },
+        ],
+        // ∫_0^{√2/2}: u goes from 0 to 1/2, and arcsin(1/2) = π/6
+        def: def && {
+          a: E('0'),
+          b: E('sqrt(2)/2', '\\frac{\\sqrt{2}}{2}'),
+          ua: E('0'),
+          ub: E('1/2', '\\frac{1}{2}'),
+          value: piTex(qmul(c, Q(1, 6))),
+        },
+      });
+    },
+  },
+
+  {
+    id: 'invtrig-power',
+    name: 'A power of arctan or arcsin, times its derivative',
+    needs: 'inv',
+    generate(r, def) {
+      const asin = r.pick([false, false, true]);
+      const n = def ? r.int(1, 2) : r.int(1, 4);
+      const k = r.pick([1, 1, 2, 3]);
+      const fn = asin ? 'asin' : 'atan';
+      const A = asin ? E('asin(x)', '\\arcsin x') : E('atan(x)', '\\arctan x');
+      const Apow = (j) => (j === 1 ? A : E(`${fn}(x)^${j}`, `(${A.tex})^{${j}}`));
+      const den = asin ? E('sqrt(1 - x^2)', '\\sqrt{1 - x^2}') : E('(1 + x^2)', '1 + x^2');
+      const c = Q(k, n + 1);
+      // the value at the upper limit: arctan 1 = π/4, arcsin(1/2) = π/6
+      const top = asin ? 6 : 4;
+      const vc = Q(k, (n + 1) * top ** (n + 1));
+      return problem({
+        f: E(`${k}*${fn}(x)^${n}/${den.s}`, `\\frac{${kt(k)}${Apow(n).tex}}{${den.tex}}`),
+        u: A,
+        du: E(`1/${den.s}`, `\\frac{1}{${den.tex}}`),
+        solve: `\\frac{1}{${den.tex}}\\,dx = du`,
+        g: scale(Q(k), uN(n)),
+        G: scale(c, uN(n + 1)),
+        F: scale(c, Apow(n + 1)),
+        rules: ['power'],
+        look: `What is the derivative of $${A.tex}$?`,
+        domain: asin ? [-0.8, 0.8] : [-1, 1.5],
+        badU: [
+          asin
+            ? { u: E('1 - x^2', '1 - x^2'), why: 'Then $du = -2x\\,dx$, which isn’t in the integral.' }
+            : { u: E('1 + x^2', '1 + x^2'), why: 'Then $du = 2x\\,dx$, which isn’t in the integral.' },
+          n > 1 ? powerU(A, n) : ux(),
+        ],
+        wrongF: [
+          { F: scale(Q(k), Apow(n + 1)), why: powerWhy(n) },
+          { F: scale(c, E(`${Apow(n + 1).s}/${den.s}`, `\\frac{${Apow(n + 1).tex}}{${den.tex}}`)), why: partOfDu(`\\frac{1}{${den.tex}}`) },
+          {
+            F: scale(c, E(`${fn}(x^${n + 1})`, `${asin ? '\\arcsin' : '\\arctan'}(x^{${n + 1}})`)),
+            why: `The power is on $${A.tex}$, not on $x$: the answer is $\\frac{u^{${n + 1}}}{${n + 1}}$ with $u = ${A.tex}$, which is $(${A.tex})^{${n + 1}}$.`,
+          },
+        ],
+        def: def && {
+          a: E('0'),
+          b: asin ? E('1/2', '\\frac{1}{2}') : E('1'),
+          ua: E('0'),
+          ub: E(`pi/${top}`, `\\frac{\\pi}{${top}}`),
+          value: E(`${qs(vc)}*pi^${n + 1}`, `\\frac{${vc.p === 1 ? '' : vc.p}\\pi^{${n + 1}}}{${vc.q}}`),
+        },
+      });
+    },
+  },
+
+  // ---------- other bases (the "Other bases" toggle) ----------
+
+  {
+    id: 'base-exp',
+    name: 'An exponential with another base',
+    needs: 'bases',
+    generate(r, def) {
+      const a = def ? r.pick([2, 3]) : r.pick([2, 3, 5, 10]);
+      const lnA = `\\ln ${a}`;
+      if (r.pick(['poly', 'poly', 'over']) === 'over') {
+        const c = r.int(1, 6);
+        const k = r.pick([1, 1, 2, 3]);
+        const inner = E(`${a}^x + ${c}`, `${a}^x + ${c}`);
+        const top = k === 1 ? `${a}^x` : `${k}\\cdot ${a}^x`;
+        const fr = Q(a + c, 1 + c);
+        return problem({
+          f: E(`${k}*${a}^x/(${inner.s})`, `\\frac{${top}}{${inner.tex}}`),
+          u: inner,
+          du: E(`${a}^x*log(${a})`, `${a}^x ${lnA}`),
+          solve: `${a}^x\\,dx = \\frac{1}{${lnA}}\\,du`,
+          g: E(`${k}/(log(${a})*u)`, `\\frac{${k}}{u ${lnA}}`),
+          G: E(`${k}*log(abs(u))/log(${a})`, `\\frac{${kt(k)}\\ln|u|}{${lnA}}`),
+          F: E(`${k}*log(${inner.s})/log(${a})`, `\\frac{${kt(k)}\\ln(${inner.tex})}{${lnA}}`),
+          rules: ['log'],
+          ruleNote: `Here $du = ${a}^x ${lnA}\\,dx$: the derivative of $${a}^x$ is $${a}^x ${lnA}$.`,
+          look: 'Look at the denominator: what is its derivative?',
+          domain: [-1, 1],
+          badU: [ux(), null],
+          wrongF: [
+            {
+              F: E(`${k}*log(${inner.s})`, `${kt(k)}\\ln(${inner.tex})`),
+              why: `Check $du$: $du = ${a}^x ${lnA}\\,dx$, so $${a}^x\\,dx = \\frac{du}{${lnA}}$, and the answer is divided by $${lnA}$.`,
+            },
+            {
+              F: E(`${k}*log(${a})*log(${inner.s})`, `${kt(k)}${lnA}\\,\\ln(${inner.tex})`),
+              why: `Since $du = ${a}^x ${lnA}\\,dx$, $${a}^x\\,dx = \\frac{du}{${lnA}}$: divide by $${lnA}$, don’t multiply.`,
+            },
+            {
+              F: E(`${k}*${a}^x*log(${inner.s})/log(${a})`, `\\frac{${top}\\ln(${inner.tex})}{${lnA}}`),
+              why: partOfDu(`${a}^x`),
+            },
+          ],
+          def: def && {
+            a: E('0'),
+            b: E('1'),
+            ua: E(`${1 + c}`),
+            ub: E(`${a + c}`),
+            value: E(`${k}*log(${a + c}/${1 + c})/log(${a})`, `\\frac{${kt(k)}\\ln ${fr.q === 1 ? fr.p : `\\frac{${fr.p}}{${fr.q}}`}}{${lnA}}`),
+          },
+        });
+      }
+      const m = r.pick([2, 2, 3]);
+      const k = def ? r.pick([1, 2, 3]) : r.pick([1, 1, 2, 3, 4, 6]);
+      const kx = kxm(k, m - 1);
+      const c = Q(k, m);
+      const ax = E(`${a}^(x^${m})`, `${a}^{x^{${m}}}`);
+      // c · body / ln a, as one fraction
+      const overLn = (c, body) =>
+        E(`${qs(c)}*${body.s}/log(${a})`, `${c.p < 0 ? '-' : ''}\\frac{${Math.abs(c.p) === 1 ? '' : `${Math.abs(c.p)}\\cdot `}${body.tex}}{${c.q === 1 ? '' : c.q}${lnA}}`);
+      const vc = Q(k * (a - 1), m);
+      // c · body, with a dot after a number: 2 · 5^u, not 25^u
+      const dot = (c, body) => {
+        const ct = coefTex(c);
+        return E(`${qs(c)}*${body.s}`, ct === '' || ct === '-' ? ct + body.tex : `${ct}\\cdot ${body.tex}`);
+      };
+      return problem({
+        f: E(`${kx.s}*${ax.s}`, `${kx.tex}\\cdot ${ax.tex}`),
+        u: E(`x^${m}`, `x^{${m}}`),
+        du: kxm(m, m - 1),
+        solve: `${kx.tex}\\,dx = ${coefTex(c)}\\,du`,
+        g: dot(c, E(`${a}^u`, `${a}^u`)),
+        G: overLn(c, E(`${a}^u`, `${a}^u`)),
+        F: overLn(c, ax),
+        rules: ['aexp'],
+        look: 'Look at the exponent.',
+        domain: [-1.2, 1.2],
+        badU: [
+          m === 2 ? ux() : { u: E('x^2'), why: 'Then $du = 2x\\,dx$, but the factor in front is $x^2$, not $x$.' },
+          { u: E(`${a}^x`), why: `Then $du = ${a}^x ${lnA}\\,dx$, which isn’t in the integral.` },
+        ],
+        wrongF: [
+          {
+            F: dot(c, ax),
+            why: `Check $\\int ${a}^u\\,du$: it is $\\frac{${a}^u}{${lnA}}$, not $${a}^u$. Only $e^u$ is its own antiderivative.`,
+          },
+          {
+            F: dot(c, E(`${ax.s}*log(${a})`, `${ax.tex}${lnA}`)),
+            why: `Multiplying by $${lnA}$ is what differentiating does: $\\frac{d}{du}${a}^u = ${a}^u ${lnA}$. Integrating divides by $${lnA}$.`,
+          },
+          { F: overLn(Q(k), ax), why: 'const' },
+        ],
+        def: def && {
+          a: E('0'),
+          b: E('1'),
+          ua: E('0'),
+          ub: E('1'),
+          value: E(`${qs(vc)}/log(${a})`, `\\frac{${vc.p}}{${vc.q === 1 ? '' : vc.q}${lnA}}`),
+        },
+      });
+    },
+  },
+
+  {
+    id: 'base-log',
+    name: 'A power of a logarithm with another base, over x',
+    needs: 'bases',
+    generate(r, def) {
+      const a = r.pick([2, 3, 5, 10]);
+      const n = def ? r.int(1, 2) : r.int(1, 4);
+      const k = r.pick([1, 1, 2, 3]);
+      const lnA = `\\ln ${a}`;
+      const L = E(`logb(${a}, x)`, `\\log_{${a}} x`);
+      const Lpow = (j) => (j === 1 ? L : E(`logb(${a}, x)^${j}`, `(\\log_{${a}} x)^{${j}}`));
+      // (k ln a / j) · body
+      const kLn = (j) => {
+        const c = Q(k, j);
+        return c.q === 1 ? `${kt(c.p)}${lnA}` : `\\frac{${kt(c.p)}${lnA}}{${c.q}}`;
+      };
+      const lnCoef = (j, body) => E(`${k}*log(${a})/${j}*${body.s}`, `${kLn(j)}\\,${body.tex}`);
+      const cw = Q(k, n + 1);
+      return problem({
+        f: E(`${k}*${Lpow(n).s}/x`, `\\frac{${kt(k)}${Lpow(n).tex}}{x}`),
+        u: L,
+        du: E(`1/(x*log(${a}))`, `\\frac{1}{x ${lnA}}`),
+        solve: `\\frac{1}{x}\\,dx = ${lnA}\\,du`,
+        g: E(`${k}*log(${a})*${uN(n).s}`, `${kt(k)}${lnA}\\,${uN(n).tex}`),
+        G: lnCoef(n + 1, uN(n + 1)),
+        F: lnCoef(n + 1, Lpow(n + 1)),
+        rules: ['power'],
+        ruleNote: `The derivative of $\\log_{${a}} x$ is $\\frac{1}{x ${lnA}}$.`,
+        look: `What is the derivative of $\\log_{${a}} x$?`,
+        domain: [0.5, 4],
+        badU: [ux(), { u: E('1/x', '\\frac{1}{x}'), why: 'Then $du = -\\frac{1}{x^2}\\,dx$, which isn’t in the integral.' }, ...(n > 1 ? [powerU(L, n)] : [])],
+        wrongF: [
+          {
+            F: scale(Q(k, n + 1), Lpow(n + 1)),
+            why: `Check $du$: $du = \\frac{1}{x ${lnA}}\\,dx$, so $\\frac{1}{x}\\,dx = ${lnA}\\,du$. The answer has a factor of $${lnA}$.`,
+          },
+          {
+            F: E(`${k}/(${n + 1}*log(${a}))*${Lpow(n + 1).s}`, `\\frac{${cw.p}}{${cw.q === 1 ? '' : cw.q}${lnA}}${Lpow(n + 1).tex}`),
+            why: `Since $du = \\frac{1}{x ${lnA}}\\,dx$, $\\frac{1}{x}\\,dx = ${lnA}\\,du$: multiply by $${lnA}$, don’t divide.`,
+          },
+          { F: E(`${k}*log(${a})*${Lpow(n + 1).s}`, `${kt(k)}${lnA}\\,${Lpow(n + 1).tex}`), why: powerWhy(n) },
+        ],
+        // ∫_1^a: u goes from 0 to 1
+        def: def && {
+          a: E('1'),
+          b: E(`${a}`),
+          ua: E('0'),
+          ub: E('1'),
+          value: E(`${k}*log(${a})/${n + 1}`, kLn(n + 1)),
+        },
       });
     },
   },

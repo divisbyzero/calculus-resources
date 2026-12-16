@@ -342,3 +342,17 @@ body:not(.plain-entry) .preview-row { display: none !important; }
   .site-credit { padding: 0.9rem 0.8rem 1.5rem; }
 }
 @media (max-width: 520px) { .hero-tagline { display: none; } }
+
+/* ---------- the two toggles: which functions new problems may use ---------- */
+.options {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.3rem;
+  padding: 0.3rem 0.2rem 0.2rem;
+}
+.options-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.options .switch { font-size: 0.92rem; }
+.opt-eg { color: var(--muted); font-size: 0.86em; }
+.options-note { font-size: 0.85rem; color: var(--guided); }
+@media (max-width: 600px) { .opt-eg { display: none; } }
+/* the basic integrals that come with a toggle */
+.rules .rule-group { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px dashed var(--line); }
+.rules .rule-group-name { font-size: 0.76rem; color: var(--muted); }

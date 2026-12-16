@@ -8,7 +8,7 @@
 //   choose-u   multiple choice: which u?
 //   anti       type the antiderivative
 //   def        type the value of a definite integral
-import { TEMPLATES, RULES } from './templates.js';
+import { TEMPLATES, RULES, RULE_NEEDS } from './templates.js';
 import { makeRng } from './rng.js';
 import { parseExpr, compile, close } from './mathenv.js';
 import { checkU, checkDu, checkLimit, checkULimits, checkXLimits, checkLabeledXLimits, withLimits, checkG, checkGanti, checkF, checkValue } from './check.js';
@@ -46,6 +46,37 @@ const state = {
   answerSeen: false,
 };
 
+
+// ---------- the toggles (remembered in the browser) ----------
+// A template with needs: 'inv' or 'bases' is used for new problems only when that toggle is on.
+
+const FLAG_STORE = 'u-substitution:functions';
+const GROUP_NAMES = { inv: 'Inverse trig', bases: 'Other bases ($a > 0$, $a \\ne 1$)' };
+function savedFlags() {
+  const s = localStorage.getItem(FLAG_STORE) || '';
+  return { inv: s.includes('i'), bases: s.includes('b') };
+}
+const chosenFlags = () => ({ inv: $('flag-inv').checked, bases: $('flag-bases').checked });
+function setFlags(f) {
+  localStorage.setItem(FLAG_STORE, (f.inv ? 'i' : '') + (f.bases ? 'b' : ''));
+  $('flag-inv').checked = f.inv;
+  $('flag-bases').checked = f.bases;
+  renderRules();
+}
+const allowed = (t, f = chosenFlags()) => !TEMPLATES[t].needs || f[TEMPLATES[t].needs];
+
+// The basic integrals, with the ones that come with a toggle only when it is on.
+const ruleHtml = (r) => `<div class="rule">${tex(r.replace(' \\quad (n \\ne -1)', ''))}${r.includes('\\ne') ? '<span class="rule-note">(n ≠ −1)</span>' : ''}</div>`;
+function renderRules() {
+  const f = chosenFlags();
+  const groups = ['inv', 'bases']
+    .filter((g) => f[g])
+    .map((g) => `<div class="rule-group"><div class="rule-group-name">${GROUP_NAMES[g]}</div>${ruleList(g).map(ruleHtml).join('')}</div>`);
+  $('rules').innerHTML = ruleList(null).map(ruleHtml).join('') + groups.join('');
+  renderMath($('rules'));
+}
+const ruleList = (g) => Object.keys(RULES).filter((k) => (RULE_NEEDS[k] || null) === g).map((k) => RULES[k]);
+
 // ---------- problem codes: "<mode>-<template#>-<seed>" ----------
 
 function generate(t, seed, definite) {
@@ -63,8 +94,9 @@ function parseCode(str) {
 function newCode(picker) {
   const mode = picker;
   const M = MODES[mode];
+  const pool = TEMPLATES.map((_, t) => t).filter((t) => allowed(t));
   for (let tries = 0; tries < 300; tries++) {
-    const t = Math.floor(Math.random() * TEMPLATES.length);
+    const t = pool[Math.floor(Math.random() * pool.length)];
     const seed = 1000 + Math.floor(Math.random() * 9000);
     const code = `${mode}-${t + 1}-${seed}`;
     if (code === state.code || (state.p && t === state.t && tries < 50)) continue; // a different kind of problem
@@ -692,6 +724,10 @@ const PROMPTS = {
 function load(code, picker = state.picker, opts = {}) {
   const parsed = parseCode(code);
   if (!parsed) return load(newCode(picker), picker);
+  // The toggles follow the problem (a shared link, say), so "New problem" gives more like it.
+  const need = TEMPLATES[parsed.t].needs;
+  if (need && !chosenFlags()[need]) setFlags({ ...chosenFlags(), [need]: true });
+  $('options-note').textContent = '';
   const M = MODES[parsed.mode];
   const p = generate(parsed.t, parsed.seed, M.definite);
   if (M.accepts && !M.accepts(p)) return load(`anti-${parsed.t + 1}-${parsed.seed}`, 'anti'); // a hand-edited link
@@ -757,11 +793,15 @@ function load(code, picker = state.picker, opts = {}) {
 
 function init() {
   document.querySelectorAll('.tex[data-tex]').forEach((n) => (n.innerHTML = tex(n.dataset.tex)));
-  $('rules').innerHTML = Object.values(RULES)
-    .map((r) => `<div class="rule">${tex(r.replace(' \\quad (n \\ne -1)', ''))}${r.includes('\\ne') ? '<span class="rule-note">(n ≠ −1)</span>' : ''}</div>`)
-    .join('');
 
   startMathInput();
+  setFlags(savedFlags());
+  for (const id of ['flag-inv', 'flag-bases']) {
+    $(id).addEventListener('change', () => {
+      setFlags(chosenFlags());
+      $('options-note').textContent = 'New problems will use this setting.';
+    });
+  }
 
   document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode), b.dataset.mode)));
   $('check-btn').addEventListener('click', checkTyped);

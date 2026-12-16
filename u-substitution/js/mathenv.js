@@ -2,9 +2,16 @@
 // "predictable" mode makes sqrt(-1) return NaN instead of a complex number.
 export const M = globalThis.math.create(globalThis.math.all, { predictable: true });
 
+// log_b(x), written logb(b, x) in math.js code. (A bare log is ln, as in math.js.)
+const logb = function (b, x) {
+  return Math.log(x) / Math.log(b);
+};
+logb.toTex = '\\log_{${args[0]}}\\left(${args[1]}\\right)';
+M.import({ logb });
+
 const CONSTANTS = new Set(['e', 'pi']);
 const FUNCTIONS = new Set([
-  'sqrt', 'cbrt', 'nthRoot', 'log', 'exp', 'abs',
+  'sqrt', 'cbrt', 'nthRoot', 'log', 'logb', 'exp', 'abs',
   'sin', 'cos', 'tan', 'sec', 'csc', 'cot',
   'asin', 'acos', 'atan',
 ]);
@@ -26,7 +33,13 @@ export function preprocess(str) {
     .replace(/(\d|\.)\s*e(?![a-zA-Z])/g, '$1*e')
     .replace(/\btan\s*\^\s*-1/g, 'arctan')
     .replace(/\bsin\s*\^\s*-1/g, 'arcsin')
-    .replace(/\bcos\s*\^\s*-1/g, 'arccos');
+    .replace(/\bcos\s*\^\s*-1/g, 'arccos')
+    // Logarithms with a base: log_2(x), log_{10} x, log10(x) -> logb(2, x), ...
+    .replace(/(?<![a-z])log(2|10)(?=\s*\()/g, 'log_$1')
+    .replace(/(?<![a-z])log\s*_\s*(?:\{\s*(\d+|e)\s*\}|\(\s*(\d+|e)\s*\)|(\d+|e))/g, 'log_$1$2$3')
+    .replace(/(?<![a-z])log_e(?![a-z0-9])/g, 'ln')
+    .replace(/(?<![a-z])log_(\d+)\s*\(/g, 'logb($1, ')
+    .replace(/(?<![a-z])log_(\d+)\s*(\d+(?:\.\d+)?|[xu]|pi|e)(?![a-z0-9.(])/g, 'logb($1, $2)');
   // |x| -> abs(x) (innermost first, so ln|ln x| works)
   for (let i = 0; i < 4 && /\|/.test(s); i++) s = s.replace(/\|([^|]*)\|/g, '(abs($1))');
   // Differentials: "d x" -> "dx"; "2xdx", "cos(u)du" -> "2x dx", "cos(u) du";
@@ -79,7 +92,7 @@ export function parseExpr(str, allowed = ['x']) {
     if (n.isAssignmentNode || n.isFunctionAssignmentNode || n.isBlockNode) unknown.add('=');
   });
   if (unknown.has('=')) return { error: 'Enter only the expression, not an equation.' };
-  if (badFns.size) return { error: `Unknown function: ${[...badFns].join(', ')}. Use sqrt, ln, e^x, sin, arctan, …` };
+  if (badFns.size) return { error: `Unknown function: ${[...badFns].join(', ')}. Use sqrt, ln, log_2, e^x, sin, arctan, …` };
   const allowedVars = allowed.filter((v) => v === 'x' || v === 'u');
   if (unknown.size) {
     const names = [...unknown];

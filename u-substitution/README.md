@@ -69,12 +69,21 @@ A link like `…/index.html#steps-def-9-1002` always opens the same problem, so 
 
 ## The problems
 
-There are 20 families of problems (in `js/templates.js`), each with random coefficients:
+There are 24 families of problems (in `js/templates.js`), each with random coefficients:
 powers of linear functions, polynomials and quadratics; $\sin(ax)$, $e^{ax}$, $\sec^2(ax)$; square roots; trig and exponential
 functions of $x^2$ or $x^3$; powers of $\sin x$, $\cos x$, $\tan x$ and $\ln x$; logarithms such as
 $\int \frac{x}{x^2 + 4}\,dx$, $\int \frac{e^x}{e^x + 3}\,dx$, $\int \frac{\cos x}{2 + \sin x}\,dx$ and $\int \tan x\,dx$;
-$\int \frac{dx}{x \ln x}$; functions of $\sqrt{x}$; and arctangents such as $\int \frac{e^x}{1 + e^{2x}}\,dx$.
+$\int \frac{dx}{x \ln x}$; and functions of $\sqrt{x}$.
 Each family also has a definite version with limits chosen so the $u$-limits and the value come out nicely.
+
+Two switches under the problem types (both off at first, and remembered on the device) add more families to new problems:
+
+- **Inverse trig functions:** arctangents and arcsines such as $\int \frac{e^x}{1 + e^{2x}}\,dx$ and $\int \frac{x}{\sqrt{1 - x^4}}\,dx$,
+  and powers of them, such as $\int \frac{(\arctan x)^2}{1 + x^2}\,dx$;
+- **Other bases:** $\int x\,2^{x^2}\,dx$, $\int \frac{3^x}{3^x + 2}\,dx$ and $\int \frac{(\log_3 x)^2}{x}\,dx$.
+
+The rules for them appear in the side panel only when their switch is on. Opening a link to one of these problems turns
+its switch on.
 
 ## Running it
 
@@ -101,7 +110,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 ## Adding a problem family
 
 Add an object `{ id, name, generate(r, definite) }` to the end of `TEMPLATES` in `js/templates.js`
-(adding at the end keeps existing problem codes the same). The comment at the top of the file lists what `generate` returns;
+(adding at the end keeps existing problem codes the same; add `needs: 'inv'` or `needs: 'bases'` to put it behind a switch). The comment at the top of the file lists what `generate` returns;
 the other templates are examples. Then run
 
 ```sh

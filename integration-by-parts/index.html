@@ -74,6 +74,20 @@
         </button>
       </div>
     </div>
+    <div class="options" role="group" aria-labelledby="options-label">
+      <span class="options-label" id="options-label">Also include</span>
+      <label class="switch" title="Include problems with arcsin and arctan in new problems">
+        <input type="checkbox" id="flag-inv">
+        <span class="switch-track" aria-hidden="true"></span>
+        Inverse trig functions <span class="opt-eg">(arcsin, arctan)</span>
+      </label>
+      <label class="switch" title="Include exponentials and logarithms with bases other than e in new problems">
+        <input type="checkbox" id="flag-bases">
+        <span class="switch-track" aria-hidden="true"></span>
+        Other bases <span class="opt-eg">(2<sup><i>x</i></sup>, log<sub>3</sub> <i>x</i>, …)</span>
+      </label>
+      <span class="options-note" id="options-note" aria-live="polite"></span>
+    </div>
   </nav>
 
   <main class="layout">
