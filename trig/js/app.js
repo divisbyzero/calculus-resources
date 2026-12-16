@@ -56,7 +56,7 @@ const TITLES = {
   identities: 'Identities',
   mixed: 'Mixed review',
 };
-const GROUP = { angles: 'Angles and triangles', soh: 'Angles and triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Trigonometric functions', graphs: 'Trigonometric functions', identities: 'Trigonometric functions', mixed: 'Trigonometric functions' };
+const GROUP = { angles: 'Angles and triangles', soh: 'Angles and triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Trigonometric functions', graphs: 'Trigonometric functions', identities: 'Trigonometric functions', mixed: 'Mixed review' };
 // The switch for every angle of the unit circle matters only here.
 const USES_ALL = ['circle', 'mixed'];
 const SIDE_STEPS = [

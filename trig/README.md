@@ -4,7 +4,8 @@ A review page for students who need to brush up on the trigonometry that calculu
 "Trigonometric Essentials" sheet, except for the trigonometric limits and the identities beyond the basic ones.
 Nothing is graded or recorded.
 
-The **Choose a topic** panel at the top has eight buttons in two groups, and one switch.
+The **Choose a topic** panel at the top has seven topics in two groups (Angles and triangles; Trigonometric
+functions), a third row for Mixed review, which draws from all seven, and one switch.
 
 | Button | The student… |
 | --- | --- |
