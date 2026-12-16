@@ -176,6 +176,7 @@ body {
 .step.done.shown .step-badge { color: #6d28d9; }
 .step-body { padding: 0 0.9rem 0.8rem 3.1rem; }
 .step-prompt { margin: 0 0 0.4rem; color: #334155; }
+.step-prompt .katex-display { margin: 0.55rem 0; font-size: 1.08em; overflow-x: auto; overflow-y: hidden; }
 .step-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.4rem; }
 .step-summary { padding: 0 0.9rem 0.5rem 3.1rem; overflow-x: auto; }
 .step-summary .katex-display { margin: 0 0 0.3rem; text-align: left; }
@@ -437,3 +438,6 @@ body:not(.plain-entry) .preview-row { display: none !important; }
 .ref-reminder { margin: 0.45rem 0 0; font-size: 0.88rem; color: #334155; }
 .narrow-only { display: none; }
 @media (max-width: 900px) { .wide-only { display: none; } .narrow-only { display: inline; } }
+.phone-only { display: none; }
+@media (max-width: 600px) { .phone-hide { display: none; } .phone-only { display: inline; } }
+.step-prompt .phone-only .katex-display { font-size: 1em; }

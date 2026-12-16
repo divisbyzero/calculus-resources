@@ -334,7 +334,7 @@ function genSides(r, flags, shuffle) {
       },
       {
         title: 'Find the constant of proportionality',
-        prompt: `Triangles with the same angles are similar, so their sides are proportional. Find $k = \\dfrac{\\text{known side of your triangle}}{\\text{corresponding side of the reference triangle}}$.`,
+        prompt: `Triangles with the same angles are similar, so their sides are proportional. Find <span class="phone-hide">$$k = \\frac{\\text{known side of your triangle}}{\\text{corresponding side of the reference triangle}}.$$</span><span class="phone-only">$$k = \\frac{\\begin{gathered}\\text{known side}\\\\[-2pt] \\text{of your triangle}\\end{gathered}}{\\begin{gathered}\\text{corresponding side}\\\\[-2pt] \\text{of the reference triangle}\\end{gathered}}.$$</span>`,
         rows: [row('k =')],
         check: (v) => checkNumber(v.a, val(k), { wrongs: kWrongs, fallback: `Not quite. ${corresponding}` }),
         answer: { a: xp(k) },
