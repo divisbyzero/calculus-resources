@@ -11,10 +11,12 @@ const f1 = (n) => +n.toFixed(1);
 //   n: [nx, ny], for a label beside a line: (x, y) is a point on the line and n the unit normal
 //   pointing to the side the label belongs on. The page then moves the label out along n until
 //   its whole box clears the line (it can only measure the box once the math is set).
+//   dot: [x, y], for a label beside a point (max, min): the point. (x, y) is a first guess at one
+//   of its four corners; the page then picks the corner that clears everything else, measured.
 export function figure({ w, h, svg, labels = [], maxw = w, cls = '', caption = '' }) {
   const lbl = labels
     .map((l) => {
-      const n = l.n ? ` data-nx="${l.n[0].toFixed(3)}" data-ny="${l.n[1].toFixed(3)}"` : '';
+      const n = l.n ? ` data-nx="${l.n[0].toFixed(3)}" data-ny="${l.n[1].toFixed(3)}"` : l.dot ? ` data-dx="${f1((l.dot[0] / w) * 100)}" data-dy="${f1((l.dot[1] / h) * 100)}"` : '';
       return `<span class="lbl ${l.n ? 'c beside' : l.anchor || 'c'} ${l.cls || ''}"${n} style="left:${f1((l.x / w) * 100)}%;top:${f1((l.y / h) * 100)}%">${l.html}</span>`;
     })
     .join('');
@@ -127,7 +129,9 @@ export function regionFigure(R, { points = [], avoid = points, numbered = true, 
     svg += `<circle cx="${f1(X(p.x))}" cy="${f1(Y(p.y))}" r="${p.kind === 'other' ? 4 : 6}" fill="${fill}" stroke="#fff" stroke-width="1.5"/>`;
   }
   // "max" and "min" beside their points: up and to the right unless something is in the way
-  // there (a piece's number, another point, another label), else the clearest of the four corners
+  // there (a piece's number, another point, another label), else the clearest of the four corners.
+  // This is a first guess, in the picture's units; the page checks it with the real sizes
+  // (placeDotLabels in app.js), since the text doesn't shrink with the picture.
   const placed = [];
   for (const p of points.filter((q) => q.kind !== 'other')) {
     const html = p.kind === 'max' ? 'max' : p.kind === 'min' ? 'min' : 'max, min';
@@ -151,7 +155,7 @@ export function regionFigure(R, { points = [], avoid = points, numbered = true, 
     });
     const best = spots[0].clear >= 3 ? spots[0] : spots.reduce((a, b) => (b.clear > a.clear ? b : a));
     placed.push({ cx: best.cxl, cy: best.cyl, w: lw });
-    labels.push({ x: best.ax, y: best.cyl, html, cls: `extreme ${p.kind}`, anchor: best.sx > 0 ? 'l' : 'r' });
+    labels.push({ x: best.ax, y: best.cyl, html, cls: `extreme ${p.kind}`, anchor: best.sx > 0 ? 'l' : 'r', dot: [px, py] });
   }
   return figure({ w, h, svg, labels, maxw, cls: 'region' });
 }

@@ -22,6 +22,7 @@ const renderMath = (node) => {
     throwOnError: false,
   });
   placeSideLabels(node);
+  placeDotLabels(node);
 };
 
 // A figure label beside a line (see figure() in figures.js) sits at a point of the line with
@@ -43,6 +44,50 @@ function placeSideLabels(node) {
   node.querySelectorAll('.lbl.beside').forEach((el) => {
     placeSide(el);
     sideObserver?.observe(el);
+  });
+}
+
+// A label beside a point (max, min: data-dx, data-dy, the point in % of the figure) goes at one of
+// the point's four corners: the first, in the order up-right, up-left, down-right, down-left, that
+// clears the pieces' numbers, the other points, the labels already placed, and the figure's edges;
+// if none does, the one that overlaps them least. Measured on the page, since the text keeps its
+// size as the figure shrinks. Placed again whenever the figure changes size.
+const DOT_GAP = [9, 11];
+const CORNERS = [[1, -1], [-1, -1], [1, 1], [-1, 1]];
+function placeDots(box) {
+  const labels = [...box.querySelectorAll('.lbl[data-dx]')];
+  if (!labels.length || !box.offsetWidth) return;
+  const area = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  const B = box.getBoundingClientRect();
+  const fixed = [...box.querySelectorAll('.piece-num, svg circle')].map((el) => el.getBoundingClientRect());
+  const placed = [];
+  for (const el of labels) {
+    const at = ([sx, sy]) => {
+      el.style.left = `calc(${el.dataset.dx}% + ${sx * DOT_GAP[0]}px)`;
+      el.style.top = `calc(${el.dataset.dy}% + ${sy * DOT_GAP[1]}px)`;
+      el.classList.toggle('l', sx > 0);
+      el.classList.toggle('r', sx < 0);
+    };
+    let best = null;
+    for (const c of CORNERS) {
+      at(c);
+      const r = el.getBoundingClientRect();
+      const inside = area(r, B);
+      // (its own point is a circle too, but it never overlaps a label at a corner)
+      const bad = [...fixed, ...placed].reduce((s, o) => s + area(r, o), 0) + (r.width * r.height - inside);
+      if (!best || bad < best.bad - 0.5) best = { c, bad, r };
+      if (bad < 0.5) break;
+    }
+    at(best.c);
+    placed.push(el.getBoundingClientRect());
+  }
+}
+const dotObserver = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => placeDots(e.target))) : null;
+function placeDotLabels(node) {
+  const boxes = new Set([...node.querySelectorAll('.lbl[data-dx]')].map((el) => el.closest('.fig-box')));
+  boxes.forEach((box) => {
+    placeDots(box);
+    dotObserver?.observe(box);
   });
 }
 
