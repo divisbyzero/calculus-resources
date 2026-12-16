@@ -1,0 +1,60 @@
+# Trigonometry Review
+
+A review page for students who need to brush up on the trigonometry that calculus uses. It follows the course's
+"Trigonometric Essentials" sheet, except for the trigonometric limits and the identities beyond the basic ones.
+Nothing is graded or recorded.
+
+The **Choose a topic** panel at the top has eight buttons in two groups, and one switch.
+
+| Button | The student… |
+| --- | --- |
+| Radians and degrees | converts an angle from degrees to radians or back: the special angles, and others such as $20^\circ$ or $\frac{5\pi}{12}$ |
+| SOH–CAH–TOA | finds $\sin\theta$, $\cos\theta$, $\tan\theta$ (or, less often, $\csc$, $\sec$, $\cot$) from the three sides of a right triangle drawn in a random position |
+| Reference triangles: values | finds the exact value of one of the six functions at $30^\circ$, $45^\circ$ or $60^\circ$ (in degrees or radians), as in Example 1 of the sheet |
+| Reference triangles: sides | works step by step, as in Examples 2 and 3: identifies the reference triangle, finds the constant of proportionality $k$, then multiplies to find the other two sides |
+| Unit circle | gives the point at an angle, a value of $\sin$, $\cos$ or $\tan$ (including "undefined"), or the quadrant for a pair of signs |
+| Graphs | picks out the graph of $\sin$, $\cos$ or $\tan$, names a graphed function, answers a question about the graphs (period, zeros, asymptotes, range, maximum), or reads a value off a graph |
+| Identities | recalls the basic identities ($\tan = \frac{\sin}{\cos}$, the reciprocals, $\sin^2\theta + \cos^2\theta = 1$, and $\sin$, $\cos$, $\tan$ of $-\theta$), and uses them |
+| Mixed review | a problem from any of the above |
+
+- **All unit-circle angles.** Unit circle problems use the first-quadrant angles and the angles on the axes
+  ($0$, $\frac{\pi}{6}$, $\frac{\pi}{4}$, $\frac{\pi}{3}$, $\frac{\pi}{2}$, $\pi$, $\frac{3\pi}{2}$, $2\pi$) unless the switch is on;
+  then they use every angle on the unit circle, and the hints explain reference angles and signs. The switch is
+  remembered in the browser.
+- **Answers** are exact numbers, typed as typeset math or as plain text (`sqrt(3)/2`, `5pi/6`, `2sqrt(3)`), or the
+  word `undefined`. They are compared by value, so nothing needs simplifying or rationalizing. A decimal close to the
+  answer is turned away as an approximation, a degree answer with $\pi$ in it is caught as radians, and a radian
+  answer with a degree sign is caught too.
+- **Feedback** names the mistake: a ratio upside down, the wrong side ("That's adjacent over hypotenuse, which is
+  $\cos\theta$"), the value at the other acute angle, $(\sin\theta, \cos\theta)$ for the point, the wrong conversion
+  factor, a missing $\pi$, $1 - \sin\theta$ for $\cos^2\theta$, a missing square root, a sign, or, for the sides,
+  dividing by the wrong reference side, dividing instead of multiplying, or forgetting to multiply by $k$.
+  A wrong choice in a multiple-choice question gets a reason, and the student tries again.
+- Each problem has **Hint** (one or two, the second more specific), **Show answer** (asks to be pressed twice), a
+  worked solution once it's done, and **New problem**. Enter checks an answer, and once the problem is done, Enter
+  gets the next one.
+- **The side panel** has the part of the review sheet for the topic (the formulas, the table of radians and degrees,
+  the reference triangles, a table of the unit circle with the signs by quadrant, the graphs, or the identities),
+  hidden behind **Show the reference** so that the student tries from memory first. For the side lengths, it also
+  lists the three steps and where the student is.
+
+A problem code (at the bottom of the page and in the address) such as `sides-4821` or `circle-a-4821` (`a`: all
+angles) brings back the same problem, and a link to a topic, such as `#circle`, opens a new problem of that kind.
+
+## Files
+
+- `js/problems.js`: the problem generators, one per topic.
+- `js/angles.js`, `js/exact.js`: the special angles, and exact values such as $\frac{\sqrt{3}}{2}$.
+- `js/check.js`: reading answers and naming mistakes.
+- `js/figures.js`: the right triangles, the unit circle and the graphs (SVG, with KaTeX labels over them).
+- `js/reference.js`: the side panel's reference.
+- `js/app.js`: the page.
+- `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the derivative
+  and $u$-substitution reviews, with a keyboard for trigonometry).
+
+## Tests
+
+`node trig/tests/problems.test.mjs` (from the repository) checks every topic, for 150 seeds and both settings of the
+switch: each right answer is accepted, decimals are turned away, the known mistakes get their own messages, every
+multiple-choice question has one right answer and a reason for each wrong one, the values at the special angles agree
+with `Math.sin` and `Math.cos`, and all the math renders.

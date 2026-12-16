@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trigonometry Review</title>
+  <meta name="description" content="Review the trigonometry you need for calculus: radians and degrees, SOH–CAH–TOA, the reference triangles, the unit circle, the graphs and the basic identities.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' stroke='%232563eb' stroke-width='2.4' fill='none'/%3E%3Cpath d='M16 16 L26.4 10 L26.4 16 Z' stroke='%23dc2626' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Trigonometry Review</h1>
+    <a class="home" href="../">Multivariable Calculus Resources</a>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a topic</h2>
+    <div class="picker-group" data-activity="triangles">
+      <div class="group-label">
+        <span class="group-name">Angles and triangles</span>
+        <span class="group-desc">Measuring angles, right-triangle ratios, and the two reference triangles.</span>
+      </div>
+      <div class="mode-cards four">
+        <button class="mode-card" data-mode="angles">
+          <span class="mode-title">Radians and degrees</span>
+          <span class="mode-sub">Convert from one to the other</span>
+        </button>
+        <button class="mode-card" data-mode="soh">
+          <span class="mode-title">SOH–CAH–TOA</span>
+          <span class="mode-sub">Sine, cosine and tangent from the sides of a right triangle</span>
+        </button>
+        <button class="mode-card" data-mode="values">
+          <span class="mode-title">Reference triangles: values</span>
+          <span class="mode-sub">The six trig functions at 30°, 45° and 60°</span>
+        </button>
+        <button class="mode-card" data-mode="sides">
+          <span class="mode-title">Reference triangles: sides</span>
+          <span class="mode-sub">Step by step: find a triangle’s sides from one side</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="functions">
+      <div class="group-label">
+        <span class="group-name">Trig functions</span>
+        <span class="group-desc">The unit circle, the graphs of sine, cosine and tangent, and the basic identities.</span>
+      </div>
+      <div class="mode-cards four">
+        <button class="mode-card" data-mode="circle">
+          <span class="mode-title">Unit circle</span>
+          <span class="mode-sub">Points, values and signs</span>
+        </button>
+        <button class="mode-card" data-mode="graphs">
+          <span class="mode-title">Graphs</span>
+          <span class="mode-sub">Recognize and read the graphs of sin, cos and tan</span>
+        </button>
+        <button class="mode-card" data-mode="identities">
+          <span class="mode-title">Identities</span>
+          <span class="mode-sub">The basic identities, and sin, cos and tan of −<i>θ</i></span>
+        </button>
+        <button class="mode-card" data-mode="mixed">
+          <span class="mode-title">Mixed review</span>
+          <span class="mode-sub">A bit of everything</span>
+        </button>
+      </div>
+    </div>
+    <div class="options" role="group" aria-labelledby="options-label">
+      <span class="options-label" id="options-label">Also include</span>
+      <label class="switch" title="Unit circle problems use every angle on the unit circle, not just the first-quadrant angles and the axes">
+        <input type="checkbox" id="flag-all">
+        <span class="switch-track" aria-hidden="true"></span>
+        All unit-circle angles <span class="opt-eg">(2π/3, 5π/4, 11π/6, …)</span>
+      </label>
+      <span class="options-note" id="options-note" aria-live="polite"></span>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel">
+      <div class="work-top">
+        <p id="problem-kind" class="problem-kind"></p>
+      </div>
+      <p id="prompt" class="prompt"></p>
+      <div id="figure" class="figure-host"></div>
+
+      <div id="work"></div>
+
+      <div id="solution" class="solution" hidden></div>
+      <div class="actions">
+        <span class="end-buttons">
+          <button id="next-btn" class="btn" type="button">New problem</button>
+        </span>
+      </div>
+
+      <details class="help" id="help">
+        <summary>How to type answers</summary>
+        <table>
+          <tr><td><code>sqrt(3)/2</code></td><td class="tex" data-tex="\frac{\sqrt{3}}{2}"></td><td><code>5pi/6</code></td><td class="tex" data-tex="\frac{5\pi}{6}"></td></tr>
+          <tr><td><code>2sqrt(3)</code></td><td class="tex" data-tex="2\sqrt{3}"></td><td><code>-1/2</code></td><td class="tex" data-tex="-\frac{1}{2}"></td></tr>
+          <tr><td><code>3sqrt(2)/2</code></td><td class="tex" data-tex="\frac{3\sqrt{2}}{2}"></td><td><code>undefined</code></td><td>for tan 90°, say</td></tr>
+        </table>
+        <p class="typeset-only">The math appears as you type. <kbd>/</kbd> starts a fraction: press <kbd>→</kbd> to leave it. Type <code>sqrt</code> for a square root and <code>pi</code> for π. The keyboard icon at the right of a box opens an on-screen keyboard.</p>
+        <p class="plain-only">Type the answer as plain text, as in the table, and watch the “Reads as” line to see how it is read.</p>
+        <p>Give exact values, such as $\frac{\sqrt{3}}{2}$, not decimals. There’s no need to simplify or rationalize: $\frac{1}{\sqrt{3}}$ and $\frac{\sqrt{3}}{3}$ are both fine. Press <kbd>Enter</kbd> to check, and once a problem is done, <kbd>Enter</kbd> again for a new one.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="Reference">
+      <h2 class="method-title" id="ref-title">Reference</h2>
+      <ol id="method" class="method" hidden></ol>
+      <button id="ref-toggle" class="btn small ref-toggle" type="button" aria-controls="reference" aria-expanded="false">Show the reference</button>
+      <div id="reference" class="reference" hidden></div>
+      <p class="tip">Try each problem from memory first. The reference is here when you need it.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+    <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+  </footer>
+</body>
+</html>

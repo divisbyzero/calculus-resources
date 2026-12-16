@@ -10,11 +10,12 @@ Practice pages and tools for multivariable calculus, served with GitHub Pages at
 | [`double-integrals/`](double-integrals/) | Double Integrals over General Regions: set up and reverse iterated integrals | <https://divisbyzero.github.io/mv-calc/double-integrals/> |
 | [`derivatives/`](derivatives/) | Derivative Review: basic derivatives and the product, quotient and chain rules, step by step or on your own | <https://divisbyzero.github.io/mv-calc/derivatives/> |
 | [`u-substitution/`](u-substitution/) | u-Substitution Review: integration by substitution, step by step or on your own | <https://divisbyzero.github.io/mv-calc/u-substitution/> |
+| [`trig/`](trig/) | Trigonometry Review: radians and degrees, SOH–CAH–TOA, the reference triangles, the unit circle, the graphs and the basic identities | <https://divisbyzero.github.io/mv-calc/trig/> |
 
 Each folder is a self-contained static site with its own `README.md`, code and `vendor/` libraries,
 so any folder can be copied elsewhere and still work. `contour-maps/` also has npm tooling for its tests and
 lint (see its README), which `.github/workflows/contour-maps.yml` runs on every change to it; the site itself
-needs no build. `u-substitution/` and `derivatives/` have tests of their problem banks that need only Node: `node u-substitution/tests/templates.test.mjs` and `node derivatives/tests/problems.test.mjs`.
+needs no build. `u-substitution/`, `derivatives/` and `trig/` have tests of their problem banks that need only Node: `node u-substitution/tests/templates.test.mjs`, `node derivatives/tests/problems.test.mjs` and `node trig/tests/problems.test.mjs`.
 
 Before the folders existed, the surfaces app was the whole site. Old links to it
 (`mv-calc/index.html?embed…` or `mv-calc/#overview/cone`) are forwarded to `surfaces/` by the
