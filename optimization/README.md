@@ -9,7 +9,7 @@ The **Choose a topic** panel at the top has five kinds of problem in two groups.
 | --- | --- |
 | Critical points: Step by step | finds $f_x$ and $f_y$, the critical points, the second partial derivatives, and then at each critical point $D$, $f_{xx}$ and what the test says (local minimum, local maximum, saddle point, or inconclusive) |
 | Critical points: On your own | lists the local maxima, the local minima and the saddle points; **Walk me through it step by step** switches to the steps above |
-| The second derivative test | is given $f_{xx}$, $f_{yy}$ and $f_{xy}$ at a critical point and says what the test concludes, including $D = 0$ |
+| The second derivatives test | is given $f_{xx}$, $f_{yy}$ and $f_{xy}$ at a critical point and says what the test concludes, including $D = 0$ |
 | Absolute extrema: Step by step | works through the extreme value theorem's candidates: the critical points inside $R$; for each piece of the boundary, $f$ as a function $g$ of one variable and the points where $g' = 0$; the corners; $f$ at every candidate; then the absolute maximum and minimum and where they happen |
 | Absolute extrema: On your own | lists every candidate, then gives the absolute maximum and minimum values and where they happen; a missing candidate is named by where it comes from (inside $R$, which piece of the boundary, or a corner) |
 
@@ -30,7 +30,7 @@ The **Choose a topic** panel at the top has five kinds of problem in two groups.
 - Each problem has **Hint**, **Show answer** (asks to be pressed twice), a worked solution once it's done, and
   **New problem**. Enter checks an answer; it never moves on by itself.
 - **The side panel** lists the steps of the method and where the student is, and has the reference (the
-  definition of a critical point and the second derivative test, or the extreme value theorem and the candidates to
+  definition of a critical point and the second derivatives test, or the extreme value theorem and the candidates to
   check), hidden behind **Show the reference** so that the student tries from memory first.
 
 A problem code (at the bottom of the page and in the address) such as `abs-steps-4821` brings back the same problem,

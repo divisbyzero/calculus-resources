@@ -4,13 +4,13 @@
 const D = (t) => `$$${t}$$`;
 
 export const REF_TITLE = {
-  local: 'The second derivative test',
+  local: 'The second derivatives test',
   abs: 'Absolute extrema',
 };
 
 // What the reference holds, for the reminder in the last hint.
 export const REF_WHAT = {
-  local: 'the definition of a critical point and the second derivative test',
+  local: 'the definition of a critical point and the second derivatives test',
   abs: 'the extreme value theorem and the list of candidates to check',
 };
 
@@ -19,7 +19,7 @@ export function referenceHtml(ref) {
     case 'local':
       return (
         '<p><b>Critical points.</b> $(a, b)$ is a critical point of $f$ if $f_x(a, b) = 0$ and $f_y(a, b) = 0$ (or one of them doesn’t exist). A local maximum or minimum inside the domain can happen only at a critical point.</p>' +
-        '<p><b>The second derivative test.</b> At a critical point $(a, b)$, let</p>' +
+        '<p><b>The second derivatives test.</b> At a critical point $(a, b)$, let</p>' +
         D('D = f_{xx}(a, b)\\,f_{yy}(a, b) - \\bigl(f_{xy}(a, b)\\bigr)^2.') +
         '<ul class="ref-list">' +
         '<li>$D > 0$ and $f_{xx}(a, b) > 0$: a <b>local minimum</b>.</li>' +
@@ -39,7 +39,7 @@ export function referenceHtml(ref) {
         '<li>the <b>corners</b> of $R$, where the pieces of the boundary meet (the ends of each piece).</li>' +
         '</ol>' +
         '<p>Evaluate $f$ at every candidate. The largest value is the absolute maximum, and the smallest is the absolute minimum.</p>' +
-        '<p class="ref-note">On a piece like $y = 2$ for $0 \\le x \\le 3$, $g(x) = f(x, 2)$. On a curve like $y = x^2$, $g(x) = f(x, x^2)$. You don’t need the second derivative test here: comparing the values decides.</p>'
+        '<p class="ref-note">On a piece like $y = 2$ for $0 \\le x \\le 3$, $g(x) = f(x, 2)$. On a curve like $y = x^2$, $g(x) = f(x, x^2)$. You don’t need the second derivatives test here: comparing the values decides.</p>'
       );
     default:
       return '';

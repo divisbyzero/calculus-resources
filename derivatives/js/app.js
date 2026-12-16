@@ -15,7 +15,8 @@
 // (flags: i for inverse trig, b for other bases), e.g. steps-chain-i-4821.
 import { generate, parseFlags, flagsCode, samples } from './problems.js';
 import { d, tex, subst, X } from './expr.js';
-import { ruleTex, TABLE, COMBINE_SHORT, CHAIN_WORDS } from './rules.js';
+import { COMBINE_SHORT, CHAIN_WORDS } from './rules.js';
+import { DERIVATIVES, sheetHtml } from './sheet.js';
 import { checkDerivative, checkFinal, checkOuter, checkOuterAt, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule } from './check.js';
 import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged, productPlugged, quotientPlugged, grouped } from './explain.js';
 import { buildTex, productOptions, pieces, chainOptions } from './build.js';
@@ -193,6 +194,7 @@ function renderMethod() {
         .map(([k, name]) => `${name ? `<span class="formula-name">${name}</span>` : ''}${k === 'chainWords' ? `<p class="formula-words">${CHAIN_WORDS}</p>` : texHtml(COMBINE_SHORT[k], true)}`)
         .join('');
   $('formula').querySelector('.reveal-rule')?.addEventListener('click', revealRule);
+  renderRules();
   const guided = M.group === 'guided';
   const items = guided ? state.steps.map((s) => [s.title, s.desc || '']) : METHOD[M.kind] || [];
   $('method').hidden = !items.length;
@@ -205,18 +207,11 @@ function renderMethod() {
   renderMath($('method'));
 }
 
-// The table of basic derivatives: the inverse trig and other-base rows only when
-// they are in use.
+// The sheet of derivatives. While the rule of a guided product, quotient or chain rule
+// problem is hidden, so is that row of the sheet.
 function renderRules() {
-  const f = state.flags;
-  const names = { inv: 'Inverse trig', bases: 'Other bases ($a > 0$, $a \\ne 1$)' };
-  $('rules').innerHTML = TABLE.filter((row) => row.group === 'core' || f[row.group])
-    .map((row, i) => {
-      const head = row.group === 'core' ? '' : `<div class="rule-group-name">${names[row.group]}</div>`;
-      return `<div class="${i ? 'rule-group' : ''}">${head}${row.names.map((n) => `<div class="rule">${texHtml(`\\displaystyle ${ruleTex(n)}`)}</div>`).join('')}</div>`;
-    })
-    .join('');
-  renderMath($('rules'));
+  const hide = new Set(state.ruleHidden ? ['product', 'quotient', 'chain'] : []);
+  $('rules').innerHTML = sheetHtml(DERIVATIVES, (t) => texHtml(`\\displaystyle ${t}`), hide);
 }
 
 // ---------- step by step ----------

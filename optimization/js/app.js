@@ -1,4 +1,4 @@
-// Optimization in two variables: critical points and the second derivative test, and
+// Optimization in two variables: critical points and the second derivatives test, and
 // absolute extrema on a closed and bounded region, one step at a time, with hints,
 // feedback that names the mistake, and a worked solution.
 //
@@ -49,7 +49,7 @@ function placeSideLabels(node) {
 const TITLES = {
   'local-steps': 'Step by step',
   local: 'On your own',
-  classify: 'The second derivative test',
+  classify: 'The second derivatives test',
   'abs-steps': 'Step by step',
   abs: 'On your own',
 };

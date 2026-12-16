@@ -356,3 +356,12 @@ body:not(.plain-entry) .preview-row { display: none !important; }
 /* the basic integrals that come with a toggle */
 .rules .rule-group { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px dashed var(--line); }
 .rules .rule-group-name { font-size: 0.76rem; color: var(--muted); }
+
+/* the sheet of derivatives and integrals */
+.rules .sheet-section + .sheet-section { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed var(--line); }
+.rules .sheet-title { font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-bottom: 0.1rem; }
+.rules .rule { overflow-x: auto; overflow-y: hidden; }
+.rules .sheet-more { margin-top: 0.55rem; padding-top: 0.45rem; border-top: 1px solid var(--line); }
+.rules .sheet-more > summary { cursor: pointer; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.rules .sheet-more[open] > summary { margin-bottom: 0.35rem; }
+.rules .rule .katex { white-space: nowrap; }

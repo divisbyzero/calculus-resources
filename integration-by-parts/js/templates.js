@@ -772,8 +772,3 @@ export const RULES = [
   '\\int \\sec^2(ax)\\,dx = \\frac{1}{a}\\tan(ax) + C',
   '\\int \\frac{1}{x}\\,dx = \\ln|x| + C',
 ];
-// Shown with the basic integrals only when their toggle is on.
-export const RULE_GROUPS = {
-  inv: ['\\frac{d}{dx}\\arctan x = \\frac{1}{1 + x^2}', '\\frac{d}{dx}\\arcsin x = \\frac{1}{\\sqrt{1 - x^2}}'],
-  bases: ['\\int a^x\\,dx = \\frac{a^x}{\\ln a} + C', '\\frac{d}{dx}\\log_a x = \\frac{1}{x\\ln a}'],
-};

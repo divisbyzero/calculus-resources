@@ -10,7 +10,8 @@
 //   choose-u   multiple choice: which u and dv?
 //   anti       type the antiderivative
 //   def        type the value of a definite integral
-import { TEMPLATES, RULES, RULE_GROUPS } from './templates.js';
+import { TEMPLATES } from './templates.js';
+import { DERIVATIVES, INTEGRALS, sheetHtml } from './sheet.js';
 import { makeRng } from './rng.js';
 import { parseExpr, compile } from './mathenv.js';
 import { checkChoice, checkDuV, checkFormula, checkAnti, checkFinal, checkNumber, combine, numTex } from './check.js';
@@ -61,7 +62,6 @@ const state = {
 // A template with needs: 'inv' or 'bases' is used for new problems only when that toggle is on.
 
 const FLAG_STORE = 'integration-by-parts:functions';
-const GROUP_NAMES = { inv: 'Inverse trig', bases: 'Other bases ($a > 0$, $a \\ne 1$)' };
 function savedFlags() {
   const s = localStorage.getItem(FLAG_STORE) || '';
   return { inv: s.includes('i'), bases: s.includes('b') };
@@ -71,21 +71,15 @@ function setFlags(f) {
   localStorage.setItem(FLAG_STORE, (f.inv ? 'i' : '') + (f.bases ? 'b' : ''));
   $('flag-inv').checked = f.inv;
   $('flag-bases').checked = f.bases;
-  renderRules();
 }
 const allowed = (t, f = chosenFlags()) => !TEMPLATES[t].needs || f[TEMPLATES[t].needs];
 
-// The basic integrals, with the ones that come with a toggle only when it is on.
-const ruleHtml = (r) => `<div class="rule">${tex(r.replace(' \\quad (n \\ne -1)', ''))}${r.includes('\\ne') ? '<span class="rule-note">(n ≠ −1)</span>' : ''}</div>`;
+// The sheet of integrals, and of derivatives (folded away: they are needed for du).
 function renderRules() {
-  const f = chosenFlags();
-  const groups = ['inv', 'bases']
-    .filter((g) => f[g])
-    .map((g) => `<div class="rule-group"><div class="rule-group-name">${GROUP_NAMES[g]}</div>${ruleList(g).map(ruleHtml).join('')}</div>`);
-  $('rules').innerHTML = ruleList(null).map(ruleHtml).join('') + groups.join('');
-  renderMath($('rules'));
+  $('rules').innerHTML =
+    sheetHtml(INTEGRALS, (t) => tex(t)) +
+    `<details class="sheet-more"><summary>Derivatives</summary>${sheetHtml(DERIVATIVES, (t) => tex(t))}</details>`;
 }
-const ruleList = (g) => (g ? RULE_GROUPS[g] : RULES);
 
 // ---------- problem codes: "<mode>-<template#>-<seed>" ----------
 
@@ -825,6 +819,7 @@ function load(code, picker = state.picker, opts = {}) {
 function init() {
   document.querySelectorAll('.tex[data-tex]').forEach((n) => (n.innerHTML = tex(n.dataset.tex)));
 
+  renderRules();
   startMathInput();
   setFlags(savedFlags());
   for (const id of ['flag-inv', 'flag-bases']) {

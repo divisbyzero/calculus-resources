@@ -45,7 +45,7 @@ const fn = (a) => (x, y) => pnum(a, x, y);
 
 const PART = { x: 'f_x', y: 'f_y', xx: 'f_{xx}', yy: 'f_{yy}', xy: 'f_{xy}' };
 
-// The kinds of critical point, and what the second derivative test says.
+// The kinds of critical point, and what the second derivatives test says.
 const KIND_NAME = { min: 'local minimum', max: 'local maximum', saddle: 'saddle point', none: 'the test is inconclusive' };
 const SELECT = [
   ['min', 'local minimum'],
@@ -63,7 +63,7 @@ function testAt(f, p) {
 }
 // Why a chosen kind is wrong, without saying which is right.
 function kindWhy(t, chosen) {
-  if (qzero(t.D)) return 'When $D = 0$, the second derivative test doesn’t say what kind of point it is.';
+  if (qzero(t.D)) return 'When $D = 0$, the second derivatives test doesn’t say what kind of point it is.';
   if (chosen === 'none') return 'The test is inconclusive only when $D = 0$.';
   if (sign(t.D) < 0) return 'When $D < 0$, the point is neither a local maximum nor a local minimum.';
   if (chosen === 'saddle') return 'When $D > 0$, the point is a local maximum or a local minimum: the sign of $f_{xx}$ says which.';
@@ -118,7 +118,7 @@ function checkSecond(str, f, vv) {
 }
 
 // ======================================================================
-// Critical points and the second derivative test
+// Critical points and the second derivatives test
 // ======================================================================
 
 // Families of functions whose critical points are known. Each gives f, its critical
@@ -325,7 +325,7 @@ function localProblem(r, own) {
     },
     {
       title: 'Classify each critical point',
-      prompt: `At each critical point, find $${D_DEF}$ and $f_{xx}$, then use the second derivative test.`,
+      prompt: `At each critical point, find $${D_DEF}$ and $f_{xx}$, then use the second derivatives test.`,
       rows: pts.map((p, i) => [
         { tex: `${ptQ(p)}:\\quad D =` },
         { key: `D${i}`, kind: 'num', size: 'short' },
@@ -375,7 +375,7 @@ function localProblem(r, own) {
   const of = (kind) => pts.filter((_, i) => tests[i].kind === kind);
   const cats = [['max', 'local maxima', 'local maximum'], ['min', 'local minima', 'local minimum'], ['saddle', 'saddle points', 'saddle point']];
   const direct = {
-    prompt: `Find all the critical points of $f(x, y) = ${ftex}$, and use the second derivative test to sort them. Type <code>none</code> for a list with nothing in it.`,
+    prompt: `Find all the critical points of $f(x, y) = ${ftex}$, and use the second derivatives test to sort them. Type <code>none</code> for a list with nothing in it.`,
     rows: cats.map(([k, plural]) => ptsRow(`${T(plural)}:`, k)),
     check: (v) => combine(cats.map(([k, plural, one]) => ({
       key: k,
@@ -422,7 +422,7 @@ function classifyProblem(r) {
   const sq = fxy < 0 ? `(${fxy})^2` : `${fxy}^2`;
   const calc = `D = f_{xx}f_{yy} - (f_{xy})^2 = (${fxx})(${fyy}) - ${sq} = ${D}`;
   return {
-    prompt: `A function $f$ has a critical point at $${at}$, where $$f_{xx}${at} = ${fxx}, \\qquad f_{yy}${at} = ${fyy}, \\qquad f_{xy}${at} = ${fxy}.$$ What does the second derivative test say about $f$ at $${at}$?`,
+    prompt: `A function $f$ has a critical point at $${at}$, where $$f_{xx}${at} = ${fxx}, \\qquad f_{yy}${at} = ${fyy}, \\qquad f_{xy}${at} = ${fxy}.$$ What does the second derivatives test say about $f$ at $${at}$?`,
     ref: 'local',
     steps: [{
       choices: {

@@ -71,10 +71,8 @@ export const RULES = {
   atan: '\\int \\frac{1}{1 + u^2}\\,du = \\arctan u + C',
   asin: '\\int \\frac{1}{\\sqrt{1 - u^2}}\\,du = \\arcsin u + C',
   aexp: '\\int a^u\\,du = \\frac{a^u}{\\ln a} + C',
-  dlog: '\\frac{d}{dx}\\log_a x = \\frac{1}{x\\ln a}', // (for du; no template integrates with it)
 };
-// The rules that belong to a toggle: shown only when it is on.
-export const RULE_NEEDS = { atan: 'inv', asin: 'inv', aexp: 'bases', dlog: 'bases' };
+
 
 export const TEMPLATES = [
   {
