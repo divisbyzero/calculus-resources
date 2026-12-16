@@ -78,7 +78,7 @@ function load(code) {
   const all = c.all ?? $('flag-all').checked;
   const full = makeCode(c.topic, all, seed);
   // Each new problem starts with the reference closed, so it's tried from memory first.
-  Object.assign(state, { topic: c.topic, seed, flags: { all }, current: 0, solved: false, shownAny: false, refOpen: false });
+  Object.assign(state, { topic: c.topic, seed, flags: { all }, current: 0, solved: false, shownAny: false, refOpen: false, figShown: false });
   state.p = generate(c.topic, state.flags, seed);
   if (location.hash.slice(1) !== full) history.replaceState(null, '', `#${full}`);
   $('problem-code').textContent = full;
@@ -110,10 +110,19 @@ function render() {
 }
 
 function renderFigure() {
-  const html = state.p.figure(state.solved ? state.p.steps.length : state.current);
+  const hf = state.p.hiddenFigure;
+  let html = state.p.figure(state.solved ? state.p.steps.length : state.current);
+  // a picture to be asked for: a button until then (once the problem is done, the solution has it)
+  if (hf && !state.solved) {
+    html = state.figShown ? hf.html : `<button class="btn small" id="show-figure" type="button">${hf.label}</button>`;
+  }
   $('figure').innerHTML = html;
   $('figure').hidden = !html;
   if (html) renderMath($('figure'));
+  $('show-figure')?.addEventListener('click', () => {
+    state.figShown = true;
+    renderFigure();
+  });
 }
 
 // ---------- the side panel ----------

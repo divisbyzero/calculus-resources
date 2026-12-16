@@ -89,6 +89,10 @@ for (const topic of TOPICS) {
       htmlTexOk(p.prompt, `${where} prompt`);
       htmlTexOk(p.solution, `${where} solution`);
       for (let st = 0; st <= p.steps.length; st++) htmlTexOk(p.figure(st), `${where} figure ${st}`);
+      if (p.hiddenFigure) {
+        htmlTexOk(p.hiddenFigure.html, `${where} hidden figure`);
+        if (/stroke-dasharray="2 3"/.test(p.hiddenFigure.html)) fail(where, 'the hidden graph has the guide line on it');
+      }
       if (!flags.all && /\\frac\{(2|3|4|5|7|11)\\pi\}\{(3|4|6)\}|\^\\circ/.test(p.prompt) && topic === 'circle') {
         const m = /(1[2-5]0|2[1-4]0|3[0-3][05])\^\\circ/.exec(p.prompt);
         if (m) fail(where, `an angle outside the default set without the switch: ${m[0]}`);

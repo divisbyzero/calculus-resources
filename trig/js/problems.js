@@ -498,6 +498,12 @@ const FEATURES = [
   { fn: 'sin', q: 'Where does $y = \\sin x$ reach its maximum, $1$?', options: [`x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\frac{3\\pi}{2} + 2k\\pi${K}`], explain: '$\\sin x = 1$ at $x = \\frac{\\pi}{2}$, and again every $2\\pi$.' },
   { fn: 'cos', q: 'Where does $y = \\cos x$ reach its maximum, $1$?', options: [`x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\pi + 2k\\pi${K}`], explain: '$\\cos x = 1$ at $x = 0$, and again every $2\\pi$.' },
 ];
+// The key points of each graph, for the hints.
+const GRAPH_KEYS = {
+  sin: 'The graph of $y = \\sin x$ is $0$ at $x = 0, \\pm\\pi, \\pm 2\\pi$, reaches $1$ at $x = \\frac{\\pi}{2}$ and $-1$ at $x = \\frac{3\\pi}{2}$, and repeats every $2\\pi$.',
+  cos: 'The graph of $y = \\cos x$ is $1$ at $x = 0$ and $\\pm 2\\pi$, $-1$ at $x = \\pm\\pi$, and $0$ halfway between, at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}$.',
+  tan: 'The graph of $y = \\tan x$ is $0$ at $x = 0, \\pm\\pi, \\pm 2\\pi$, and has vertical asymptotes halfway between, at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}$.',
+};
 const graphChoices = ['sin', 'cos', 'tan'];
 const graphWhy = (picked, want) => `That’s the graph of $y = \\${picked} x$. ${GRAPH_FACT[want]}`;
 
@@ -557,7 +563,8 @@ function genGraphs(r, flags, shuffle) {
   return {
     prompt: `Use the graph of $y = \\${f} x$ to find $${F}$.`,
     ref: 'graphs',
-    figure: () => showGraph(f, { at: k }),
+    // the graph stays hidden until asked for, and has no marks on it: finding the point is the exercise
+    hiddenFigure: { label: 'Show the graph', html: showGraph(f) },
     steps: [
       {
         rows: [row(`${F} =`)],
@@ -565,13 +572,16 @@ function genGraphs(r, flags, shuffle) {
           checkNumber(v.a, val(target), {
             undefWhy: `The graph of $y = \\tan x$ has a vertical asymptote at $x = ${radTex(d)}$: $\\tan\\left(${radTex(d)}\\right)$ is undefined. Type <code>undefined</code>.`,
             defWhy: 'The graph has a point above (or below, or on the axis at) this $x$: it’s defined.',
-            fallback: `Not quite. Find the point on the graph at $x = ${radTex(d)}$ (the dashed line), and read its height.`,
+            fallback: `Not quite. Find the point on the graph at $x = ${radTex(d)}$, and read its height.`,
           }),
         answer: { a: xp(target) },
-        hints: [`Find where the dashed line at $x = ${radTex(d)}$ meets the graph, and read the $y$-value there.`],
+        hints: [
+          `Picture the graph of $y = \\${f} x$, and find the point on it at $x = ${radTex(d)}$: its height is $${F}$. If you need to see the graph, press <b>Show the graph</b>.`,
+          GRAPH_KEYS[f],
+        ],
       },
     ],
-    solution: `<p>${target === null ? `At $x = ${radTex(d)}$ the graph of $y = \\tan x$ has a vertical asymptote, so $${F}$ is undefined.` : `At $x = ${radTex(d)}$ the graph is at height $${xt(target)}$: $${F} = ${xt(target)}$.`}</p>`,
+    solution: `<p>${target === null ? `At $x = ${radTex(d)}$ the graph of $y = \\tan x$ has a vertical asymptote, so $${F}$ is undefined.` : `At $x = ${radTex(d)}$ the graph is at height $${xt(target)}$: $${F} = ${xt(target)}$.`}</p>${showGraph(f, { at: k, maxw: 400 })}`,
   };
 }
 

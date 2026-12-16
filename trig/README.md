@@ -13,7 +13,7 @@ The **Choose a topic** panel at the top has eight buttons in two groups, and one
 | Reference triangles: values | finds the exact value of one of the six functions at $30^\circ$, $45^\circ$ or $60^\circ$ (in degrees or radians), as in Example 1 of the sheet |
 | Reference triangles: sides | works step by step, as in Examples 2 and 3: identifies the reference triangle, finds the constant of proportionality $k$, then multiplies to find the other two sides |
 | Unit circle | gives the point at an angle, a value of $\sin$, $\cos$ or $\tan$ (including "undefined"), or the quadrant for a pair of signs |
-| Graphs | picks out the graph of $\sin$, $\cos$ or $\tan$, names a graphed function, answers a question about the graphs (period, zeros, asymptotes, range, maximum), or reads a value off a graph |
+| Graphs | picks out the graph of $\sin$, $\cos$ or $\tan$, names a graphed function, answers a question about the graphs (period, zeros, asymptotes, range, maximum), or finds a value such as $\sin\frac{3\pi}{2}$ from the graph (hidden until **Show the graph** is pressed, and then shown with no marks, so finding the point is up to the student) |
 | Identities | recalls the basic identities ($\tan = \frac{\sin}{\cos}$, the reciprocals, $\sin^2\theta + \cos^2\theta = 1$, and $\sin$, $\cos$, $\tan$ of $-\theta$), and uses them |
 | Mixed review | a problem from any of the above |
 
