@@ -265,7 +265,7 @@ function attach(input) {
         return;
       }
       if (window.mathVirtualKeyboard.visible) window.mathVirtualKeyboard.hide();
-      document.getElementById('feedback').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      (input.closest('.step')?.querySelector('.feedback') || document.getElementById('feedback')).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }, 250);
   });
   // "Show a limit" picking: a click on the field picks it.
@@ -293,7 +293,7 @@ function mirror(input) {
   mf.title = input.title;
 }
 
-const allInputs = () => document.querySelectorAll('#builders input.lim');
+const allInputs = () => document.querySelectorAll('#builders input.lim, #steps input.lim');
 
 function detach(input) {
   if (!input._mf) return;
@@ -359,6 +359,11 @@ function wireSwitch() {
     btn.addEventListener('click', () => setPlain(!plainChosen()));
   }
   showSwitch();
+}
+
+// Boxes added after the page loaded (the steps) get math fields too.
+export function refreshMathInput() {
+  if (on && lib) allInputs().forEach((el) => el._mf || attach(el));
 }
 
 // Focus a box, or its math field. (Remembered, for Enter in a math field: see attach.)

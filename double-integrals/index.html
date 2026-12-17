@@ -50,14 +50,8 @@
         <button class="mode-card" data-mode="dxdy">
           <span class="mode-title">Practice <span class="tex" data-tex="dx\,dy"></span></span>
         </button>
-        <button class="mode-card" data-mode="both">
-          <span class="mode-title">Set up in both orders</span>
-        </button>
-        <button class="mode-card" data-mode="one">
-          <span class="mode-title">Find the order that works</span>
-        </button>
         <button class="mode-card" data-mode="any">
-          <span class="mode-title">Random region</span>
+          <span class="mode-title">Choose the order</span>
         </button>
       </div>
     </div>
@@ -74,7 +68,7 @@
           <span class="mode-title">Change <span class="tex" data-tex="dx\,dy"></span> to <span class="tex" data-tex="dy\,dx"></span></span>
         </button>
         <button class="mode-card" data-mode="reverse">
-          <span class="mode-title">Random</span>
+          <span class="mode-title">Mixed</span>
         </button>
       </div>
     </div>
@@ -93,7 +87,15 @@
       <div id="builders"></div>
       <p id="pick-prompt" class="pick-prompt" hidden>Click the limit you want to see.</p>
 
-      <div class="actions">
+      <!-- Broken into steps: the integral as it's built, then the steps -->
+      <div id="build" class="build" hidden></div>
+      <ol id="steps" class="steps" hidden></ol>
+
+      <div id="stepwise-offer" class="stepwise-offer">
+        <button id="steps-btn" class="btn small steps-offer" type="button" title="Work this problem in smaller pieces, with feedback on each one">Break it into steps</button>
+      </div>
+
+      <div class="actions" id="actions">
         <button id="check-btn" class="btn primary">Check</button>
         <button id="reveal-btn" class="btn">Show a limit</button>
         <button id="answer-btn" class="btn last-resort">Show answer</button>

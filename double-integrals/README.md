@@ -7,19 +7,22 @@ Both activities share one page. The **Choose a problem type** panel at the top h
 buttons for each activity, and a label above the problem shows which kind it is.
 
 **Activity 1: Set up the integral.** Students see a region, given by its boundary curves or by its vertices, and enter the limits of integration.
-Five buttons generate a new problem:
+Three buttons generate a new problem:
 
 | Button | The region… | The student… |
 | --- | --- | --- |
 | Practice $dy\,dx$ | can be done $dy\,dx$ | sets it up $dy\,dx$ |
 | Practice $dx\,dy$ | can be done $dx\,dy$ | sets it up $dx\,dy$ |
-| Set up in both orders | can be done either way | sets up both integrals |
-| Find the order that works | works in exactly one order | decides which order, then sets it up |
-| Random region | can be any type of region | decides which order to use, then sets it up |
+| Choose the order | can be any type of region | picks the order, then sets it up |
 
-The first four modes never ask for an order whose strips start and end on the same curve.
+In **Choose the order**, the pick is checked at once. An order that would need $R$ split (or a curve solved with no
+nice formula) is turned away with the reason, and crossed out; if both orders work, the student is told so;
+otherwise they just go on to the limits. (Old links to the former "Set up in both orders" and "Find the order that
+works" modes open this one.)
+
+The practice modes never ask for an order whose strips start and end on the same curve.
 An example is $dx\,dy$ for $y = x^2$ and $y = 4$, with $x$ from $-\sqrt{y}$ to $\sqrt{y}$.
-In "Random region", such an answer is accepted.
+In "Choose the order", such an answer is accepted.
 A note explains that it works only because the curve can be solved for $x$ on each side.
 (Circles are not treated this way: $x^2 + y^2 = r^2$ is symmetric in $x$ and $y$.)
 
@@ -39,16 +42,29 @@ A note explains that it works only because the curve can be solved for $x$ on ea
   loaded, or if it can't, the plain boxes work as they are. A link at the
   bottom of the page switches to plain-text entry (and back); the choice applies to every app on the site and is
   remembered on the device.
-- **Show strips** sweeps a strip across $R$: vertical for $dy\,dx$, horizontal for $dx\,dy$. Only when setting up
-  both orders, or reversing the order, can students switch between vertical and horizontal strips. The colored dots show which boundary curve the strip enters and leaves through.
+- **Show strips** sweeps a strip across $R$: vertical for $dy\,dx$, horizontal for $dx\,dy$. Only when reversing
+  the order, or choosing the order in steps, can students switch between vertical and horizontal strips. The colored dots show which boundary curve the strip enters and leaves through.
 - **Show a limit** lets students click the one limit they want to see. It and **Check** are disabled until an order is chosen.
 - **Show answer** is set apart with an amber outline as a last resort.
+- **Break it into steps** (violet, above **Check**) turns the same problem into steps, each checked before the next
+  one opens, with the integral built up above them as they go. In "Choose the order", it can be used before or after
+  picking the order. The steps:
+  1. **Choose the order** (only in "Choose the order", if no order is picked yet): two buttons, checked as above.
+  2. **Find the range of $x$** (or $y$): the outer limits, the smallest and largest values in $R.$ Feedback catches
+     limits upside down, the other variable's range, and one of the two right.
+  3. **Where each strip enters $R$**: the inner lower limit, the bottom (or left) curve, solved for the inner variable.
+     Giving the curve where the strip leaves is caught.
+  4. **Where each strip leaves $R$**: the inner upper limit, the top (or right) curve.
+
+  Each step has **Hint** (which points to **Show region**, **Show strips** and **Show intersection points** as they
+  become useful) and **Show this step**.
 
 **Activity 2: Reverse the order.** Students see an iterated integral and rewrite it in the other order.
 The region isn't described, and its graph is hidden until they ask for it.
-Three buttons: *Change $dy\,dx$ to $dx\,dy$*, *Change $dx\,dy$ to $dy\,dx$*, and *Random*.
+Three buttons: *Change $dy\,dx$ to $dx\,dy$*, *Change $dx\,dy$ to $dy\,dx$*, and *Mixed* (either one).
 Only regions where both orders are single, natural integrals are used.
-The hints and the checking work as in Activity 1.
+The hints, the checking and **Break it into steps** work as in Activity 1; in steps, the first step reads the region
+off the given integral ($0 \le x \le 4$ and $\tfrac12 x \le y \le \sqrt{x}$, say) before asking for the new limits.
 One extra message catches the most common mistake: keeping the original limits and only swapping $dy\,dx$ for $dx\,dy$.
 
 Each problem has a code such as `dydx-3-4821` (mode, template number, seed), which appears in the URL.
@@ -68,7 +84,7 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/doub
 | `index.html?embed&types=dydx,dxdy,reverse` | random problems of these kinds only |
 | `index.html?embed#dydx-3-4821` | that exact problem; **New problem** gives more of the same kind |
 
-The kinds, for `types=` and after `#`: `dydx`, `dxdy`, `both`, `one`, `any` (set up the integral); `from-dydx`, `from-dxdy`, `reverse` (reverse the order).
+The kinds, for `types=` and after `#`: `dydx`, `dxdy`, `any` (set up the integral: practice $dy\,dx$, practice $dx\,dy$, choose the order); `from-dydx`, `from-dxdy`, `reverse` (reverse the order; `reverse` is "Mixed").
 
 ## Running it
 

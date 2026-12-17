@@ -146,6 +146,98 @@ export function checkSetup(problem, order, inputs, regionBox) {
   return { status: correct ? 'correct' : 'incorrect', fields, messages };
 }
 
+// ---------- one step at a time ----------
+// Each returns {status: 'correct'|'wrong'|'error', fields: {key: 'ok'|'bad'|'error'}, messages}.
+
+// The outer limits a and b (constants): the range of the outer variable in R.
+export function checkOuterLimits(problem, order, inputs, regionBox) {
+  const { inner, outer, label } = ORDER_INFO[order];
+  const truth = problem.orders[order];
+  const fields = {};
+  const messages = [];
+  const msg = (kind, html) => messages.push({ kind, html });
+  const parsed = {};
+  for (const k of ['a', 'b']) {
+    const p = (parsed[k] = parseExpr(inputs[k]));
+    if (p.empty) fields[k] = 'error';
+    else if (p.error) {
+      fields[k] = 'error';
+      msg('bad', `The ${k === 'a' ? 'smallest' : 'largest'} value: ${p.error}`);
+    } else if (p.vars && p.vars.size) {
+      fields[k] = 'error';
+      msg('bad', `The outer limits are numbers, not functions: you have $${[...p.vars].join(', ')}$ in one.`);
+    }
+  }
+  if (parsed.a.empty || parsed.b.empty) msg('info', `Fill in both values of $${outer},$ then check.`);
+  if (Object.values(fields).includes('error')) return { status: 'error', fields, messages };
+
+  const A = evalCode(parsed.a.code);
+  const B = evalCode(parsed.b.code);
+  const TA = evalConst(truth.a.s);
+  const TB = evalConst(truth.b.s);
+  fields.a = close(A, TA) ? 'ok' : 'bad';
+  fields.b = close(B, TB) ? 'ok' : 'bad';
+  if (fields.a === 'ok' && fields.b === 'ok') return { status: 'correct', fields, messages };
+  const [ilo, ihi] = order === 'dydx' ? [regionBox.ymin, regionBox.ymax] : [regionBox.xmin, regionBox.xmax];
+  if (close(A, TB) && close(B, TA)) msg('bad', 'Those are upside down: the smaller value goes first.');
+  else if (close(A, ilo, 1e-4) && close(B, ihi, 1e-4)) {
+    msg('bad', `That’s the range of $${inner}$ in $R.$ For $${label},$ the outer integral is with respect to $${outer},$ so give the range of $${outer}.$`);
+  } else if (fields.a === 'ok') msg('bad', `The smallest value is right. Check the largest value of $${outer}$ in $R.$`);
+  else if (fields.b === 'ok') msg('bad', `The largest value is right. Check the smallest value of $${outer}$ in $R.$`);
+  else msg('bad', `Not quite. Look for the smallest and largest values of $${outer}$ anywhere in $R.$ Try the hint.`);
+  return { status: 'wrong', fields, messages };
+}
+
+// One inner limit (key 'lo' or 'hi'): the curve where each strip enters or leaves R,
+// as a function of the outer variable. Compared pointwise across the outer range.
+export function checkInnerLimit(problem, order, key, str) {
+  const { inner, outer, strips } = ORDER_INFO[order];
+  const truth = problem.orders[order];
+  const fields = {};
+  const messages = [];
+  const msg = (kind, html) => messages.push({ kind, html });
+  const p = parseExpr(str);
+  if (p.empty) {
+    fields[key] = 'error';
+    msg('info', `Enter $${inner}$ as a function of $${outer}.$`);
+    return { status: 'error', fields, messages };
+  }
+  if (p.error) {
+    fields[key] = 'error';
+    msg('bad', p.error);
+    return { status: 'error', fields, messages };
+  }
+  if (p.vars && p.vars.has(inner)) {
+    fields[key] = 'error';
+    msg('bad', `Write it in terms of $${outer}$ only: the inner integral is with respect to $${inner},$ so its limits can’t contain $${inner}.$`);
+    return { status: 'error', fields, messages };
+  }
+  const TA = evalConst(truth.a.s);
+  const TB = evalConst(truth.b.s);
+  const ts = [];
+  for (let i = 0; i < 23; i++) ts.push(TA + ((TB - TA) * (i + 0.5)) / 23);
+  const f = (t) => evalCode(p.code, { [outer]: t });
+  const matches = (g) => ts.every((t) => close(f(t), g(t), 1e-6));
+  if (matches(fn1(truth[key].s, outer))) {
+    fields[key] = 'ok';
+    return { status: 'correct', fields, messages };
+  }
+  fields[key] = 'bad';
+  const otherKey = key === 'lo' ? 'hi' : 'lo';
+  const [enters, leaves] = order === 'dydx' ? ['the bottom', 'the top'] : ['the left', 'the right'];
+  const t = ts.find((s) => !Number.isFinite(f(s)));
+  if (matches(fn1(truth[otherKey].s, outer))) {
+    msg('bad', key === 'lo'
+      ? `That’s where each ${strips} strip <i>leaves</i> $R,$ at ${leaves}. This step asks where it enters, at ${enters}.`
+      : `That’s where each ${strips} strip <i>enters</i> $R,$ at ${enters}. This step asks where it leaves, at ${leaves}.`);
+  } else if (t !== undefined) {
+    msg('bad', `That’s undefined at $${outer} = ${+t.toFixed(3)},$ which is inside the region.`);
+  } else {
+    msg('bad', `Not quite. Find the curve that each ${strips} strip ${key === 'lo' ? 'enters' : 'leaves'} through, and solve its equation for $${inner}.$ Try the hint.`);
+  }
+  return { status: 'wrong', fields, messages };
+}
+
 // Reverse-the-order activity: did the student keep the given integral's limits
 // (in the same places) and only swap dy dx for dx dy?
 export function keptOriginalLimits(problem, givenOrder, inputs) {
