@@ -6,7 +6,7 @@
 // forms switched on, e.g. lhopital-o-4821. A link to a topic (#trig) opens a new problem of
 // that kind.
 import { generate, TOPICS, USES_OTHER } from './problems.js';
-import { EMBED, embedFlag, nextKind, setUpEmbed } from './embed.js';
+import { EMBED, embedFlag, groupKinds, nextKind, setUpEmbed } from './embed.js';
 import { referenceHtml, REF_TITLE, REF_WHAT } from './reference.js';
 import { parseExpr } from './mathenv.js';
 import { tidyTex } from './common.js';
@@ -468,11 +468,15 @@ function finish(how) {
 function init() {
   setUpEmbed();
   $('flag-other').checked = EMBED ? embedFlag('other') : savedOther();
+  // In a frame with the picker's buttons for a group (group=), the switch shows if it applies to the group
+  // and the address doesn't already turn it on.
+  const kinds = groupKinds();
+  if (kinds.some((t) => USES_OTHER.includes(t)) && !embedFlag('other')) document.querySelector('.picker .options').classList.add('embed-shown');
   document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode))));
   $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.topic, isTopic))));
   $('flag-other').addEventListener('change', () => {
     try {
-      localStorage.setItem(FLAG_STORE, $('flag-other').checked ? '1' : '0');
+      if (!EMBED) localStorage.setItem(FLAG_STORE, $('flag-other').checked ? '1' : '0');
     } catch (e) {}
     if (USES_OTHER.includes(state.topic)) load(newCode(state.topic));
     else $('options-note').textContent = 'This applies to L’Hôpital’s rule problems.';
@@ -491,7 +495,7 @@ function init() {
   renderMath($('help'));
   const c = parseCode(location.hash);
   if (c && c.seed === null) openTopic(c);
-  else load(location.hash || newCode(nextKind('graph', isTopic)));
+  else load(location.hash || newCode(nextKind(kinds[0] || 'graph', isTopic)));
   startMathInput();
 }
 

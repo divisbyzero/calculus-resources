@@ -62,8 +62,10 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/limi
 | `index.html?embed&types=algebra,trig,lhopital` | random problems of these kinds only |
 | `index.html?embed#lhopital-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&other#lhopital` | the same, with that switch on |
+| `index.html?embed&group=finding` | the four Finding limits buttons above the problem, so students choose the kind; and the **Other indeterminate forms** switch |
+| `index.html?embed&group=infinity` | the three Infinity and asymptotes buttons (infinite limits, limits at infinity, asymptotes) |
 
-The kinds, for `types=` and after `#`: `graph`, `algebra`, `trig`, `lhopital`, `infinite`, `atinf`, `asymptotes`, `continuity`. In a frame the switches start off and aren't remembered; turn them on in the address with `other` (the other indeterminate forms, in l’Hôpital problems). A problem code also turns on the switches it names.
+The kinds, for `types=` and after `#`: `graph`, `algebra`, `trig`, `lhopital`, `infinite`, `atinf`, `asymptotes`, `continuity`. In a frame the switches start off and aren't remembered; turn them on in the address with `other` (the other indeterminate forms, in l’Hôpital problems). A problem code also turns on the switches it names. With `group=` (`finding` or `infinity`; Continuity is one kind, so use `#continuity`), New problem stays on the kind the student chose, and the switch is shown if the group includes l’Hôpital problems, unless `other` is in the address (then it is on, and hidden). The reference panel isn’t shown in a frame.
 
 ## Files
 
