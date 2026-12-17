@@ -14,6 +14,7 @@ import { makeRng } from './rng.js';
 import { parseExpr, compile, close } from './mathenv.js';
 import { checkU, checkDu, checkLimit, checkULimits, checkXLimits, checkLabeledXLimits, withLimits, checkG, checkGanti, checkF, checkValue } from './check.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
+import { EMBED, embedFlag, nextKind, setUpEmbed } from './embed.js';
 
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
@@ -30,6 +31,7 @@ const MODES = {
   anti: { group: 'own', definite: false, kind: 'anti' },
   def: { group: 'own', definite: true, kind: 'value' },
 };
+const isMode = (m) => Object.hasOwn(MODES, m);
 
 const state = {
   picker: 'steps', // the card that is selected
@@ -58,7 +60,7 @@ function savedFlags() {
 }
 const chosenFlags = () => ({ inv: $('flag-inv').checked, bases: $('flag-bases').checked });
 function setFlags(f) {
-  localStorage.setItem(FLAG_STORE, (f.inv ? 'i' : '') + (f.bases ? 'b' : ''));
+  if (!EMBED) localStorage.setItem(FLAG_STORE, (f.inv ? 'i' : '') + (f.bases ? 'b' : ''));
   $('flag-inv').checked = f.inv;
   $('flag-bases').checked = f.bases;
 }
@@ -791,7 +793,8 @@ function init() {
 
   renderRules();
   startMathInput();
-  setFlags(savedFlags());
+  setUpEmbed();
+  setFlags(EMBED ? { inv: embedFlag('inv'), bases: embedFlag('bases') } : savedFlags());
   for (const id of ['flag-inv', 'flag-bases']) {
     $(id).addEventListener('change', () => {
       setFlags(chosenFlags());
@@ -803,7 +806,10 @@ function init() {
   $('check-btn').addEventListener('click', checkTyped);
   $('hint-btn').addEventListener('click', showHint);
   $('answer-btn').addEventListener('click', showAnswer);
-  $('next-btn').addEventListener('click', () => load(newCode(state.picker)));
+  $('next-btn').addEventListener('click', () => {
+    const mode = nextKind(state.picker, isMode);
+    load(newCode(mode), mode);
+  });
   $('steps-btn').addEventListener('click', () => {
     const mode = MODES[state.mode].definite ? 'steps-def' : 'steps';
     // Coming from Choose u: if the student found u (not just shown it), step 1 is done.
@@ -821,7 +827,7 @@ function init() {
     if (code) {
       if (h !== state.code) load(h, code.mode);
     } else {
-      const mode = h in MODES ? h : 'steps';
+      const mode = h in MODES ? h : nextKind('steps', isMode);
       load(newCode(mode), mode);
     }
   };

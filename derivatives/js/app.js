@@ -22,6 +22,7 @@ import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlu
 import { buildTex, productOptions, pieces, chainOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
+import { EMBED, embedFlag, nextKind, setUpEmbed } from './embed.js';
 import { makeRng } from './rng.js';
 
 const $ = (id) => document.getElementById(id);
@@ -50,6 +51,7 @@ const MODES = {
   mixed: { group: 'own', kind: 'mixed', title: 'Random—advanced' },
   which: { group: 'own', kind: 'which', title: 'Random' },
 };
+const isMode = (m) => Object.hasOwn(MODES, m);
 const STEPPABLE = ['basic', 'product', 'quotient', 'chain'];
 
 const state = {
@@ -73,7 +75,7 @@ const state = {
 const FLAG_STORE = 'derivatives:functions';
 const savedFlags = () => parseFlags(localStorage.getItem(FLAG_STORE) || '');
 function setFlags(flags) {
-  localStorage.setItem(FLAG_STORE, flagsCode(flags));
+  if (!EMBED) localStorage.setItem(FLAG_STORE, flagsCode(flags));
   $('flag-inv').checked = flags.inv;
   $('flag-bases').checked = flags.bases;
 }
@@ -829,7 +831,8 @@ function load(code) {
 
 function init() {
   document.querySelectorAll('.tex[data-tex]').forEach((n) => (n.innerHTML = texHtml(n.dataset.tex)));
-  setFlags(savedFlags());
+  setUpEmbed();
+  setFlags(EMBED ? { inv: embedFlag('inv'), bases: embedFlag('bases') } : savedFlags());
 
   startMathInput();
 
@@ -844,7 +847,7 @@ function init() {
   $('check-btn').addEventListener('click', checkTyped);
   $('hint-btn').addEventListener('click', showHint);
   $('answer-btn').addEventListener('click', showAnswer);
-  $('next-btn').addEventListener('click', () => load(newCode(state.mode)));
+  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.mode, isMode))));
   $('steps-btn').addEventListener('click', () => {
     const kind = MODES[state.mode].kind === 'which' ? state.p.from : MODES[state.mode].kind;
     load(makeCode(`steps-${kind}`, state.flags, state.seed));
@@ -861,7 +864,7 @@ function init() {
   const open = () => {
     const h = location.hash.slice(1);
     if (h && h === state.code) return;
-    load(parseCode(h) ? h : 'steps-basic');
+    load(parseCode(h) ? h : nextKind('steps-basic', isMode));
   };
   window.addEventListener('hashchange', open);
   open();

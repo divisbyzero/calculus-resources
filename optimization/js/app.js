@@ -5,6 +5,7 @@
 // A problem code is "<topic>-<seed>", e.g. abs-steps-4821. A link to a topic (#abs)
 // opens a new problem of that kind.
 import { generate, TOPICS } from './problems.js';
+import { nextKind, setUpEmbed } from './embed.js';
 import { referenceHtml, REF_TITLE, REF_WHAT } from './reference.js';
 import { parseExpr } from './mathenv.js';
 import { pointsTex, numbersTex } from './check.js';
@@ -104,6 +105,7 @@ const state = { topic: 'local-steps', seed: 0, p: null, current: 0, solved: fals
 
 // ---------- problem codes ----------
 
+const isTopic = (t) => TOPICS.includes(t);
 // longest names first, so "local-steps" isn't read as "local"
 const CODE_RE = new RegExp(`^#?(${[...TOPICS].sort((x, y) => y.length - x.length).join('|')})(?:-(\\d+))?$`);
 function parseCode(str) {
@@ -525,8 +527,9 @@ function finish(how) {
 // ---------- the page ----------
 
 function init() {
+  setUpEmbed();
   document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode))));
-  $('next-btn').addEventListener('click', () => load(newCode(state.topic)));
+  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.topic, isTopic))));
   $('ref-toggle').addEventListener('click', () => {
     state.refOpen = !state.refOpen;
     renderPanel();
@@ -540,7 +543,7 @@ function init() {
   document.querySelectorAll('.tex').forEach((el) => (el.innerHTML = texHtml(el.dataset.tex)));
   renderMath($('help'));
   const c = parseCode(location.hash);
-  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode('local-steps'));
+  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode(nextKind('local-steps', isTopic)));
   startMathInput();
 }
 

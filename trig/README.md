@@ -43,6 +43,23 @@ functions), a third row for Mixed practice, which draws from all seven, and one 
 A problem code (at the bottom of the page and in the address) such as `sides-4821` or `circle-a-4821` (`a`: all
 angles) brings back the same problem, and a link to a topic, such as `#circle`, opens a new problem of that kind.
 
+## Embedding in course notes
+
+Add `?embed` to the address to show just the problem (no title, picker or credits), for putting in a
+frame, for example a PreTeXt `<interactive iframe="...">`. Under the problem are the switch between typeset and
+plain-text answers and a small link that opens the same problem in the full app. Each
+address below starts with `https://divisbyzero.github.io/calculus-resources/trig/`.
+
+| Address | Shows |
+| --- | --- |
+| `index.html?embed` | an angle problem (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed#circle` | a new problem of that kind, and more of it |
+| `index.html?embed&types=values,circle` | random problems of these kinds only |
+| `index.html?embed#circle-4821` | that exact problem; **New problem** gives more of the same kind |
+| `index.html?embed&all#circle` | the same, with that switch on |
+
+The kinds, for `types=` and after `#`: `angles`, `soh`, `values`, `sides`, `circle`, `graphs`, `identities`, `mixed`. In a frame the switches start off and aren't remembered; turn them on in the address with `all` (all unit-circle angles, not just the first quadrant and the axes). A problem code also turns on the switches it names.
+
 ## Files
 
 - `js/problems.js`: the problem generators, one per topic.
@@ -51,6 +68,7 @@ angles) brings back the same problem, and a link to a topic, such as `#circle`, 
 - `js/figures.js`: the right triangles, the unit circle and the graphs (SVG, with KaTeX labels over them).
 - `js/reference.js`: the side panel's reference.
 - `js/app.js`: the page.
+- `js/embed.js`: embedding: `?embed` and its options (the same file in every app).
 - `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the derivative
   and $u$-substitution pages, with a keyboard for trigonometry).
 

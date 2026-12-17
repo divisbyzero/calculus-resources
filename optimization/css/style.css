@@ -530,3 +530,14 @@ math-field.ans { --selection-background-color: #fecdd3; }
 .row-feedback:empty { display: none; }
 .row-feedback { margin: -0.1rem 0 0.45rem; }
 .row-feedback .msg { margin: 0.2rem 0; padding: 0.35rem 0.6rem; font-size: 0.88rem; }
+
+/* ---------- embedded (index.html?embed): just the problem, for a frame in course notes ---------- */
+.embed-foot, .embed-only { display: none; }
+body.embed { background: #fff; }
+body.embed .site-header, body.embed .picker, body.embed .site-credit, body.embed .share-note { display: none !important; }
+body.embed .layout { padding: 0.4rem; max-width: none; }
+body.embed .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3rem 1rem; padding: 0.2rem 0.6rem 0.6rem; text-align: left; }
+body.embed .site-footer p { margin: 0; }
+body.embed .embed-foot { display: block; }
+body.embed .embed-foot a { color: var(--muted); }
+body.embed .embed-only { display: inline-flex; }

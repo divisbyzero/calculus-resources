@@ -48,6 +48,23 @@ A problem code (at the bottom of the page and in the address) such as `lhopital-
 indeterminate forms) brings back the same problem, and a link to a topic, such as `#asymptotes`, opens a new problem
 of that kind.
 
+## Embedding in course notes
+
+Add `?embed` to the address to show just the problem (no title, picker or credits), for putting in a
+frame, for example a PreTeXt `<interactive iframe="...">`. Under the problem are the switch between typeset and
+plain-text answers and a small link that opens the same problem in the full app. Each
+address below starts with `https://divisbyzero.github.io/calculus-resources/limits/`.
+
+| Address | Shows |
+| --- | --- |
+| `index.html?embed` | a limit from a graph (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed#lhopital` | a new problem of that kind, and more of it |
+| `index.html?embed&types=algebra,trig,lhopital` | random problems of these kinds only |
+| `index.html?embed#lhopital-4821` | that exact problem; **New problem** gives more of the same kind |
+| `index.html?embed&other#lhopital` | the same, with that switch on |
+
+The kinds, for `types=` and after `#`: `graph`, `algebra`, `trig`, `lhopital`, `infinite`, `atinf`, `asymptotes`, `continuity`. In a frame the switches start off and aren't remembered; turn them on in the address with `other` (the other indeterminate forms, in l’Hôpital problems). A problem code also turns on the switches it names.
+
 ## Files
 
 - `js/problems.js`: picks the topic and the problem generator.
@@ -59,6 +76,7 @@ of that kind.
 - `js/figures.js`: the graphs (SVG, with KaTeX labels over them).
 - `js/reference.js`: the side panel's reference.
 - `js/app.js`: the page.
+- `js/embed.js`: embedding: `?embed` and its options (the same file in every app).
 - `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the other pages,
   with a keyboard for limits).
 

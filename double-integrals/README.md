@@ -54,6 +54,22 @@ One extra message catches the most common mistake: keeping the original limits a
 Each problem has a code such as `dydx-3-4821` (mode, template number, seed), which appears in the URL.
 A link like `…/index.html#dydx-3-4821` always opens the same problem in the same mode, so you can assign or discuss specific problems.
 
+## Embedding in course notes
+
+Add `?embed` to the address to show just the problem (no title, picker or credits), for putting in a
+frame, for example a PreTeXt `<interactive iframe="...">`. Under the problem are the switch between typeset and
+plain-text answers and a small link that opens the same problem in the full app. This page has no **New problem** button of its own (the picker gives new problems), so a frame shows one next to **Show answer**. Each
+address below starts with `https://divisbyzero.github.io/calculus-resources/double-integrals/`.
+
+| Address | Shows |
+| --- | --- |
+| `index.html?embed` | a region where you choose the order (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed#dydx` | a new problem of that kind, and more of it |
+| `index.html?embed&types=dydx,dxdy,reverse` | random problems of these kinds only |
+| `index.html?embed#dydx-3-4821` | that exact problem; **New problem** gives more of the same kind |
+
+The kinds, for `types=` and after `#`: `dydx`, `dxdy`, `both`, `one`, `any` (set up the integral); `from-dydx`, `from-dxdy`, `reverse` (reverse the order).
+
 ## Running it
 
 It is a static site with no build step. KaTeX, math.js and MathLive are included in `vendor/`.
@@ -76,6 +92,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/mathenv.js` | Parsing student input (math.js), e.g. turning `ln` into `log` and `arcsin` into `asin` |
 | `js/mathinput.js` | Typeset math entry: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
 | `js/app.js` | Page logic |
+| `js/embed.js` | Embedding: `?embed` and its options (the same file in every app) |
 
 ## Adding a template
 

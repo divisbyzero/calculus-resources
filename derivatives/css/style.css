@@ -415,3 +415,14 @@ body:not(.plain-entry) .preview-row { display: none !important; }
 .rules .sheet-more > summary { cursor: pointer; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .rules .sheet-more[open] > summary { margin-bottom: 0.35rem; }
 .rules .rule .katex { white-space: nowrap; }
+
+/* ---------- embedded (index.html?embed): just the problem, for a frame in course notes ---------- */
+.embed-foot, .embed-only { display: none; }
+body.embed { background: #fff; }
+body.embed .site-header, body.embed .picker, body.embed .site-credit, body.embed .share-note { display: none !important; }
+body.embed .layout { padding: 0.4rem; max-width: none; }
+body.embed .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3rem 1rem; padding: 0.2rem 0.6rem 0.6rem; text-align: left; }
+body.embed .site-footer p { margin: 0; }
+body.embed .embed-foot { display: block; }
+body.embed .embed-foot a { color: var(--muted); }
+body.embed .embed-only { display: inline-flex; }

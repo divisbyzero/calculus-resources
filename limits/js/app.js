@@ -6,6 +6,7 @@
 // forms switched on, e.g. lhopital-o-4821. A link to a topic (#trig) opens a new problem of
 // that kind.
 import { generate, TOPICS, USES_OTHER } from './problems.js';
+import { EMBED, embedFlag, nextKind, setUpEmbed } from './embed.js';
 import { referenceHtml, REF_TITLE, REF_WHAT } from './reference.js';
 import { parseExpr } from './mathenv.js';
 import { tidyTex } from './common.js';
@@ -62,6 +63,7 @@ const savedOther = () => {
 
 // an older topic: piecewise (now part of continuity)
 const OLD = { piecewise: 'continuity' };
+const isTopic = (t) => TOPICS.includes(t);
 const CODE_RE = new RegExp(`^#?(${TOPICS.join('|')}|piecewise)(?:-(o))?(?:-(\\d+))?$`);
 function parseCode(str) {
   const m = CODE_RE.exec((str || '').trim());
@@ -464,9 +466,10 @@ function finish(how) {
 // ---------- the page ----------
 
 function init() {
-  $('flag-other').checked = savedOther();
+  setUpEmbed();
+  $('flag-other').checked = EMBED ? embedFlag('other') : savedOther();
   document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode))));
-  $('next-btn').addEventListener('click', () => load(newCode(state.topic)));
+  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.topic, isTopic))));
   $('flag-other').addEventListener('change', () => {
     try {
       localStorage.setItem(FLAG_STORE, $('flag-other').checked ? '1' : '0');
@@ -488,7 +491,7 @@ function init() {
   renderMath($('help'));
   const c = parseCode(location.hash);
   if (c && c.seed === null) openTopic(c);
-  else load(location.hash || newCode('graph'));
+  else load(location.hash || newCode(nextKind('graph', isTopic)));
   startMathInput();
 }
 

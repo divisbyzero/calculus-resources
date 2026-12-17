@@ -18,6 +18,7 @@ import { regionPolygon } from './region.js';
 import { RegionPlot, COLORS } from './plot.js';
 import { checkSetup, ORDER_INFO, whyUnavailable, keptOriginalLimits } from './check.js';
 import { startMathInput, setLimit, focusBox } from './mathinput.js';
+import { nextKind, setUpEmbed } from './embed.js';
 
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
@@ -92,6 +93,7 @@ const MODES = {
   'from-dxdy': { activity: 'reverse', accepts: bothUsable, given: () => 'dxdy' },
   reverse: { activity: 'reverse', accepts: bothUsable, given: (seed) => (seed % 2 ? 'dydx' : 'dxdy') },
 };
+const isMode = (m) => Object.hasOwn(MODES, m);
 const choosesOrder = (mode) => mode === 'any' || mode === 'one';
 
 // ---------- problem codes: "<mode>-<template#>-<seed>" ----------
@@ -603,6 +605,7 @@ function showAnswer() {
 // ---------- wiring ----------
 
 function init() {
+  setUpEmbed();
   document.querySelectorAll('.tex[data-tex]').forEach((n) => {
     n.innerHTML = tex(n.dataset.tex);
   });
@@ -648,11 +651,16 @@ function init() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') endPick();
   });
-  window.addEventListener('hashchange', () => {
-    if (location.hash.slice(1) !== state.code) load(location.hash.slice(1));
-  });
-
-  load(parseCode(location.hash) ? location.hash.slice(1) : newCode('any'));
+  // New problem: shown only in a frame (index.html?embed), where there is no picker
+  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.mode, isMode))));
+  // A link to a problem code opens that problem; a link to a kind (#dydx, #reverse, …) opens a new problem of that kind.
+  const open = () => {
+    const h = location.hash.slice(1);
+    if (h && h === state.code) return;
+    load(parseCode(h) ? h : newCode(isMode(h) ? h : nextKind('any', isMode)));
+  };
+  window.addEventListener('hashchange', open);
+  open();
 }
 
 init();

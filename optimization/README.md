@@ -45,6 +45,22 @@ A problem code (at the bottom of the page and in the address) such as `abs-steps
 and a link to a topic, such as `#abs`, opens a new problem of that kind. The topics are `local-steps`, `local`,
 `classify`, `abs-steps` and `abs`.
 
+## Embedding in course notes
+
+Add `?embed` to the address to show just the problem (no title, picker or credits), for putting in a
+frame, for example a PreTeXt `<interactive iframe="...">`. Under the problem are the switch between typeset and
+plain-text answers and a small link that opens the same problem in the full app. Each
+address below starts with `https://divisbyzero.github.io/calculus-resources/optimization/`.
+
+| Address | Shows |
+| --- | --- |
+| `index.html?embed` | critical points, step by step (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed#classify` | a new problem of that kind, and more of it |
+| `index.html?embed&types=local,abs` | random problems of these kinds only |
+| `index.html?embed#classify-4821` | that exact problem; **New problem** gives more of the same kind |
+
+The kinds, for `types=` and after `#`: `local-steps`, `local`, `classify` (critical points and the second derivatives test); `abs-steps`, `abs` (absolute extrema on a region).
+
 ## Files
 
 - `js/problems.js`: the problem generators. The absolute-extrema problems are made by a search: a random region and
@@ -55,6 +71,7 @@ and a link to a topic, such as `#abs`, opens a new problem of that kind. The top
 - `js/figures.js`: the region, with its numbered boundary and the candidates (SVG, with KaTeX labels over it).
 - `js/reference.js`: the side panel's reference.
 - `js/app.js`: the page.
+- `js/embed.js`: embedding: `?embed` and its options (the same file in every app).
 - `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the other practice
   pages, with a keyboard for $x$, $y$, points and `none`).
 

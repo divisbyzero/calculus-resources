@@ -6,6 +6,7 @@
 // unit circle (the switch), e.g. circle-a-4821. A link to a topic (#circle) opens a
 // new problem of that kind.
 import { generate, TOPICS } from './problems.js';
+import { EMBED, embedFlag, nextKind, setUpEmbed } from './embed.js';
 import { referenceHtml, REF_TITLE, REF_WHAT } from './reference.js';
 import { parseExpr } from './mathenv.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
@@ -80,6 +81,7 @@ const savedAll = () => {
 
 // ---------- problem codes ----------
 
+const isTopic = (t) => TOPICS.includes(t);
 const CODE_RE = new RegExp(`^#?(${TOPICS.join('|')})(?:-(a))?(?:-(\\d+))?$`);
 function parseCode(str) {
   const m = CODE_RE.exec((str || '').trim());
@@ -440,9 +442,10 @@ function finish(how) {
 // ---------- the page ----------
 
 function init() {
-  $('flag-all').checked = savedAll();
+  setUpEmbed();
+  $('flag-all').checked = EMBED ? embedFlag('all') : savedAll();
   document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode))));
-  $('next-btn').addEventListener('click', () => load(newCode(state.topic)));
+  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.topic, isTopic))));
   $('flag-all').addEventListener('change', () => {
     try {
       localStorage.setItem(FLAG_STORE, $('flag-all').checked ? '1' : '0');
@@ -463,7 +466,7 @@ function init() {
   document.querySelectorAll('.tex').forEach((el) => (el.innerHTML = texHtml(el.dataset.tex)));
   renderMath($('help'));
   const c = parseCode(location.hash);
-  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode('angles'));
+  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode(nextKind('angles', isTopic)));
   startMathInput();
 }
 

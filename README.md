@@ -23,6 +23,10 @@ so any folder can be copied elsewhere and still work. `contour-maps/` also has n
 lint (see its README), which `.github/workflows/contour-maps.yml` runs on every change to it; the site itself
 needs no build. `u-substitution/`, `integration-by-parts/`, `derivatives/`, `trig/`, `limits/` and `optimization/` have tests of their problem banks that need only Node: `node u-substitution/tests/templates.test.mjs`, `node integration-by-parts/tests/templates.test.mjs`, `node derivatives/tests/problems.test.mjs`, `node trig/tests/problems.test.mjs`, `node limits/tests/problems.test.mjs` and `node optimization/tests/problems.test.mjs`.
 
+Every practice app (all but `contour-maps/`) can be put in a frame in course notes, such as a PreTeXt
+`<interactive iframe="...">`: add `?embed` to its address to show just the problem, and `types=` to choose the kinds
+of problem. Each app's README has an **Embedding in course notes** section with its options.
+
 Before the folders existed, the surfaces app was the whole site. Old links to it
 (`index.html?embed…` or `#overview/cone`) are forwarded to `surfaces/` by the top page. (The repository was called
 `mv-calc` until December 2026, so links to `divisbyzero.github.io/mv-calc/…` no longer work.)

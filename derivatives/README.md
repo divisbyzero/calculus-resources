@@ -122,6 +122,23 @@ Each problem is checked on an interval where the function is defined, and kept o
 singularity (a zero denominator, the edge of a log's or root's domain, an asymptote of $\tan$) and the function
 doesn't change too fast to be a sensible exercise.
 
+## Embedding in course notes
+
+Add `?embed` to the address to show just the problem (no title, picker or credits), for putting in a
+frame, for example a PreTeXt `<interactive iframe="...">`. Under the problem are the switch between typeset and
+plain-text answers and a small link that opens the same problem in the full app. Each
+address below starts with `https://divisbyzero.github.io/calculus-resources/derivatives/`.
+
+| Address | Shows |
+| --- | --- |
+| `index.html?embed` | a basic derivative, step by step (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed#chain` | a new problem of that kind, and more of it |
+| `index.html?embed&types=chain,product,quotient` | random problems of these kinds only |
+| `index.html?embed#chain-4821` | that exact problem; **New problem** gives more of the same kind |
+| `index.html?embed&inv#chain` | the same, with that switch on |
+
+The kinds, for `types=` and after `#`: `steps-basic`, `steps-product`, `steps-quotient`, `steps-chain` (step by step); `basic`, `product`, `quotient`, `chain` (on your own); `which` (a random derivative, at most one rule) and `mixed` (a random derivative needing more than one rule). In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
+
 ## Running it
 
 It is a static site with no build step. KaTeX, math.js and MathLive are included in `vendor/`.
@@ -146,6 +163,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/mathinput.js` | Typeset math entry: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
 | `js/q.js` | Exact fractions |
 | `js/app.js` | Page logic |
+| `js/embed.js` | Embedding: `?embed` and its options (the same file in every app) |
 | `tests/problems.test.mjs` | Checks every kind of problem |
 
 ## Testing

@@ -85,6 +85,23 @@ Two switches under the problem types (both off at first, and remembered on the d
 The rules for them appear in the side panel only when their switch is on. Opening a link to one of these problems turns
 its switch on.
 
+## Embedding in course notes
+
+Add `?embed` to the address to show just the problem (no title, picker or credits), for putting in a
+frame, for example a PreTeXt `<interactive iframe="...">`. Under the problem are the switch between typeset and
+plain-text answers and a small link that opens the same problem in the full app. Each
+address below starts with `https://divisbyzero.github.io/calculus-resources/u-substitution/`.
+
+| Address | Shows |
+| --- | --- |
+| `index.html?embed` | an integral, step by step (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed#anti` | a new problem of that kind, and more of it |
+| `index.html?embed&types=anti,def` | random problems of these kinds only |
+| `index.html?embed#anti-3-4821` | that exact problem; **New problem** gives more of the same kind |
+| `index.html?embed&inv#anti` | the same, with that switch on |
+
+The kinds, for `types=` and after `#`: `steps`, `steps-def` (step by step: indefinite, definite); `choose-u` (choose $u$); `anti` (an antiderivative); `def` (a definite integral). In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
+
 ## Running it
 
 It is a static site with no build step. KaTeX, math.js and MathLive are included in `vendor/`.
@@ -105,6 +122,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/mathinput.js` | Typeset math entry: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
 | `js/q.js` | Exact fractions, and helpers that write each expression as both math.js code and LaTeX |
 | `js/app.js` | Page logic |
+| `js/embed.js` | Embedding: `?embed` and its options (the same file in every app) |
 | `tests/templates.test.mjs` | Checks every problem family |
 
 ## Adding a problem family
