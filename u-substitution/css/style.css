@@ -377,3 +377,6 @@ body.embed .site-footer p { margin: 0; }
 body.embed .embed-foot { display: block; }
 body.embed .embed-foot a { color: var(--muted); }
 body.embed .embed-only { display: inline-flex; }
+/* in a frame, no side panel (the reference or the rules): just the problem */
+body.embed .method-panel, body.embed .ref-reminder { display: none !important; }
+body.embed .layout { grid-template-columns: minmax(0, 1fr); }

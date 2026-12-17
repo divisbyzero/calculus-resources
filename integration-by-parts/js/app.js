@@ -268,7 +268,7 @@ function buildSteps(p, definite) {
         if (Math.abs(c - 1) < 1e-9) return { du: `(${R.du.s}) dx`, v: R.v.s };
         return { du: `${cPlain(c)}*(${R.du.s}) dx`, v: `(${R.v.s})/(${cPlain(c)})` };
       },
-      hint: 'Differentiate $u,$ then multiply by $dx.$ For $v,$ find a function whose derivative is what’s in $dv$ (without the $dx$): the basic integrals are in the panel. Check $v$ by differentiating it.',
+      hint: `Differentiate $u,$ then multiply by $dx.$ For $v,$ find a function whose derivative is what’s in $dv$ (without the $dx$)${EMBED ? '.' : ': the basic integrals are in the panel.'} Check $v$ by differentiating it.`,
       summary: (how) =>
         sameC() || how === 'shown' || !state.typed[k]?.v
           ? sameC()
@@ -326,7 +326,7 @@ function buildSteps(p, definite) {
     rows: [[{ tex: `\\displaystyle ${intOf(p.last.w)} =` }, { key: 'W' }]],
     check: (v) => checkAnti(p, v.W),
     fill: () => ({ W: W.s }),
-    hint: p.last.note || 'This is one of the basic integrals in the panel. Check your answer by differentiating it.',
+    hint: p.last.note || `This is one of the basic integrals${EMBED ? '' : ' in the panel'}. Check your answer by differentiating it.`,
     summary: () => `${intOf(p.last.w)} = ${W.tex}${D ? '' : ' + C'}`,
   });
   if (D) {
