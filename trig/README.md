@@ -4,18 +4,18 @@ A practice page for students learning, or brushing up on, the trigonometry that 
 "Trigonometric Essentials" sheet, except for the trigonometric limits and the identities beyond the basic ones.
 Nothing is graded or recorded.
 
-The **Choose a topic** panel at the top has seven topics in two groups (Angles and triangles; Trigonometric
-functions), a third row for Mixed practice, which draws from all seven, and one switch.
+The **Choose a topic** panel at the top has seven topics in three groups (Angles and right triangles;
+Reference triangles; Beyond right triangles), a fourth row for Mixed practice, which draws from all seven, and one switch.
 
 | Button | The student… |
 | --- | --- |
 | Radians and degrees | converts an angle from degrees to radians or back: the special angles, and others such as $20^\circ$ or $\frac{5\pi}{12}$ |
-| SOH–CAH–TOA and more | finds any of the six functions, $\sin\theta$, $\cos\theta$, $\tan\theta$, $\csc\theta$, $\sec\theta$ or $\cot\theta$ (equally often), from the three sides of a right triangle drawn in a random position |
-| Reference triangles: values | finds the exact value of one of the six functions at $30^\circ$, $45^\circ$ or $60^\circ$ (in degrees or radians), as in Example 1 of the sheet |
+| Trigonometric functions | finds any of the six functions, $\sin\theta$, $\cos\theta$, $\tan\theta$, $\csc\theta$, $\sec\theta$ or $\cot\theta$ (equally often), from the three sides of a right triangle drawn in a random position |
+| Reference triangles: trigonometric values | finds the exact value of one of the six functions at $30^\circ$, $45^\circ$ or $60^\circ$ (in degrees or radians), as in Example 1 of the sheet |
 | Reference triangles: sides | asks for the other two sides of the triangle, with hints that follow the sheet's procedure; or, with **Walk me through it step by step**, works through it as in Examples 2 and 3: identifies the reference triangle, finds the constant of proportionality $k$, then multiplies to find the other two sides |
-| Unit circle | gives the point at an angle, a value of $\sin$, $\cos$ or $\tan$ (including "undefined"), or the quadrant for a pair of signs |
+| The unit circle | gives the point at an angle, a value of $\sin$, $\cos$ or $\tan$ (including "undefined"), or the quadrant for a pair of signs |
 | Graphs | picks out the graph of $\sin$, $\cos$ or $\tan$, names a graphed function, answers a question about the graphs (period, zeros, asymptotes, range, maximum), or finds a value such as $\sin\frac{3\pi}{2}$ from the graph (hidden until **Show the graph** is pressed, and then shown with no marks, so finding the point is up to the student) |
-| Identities | recalls the basic identities ($\tan = \frac{\sin}{\cos}$, the reciprocals, $\sin^2\theta + \cos^2\theta = 1$, and $\sin$, $\cos$, $\tan$ of $-\theta$), and uses them |
+| Basic identities | recalls the basic identities ($\tan = \frac{\sin}{\cos}$, the reciprocals, $\sin^2\theta + \cos^2\theta = 1$, and $\sin$, $\cos$, $\tan$ of $-\theta$), and uses them |
 | Mixed practice | a problem from any of the above |
 
 - **All unit-circle angles.** Unit circle problems use the first-quadrant angles and the angles on the axes
@@ -57,8 +57,12 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/trig
 | `index.html?embed&types=values,circle` | random problems of these kinds only |
 | `index.html?embed#circle-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&all#circle` | the same, with that switch on |
+| `index.html?embed&group=triangles` | the Angles and right triangles buttons (radians and degrees, trigonometric functions) above the problem, so students choose the kind |
+| `index.html?embed&group=reference` | the Reference triangles buttons (trigonometric values, sides) |
+| `index.html?embed&group=beyond` | the Beyond right triangles buttons (the unit circle, graphs, basic identities), and the **All unit-circle angles** switch |
+| `index.html?embed#mixed` | a problem from any topic, for a review at the end |
 
-The kinds, for `types=` and after `#`: `angles`, `soh`, `values`, `sides`, `circle`, `graphs`, `identities`, `mixed`. In a frame the switches start off and aren't remembered; turn them on in the address with `all` (all unit-circle angles, not just the first quadrant and the axes). A problem code also turns on the switches it names.
+The kinds, for `types=` and after `#`: `angles`, `soh`, `values`, `sides`, `circle`, `graphs`, `identities`, `mixed`. In a frame the switches start off and aren't remembered; turn them on in the address with `all` (all unit-circle angles, not just the first quadrant and the axes). A problem code also turns on the switches it names. With `group=`, New problem stays on the kind the student chose, and the switch is shown if the group includes unit circle problems, unless `all` is in the address (then it is on, and hidden). The reference panel isn’t shown in a frame.
 
 ## Files
 

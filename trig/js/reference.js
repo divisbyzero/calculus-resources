@@ -10,7 +10,7 @@ const ratio = (f) => `\\${f}\\theta = \\frac{\\text{${ROLES[f][0]}}}{\\text{${RO
 
 export const REF_TITLE = {
   angles: 'Radians and degrees',
-  soh: 'SOH–CAH–TOA and more',
+  soh: 'Trigonometric functions',
   triangles: 'Reference triangles',
   circle: 'The unit circle',
   graphs: 'The graphs',

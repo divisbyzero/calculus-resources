@@ -80,4 +80,4 @@ export function trig(fn, d) {
 }
 export const valueTex = (fn, d) => xtex(trig(fn, d));
 // \sin\left(\frac{\pi}{6}\right), \cos(30^\circ)
-export const fnTex = (fn, d, inRad) => `\\${fn}\\left(${angleTex(d, inRad)}\\right)`;
+export const fnTex = (fn, d, inRad) => `\\${fn}\\mathopen{}\\left(${angleTex(d, inRad)}\\right)\\mathclose{}`;

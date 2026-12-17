@@ -209,7 +209,7 @@ function genValues(r) {
   const wrongs = [];
   for (const g of FNS) {
     if (g === f) continue;
-    const why = g === RECIP[f] ? `That’s upside down: it’s $${F(g)}.$ Use $${ruleTex(f, `\\left(${ang}\\right)`)}.$` : `That’s $${F(g)},$ not $${F(f)}.$ ${sidesSay}`;
+    const why = g === RECIP[f] ? `That’s upside down: it’s $${F(g)}.$ Use $${ruleTex(f, `\\mathopen{}\\left(${ang}\\right)\\mathclose{}`)}.$` : `That’s $${F(g)},$ not $${F(f)}.$ ${sidesSay}`;
     wrongs.push([val(trig(g, d)), why]);
   }
   const top = side[ROLES[f][0]];
@@ -228,7 +228,7 @@ function genValues(r) {
         answer: { a: xp(target) },
         hints: [
           `Use the ${TRI_NAME[type]} reference triangle.${refTriangle(type, inRad, { cls: 'small-fig', maxw: 240 })}`,
-          `$${ruleTex(f, `\\left(${ang}\\right)`)}.$ ${sidesSay}`,
+          `$${ruleTex(f, `\\mathopen{}\\left(${ang}\\right)\\mathclose{}`)}.$ ${sidesSay}`,
         ],
       },
     ],
@@ -590,7 +590,7 @@ function genGraphs(r, flags, shuffle) {
   const k = r.pick([-4, -3, -2, -1, 1, 2, 3, 4]);
   const d = k * 90;
   const target = trig(f, d);
-  const F = `\\${f}\\left(${radTex(d)}\\right)`;
+  const F = `\\${f}\\mathopen{}\\left(${radTex(d)}\\right)\\mathclose{}`;
   return {
     prompt: `Use the graph of $y = \\${f} x$ to find $${F}.$`,
     ref: 'graphs',
@@ -601,7 +601,7 @@ function genGraphs(r, flags, shuffle) {
         rows: [row(`${F} =`)],
         check: (v) =>
           checkNumber(v.a, val(target), {
-            undefWhy: `The graph of $y = \\tan x$ has a vertical asymptote at $x = ${radTex(d)}{:}$ $\\tan\\left(${radTex(d)}\\right)$ is undefined. Type <code>undefined</code>.`,
+            undefWhy: `The graph of $y = \\tan x$ has a vertical asymptote at $x = ${radTex(d)}{:}$ $\\tan\\mathopen{}\\left(${radTex(d)}\\right)\\mathclose{}$ is undefined. Type <code>undefined</code>.`,
             defWhy: 'The graph has a point above (or below, or on the axis at) this $x{:}$ it’s defined.',
             fallback: `Not quite. Find the point on the graph at $x = ${radTex(d)},$ and read its height.`,
           }),
@@ -737,7 +737,7 @@ function genIdentities(r, flags, shuffle) {
   const ang = angleTex(d, inRad);
   const at = trig(f, d);
   const target = f === 'cos' ? at : neg(at);
-  const F = `\\${f}\\left(-${ang}\\right)`;
+  const F = `\\${f}\\mathopen{}\\left(-${ang}\\right)\\mathclose{}`;
   const rule = f === 'cos' ? `\\cos(-${th}) = \\cos${th}` : `\\${f}(-${th}) = -\\${f}${th}`;
   return {
     prompt: `Find the exact value of $${F}.$`,

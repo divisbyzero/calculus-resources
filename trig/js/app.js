@@ -6,7 +6,7 @@
 // unit circle (the switch), e.g. circle-a-4821. A link to a topic (#circle) opens a
 // new problem of that kind.
 import { generate, TOPICS } from './problems.js';
-import { EMBED, embedFlag, nextKind, setUpEmbed } from './embed.js';
+import { EMBED, embedFlag, groupKinds, nextKind, setUpEmbed } from './embed.js';
 import { referenceHtml, REF_TITLE, REF_WHAT } from './reference.js';
 import { parseExpr } from './mathenv.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
@@ -49,15 +49,15 @@ function placeSideLabels(node) {
 
 const TITLES = {
   angles: 'Radians and degrees',
-  soh: 'SOH–CAH–TOA and more',
-  values: 'Exact values',
-  sides: 'Side lengths',
-  circle: 'Unit circle',
+  soh: 'Trigonometric functions',
+  values: 'Trigonometric values',
+  sides: 'Sides',
+  circle: 'The unit circle',
   graphs: 'Graphs',
-  identities: 'Identities',
+  identities: 'Basic identities',
   mixed: 'Mixed practice',
 };
-const GROUP = { angles: 'Angles and triangles', soh: 'Angles and triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Trigonometric functions', graphs: 'Trigonometric functions', identities: 'Trigonometric functions', mixed: 'Mixed practice' };
+const GROUP = { angles: 'Angles and right triangles', soh: 'Angles and right triangles', values: 'Reference triangles', sides: 'Reference triangles', circle: 'Beyond right triangles', graphs: 'Beyond right triangles', identities: 'Beyond right triangles', mixed: 'Mixed practice' };
 // The switch for every angle of the unit circle matters only here.
 const USES_ALL = ['circle', 'mixed'];
 const SIDE_STEPS = [
@@ -444,13 +444,17 @@ function finish(how) {
 function init() {
   setUpEmbed();
   $('flag-all').checked = EMBED ? embedFlag('all') : savedAll();
+  // In a frame with the picker's buttons for a group (group=), the switch shows if it applies to the group
+  // and the address doesn't already turn it on.
+  const kinds = groupKinds();
+  if (kinds.some((t) => USES_ALL.includes(t)) && !embedFlag('all')) document.querySelector('.picker .options').classList.add('embed-shown');
   document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode))));
   $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.topic, isTopic))));
   $('flag-all').addEventListener('change', () => {
     try {
-      localStorage.setItem(FLAG_STORE, $('flag-all').checked ? '1' : '0');
+      if (!EMBED) localStorage.setItem(FLAG_STORE, $('flag-all').checked ? '1' : '0');
     } catch (e) {}
-    $('options-note').textContent = USES_ALL.includes(state.topic) ? '' : 'This applies to Unit circle and Mixed practice problems.';
+    $('options-note').textContent = USES_ALL.includes(state.topic) ? '' : 'This applies to unit circle problems and Mixed practice.';
     if (USES_ALL.includes(state.topic)) load(newCode(state.topic));
   });
   $('ref-toggle').addEventListener('click', () => {
@@ -466,7 +470,7 @@ function init() {
   document.querySelectorAll('.tex').forEach((el) => (el.innerHTML = texHtml(el.dataset.tex)));
   renderMath($('help'));
   const c = parseCode(location.hash);
-  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode(nextKind('angles', isTopic)));
+  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode(nextKind(kinds[0] || 'angles', isTopic)));
   startMathInput();
 }
 

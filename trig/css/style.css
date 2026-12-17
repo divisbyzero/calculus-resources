@@ -370,6 +370,7 @@ body:not(.plain-entry) .preview-row { display: none !important; }
    Trigonometric Essentials
    ====================================================================== */
 .picker-group[data-activity="triangles"] { --g: var(--guided); --g-soft: #f0fdfa; --g-hover: #f7fefc; }
+.picker-group[data-activity="reference"] { --g: #b45309; --g-soft: #fffbeb; --g-hover: #fffdf5; }
 /* Mixed practice: its own row under the two topic rows, since it draws from both */
 .picker-group[data-activity="mixed"] { --g: #7c3aed; --g-soft: #f5f3ff; --g-hover: #faf8ff; }
 .mode-cards.one { grid-template-columns: minmax(0, 1fr); }
@@ -511,3 +512,18 @@ body.embed .embed-only { display: inline-flex; }
 /* in a frame, no side panel (the reference or the rules): just the problem */
 body.embed .method-panel, body.embed .ref-reminder { display: none !important; }
 body.embed .layout { grid-template-columns: minmax(0, 1fr); }
+/* in a frame with group=: that group's buttons, compact, above the problem (and its switch, if it applies) */
+body.embed.embed-picker .picker { display: block !important; max-width: none; margin: 0; padding: 0.4rem 0.4rem 0; }
+body.embed .picker-title, body.embed .picker-group:not(.embed-shown), body.embed .picker .options:not(.embed-shown) { display: none; }
+body.embed .picker-group.embed-shown { display: block; padding: 0; margin: 0 0 0.3rem; border: none; background: none; }
+body.embed .picker-group.embed-shown .group-label { display: none; }
+body.embed .picker .mode-card { min-height: 2.5rem; padding: 0.35rem 0.7rem; }
+body.embed .picker .mode-sub { display: none; }
+body.embed .picker .options { padding: 0 0.2rem; }
+body.embed .picker .options-label { display: none; }
+@media (max-width: 420px) { body.embed .picker .mode-title { font-size: 0.9rem; } }
+@media (min-width: 640px) {
+  body.embed .picker .mode-cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.embed .picker .mode-cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+body.embed .picker .options.embed-shown { margin-bottom: 0.4rem; }
