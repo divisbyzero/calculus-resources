@@ -1,0 +1,71 @@
+# Limits and Continuity
+
+A practice page for the limits and continuity of a first calculus course: limits from graphs and from formulas,
+l'Hôpital's rule, infinite limits and limits at infinity, vertical and horizontal asymptotes, and continuity. It is
+written for students who have taken Calculus I (multivariable calculus students, for instance) and want to practice
+these skills again, so it stays with computation: there is no $\varepsilon$–$\delta$. Nothing is graded or recorded.
+
+The **Choose a topic** panel at the top has nine topics in three groups (Finding limits; Infinity and asymptotes;
+Continuity), a fourth row for Mixed practice, which draws from all nine, and one switch.
+
+| Button | The student… |
+| --- | --- |
+| From a graph | reads the limits from the left and from the right, the two-sided limit and the value $f(c)$ from a graph with holes, filled dots, jumps and vertical asymptotes; or names the kind of discontinuity (removable, jump, infinite) at a point; or says whether $f$ is continuous at a point, and if not, which of the three conditions fails |
+| Algebraic limits | finds a limit by plugging in, factoring (including sums and differences of cubes), multiplying by a conjugate, combining fractions, or expanding. With **Walk me through it step by step**, plugs in first, sees $\frac{0}{0}$, simplifies, and plugs in again |
+| Trigonometric limits | uses $\lim_{x \to 0} \frac{\sin x}{x} = 1$: $\frac{\sin ax}{bx}$, $\frac{\sin ax}{\sin bx}$, $\frac{\tan ax}{bx}$, $\frac{1 - \cos x}{x^2}$, $x\cot x$, and others, with traps such as $\frac{\sin x}{x}$ as $x \to \pi$ |
+| L'Hôpital's rule | finds limits of the forms $\frac{0}{0}$ and $\frac{\infty}{\infty}$, sometimes using the rule two or three times, plus some limits where the rule doesn't apply. With **Walk me through it step by step**, names the form, differentiates the top and the bottom, repeats as needed, and finds the limit |
+| Infinite limits | finds one-sided and two-sided limits that are $\infty$ or $-\infty$ (rational functions, $\ln$, $\tan$, $\sec$, $e^{1/x}$), working out the sign |
+| Limits at infinity | finds limits as $x \to \pm\infty$: rational functions, square roots (with $\sqrt{x^2} = \lvert x \rvert$ as $x \to -\infty$), $\sqrt{x^2 + ax + b} - x$, exponentials, $\arctan x$, and $\frac{\sin x}{x}$ by squeezing |
+| Asymptotes | finds all the vertical and horizontal asymptotes of a function, typed as lists (a rational function with a hole, two horizontal asymptotes from a square root, exponentials, $\ln$) |
+| Piecewise functions | finds one-sided limits and values of a piecewise function, finds the $k$ that makes it continuous, or finds the limits of something like $\frac{\lvert x + 1 \rvert}{x + 1}$ |
+| Continuity | removes a removable discontinuity, lists where a rational function is discontinuous, uses the intermediate value theorem, or reads continuity from a graph |
+| Mixed practice | a problem from any of the above |
+
+- **Other indeterminate forms.** With the switch on, about half of the l'Hôpital problems (and so some of the mixed
+  ones) are of the forms $0 \cdot \infty$, $\infty - \infty$, $1^\infty$, $0^0$ and $\infty^0$, which are turned into
+  $\frac{0}{0}$ or $\frac{\infty}{\infty}$ first (and, for the powers, with logarithms). It is off by default. The
+  switch is remembered in the browser.
+- **Answers** are numbers, typed as typeset math or as plain text (`3/4`, `sqrt(2)/2`, `pi/2`, `e^2`), or `infinity`,
+  `-infinity`, `DNE` or `undefined`; asymptotes and points of discontinuity are lists separated by commas, or `none`.
+  Numbers are compared by value, so nothing needs simplifying. A decimal close to the answer is turned away as an
+  approximation. `DNE` for a limit that is $\infty$ is answered "say more", since the limit is $\infty$, and typing
+  $\frac{0}{0}$ as an answer gets a reminder that it is an indeterminate form, not a value.
+- **Feedback** names the mistake: $f(c)$ (or the filled dot) for the limit, the limit from the other side, the
+  open circle for $f(c)$, $\frac{0}{0} = 0$ or $1$, "undefined" or DNE for a limit that only looks like $\frac{0}{0}$,
+  a ratio upside down, the wrong sign for an infinite limit, $\sqrt{x^2} = x$ as $x \to -\infty$, l'Hôpital's rule
+  used where it doesn't apply, the derivatives swapped or not taken, an extra or missing
+  asymptote, and more. A wrong choice in a multiple-choice question gets a reason, and the student tries again.
+- Each problem has **Hint** (one or two, the second more specific), **Show answer** (asks to be pressed twice), a
+  worked solution once it's done, and **New problem**. Enter checks an answer; it never moves on by itself, so a
+  student sees that they were right before pressing **New problem**.
+- **The side panel** has a short reference for the topic (what one-sided limits mean, the factoring formulas, the key
+  trigonometric limit, the rule and its forms, how to find the sign of an infinite limit, the rules at infinity, how
+  to find asymptotes, the definition of continuity, the kinds of discontinuity and the intermediate value theorem),
+  hidden behind **Show the reference** so that the student tries from memory first. It closes again with each new
+  problem, and the last hint of each problem (or step) points to it. For a problem done step by step, it also lists
+  the steps and where the student is.
+
+A problem code (at the bottom of the page and in the address) such as `lhopital-4821` or `lhopital-o-4821` (`o`: other
+indeterminate forms) brings back the same problem, and a link to a topic, such as `#asymptotes`, opens a new problem
+of that kind.
+
+## Files
+
+- `js/problems.js`: picks the topic and the problem generator.
+- `js/gen-graph.js`, `js/gen-algebra.js`, `js/gen-trig.js`, `js/gen-lhopital.js`, `js/gen-infinity.js`,
+  `js/gen-continuity.js`: the problem generators.
+- `js/graphs.js`: random graphs with holes, jumps and vertical asymptotes for the graph problems.
+- `js/poly.js`, `js/common.js`: polynomials, and pieces shared by the generators.
+- `js/check.js`: reading answers (numbers, $\pm\infty$, DNE, lists) and naming mistakes.
+- `js/figures.js`: the graphs (SVG, with KaTeX labels over them).
+- `js/reference.js`: the side panel's reference.
+- `js/app.js`: the page.
+- `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the other pages,
+  with a keyboard for limits).
+
+## Tests
+
+`node limits/tests/problems.test.mjs` (from the repository) checks every topic, for 150 seeds and both settings of the
+switch: each right answer is accepted, the limits agree with the function evaluated near the point (or far out), the
+limits read from a graph agree with the curve, the asymptotes and the intermediate value intervals are right, decimals
+are turned away, the known mistakes get their own messages, and all the math renders.

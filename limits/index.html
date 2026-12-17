@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>Limits and Continuity</title>
+  <meta name="description" content="Practice limits and continuity: limits from graphs, algebraic and trigonometric limits, l’Hôpital’s rule, infinite limits, limits at infinity, asymptotes and continuity.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Calculus Resources">
+  <meta property="og:title" content="Limits and Continuity">
+  <meta property="og:description" content="Practice limits and continuity: limits from graphs, algebraic and trigonometric limits, l’Hôpital’s rule, infinite limits, limits at infinity, asymptotes and continuity.">
+  <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/limits/">
+  <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/limits/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Limits and Continuity, from Calculus Resources by David Richeson">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header" style="--hero-a: #052e16; --hero-b: #15803d;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M520.0 92.0 L525.0 91.4 L530.0 90.7 L535.0 90.1 L540.0 89.4 L545.0 88.6 L550.0 87.8 L555.0 86.9 L560.0 85.9 L565.0 84.8 L570.0 83.7 L575.0 82.4 L580.0 81.1 L585.0 79.6 L590.0 78.1 L595.0 76.5 L600.0 74.8 L605.0 73.0 L610.0 71.2 L615.0 69.3 L620.0 67.4 L625.0 65.4 L630.0 63.5 L635.0 61.6 L640.0 59.7 L645.0 57.9 L650.0 56.1 L655.0 54.5 L660.0 52.9 L665.0 51.5 L670.0 50.2 L675.0 49.1 L680.0 48.1 L685.0 47.3 L690.0 46.7 L695.0 46.3 L700.0 46.0 L705.0 46.0 L710.0 46.2 L715.0 46.6 L720.0 47.2 L725.0 48.0 L730.0 48.9 L735.0 50.1 L740.0 51.4 L745.0 52.8 L750.0 54.4 L755.0 56.0 L760.0 57.8 L765.0 59.7 L770.0 61.6 L775.0 63.6 L780.0 65.6 L785.0 67.6 L790.0 69.6 L795.0 71.5 L800.0 73.4 L805.0 75.3 L810.0 77.1 L815.0 78.8 L820.0 80.4 L825.0 82.0 L830.0 83.4 L835.0 84.8 L840.0 86.0 L845.0 87.1 L850.0 88.2 L855.0 89.2 L860.0 90.0 L865.0 90.8 L870.0 91.6 L875.0 92.3 L880.0 92.9 L885.0 93.6 L890.0 94.2 L895.0 94.8 L900.0 95.5 L905.0 96.1"/><circle cx="700" cy="46.0" r="5" fill="#0d5c2c" fill-opacity="0.9" stroke-opacity="0.4"/><circle cx="700" cy="12.0" r="4" fill="#fff" fill-opacity="0.3" stroke="none"/><line x1="1032" y1="4" x2="1032" y2="136" stroke-opacity="0.22" stroke-dasharray="6 6"/><path d="M905.0 73.9 L905.6 73.9 L906.2 73.9 L906.8 73.8 L907.4 73.8 L908.0 73.8 L908.6 73.8 L909.2 73.8 L909.8 73.7 L910.4 73.7 L911.0 73.7 L911.6 73.7 L912.2 73.7 L912.8 73.6 L913.4 73.6 L914.0 73.6 L914.6 73.6 L915.2 73.5 L915.8 73.5 L916.4 73.5 L917.0 73.5 L917.6 73.5 L918.2 73.4 L918.8 73.4 L919.4 73.4 L920.0 73.4 L920.6 73.3 L921.2 73.3 L921.8 73.3 L922.4 73.3 L923.0 73.2 L923.6 73.2 L924.2 73.2 L924.8 73.1 L925.4 73.1 L926.0 73.1 L926.6 73.1 L927.2 73.0 L927.8 73.0 L928.4 73.0 L929.0 73.0 L929.6 72.9 L930.2 72.9 L930.8 72.9 L931.4 72.8 L932.0 72.8 L932.6 72.8 L933.2 72.7 L933.8 72.7 L934.4 72.7 L935.0 72.6 L935.6 72.6 L936.2 72.6 L936.8 72.5 L937.4 72.5 L938.0 72.5 L938.6 72.4 L939.2 72.4 L939.8 72.4 L940.4 72.3 L941.0 72.3 L941.6 72.2 L942.2 72.2 L942.8 72.2 L943.4 72.1 L944.0 72.1 L944.6 72.1 L945.2 72.0 L945.8 72.0 L946.4 71.9 L947.0 71.9 L947.6 71.8 L948.2 71.8 L948.8 71.8 L949.4 71.7 L950.0 71.7 L950.6 71.6 L951.2 71.6 L951.8 71.5 L952.4 71.5 L953.0 71.4 L953.6 71.4 L954.2 71.3 L954.8 71.3 L955.4 71.2 L956.0 71.2 L956.6 71.1 L957.2 71.0 L957.8 71.0 L958.4 70.9 L959.0 70.9 L959.6 70.8 L960.2 70.8 L960.8 70.7 L961.4 70.6 L962.0 70.6 L962.6 70.5 L963.2 70.4 L963.8 70.4 L964.4 70.3 L965.0 70.2 L965.6 70.2 L966.2 70.1 L966.8 70.0 L967.4 70.0 L968.0 69.9 L968.6 69.8 L969.2 69.7 L969.8 69.6 L970.4 69.6 L971.0 69.5 L971.6 69.4 L972.2 69.3 L972.8 69.2 L973.4 69.1 L974.0 69.0 L974.6 68.9 L975.2 68.8 L975.8 68.7 L976.4 68.6 L977.0 68.5 L977.6 68.4 L978.2 68.3 L978.8 68.2 L979.4 68.1 L980.0 68.0 L980.6 67.9 L981.2 67.8 L981.8 67.6 L982.4 67.5 L983.0 67.4 L983.6 67.3 L984.2 67.1 L984.8 67.0 L985.4 66.8 L986.0 66.7 L986.6 66.5 L987.2 66.4 L987.8 66.2 L988.4 66.1 L989.0 65.9 L989.6 65.7 L990.2 65.6 L990.8 65.4 L991.4 65.2 L992.0 65.0 L992.6 64.8 L993.2 64.6 L993.8 64.4 L994.4 64.2 L995.0 63.9 L995.6 63.7 L996.2 63.5 L996.8 63.2 L997.4 63.0 L998.0 62.7 L998.6 62.4 L999.2 62.1 L999.8 61.9 L1000.4 61.5 L1001.0 61.2 L1001.6 60.9 L1002.2 60.6 L1002.8 60.2 L1003.4 59.8 L1004.0 59.4 L1004.6 59.0 L1005.2 58.6 L1005.8 58.2 L1006.4 57.7 L1007.0 57.2 L1007.6 56.7 L1008.2 56.2 L1008.8 55.6 L1009.4 55.0 L1010.0 54.4 L1010.6 53.7 L1011.2 53.0 L1011.8 52.3 L1012.4 51.5 L1013.0 50.6 L1013.6 49.7 L1014.2 48.8 L1014.8 47.8 L1015.4 46.7 L1016.0 45.5 L1016.6 44.2 L1017.2 42.9 L1017.8 41.4 L1018.4 39.8 L1019.0 38.0 L1019.6 36.1 L1020.2 33.9 L1020.8 31.6 L1021.4 28.9 L1022.0 26.0 L1022.6 22.7 L1023.2 18.9 L1023.8 14.6"/><path d="M1038.0 148.7 L1038.5 142.0 L1039.0 136.3 L1039.5 131.3 L1040.0 127.0 L1040.5 123.2 L1041.0 119.8 L1041.5 116.7 L1042.0 114.0 L1042.5 111.5 L1043.0 109.3 L1043.5 107.2 L1044.0 105.3 L1044.5 103.6 L1045.0 102.0 L1045.5 100.5 L1046.0 99.1 L1046.5 97.9 L1047.0 96.7 L1047.5 95.5 L1048.0 94.5 L1048.5 93.5 L1049.0 92.6 L1049.5 91.7 L1050.0 90.9 L1054.0 85.6 L1058.0 82.0 L1062.0 79.3 L1066.0 77.3 L1070.0 75.7 L1074.0 74.4 L1078.0 73.3 L1082.0 72.4 L1086.0 71.6 L1090.0 71.0 L1094.0 70.4 L1098.0 69.9 L1102.0 69.4 L1106.0 69.0 L1110.0 68.7 L1114.0 68.3 L1118.0 68.0 L1122.0 67.8 L1126.0 67.5 L1130.0 67.3 L1134.0 67.1 L1138.0 66.9 L1142.0 66.7 L1146.0 66.6 L1150.0 66.4 L1154.0 66.3 L1158.0 66.1 L1162.0 66.0 L1166.0 65.9 L1170.0 65.8 L1174.0 65.7 L1178.0 65.6 L1182.0 65.5 L1186.0 65.4 L1190.0 65.3 L1194.0 65.2 L1198.0 65.1"/><line x1="520" y1="70" x2="1200" y2="70" stroke-opacity="0.08"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark upright lim" aria-hidden="true">lim</span>
+      <div>
+        <h1>Limits and Continuity</h1>
+        <p class="hero-tagline">Limits from graphs and formulas, l’Hôpital’s rule, infinite limits and asymptotes, and continuity.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a topic</h2>
+    <div class="picker-group" data-activity="finding">
+      <div class="group-label">
+        <span class="group-name">Finding limits</span>
+        <span class="group-desc">Read limits off a graph, and find them from a formula.</span>
+      </div>
+      <div class="mode-cards four">
+        <button class="mode-card" data-mode="graph">
+          <span class="mode-title">From a graph</span>
+          <span class="mode-sub">One-sided and two-sided limits, and values</span>
+        </button>
+        <button class="mode-card" data-mode="algebra">
+          <span class="mode-title">Algebraic limits</span>
+          <span class="mode-sub">Plug in, or factor, use a conjugate or combine fractions</span>
+        </button>
+        <button class="mode-card" data-mode="trig">
+          <span class="mode-title">Trigonometric limits</span>
+          <span class="mode-sub">Using sin <i>x</i> / <i>x</i> → 1 as <i>x</i> → 0</span>
+        </button>
+        <button class="mode-card" data-mode="lhopital">
+          <span class="mode-title">L’Hôpital’s rule</span>
+          <span class="mode-sub">Indeterminate forms 0/0 and ∞/∞</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="infinity">
+      <div class="group-label">
+        <span class="group-name">Infinity and asymptotes</span>
+        <span class="group-desc">Limits that are infinite, limits as <i>x</i> → ±∞, and the asymptotes they give.</span>
+      </div>
+      <div class="mode-cards three">
+        <button class="mode-card" data-mode="infinite">
+          <span class="mode-title">Infinite limits</span>
+          <span class="mode-sub">Limits that are ∞ or −∞, and their signs</span>
+        </button>
+        <button class="mode-card" data-mode="atinf">
+          <span class="mode-title">Limits at infinity</span>
+          <span class="mode-sub">As <i>x</i> → ∞ or <i>x</i> → −∞</span>
+        </button>
+        <button class="mode-card" data-mode="asymptotes">
+          <span class="mode-title">Asymptotes</span>
+          <span class="mode-sub">Find the vertical and horizontal asymptotes</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="continuity">
+      <div class="group-label">
+        <span class="group-name">Continuity</span>
+        <span class="group-desc">Where a function is continuous, and what goes wrong where it isn’t.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="piecewise">
+          <span class="mode-title">Piecewise functions</span>
+          <span class="mode-sub">One-sided limits, and making the pieces meet</span>
+        </button>
+        <button class="mode-card" data-mode="continuity">
+          <span class="mode-title">Continuity</span>
+          <span class="mode-sub">The definition, kinds of discontinuity, and the intermediate value theorem</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="mixed">
+      <div class="group-label">
+        <span class="group-name">Mixed practice</span>
+        <span class="group-desc">Everything above, mixed together.</span>
+      </div>
+      <div class="mode-cards one">
+        <button class="mode-card" data-mode="mixed">
+          <span class="mode-title">Any topic</span>
+          <span class="mode-sub">A problem from any of the nine topics above, chosen at random</span>
+        </button>
+      </div>
+    </div>
+    <div class="options" role="group" aria-labelledby="options-label">
+      <span class="options-label" id="options-label">Also include</span>
+      <label class="switch" title="Include the indeterminate forms 0·∞, ∞ − ∞, 1^∞, 0^0 and ∞^0 in l’Hôpital’s rule problems">
+        <input type="checkbox" id="flag-other">
+        <span class="switch-track" aria-hidden="true"></span>
+        Other indeterminate forms <span class="opt-eg">(0·∞, ∞ − ∞, 1<sup>∞</sup>, 0<sup>0</sup>, ∞<sup>0</sup>)</span>
+      </label>
+      <span class="options-note" id="options-note" aria-live="polite"></span>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel">
+      <div class="work-top">
+        <p id="problem-kind" class="problem-kind"></p>
+      </div>
+      <div id="prompt" class="prompt"></div>
+      <div id="figure" class="figure-host"></div>
+
+      <div id="work"></div>
+
+      <div id="solution" class="solution" hidden></div>
+      <div class="actions">
+        <span class="end-buttons">
+          <button id="next-btn" class="btn" type="button">New problem</button>
+        </span>
+      </div>
+
+      <details class="help" id="help">
+        <summary>How to type answers</summary>
+        <table>
+          <tr><td><code>1/4</code></td><td class="tex" data-tex="\frac{1}{4}"></td><td><code>infinity</code></td><td class="tex" data-tex="\infty"></td></tr>
+          <tr><td><code>sqrt(2)/2</code></td><td class="tex" data-tex="\frac{\sqrt{2}}{2}"></td><td><code>-infinity</code></td><td class="tex" data-tex="-\infty"></td></tr>
+          <tr><td><code>e^2</code></td><td class="tex" data-tex="e^2"></td><td><code>DNE</code></td><td>does not exist</td></tr>
+          <tr><td><code>pi/2</code></td><td class="tex" data-tex="\frac{\pi}{2}"></td><td><code>undefined</code></td><td>for a value such as <span class="tex" data-tex="f(2)"></span></td></tr>
+          <tr><td><code>2, -3</code></td><td>a list</td><td><code>none</code></td><td>an empty list</td></tr>
+          <tr><td><code>1/(sqrt(x + 4) + 2)</code></td><td class="tex" data-tex="\frac{1}{\sqrt{x+4}+2}"></td><td><code>3e^(3x)</code></td><td class="tex" data-tex="3e^{3x}"></td></tr>
+        </table>
+        <p class="typeset-only">The math appears as you type. <kbd>/</kbd> starts a fraction and <kbd>^</kbd> an exponent: press <kbd>→</kbd> to leave it. Type <code>sqrt</code> for a square root and <code>pi</code> for π. The keyboard icon at the right of a box opens an on-screen keyboard, with ∞ and DNE.</p>
+        <p class="plain-only">Type the answer as plain text, as in the table, and watch the “Reads as” line to see how it is read.</p>
+        <p>Give exact values, such as $\frac{1}{3}$ or ^2,$ not decimals; there’s no need to simplify. Write <code>ln</code> for the natural log. Press <kbd>Enter</kbd> to check.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="Reference">
+      <h2 class="method-title" id="ref-title">Reference</h2>
+      <ol id="method" class="method" hidden></ol>
+      <button id="ref-toggle" class="btn small ref-toggle" type="button" aria-controls="reference" aria-expanded="false">Show the reference</button>
+      <div id="reference" class="reference" hidden></div>
+      <p class="tip">Try each problem from memory first. The reference is here when you need it.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.
+    <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
+  </footer>
+</body>
+</html>

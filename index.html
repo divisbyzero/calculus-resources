@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculus Resources</title>
   <meta name="author" content="David Richeson, Dickinson College">
-  <meta name="description" content="Interactive practice for students learning or brushing up on trigonometry, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
+  <meta name="description" content="Interactive practice for students learning or brushing up on trigonometry, limits, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Calculus Resources">
   <meta property="og:title" content="Calculus Resources">
-  <meta property="og:description" content="Interactive practice for students learning or brushing up on trigonometry, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
+  <meta property="og:description" content="Interactive practice for students learning or brushing up on trigonometry, limits, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
   <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/">
   <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/social.jpg">
   <meta property="og:image:width" content="1200">
@@ -73,6 +73,7 @@
       text-transform: uppercase; padding: 0.15rem 0.55rem; border-radius: 999px;
     }
     .tag.trig { color: #1d4ed8; background: #dbeafe; }
+    .tag.limits { color: #15803d; background: #dcfce7; }
     .tag.diff { color: #0f766e; background: #ccfbf1; }
     .tag.integ { color: #4338ca; background: #e0e7ff; }
     .tag.surfaces { color: #c2410c; background: #ffedd5; }
@@ -106,6 +107,15 @@
     .cards.two .thumb { aspect-ratio: 16 / 8; }
     .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
     @media (max-width: 1060px) { .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* Five: across on a wide screen; on a tablet, three and two (six columns, cards spanning two, then three) */
+    .cards.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+    .cards.five .body { padding: 1rem 1.05rem 1.1rem; }
+    .cards.five .card h2 { font-size: 1.1rem; }
+    @media (max-width: 1060px) {
+      .cards.five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .cards.five .card { grid-column: span 2; }
+      .cards.five .card:nth-child(n + 4) { grid-column: span 3; }
+    }
 
     /* For instructors: quieter than the student pages */
     .faculty { margin-top: 2.6rem; padding-top: 1.4rem; border-top: 1px solid #d5dde8; }
@@ -127,9 +137,10 @@
     .site-credit strong { color: #475569; font-weight: 600; }
     .site-credit a { color: var(--muted); }
 
-    /* Four across in the first section (two on a tablet), three in the second, then one */
+    /* Five across in the first section (three and two on a tablet), three in the second, then one */
     @media (max-width: 820px) {
-      .cards, .cards.two, .cards.four { grid-template-columns: 1fr; }
+      .cards, .cards.two, .cards.four, .cards.five { grid-template-columns: 1fr; }
+      .cards.five .card, .cards.five .card:nth-child(n + 4) { grid-column: auto; }
       .cards.two .thumb { aspect-ratio: 16 / 10; }
       .faculty-thumb { width: 5.5rem; }
     }
@@ -157,7 +168,7 @@
     </svg>
     <div class="hero-inner">
       <h1>Calculus Resources</h1>
-      <p>Interactive practice for students learning or brushing up on trigonometry, derivatives, integration and
+      <p>Interactive practice for students learning or brushing up on trigonometry, limits, derivatives, integration and
         multivariable calculus. Each problem comes with hints and feedback, and nothing is graded or recorded.</p>
       <p class="byline">David Richeson · Dickinson College</p>
     </div>
@@ -167,7 +178,7 @@
     <!-- To add a page: put it in its own folder and add a card to a section here (with a 16:10 picture). -->
     <section aria-labelledby="sec-single">
       <h2 class="section-title" id="sec-single">Trigonometry and single-variable calculus</h2>
-      <div class="cards four">
+      <div class="cards five">
       <article class="card">
         <a class="thumb" href="trig/" tabindex="-1" aria-hidden="true">
           <!-- The unit circle, with the point at 30° and its reference triangle -->
@@ -195,6 +206,33 @@
           <p>Radians, right-triangle trig, the unit circle, trig graphs and the basic identities.</p>
           <ul class="links">
             <li><a class="primary" href="trig/">Start practicing</a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="limits/" tabindex="-1" aria-hidden="true">
+          <!-- A graph with a hole (and the value f(2) above it), a vertical asymptote, and the limit at the hole -->
+          <svg viewBox="0 0 320 200">
+            <rect width="320" height="200" fill="#f0fdf4"/>
+            <line x1="20" y1="132" x2="300" y2="132" stroke="#94a3b8" stroke-width="1"/>
+            <line x1="226" y1="10" x2="226" y2="150" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="6 5"/>
+            <path d="M24 126 C 58 122 84 72 110 70 C 138 68 160 98 184 118 C 200 132 212 142 219 152" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M233 12 C 238 56 258 84 298 92" fill="none" stroke="#15803d" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="110" cy="70" r="5" fill="#fff" stroke="#15803d" stroke-width="2.2"/>
+            <circle cx="110" cy="34" r="4.5" fill="#15803d"/>
+            <g font-family="'Times New Roman', serif" fill="#1e293b">
+              <text x="128" y="181" font-size="22" text-anchor="end">lim</text>
+              <text x="111" y="196" font-size="12" text-anchor="middle"><tspan font-style="italic">x</tspan> → 2</text>
+              <text x="136" y="181" font-size="22"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = 3</text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <span class="tag limits">Limits</span>
+          <h2><a href="limits/">Limits and Continuity</a></h2>
+          <p>Limits from graphs and formulas, l’Hôpital’s rule, asymptotes and continuity.</p>
+          <ul class="links">
+            <li><a class="primary" href="limits/">Start practicing</a></li>
           </ul>
         </div>
       </article>
