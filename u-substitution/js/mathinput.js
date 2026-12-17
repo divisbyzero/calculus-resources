@@ -198,6 +198,9 @@ const KEYBOARD = {
 async function loadLib() {
   if (lib) return lib;
   lib = await import('../vendor/mathlive/mathlive.min.mjs');
+  // In a frame (course notes), MathLive would hand the keyboard to the page around the frame,
+  // which has no MathLive, so the keyboard never opened. Keep it in this page instead.
+  if (window.self !== window.top) lib.initVirtualKeyboardInCurrentBrowsingContext();
   const { MathfieldElement } = lib;
   MathfieldElement.fontsDirectory = new URL('../vendor/mathlive/fonts/', import.meta.url).href;
   MathfieldElement.soundsDirectory = null;
