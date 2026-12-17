@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="David Richeson, Dickinson College">
   <title>Derivative Rules</title>
-  <meta name="description" content="Practice derivatives: basic derivatives and the product, quotient and chain rules, step by step or on your own.">
+  <meta name="description" content="Practice derivatives: basic derivatives and the product, quotient and chain rules, with the option to break each problem into smaller steps.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Calculus Resources">
   <meta property="og:title" content="Derivative Rules">
-  <meta property="og:description" content="Practice derivatives: basic derivatives and the product, quotient and chain rules, step by step or on your own.">
+  <meta property="og:description" content="Practice derivatives: basic derivatives and the product, quotient and chain rules, with the option to break each problem into smaller steps.">
   <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/derivatives/">
   <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/derivatives/social.jpg">
   <meta property="og:image:width" content="1200">
@@ -31,41 +31,17 @@
       <span class="hero-mark" aria-hidden="true">f′</span>
       <div>
         <h1>Derivative Rules</h1>
-        <p class="hero-tagline">Basic derivatives and the product, quotient and chain rules, worked step by step or on your own.</p>
+        <p class="hero-tagline">Basic derivatives and the product, quotient and chain rules, with the option to break a problem into smaller steps.</p>
       </div>
     </div>
   </header>
 
   <nav class="picker" aria-label="Get a new problem">
     <h2 class="picker-title">Choose a problem type</h2>
-    <div class="picker-group" data-activity="guided">
-      <div class="group-label">
-        <span class="group-name">Step by step</span>
-        <span class="group-desc">Work through a derivative one step at a time, with feedback on each step.</span>
-      </div>
-      <div class="mode-cards four">
-        <button class="mode-card" data-mode="steps-basic">
-          <span class="mode-title">Basic derivatives</span>
-          <span class="mode-sub">Powers, roots and basic functions, term by term</span>
-        </button>
-        <button class="mode-card" data-mode="steps-product">
-          <span class="mode-title">Product rule</span>
-          <span class="mode-sub">Choose <i>f</i> and <i>g</i>, find their derivatives, then put them together</span>
-        </button>
-        <button class="mode-card" data-mode="steps-quotient">
-          <span class="mode-title">Quotient rule</span>
-          <span class="mode-sub">Differentiate the top and the bottom, then put them together</span>
-        </button>
-        <button class="mode-card" data-mode="steps-chain">
-          <span class="mode-title">Chain rule</span>
-          <span class="mode-sub">Choose the “outside” <i>f</i> and the “inside” <i>g</i>, find <i>f</i>′(<i>x</i>), <i>f</i>′(<i>g</i>(<i>x</i>)) and <i>g</i>′(<i>x</i>), then put them together</span>
-        </button>
-      </div>
-    </div>
     <div class="picker-group" data-activity="own">
       <div class="group-label">
-        <span class="group-name">On your own</span>
-        <span class="group-desc">Find the whole derivative yourself, then check. Hints are there if you need them.</span>
+        <span class="group-name">Find the derivative</span>
+        <span class="group-desc">Find the whole derivative, then check. Hints are there if you need them, and you can break most problems into smaller steps.</span>
       </div>
       <div class="mode-cards six">
         <button class="mode-card" data-mode="which">
@@ -120,10 +96,13 @@
 
       <div id="work"></div>
 
+      <div id="stepwise-offer" class="stepwise-offer">
+        <button id="steps-btn" class="btn small steps-offer" title="Work this problem in smaller pieces, with feedback on each one">Break it into steps</button>
+      </div>
+
       <div id="actions" class="actions">
         <button id="check-btn" class="btn primary">Check</button>
         <button id="hint-btn" class="btn">Show a hint</button>
-        <button id="steps-btn" class="btn" title="Open this problem in Step by step mode">Do it step by step</button>
         <span class="end-buttons">
           <button id="answer-btn" class="btn last-resort">Show answer</button>
           <button id="next-btn" class="btn">New problem</button>

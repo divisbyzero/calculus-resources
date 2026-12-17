@@ -210,7 +210,7 @@ function stepHtml(s, i, multi) {
   }
   const body = `${s.prompt ? `<p class="step-prompt">${s.prompt}</p>` : ''}
       ${inputs}
-      ${state.p.stepwise && !state.stepwise ? '<div class="stepwise-offer"><button class="btn small" data-act="stepwise" type="button">Walk me through it step by step</button></div>' : ''}
+      ${state.p.stepwise && !state.stepwise ? '<div class="stepwise-offer"><button class="btn small steps-offer" data-act="stepwise" type="button">Break it into steps</button></div>' : ''}
       <div class="step-actions">
         ${s.choices ? '' : '<button class="btn primary small" data-act="check" type="button">Check</button>'}
         <button class="btn small" data-act="hint" type="button">Hint</button>

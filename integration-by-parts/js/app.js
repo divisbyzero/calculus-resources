@@ -647,7 +647,7 @@ function renderChoices() {
           },
         ]);
         $('solution').hidden = true;
-        $('steps-btn').textContent = 'Finish it step by step';
+        $('steps-btn').textContent = 'Break the rest into steps';
         $('steps-btn').classList.add('primary');
       } else {
         btn.classList.add('wrong');
@@ -697,7 +697,7 @@ function showAnswer() {
     btn.classList.add('confirming');
     const options = [];
     if (state.hintsShown < state.hints.length) options.push('<b>Show a hint</b>');
-    options.push('<b>Do it step by step</b>');
+    options.push('<b>Break it into steps</b>');
     showMsgs($('feedback'), [
       { kind: 'info nudge', html: `Before you look at the whole answer, try ${options.join(' or ')}. Still stuck? Click <b>Yes, show the answer</b>.` },
     ]);
@@ -794,7 +794,7 @@ function load(code, picker = state.picker, opts = {}) {
   $('hint-btn').disabled = false;
   $('hint-btn').textContent = 'Show a hint';
   $('steps-btn').hidden = kind === 'steps';
-  $('steps-btn').textContent = 'Do it step by step';
+  $('steps-btn').textContent = 'Break it into steps';
   $('steps-btn').classList.remove('primary');
   $('answer-btn').hidden = kind === 'steps';
   $('answer-btn').textContent = 'Show answer';

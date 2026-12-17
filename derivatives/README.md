@@ -3,7 +3,9 @@
 A practice page for students learning differentiation, or brushing up on it: basic derivatives and the
 product, quotient and chain rules. Nothing is graded or recorded.
 
-The **Choose a problem type** panel at the top has two groups of buttons, and two switches.
+The **Choose a problem type** panel at the top has one group of buttons, and two switches. Every problem asks for
+the whole derivative. All but **Random—advanced** also offer **Break it into steps**, above **Check**, which opens
+the same problem broken into smaller steps, each checked before the next one opens.
 
 **How a problem is asked.** Each problem is posed in one of four ways, chosen from its seed (so a problem code
 always reads the same): $\frac{d}{dx}(\ldots)$; $y = \ldots$, asking for $\frac{dy}{dx}$; $y = \ldots$, asking for $y'$ or
@@ -11,18 +13,19 @@ always reads the same): $\frac{d}{dx}(\ldots)$; $y = \ldots$, asking for $\frac{
 notation. In the product, quotient and chain rules (and mixed problems), $f$ and $g$ name the pieces, so the function
 is called $h(x)$ there.
 
-**Step by step.** The derivative is found one step at a time, and each step is checked before the next one opens.
+**Broken into steps.** The derivative is found one step at a time, and each step is checked before the next one opens.
 For the basic rules, the derivative is built up above the steps as the student goes. For the product and quotient
 rules, the steps find the pieces, and the last step shows all four together and asks the student to use the rule to
 write $y'$. The chain rule is done with $h(x) = f\bigl(g(x)\bigr)$, where $f$ (the "outside" function) and $g$ (the
 "inside" function) are both written as functions of $x$: there is no $u$ and no box, and the steps find $f'(x)$,
 then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
 
-| Button | Steps |
+| Problem | Steps |
 | --- | --- |
 | Basic derivatives | differentiate a sum such as $7x^4 + 5\tan x + 3\sqrt[3]{x} - 1$ one term at a time; a box moves along the terms, and $y'$ is built up under $y$, each derivative under its term |
 | Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$, then write $y'$ from the four pieces |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), then write $y'$ from the four pieces |
+| Random | first choose the rule to start with (basic rules, product, quotient or chain; a wrong choice is explained), then that rule's steps below. A function that takes two rules, or that is quicker after some algebra, then has one step: the whole derivative |
 | Chain rule | choose the "outside" function $f(x)$, such as $x^3$, and the "inside" function $g(x)$, such as $5x^2 + 4$, so that $f\bigl(g(x)\bigr)$ is the function (one from each of two lists); find $f'(x) = 3x^2$; find $f'\bigl(g(x)\bigr) = 3(5x^2 + 4)^2$ by plugging $g(x)$ into $f'(x)$ in place of $x$; find $g'(x)$; then write $y'$ from the pieces |
 
 - Each step has **Hint** and **Show this step** (fills it in so the student can go on). A finished step stays on the
@@ -54,18 +57,18 @@ then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
 - When the last step is done, it shows the rule with the pieces put in, then the simplified form:
   $y' = (e^x)(\sin x) + (e^x)(\cos x) = e^x \sin x + e^x \cos x$.
 
-**On your own.** The student does the whole problem, then checks.
+**The problems.** The student does the whole problem, then checks.
 
 | Button | The student… |
 | --- | --- |
 | Basic derivatives, Product rule, Quotient rule, Chain rule | finds the derivative |
 | Random—advanced | finds a derivative that takes two rules, such as $x^2 e^{3x}$, $\frac{x}{\sqrt{x^2 + 1}}$ or $\sin^3(2x)$ |
-| Random | chooses the rule to start with (basic rules, product, quotient or chain), then finds the derivative |
+| Random | finds a derivative that takes at most one rule, or a little algebra first; broken into steps, it starts by choosing the rule |
 
 - **Show a hint** gives up to three hints: the rule and the parts, then the parts' derivatives, then the rule with them put in.
-  **Do it step by step** opens the same problem in Step by step mode.
+  **Break it into steps** opens the same problem broken into steps.
   **Show answer** first suggests a hint, then shows a worked solution.
-- In **Random**, a wrong choice is explained. Some functions are there because a little algebra beats the obvious rule:
+- In **Random** broken into steps, a wrong choice of rule is explained. Some functions are there because a little algebra beats the obvious rule:
   $\frac{x^3 + 1}{4}$ (a constant denominator), $\frac{5}{x^2}$ (a power), $x^2\sqrt{x}$ (combine the powers),
   $\frac{x^3 + 2x}{x}$ and $\frac{x^2 - 9}{x - 3}$ (simplify first). Choosing the quotient or product rule for these
   is marked as working, but not the best choice.
@@ -97,8 +100,8 @@ the page switches to plain-text entry (and back); the choice applies to every ap
 on the device. With plain text, a “Reads as” line under each box shows how the answer is read. A bare `log` is not accepted: students write `ln` for the natural log and `log_b`
 for base $b$. Pressing Enter checks, and moves on to the next box or step.
 
-Each problem has a code such as `steps-chain-4821`, or `steps-chain-i-4821` with a switch on (`i` for inverse trig,
-`b` for other bases), which appears in the URL. A link like `…/index.html#steps-chain-4821` always opens the same
+Each problem has a code such as `chain-4821` (or `steps-chain-4821` when broken into steps), or `chain-i-4821` with a switch on (`i` for inverse trig,
+`b` for other bases), which appears in the URL. A link like `…/index.html#chain-4821` always opens the same
 problem, and sets the switches to match it. A link to a mode alone opens a new problem of that kind:
 `#chain`, or `#chain-i` with inverse trig switched on.
 
@@ -131,13 +134,13 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/deri
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | a basic derivative, step by step (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed` | a basic derivative (as the full app opens); **New problem** gives more of the same kind |
 | `index.html?embed#chain` | a new problem of that kind, and more of it |
 | `index.html?embed&types=chain,product,quotient` | random problems of these kinds only |
 | `index.html?embed#chain-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&inv#chain` | the same, with that switch on |
 
-The kinds, for `types=` and after `#`: `steps-basic`, `steps-product`, `steps-quotient`, `steps-chain` (step by step); `basic`, `product`, `quotient`, `chain` (on your own); `which` (a random derivative, at most one rule) and `mixed` (a random derivative needing more than one rule). In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
+The kinds, for `types=` and after `#`: `basic`, `product`, `quotient`, `chain`; `which` (a random derivative, at most one rule) and `mixed` (a random derivative needing more than one rule). Add `steps-` in front of any of these but `mixed` (`steps-chain`, `steps-which`) to start the problems broken into steps. In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
 
 ## Running it
 

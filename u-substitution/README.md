@@ -37,7 +37,7 @@ The **Choose a problem type** panel at the top has two groups of buttons.
 
 - The poorer choices of $u$ are explained when picked; the student can then try again.
 - **Show a hint** gives up to three hints: where to look for $u$, then $u$ and $du$, then the integral in $u$.
-  **Do it step by step** opens the same problem in Step by step mode.
+  **Break it into steps** opens the same problem in Step by step mode.
   **Show answer** first suggests a hint, then shows a worked solution.
 
 Answers are checked numerically, so any equivalent form is accepted (`(x^2+1)^6/12`, `1/12 (x^2+1)^6`, …),

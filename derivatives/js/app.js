@@ -1,15 +1,18 @@
 // Derivative Rules.
 //
-// Step by step (four modes): the derivative is found one step at a time, each
-// step checked before the next opens.
+// Every problem asks for the whole derivative: basic, product, quotient, chain, which (a
+// random derivative, needing at most one rule) and mixed (needing more than one). Except
+// for mixed, Break it into steps opens the same problem broken into smaller steps, each
+// checked before the next opens (the steps-… modes):
 //   steps-basic     differentiate each term of a sum
 //   steps-product   f and g, f', g', then y' from them
 //   steps-quotient  f', g', then y' from f, g, f', g'
 //   steps-chain     the "outside" f and the "inside" g with h = f(g(x)), f'(x),
 //                   f'(g(x)), g'(x), then y' from them
-// In the last three, the rule itself is hidden until asked for: using it is the point.
-// On your own (six modes): basic, product, quotient, chain and mixed (type the
-// derivative), and which (choose the rule to start with, then find the derivative).
+//   steps-which     the rule to start with, then that rule's steps (or, for a function that
+//                   needs simplifying first or more than one rule, the derivative)
+// In the product, quotient and chain rules, the rule itself is hidden until asked for:
+// using it is the point.
 //
 // A problem code is "<mode>-<seed>", or "<mode>-<flags>-<seed>" when a toggle is on
 // (flags: i for inverse trig, b for other bases), e.g. steps-chain-i-4821.
@@ -39,23 +42,28 @@ const renderMath = (node) =>
 
 // ---------- modes ----------
 
+// The picker's buttons (group 'own'), and the same problems broken into steps ('guided',
+// opened by Break it into steps; base is the button they came from).
 const MODES = {
-  'steps-basic': { group: 'guided', kind: 'basic', title: 'Basic derivatives' },
-  'steps-product': { group: 'guided', kind: 'product', title: 'Product rule' },
-  'steps-quotient': { group: 'guided', kind: 'quotient', title: 'Quotient rule' },
-  'steps-chain': { group: 'guided', kind: 'chain', title: 'Chain rule' },
-  basic: { group: 'own', kind: 'basic', title: 'Basic derivatives' },
+  which: { group: 'own', kind: 'which', title: 'Random derivative' },
+  mixed: { group: 'own', kind: 'mixed', title: 'Random derivative (advanced)' },
+  basic: { group: 'own', kind: 'basic', title: 'Basic derivative' },
   product: { group: 'own', kind: 'product', title: 'Product rule' },
   quotient: { group: 'own', kind: 'quotient', title: 'Quotient rule' },
   chain: { group: 'own', kind: 'chain', title: 'Chain rule' },
-  mixed: { group: 'own', kind: 'mixed', title: 'Random—advanced' },
-  which: { group: 'own', kind: 'which', title: 'Random' },
+  'steps-which': { group: 'guided', kind: 'which', title: 'Random derivative', base: 'which' },
+  'steps-basic': { group: 'guided', kind: 'basic', title: 'Basic derivative', base: 'basic' },
+  'steps-product': { group: 'guided', kind: 'product', title: 'Product rule', base: 'product' },
+  'steps-quotient': { group: 'guided', kind: 'quotient', title: 'Quotient rule', base: 'quotient' },
+  'steps-chain': { group: 'guided', kind: 'chain', title: 'Chain rule', base: 'chain' },
 };
 const isMode = (m) => Object.hasOwn(MODES, m);
 const STEPPABLE = ['basic', 'product', 'quotient', 'chain'];
+const stepsMode = (mode) => (isMode(`steps-${mode}`) ? `steps-${mode}` : null);
+const START = 'basic'; // the mode the page opens with
 
 const state = {
-  mode: 'steps-basic',
+  mode: START,
   code: null,
   seed: 0,
   flags: { inv: false, bases: false }, // the current problem's
@@ -63,7 +71,6 @@ const state = {
   steps: [],
   current: 0,
   solved: false,
-  phase: null, // "Which rule?": 'choose', then 'derive'
   hints: [],
   hintsShown: 0,
   answerAsked: false,
@@ -226,7 +233,46 @@ function partTex(str, vars) {
   return r.tex;
 }
 
+// The steps: a random derivative (steps-which) starts by choosing the rule, then goes on with
+// that rule's steps; a function that needs simplifying first or more than one rule then
+// has one step, the derivative.
 function buildSteps(p) {
+  if (state.mode !== 'steps-which') return ruleSteps(p);
+  return [chooseRuleStep(p), ...(STEPPABLE.includes(p.kind) ? ruleSteps(p) : [wholeStep(p)])];
+}
+
+const RULE_NAME = { basic: 'the basic rules', product: 'the product rule', quotient: 'the quotient rule', chain: 'the chain rule' };
+
+function chooseRuleStep(p) {
+  return {
+    title: 'Choose the rule to start with',
+    desc: 'look at the last operation',
+    prompt: 'Which rule should you use first to find the derivative of this function?',
+    choose: true,
+    hint: WHICH_HINT,
+    // (ruleWhy names the product, quotient and chain rules itself)
+    summaryHtml: `<p>${p.rule === 'basic' ? `Start with <b>${RULE_NAME.basic}</b>. ` : ''}${ruleWhy(p)}</p>`,
+  };
+}
+
+function wholeStep(p) {
+  const nt = state.nt;
+  return {
+    title: 'Find the derivative',
+    desc: p.kind === 'trick' ? 'after simplifying' : 'using each rule it needs',
+    prompt:
+      p.kind === 'trick'
+        ? `Now find $${nt.lhs},$ simplifying first as in step 1.`
+        : `Now find $${nt.lhs}.$ Start with ${RULE_NAME[p.rule]}; a piece of it will need another rule.`,
+    rows: [{ lead: `\\displaystyle ${nt.lhs} =`, key: 'd', vars: ['x'] }],
+    preview: (v) => `${nt.lhs} = ${v.d}`,
+    check: (v) => checkFinal(p, v.d),
+    hint: ownHints(p)[p.kind === 'trick' ? p.hints.length : 0],
+    summary: `${nt.lhs} = ${tex(d(p.h))}`,
+  };
+}
+
+function ruleSteps(p) {
   const nt = state.nt;
   const xs = samples(p.domain);
   const deriv = (n, v = 'x') => tex(d(n, v));
@@ -366,7 +412,9 @@ function buildSteps(p) {
 function renderBuild() {
   const host = $('build');
   if (!host) return;
-  const { label, lines } = buildTex(state.p, state.current, state.nt);
+  // (a random derivative's steps start with choosing the rule: the build-up starts after it)
+  const first = state.mode === 'steps-which' ? 1 : 0;
+  const { label, lines } = state.current < first ? { lines: [] } : buildTex(state.p, state.current - first, state.nt);
   host.hidden = !lines.length;
   host.innerHTML = `<div class="build-label">${label}</div>` + lines.map((t) => `<div class="build-math">${texHtml(t, true)}</div>`).join('');
 }
@@ -378,7 +426,9 @@ function fieldHtml(key, label, size) {
 const rowHtml = (r) => `<div class="row">${texHtml(r.lead)}${fieldHtml(r.key, r.lead, r.size)}</div>`;
 
 function stepHtml(s, i) {
-  const inputs = s.pick
+  const inputs = s.choose
+    ? choicesHtml()
+    : s.pick
     ? s.pick
         .map(
           (g, gi) =>
@@ -394,7 +444,7 @@ function stepHtml(s, i) {
         ${pieces}
         ${inputs}
         <div class="step-actions">
-          <button class="btn primary small" data-act="check">Check</button>
+          ${s.choose ? '' : '<button class="btn primary small" data-act="check">Check</button>'}
           <button class="btn small" data-act="hint">Hint</button>
           <button class="btn small last-resort" data-act="show">Show this step</button>
         </div>
@@ -429,7 +479,8 @@ function wireStep(li) {
     });
   });
   if (s.pick) wirePick(li, s);
-  li.querySelector('[data-act=check]').addEventListener('click', () => checkStep(i));
+  if (s.choose) wireChoices(li, i);
+  li.querySelector('[data-act=check]')?.addEventListener('click', () => checkStep(i));
   li.querySelector('[data-act=hint]').addEventListener('click', () => {
     const h = li.querySelector('.hint');
     h.innerHTML = s.hint;
@@ -516,7 +567,7 @@ function activate(i, focus = true) {
   if (focus) {
     const first = stepEl(i).querySelector('input.ans');
     if (first) focusBox(first);
-    else stepEl(i).querySelector('.pick .choice')?.focus({ preventScroll: true });
+    else stepEl(i).querySelector('.choice')?.focus({ preventScroll: true });
     stepEl(i).scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 }
@@ -553,7 +604,7 @@ function completeStep(i, how, notes = []) {
   li.querySelector('.step-body').hidden = true;
   li.querySelector('.step-badge').textContent = how === 'shown' ? 'shown' : '✓';
   const sum = li.querySelector('.step-summary');
-  sum.innerHTML = texHtml(s.summary, true) + notes.map((m) => `<div class="msg ${m.kind} small">${m.html}</div>`).join('');
+  sum.innerHTML = (s.summaryHtml ?? texHtml(s.summary, true)) + notes.map((m) => `<div class="msg ${m.kind} small">${m.html}</div>`).join('');
   renderMath(sum);
   sum.hidden = false;
   if (i + 1 < state.steps.length) activate(i + 1);
@@ -602,7 +653,7 @@ function renderTyped(host) {
 }
 
 function checkTyped() {
-  if (state.solved || state.phase === 'choose') return;
+  if (state.solved) return;
   const el = $('work').querySelector('input.ans');
   const res = checkFinal(state.p, el.value);
   el.classList.remove('ok', 'bad', 'error');
@@ -624,7 +675,7 @@ function succeed(msgs) {
   $('answer-btn').hidden = true;
 }
 
-// ---------- which rule? ----------
+// ---------- which rule? (the first step of a random derivative) ----------
 
 const CHOICES = [
   ['basic', 'Basic rules', 'sum, constant multiple, power rule, basic derivatives'],
@@ -633,59 +684,32 @@ const CHOICES = [
   ['chain', 'Chain rule', "$f'\\bigl(g(x)\\bigr)\\,g'(x)$"],
 ];
 
-function renderChoices() {
-  $('work').innerHTML = `<div class="choices">${CHOICES.map(
+function choicesHtml() {
+  return `<div class="choices">${CHOICES.map(
     ([k, title, sub]) => `<button class="choice rule" data-rule="${k}"><span class="choice-title">${title}</span><span class="choice-sub">${sub}</span></button>`
   ).join('')}</div>`;
-  renderMath($('work'));
-  $('work').querySelectorAll('.choice').forEach((btn) =>
+}
+
+// The first step of a random derivative broken into steps: a click on a rule is checked at once.
+// A rule that works but isn't the best choice is marked as such, and the student tries again.
+function wireChoices(li, i) {
+  li.querySelectorAll('.choice').forEach((btn) =>
     btn.addEventListener('click', () => {
-      if (state.phase !== 'choose') return;
+      if (i !== state.current) return;
       withdraw();
       const k = btn.dataset.rule;
       if (k === state.p.rule) {
         btn.classList.add('correct');
-        ruleFound(`<b>Yes!</b> ${ruleWhy(state.p)}`);
+        completeStep(i, 'correct');
         return;
       }
       const w = pickWhy(state.p, k);
       btn.classList.add(w.kind === 'warn' ? 'works' : 'wrong');
       btn.disabled = true;
       const lead = w.kind === 'warn' ? '<b>That works, but there’s a better choice.</b>' : '<b>Not this one.</b>';
-      showMsgs($('feedback'), [{ kind: w.kind, html: `${lead} ${w.html} Try again.` }]);
+      showMsgs(li.querySelector('.feedback'), [{ kind: w.kind, html: `${lead} ${w.html} Try again.` }]);
     })
   );
-}
-
-// The rule is chosen (or shown): now find the derivative, below the choices.
-function ruleFound(html, kind = 'good') {
-  state.phase = 'derive';
-  const choices = $('work').querySelector('.choices');
-  choices.classList.add('done');
-  choices.querySelectorAll('.choice').forEach((b) => (b.disabled = true));
-  $('feedback').innerHTML = '';
-  $('work').insertAdjacentHTML(
-    'beforeend',
-    `<div class="derive-now"><div class="msg ${kind}">${html}</div><p class="step-prompt">Now find the derivative.</p></div>`
-  );
-  const host = $('work').querySelector('.derive-now');
-  renderMath(host);
-  const el = renderTyped(host);
-  // the buttons now work on the derivative
-  state.hints = ownHints(state.p);
-  state.hintsShown = 0;
-  state.answerAsked = false;
-  state.answerSeen = false;
-  $('hints').innerHTML = '';
-  $('check-btn').hidden = false;
-  $('hint-btn').disabled = false;
-  $('hint-btn').textContent = 'Show a hint';
-  $('answer-btn').hidden = false;
-  $('answer-btn').textContent = 'Show answer';
-  $('answer-btn').classList.remove('confirming');
-  $('steps-btn').hidden = !STEPPABLE.includes(state.p.from);
-  $('help').hidden = false;
-  focusBox(el);
 }
 
 // ---------- hints and the answer ----------
@@ -718,19 +742,13 @@ function showAnswer() {
     btn.classList.add('confirming');
     const options = [];
     if (state.hintsShown < state.hints.length) options.push('<b>Show a hint</b>');
-    if (!$('steps-btn').hidden) options.push('<b>Do it step by step</b>');
+    if (!$('steps-btn').hidden) options.push('<b>Break it into steps</b>');
     const tryFirst = options.length ? `Before you look at the answer, try ${options.join(' or ')}. ` : '';
     showMsgs($('feedback'), [{ kind: 'info nudge', html: `${tryFirst}Still stuck? Click <b>Yes, show the answer</b>.` }]);
     return;
   }
   withdraw();
   $('feedback').innerHTML = '';
-  if (state.phase === 'choose') {
-    // "Which rule?": show the rule, then go on to the derivative.
-    $('work').querySelector(`.choice[data-rule="${state.p.rule}"]`).classList.add('revealed');
-    ruleFound(ruleWhy(state.p), 'info');
-    return;
-  }
   state.answerSeen = true;
   showSolution();
   $('answer-btn').hidden = true;
@@ -751,13 +769,14 @@ function withdraw() {
 const PROMPTS = {
   guided: (ask) => `${ask}, one step at a time.`,
   own: (ask) => `${ask}. Any correct form is accepted, so there’s no need to simplify.`,
-  which: () => 'Which rule should you use first to find the derivative of this function?',
 };
 
-function load(code) {
+// home: the mode New problem goes on with. Break it into steps keeps it, so New problem
+// goes back to whole problems; a link or button that opens steps itself makes steps home.
+function load(code, keepHome = false) {
   const c = parseCode(code);
   if (!c || c.seed === null) {
-    const mode = c ? c.mode : 'steps-basic';
+    const mode = c ? c.mode : START;
     if (c && c.flags) setFlags(c.flags);
     return load(newCode(mode));
   }
@@ -766,6 +785,7 @@ function load(code) {
   setFlags(c.flags); // the toggles follow the problem, so "New problem" gives more like it
   Object.assign(state, {
     mode: c.mode,
+    home: keepHome ? state.home : c.mode,
     code: makeCode(c.mode, c.flags, c.seed),
     seed: c.seed,
     flags: c.flags,
@@ -774,8 +794,7 @@ function load(code) {
     current: 0,
     steps: [],
     solved: false,
-    ruleHidden: ['steps-product', 'steps-quotient', 'steps-chain'].includes(c.mode),
-    phase: M.kind === 'which' ? 'choose' : null,
+    ruleHidden: M.group === 'guided' && ['product', 'quotient', 'chain'].includes(p.kind),
     hintsShown: 0,
     answerAsked: false,
     answerSeen: false,
@@ -784,41 +803,40 @@ function load(code) {
   $('problem-code').textContent = state.code;
   $('problem-code').href = '#' + state.code;
   $('options-note').textContent = '';
-  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
+  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === (M.base || state.mode)));
 
   const guided = M.group === 'guided';
-  const which = M.kind === 'which';
   const chip = $('problem-kind');
   chip.className = `problem-kind ${M.group}`;
-  chip.innerHTML = `${guided ? 'Step by step' : 'On your own'}<span class="sep">·</span>${M.title}`;
+  chip.innerHTML = guided ? `${M.title}<span class="sep">·</span>In steps` : M.title;
   const nt = state.nt;
-  $('prompt').innerHTML = PROMPTS[guided ? 'guided' : which ? 'which' : 'own'](nt.ask);
+  $('prompt').innerHTML = PROMPTS[guided ? 'guided' : 'own'](nt.ask);
   renderMath($('prompt'));
   // On your own, d/dx(...) is the box's own label; otherwise the function is shown (y = ..., f(x) = ...).
-  const given = which && !nt.named ? `y = ${tex(p.h)}` : guided || nt.named || which ? nt.given : '';
+  const given = guided || nt.named ? nt.given : '';
   $('given').innerHTML = given ? texHtml(given, true) : '';
   ['hints', 'feedback'].forEach((id) => ($(id).innerHTML = ''));
   $('solution').hidden = true;
 
   // buttons
-  state.hints = guided ? [] : which ? [WHICH_HINT] : ownHints(p);
-  $('check-btn').hidden = guided || which;
+  state.hints = guided ? [] : ownHints(p);
+  $('check-btn').hidden = guided;
   $('hint-btn').hidden = guided;
   $('hint-btn').disabled = false;
   $('hint-btn').textContent = 'Show a hint';
-  $('steps-btn').hidden = guided || which || !STEPPABLE.includes(M.kind);
+  $('steps-btn').hidden = guided || !stepsMode(c.mode);
+  $('stepwise-offer').hidden = $('steps-btn').hidden;
   $('answer-btn').hidden = guided;
   $('answer-btn').textContent = 'Show answer';
   $('answer-btn').classList.remove('confirming');
   $('next-btn').classList.remove('primary');
-  $('help').hidden = which;
+  $('help').hidden = false;
 
   // Step by step: the buttons (just New problem) go after the solution.
   if (guided) $('solution').after($('actions'));
   else $('hints').before($('actions'));
 
   if (guided) renderSteps();
-  else if (which) renderChoices();
   else {
     $('work').innerHTML = '';
     renderTyped($('work'));
@@ -847,10 +865,9 @@ function init() {
   $('check-btn').addEventListener('click', checkTyped);
   $('hint-btn').addEventListener('click', showHint);
   $('answer-btn').addEventListener('click', showAnswer);
-  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.mode, isMode))));
+  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.home, isMode))));
   $('steps-btn').addEventListener('click', () => {
-    const kind = MODES[state.mode].kind === 'which' ? state.p.from : MODES[state.mode].kind;
-    load(makeCode(`steps-${kind}`, state.flags, state.seed));
+    load(makeCode(stepsMode(state.mode), state.flags, state.seed), true);
   });
   // Doing anything else withdraws the "are you sure?" about the answer.
   document.addEventListener(
@@ -864,7 +881,7 @@ function init() {
   const open = () => {
     const h = location.hash.slice(1);
     if (h && h === state.code) return;
-    load(parseCode(h) ? h : nextKind('steps-basic', isMode));
+    load(parseCode(h) ? h : nextKind(START, isMode));
   };
   window.addEventListener('hashchange', open);
   open();

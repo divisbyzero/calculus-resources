@@ -34,7 +34,7 @@ The **Choose a problem type** panel at the top has two groups of buttons.
 - The poorer choices are explained when picked ("Then $v = \int x\,dx$ has a higher power of $x$, and the new integral is
   harder"); the student can then try again.
 - **Show a hint** gives up to four hints: how to choose $u$, then $u$, $dv$, $du$ and $v$, then the formula
-  (and the second round, or solving for the integral). **Do it step by step** opens the same problem in Step by step mode.
+  (and the second round, or solving for the integral). **Break it into steps** opens the same problem in Step by step mode.
   **Show answer** first suggests a hint, then shows a worked solution.
 
 Answers are checked numerically, so any equivalent form is accepted, and antiderivatives are accepted up to a constant.

@@ -301,7 +301,7 @@ function genSides(r, flags, shuffle) {
         [val(k), `That’s $k$ itself. Multiply the reference triangle’s ${ROLE_NAME[s]} by $k.$`],
         ...unknownRoles.filter((o) => o !== s && !same(target[o], target[s])).map((o) => [val(target[o]), `That’s the length of the ${ROLE_NAME[o]}.`]),
       ],
-      fallback: 'Not quite. Try a hint, or walk through it step by step.',
+      fallback: 'Not quite. Try a hint, or break it into steps.',
     } : {
       wrongs: [
         [val(ref[s]), `That’s the ${ROLE_NAME[s]} of the reference triangle. Multiply it by $k = ${kTex}.$`],

@@ -236,6 +236,10 @@ body {
 .btn.last-resort:hover { background: #fef3c7; }
 .btn.last-resort.confirming { color: #fff; background: #d97706; border-color: #d97706; }
 .btn.last-resort.confirming:hover { background: #b45309; }
+.btn.steps-offer { color: #6d28d9; border-color: #a78bfa; background: #f5f3ff; }
+.btn.steps-offer:hover { background: #ede9fe; }
+.stepwise-offer { margin: 0.6rem 0 0; }
+.stepwise-offer[hidden] { display: none; }
 .step-actions .last-resort { margin-left: auto; }
 
 /* ---------- messages ---------- */
@@ -345,7 +349,7 @@ math-field.ans::part(content) { padding: 0; }
 .choice.rule .choice-title { font-weight: 600; }
 .choice.rule .choice-sub { font-size: 0.84rem; color: var(--muted); }
 .choice.rule.correct::after, .choice.rule.wrong::after, .choice.rule.works::after { position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%); }
-.choice.rule { position: relative; padding-right: 2rem; overflow: visible; }
+.choice.rule { position: relative; padding: 0.6rem 2rem 0.6rem 0.85rem; overflow: visible; }
 .choice.works { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
 .choice.works::after { content: "~"; margin-left: auto; color: var(--warn); font-weight: 700; }
 .derive-now { margin-top: 0.4rem; padding-top: 0.6rem; border-top: 1px dashed var(--line); }

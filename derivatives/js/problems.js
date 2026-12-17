@@ -508,7 +508,7 @@ function genWhich(r, flags, seed) {
     if (p) return p;
     return { ...generate('chain', flags, seed), rule: 'chain', from: 'chain' };
   }
-  // The same problem as in that mode, so "Do it step by step" can open it.
+  // The same problem as in that mode, so its steps (after choosing the rule) match it.
   const p = generate(from, flags, seed);
   return { ...p, rule: ruleOf(p.h), from };
 }
