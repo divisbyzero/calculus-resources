@@ -38,4 +38,15 @@ export function setUpEmbed() {
   // "Open in the full app": the same problem, in a new tab
   const open = document.getElementById('embed-open');
   open?.addEventListener('click', () => (open.href = location.pathname + location.hash));
+  reportHeight();
+}
+
+// In a frame, tell the page around it how tall this page is, now and whenever that changes (a new
+// problem, steps opened, the on-screen keyboard), so that course notes can fit the frame to the
+// problem: postMessage({type: 'embed-height', height}). Pages that don't listen ignore it.
+function reportHeight() {
+  if (window.parent === window || typeof ResizeObserver !== 'function') return;
+  const report = () =>
+    window.parent.postMessage({ type: 'embed-height', height: document.documentElement.getBoundingClientRect().height }, '*');
+  new ResizeObserver(report).observe(document.documentElement);
 }

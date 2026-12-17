@@ -488,6 +488,17 @@ function setUpEmbed() {
   $('embed-open').addEventListener('click', (e) => {
     e.currentTarget.href = location.pathname + location.hash;
   });
+  reportHeight();
+}
+
+// In a frame, tell the page around it how tall this page is, now and whenever
+// that changes, so that course notes can fit the frame to the question:
+// postMessage({type: 'embed-height', height}). Pages that don't listen ignore it.
+function reportHeight() {
+  if (window.parent === window || typeof ResizeObserver !== 'function') return;
+  const report = () =>
+    window.parent.postMessage({ type: 'embed-height', height: document.documentElement.getBoundingClientRect().height }, '*');
+  new ResizeObserver(report).observe(document.documentElement);
 }
 
 init();
