@@ -26,6 +26,9 @@ needs no build. `u-substitution/`, `integration-by-parts/`, `derivatives/`, `tri
 Every practice app (all but `contour-maps/`) can be put in a frame in course notes, such as a PreTeXt
 `<interactive iframe="...">`: add `?embed` to its address to show just the problem, and `types=` to choose the kinds
 of problem. Each app's README has an **Embedding in course notes** section with its options.
+In a frame, an app tells the page around it how tall it is, now and whenever that changes, with
+`postMessage({type: 'embed-height', height})`, so a page that listens can fit the frame to the problem. The
+on-screen math keyboard opens inside the frame.
 
 Before the folders existed, the surfaces app was the whole site. Old links to it
 (`index.html?embed…` or `#overview/cone`) are forwarded to `surfaces/` by the top page. (The repository was called

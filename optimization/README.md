@@ -3,19 +3,19 @@
 A practice page for multivariable calculus students: finding and classifying critical points with the second
 derivative test, and finding absolute extrema on closed and bounded regions. Nothing is graded or recorded.
 
-The **Choose a topic** panel at the top has five kinds of problem in two groups.
+The **Choose a topic** panel at the top has three kinds of problem in two groups. The two that find extrema ask
+for the whole answer, and offer **Break it into steps**, above **Check**, which switches the same problem to steps.
 
 | Button | The student… |
 | --- | --- |
-| Local extrema: Step by step | finds $f_x$ and $f_y$, the critical points, the second partial derivatives and $D(x, y) = f_{xx}f_{yy} - (f_{xy})^2$, and then at each critical point $D$, $f_{xx}$ and what the test says (local minimum, local maximum, saddle point, or inconclusive) |
-| Local extrema: On your own | lists the local maxima, the local minima and the saddle points; **Break it into steps** switches to the steps above |
-| The second derivatives test | is given $f_{xx}$, $f_{yy}$ and $f_{xy}$ at a critical point and says what the test concludes, including $D = 0$ |
-| Absolute extrema: Step by step | works through the extreme value theorem's candidates: the critical points inside $R$; for each piece of the boundary, $f$ as a function $g$ of one variable, then $g'$, then every solution of $g' = 0$, and finally the candidates on that piece (the points for the solutions strictly inside it); the corners; $f$ at every candidate; then the absolute maximum and minimum and where they happen |
-| Absolute extrema: On your own | lists every candidate, then gives the absolute maximum and minimum values and where they happen; a missing candidate is named by where it comes from (inside $R$, which piece of the boundary, or a corner) |
+| Local extrema: Find and classify the critical points | lists the local maxima, the local minima and the saddle points. Broken into steps: finds $f_x$ and $f_y$, the critical points, the second partial derivatives and $D(x, y) = f_{xx}f_{yy} - (f_{xy})^2$, and then at each critical point $D$, $f_{xx}$ and what the test says (local minimum, local maximum, saddle point, or inconclusive) |
+| Local extrema: The second derivatives test | is given $f_{xx}$, $f_{yy}$ and $f_{xy}$ at a critical point and says what the test concludes, including $D = 0$ |
+| Absolute extrema: Find the absolute extrema on a region | lists every candidate, then gives the absolute maximum and minimum values and where they happen; a missing candidate is named by where it comes from (inside $R$, which piece of the boundary, or a corner). Broken into steps: works through the extreme value theorem's candidates: the critical points inside $R$; for each piece of the boundary, $f$ as a function $g$ of one variable, then $g'$, then every solution of $g' = 0$, and finally the candidates on that piece (the points for the solutions strictly inside it); the corners; $f$ at every candidate; then the absolute maximum and minimum and where they happen |
 
 - **The functions.** For critical points: quadratics (one critical point), and cubics and quartics such as
   $x^3 - 3xy + y^3$, $x^3 - 12x + y^3 - 3y$, $xy(6 - x - y)$ or $x^4 + y^4 - 4xy$, with two to four critical points,
-  usually of more than one kind. The step-by-step problems sometimes have a critical point where $D = 0$. For
+  usually of more than one kind. Problems opened by a `local-steps` link sometimes have a critical point where $D = 0$
+  (the whole answer has no box for one); the second derivatives test problems include $D = 0$ too. For
   absolute extrema: on a rectangle, a right triangle with legs on the axes, or a region between a parabola and a
   line, either a quadratic (one critical point) or, about 45% of the time, a cubic with two critical points: usually
   a cubic in one variable plus a quadratic in the other, such as $y^3 - x^2 + 4x - 3y + 2$, and now and then
@@ -41,9 +41,10 @@ The **Choose a topic** panel at the top has five kinds of problem in two groups.
   definition of a critical point and the second derivatives test, or the extreme value theorem and the candidates to
   check), hidden behind **Show the reference** so that the student tries from memory first.
 
-A problem code (at the bottom of the page and in the address) such as `abs-steps-4821` brings back the same problem,
-and a link to a topic, such as `#abs`, opens a new problem of that kind. The topics are `local-steps`, `local`,
-`classify`, `abs-steps` and `abs`.
+A problem code (at the bottom of the page and in the address) such as `abs-4821` brings back the same problem,
+and a link to a topic, such as `#abs`, opens a new problem of that kind. The topics are `local`, `classify` and
+`abs`, and `local-steps` and `abs-steps` for problems that start broken into steps (they aren't in the picker, but
+their links work).
 
 ## Embedding in course notes
 
@@ -54,12 +55,12 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/opti
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | critical points, step by step (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed` | finding and classifying critical points (as the full app opens); **New problem** gives more of the same kind |
 | `index.html?embed#classify` | a new problem of that kind, and more of it |
 | `index.html?embed&types=local,abs` | random problems of these kinds only |
 | `index.html?embed#classify-4821` | that exact problem; **New problem** gives more of the same kind |
 
-The kinds, for `types=` and after `#`: `local-steps`, `local`, `classify` (critical points and the second derivatives test); `abs-steps`, `abs` (absolute extrema on a region).
+The kinds, for `types=` and after `#`: `local`, `classify` (critical points and the second derivatives test); `abs` (absolute extrema on a region); and, to start broken into steps, `local-steps` and `abs-steps`.
 
 ## Files
 

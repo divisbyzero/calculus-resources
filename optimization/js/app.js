@@ -2,7 +2,7 @@
 // absolute extrema on a closed and bounded region, one step at a time, with hints,
 // feedback that names the mistake, and a worked solution.
 //
-// A problem code is "<topic>-<seed>", e.g. abs-steps-4821. A link to a topic (#abs)
+// A problem code is "<topic>-<seed>", e.g. abs-4821. A link to a topic (#abs)
 // opens a new problem of that kind.
 import { generate, TOPICS } from './problems.js';
 import { nextKind, setUpEmbed } from './embed.js';
@@ -92,16 +92,14 @@ function placeDotLabels(node) {
   });
 }
 
-const TITLES = {
-  'local-steps': 'Step by step',
-  local: 'On your own',
-  classify: 'The second derivatives test',
-  'abs-steps': 'Step by step',
-  abs: 'On your own',
-};
+// The chip above a problem: its group, then (for the test) its title, then "In steps" once
+// it's broken into steps. local-steps and abs-steps aren't in the picker any more, but their
+// links still open a problem already in steps.
+const TITLES = { classify: 'The second derivatives test' };
+const IN_STEPS = ['local-steps', 'abs-steps'];
 const GROUP = { 'local-steps': 'Local extrema', local: 'Local extrema', classify: 'Local extrema', 'abs-steps': 'Absolute extrema', abs: 'Absolute extrema' };
 
-const state = { topic: 'local-steps', seed: 0, p: null, current: 0, solved: false, refOpen: false, shownAny: false };
+const state = { topic: 'local', seed: 0, p: null, current: 0, solved: false, refOpen: false, shownAny: false };
 
 // ---------- problem codes ----------
 
@@ -124,7 +122,7 @@ function newCode(topic) {
 // ---------- loading a problem ----------
 
 function load(code) {
-  const c = parseCode(code) || parseCode(newCode('local-steps'));
+  const c = parseCode(code) || parseCode(newCode('local'));
   const seed = c.seed ?? +newCode(c.topic).split('-').pop();
   const full = makeCode(c.topic, seed);
   // Each new problem starts with the reference closed, so it's tried from memory first.
@@ -133,13 +131,14 @@ function load(code) {
   if (location.hash.slice(1) !== full) history.replaceState(null, '', `#${full}`);
   $('problem-code').textContent = full;
   $('problem-code').href = `#${full}`;
-  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === c.topic));
+  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === c.topic.replace(/-steps$/, '')));
   render();
 }
 
 function render() {
   const p = state.p;
-  $('problem-kind').innerHTML = `${GROUP[p.topic]} <span class="sep">·</span> ${TITLES[p.topic]}`;
+  const inSteps = state.stepwise || IN_STEPS.includes(p.topic);
+  $('problem-kind').innerHTML = [GROUP[p.topic], TITLES[p.topic], inSteps && 'In steps'].filter(Boolean).join(' <span class="sep">·</span> ');
   $('prompt').innerHTML = p.prompt;
   renderMath($('prompt'));
   renderFigure();
@@ -543,7 +542,7 @@ function init() {
   document.querySelectorAll('.tex').forEach((el) => (el.innerHTML = texHtml(el.dataset.tex)));
   renderMath($('help'));
   const c = parseCode(location.hash);
-  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode(nextKind('local-steps', isTopic)));
+  load(c && c.seed === null ? newCode(c.topic) : location.hash || newCode(nextKind('local', isTopic)));
   startMathInput();
 }
 

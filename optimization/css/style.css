@@ -376,6 +376,8 @@ body:not(.plain-entry) .preview-row { display: none !important; }
   .mode-cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 420px) { .mode-cards.three .mode-card { padding: 0.45rem 0.5rem; } .mode-cards.three .mode-title { font-size: 0.9rem; } }
+/* a group with one card (Absolute extrema): the card across the row */
+.mode-cards.one { grid-template-columns: minmax(0, 1fr); }
 
 /* the help text's math, set by renderMathInElement */
 .help .katex { font-size: 1.05em; }
