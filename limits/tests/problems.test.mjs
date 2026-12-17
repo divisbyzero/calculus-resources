@@ -235,6 +235,14 @@ for (const topic of TOPICS) {
           const res = d.check({ f: d.answer.g, g: d.answer.f });
           if (res.status !== 'wrong' || !/derivative of the/.test(res.messages.map((m) => m.html).join(' '))) fail(where, `swapped derivatives not named: ${JSON.stringify(res)}`);
         }
+        // the rewrite step: the student writes the new limit; upside down is caught
+        const rw = p.stepwise.filter((s) => s.rows?.[0]?.some((c) => c.key === 'q'));
+        if (rw.length !== p.quotient.forms.filter((x) => x !== 'none').length) fail(where, `expected one rewrite step per use of the rule, got ${rw.length}`);
+        for (const s of rw) {
+          const [num, den] = s.answer.q.match(/^\((.*)\)\/\((.*)\)$/).slice(1);
+          const res = s.check({ q: `(${den})/(${num})` });
+          if (res.status !== 'wrong' || !/upside down/.test(res.messages.map((m) => m.html).join(' '))) fail(where, `upside-down rewrite not named: ${JSON.stringify(res)}`);
+        }
       }
       if (topic === 'graph') {
         const b = p.graph.asked;

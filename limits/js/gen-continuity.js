@@ -228,15 +228,15 @@ function whereDiscontinuous(r) {
         rows: [row('x =')],
         check: (v) =>
           checkList(v.a, target, {
-            extraWhy: (x) => (x === z ? `At $x = ${z}$ the top is $0,$ so $f(${z}) = 0.$ That’s fine: $f$ is continuous there.` : null),
-            missingWhy: hole !== null ? 'There’s at least one more. $f$ is undefined wherever the bottom is $0$, even where a factor cancels (that’s a removable discontinuity, a hole).' : 'There’s at least one more: where else is the bottom $0?$',
+            extraWhy: (x) => (x === z ? `At $x = ${z}$ the numerator is $0,$ so $f(${z}) = 0.$ That’s fine: $f$ is continuous there.` : null),
+            missingWhy: hole !== null ? 'There’s at least one more. $f$ is undefined wherever the denominator is $0$, even where a factor cancels (that’s a removable discontinuity, a hole).' : 'There’s at least one more: where else is the denominator $0?$',
             noneWhy: 'A rational function is continuous wherever it’s defined. Where isn’t it defined?',
           }),
         answer: { a: target.join(', ') },
-        hints: ['A rational function is continuous everywhere it’s defined. Where is the bottom $0?$', `$$f(x) = ${fact}$$`],
+        hints: ['A rational function is continuous everywhere it’s defined. Where is the denominator $0?$', `$$f(x) = ${fact}$$`],
       },
     ],
-    solution: `<p>A rational function is continuous everywhere it’s defined, so $f$ is discontinuous only where the bottom is $0{:}$</p>$$f(x) = ${fact}$$<p>So $f$ is discontinuous at $${target.map((t) => `x = ${t}`).join('$ and $')}.$${hole !== null ? ` (At $x = ${hole}$ the factor cancels, so that’s a removable discontinuity, a hole; but $f(${hole})$ is still undefined.)` : ''}</p>`,
+    solution: `<p>A rational function is continuous everywhere it’s defined, so $f$ is discontinuous only where the denominator is $0{:}$</p>$$f(x) = ${fact}$$<p>So $f$ is discontinuous at $${target.map((t) => `x = ${t}`).join('$ and $')}.$${hole !== null ? ` (At $x = ${hole}$ the factor cancels, so that’s a removable discontinuity, a hole; but $f(${hole})$ is still undefined.)` : ''}</p>`,
   };
 }
 

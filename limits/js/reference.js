@@ -71,31 +71,31 @@ export function referenceHtml(ref, flags = {}) {
         '<p>If $\\displaystyle\\lim \\frac{f(x)}{g(x)}$ is of the form $\\frac{0}{0}$ or $\\frac{\\pm\\infty}{\\pm\\infty},$ then</p>' +
         D("\\lim \\frac{f(x)}{g(x)} = \\lim \\frac{f'(x)}{g'(x)}") +
         '<p>(if the limit on the right exists or is $\\pm\\infty$). The limit can be as $x \\to a,$ $a^\\pm$ or $\\pm\\infty.$</p>' +
-        '<ul class="ref-steps"><li>Check the form first. If it isn’t indeterminate, the rule doesn’t apply.</li><li>Differentiate the top and the bottom <i>separately</i> (not the quotient rule).</li><li>If the result is indeterminate again, use the rule again.</li></ul>' +
+        '<ul class="ref-steps"><li>Check the form first. If it isn’t indeterminate, the rule doesn’t apply.</li><li>Differentiate the numerator and the denominator <i>separately</i> (not the quotient rule).</li><li>If the result is indeterminate again, use the rule again.</li></ul>' +
         (flags.other
           ? '<p class="ref-note"><b>Other forms.</b> $0 \\cdot \\infty{:}$ write $fg = \\frac{f}{1/g}.$ $\\infty - \\infty{:}$ combine into one fraction. $1^\\infty,$ $0^0,$ $\\infty^0{:}$ take $\\ln$ of $y = f^g,$ so that $\\ln y = g \\ln f,$ find its limit $L,$ and then $y \\to e^L.$</p>'
           : '')
       );
     case 'infinite':
       return (
-        '<p>If $f(x) = \\frac{p(x)}{q(x)}$ where $p(x) \\to$ a nonzero number and $q(x) \\to 0$ as $x \\to a,$ then $|f(x)|$ grows without bound. The limit is $\\infty$ or $-\\infty$ depending on the <b>signs</b> of the top and the bottom near $a{:}$ try an $x$ just to the left (or right) of $a.$</p>' +
+        '<p>If $f(x) = \\frac{p(x)}{q(x)}$ where $p(x) \\to$ a nonzero number and $q(x) \\to 0$ as $x \\to a,$ then $|f(x)|$ grows without bound. The limit is $\\infty$ or $-\\infty$ depending on the <b>signs</b> of the numerator and the denominator near $a{:}$ try an $x$ just to the left (or right) of $a.$</p>' +
         '<p>If the sign is different on the two sides, the two-sided limit does not exist. Then $x = a$ is a <b>vertical asymptote</b>.</p>' +
         D('\\lim_{x \\to 0^+} \\frac{1}{x} = \\infty \\qquad \\lim_{x \\to 0^-} \\frac{1}{x} = -\\infty \\qquad \\lim_{x \\to 0} \\frac{1}{x^2} = \\infty') +
         D('\\lim_{x \\to 0^+} \\ln x = -\\infty \\qquad \\lim_{x \\to \\frac{\\pi}{2}^-} \\tan x = \\infty')
       );
     case 'atinf':
       return (
-        '<p>For a rational function, compare the degrees of the top and the bottom (or divide both by the highest power of $x$ in the bottom):</p>' +
-        '<ul class="ref-steps"><li>top degree &lt; bottom degree: the limit is $0.$</li><li>equal degrees: the ratio of the leading coefficients.</li><li>top degree &gt; bottom degree: $\\infty$ or $-\\infty$ (check the signs).</li></ul>' +
+        '<p>For a rational function, compare the degrees of the numerator and the denominator (or divide both by the highest power of $x$ in the denominator):</p>' +
+        '<ul class="ref-steps"><li>numerator degree &lt; denominator degree: the limit is $0.$</li><li>equal degrees: the ratio of the leading coefficients.</li><li>numerator degree &gt; denominator degree: $\\infty$ or $-\\infty$ (check the signs).</li></ul>' +
         D('\\lim_{x \\to \\pm\\infty} \\frac{1}{x^n} = 0 \\qquad \\sqrt{x^2} = |x|') +
         D('\\lim_{x \\to \\infty} e^x = \\infty \\qquad \\lim_{x \\to -\\infty} e^x = 0 \\qquad \\lim_{x \\to \\pm\\infty} \\arctan x = \\pm\\frac{\\pi}{2}') +
         '<p class="ref-note">For $\\sqrt{\\cdots} - x,$ multiply and divide by the conjugate. If $g(x) \\le f(x) \\le h(x)$ and $g$ and $h$ have the same limit, so does $f$ (the squeeze theorem).</p>'
       );
     case 'asymptotes':
       return (
-        '<p><b>Vertical:</b> $x = a$ is a vertical asymptote if $f(x) \\to \\pm\\infty$ as $x \\to a^-$ or $a^+.$ For a rational function, factor and cancel common factors: the vertical asymptotes are where what’s left of the bottom is $0.$ (A factor that cancels gives a hole, not an asymptote.)</p>' +
+        '<p><b>Vertical:</b> $x = a$ is a vertical asymptote if $f(x) \\to \\pm\\infty$ as $x \\to a^-$ or $a^+.$ For a rational function, factor and cancel common factors: the vertical asymptotes are where what’s left of the denominator is $0.$ (A factor that cancels gives a hole, not an asymptote.)</p>' +
         '<p><b>Horizontal:</b> $y = L$ is a horizontal asymptote if $f(x) \\to L$ as $x \\to \\infty$ or as $x \\to -\\infty.$ Find both limits: they can be different, so a function can have two.</p>' +
-        '<ul class="ref-steps"><li>top degree &lt; bottom degree: $y = 0.$</li><li>equal degrees: $y = $ the ratio of the leading coefficients.</li><li>top degree &gt; bottom degree: none.</li></ul>'
+        '<ul class="ref-steps"><li>numerator degree &lt; denominator degree: $y = 0.$</li><li>equal degrees: $y = $ the ratio of the leading coefficients.</li><li>numerator degree &gt; denominator degree: none.</li></ul>'
       );
     case 'piecewise':
       return (

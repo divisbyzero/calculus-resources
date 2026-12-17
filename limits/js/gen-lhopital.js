@@ -131,14 +131,14 @@ function quotient(r) {
           at: '\\infty', atNum: Infinity, side: '',
           f: g, g: f, forms, ends,
           last: `${frac('e^x', factorial(n))} \\to \\infty`, value: INF, pts: big,
-          lastWords: `The bottom is the constant $${factorial(n)}$ and the top grows without bound.`,
+          lastWords: `The denominator is the constant $${factorial(n)}$ and the numerator grows without bound.`,
         };
       }
       return {
         at: '\\infty', atNum: Infinity, side: '',
         f, g, forms, ends,
         last: `${frac(factorial(n), 'e^x')} \\to 0`, value: iv(0), pts: big,
-        lastWords: `The top is the constant $${factorial(n)}$ and the bottom grows without bound.`,
+        lastWords: `The numerator is the constant $${factorial(n)}$ and the denominator grows without bound.`,
       };
     }
     case 'ln-pow': {
@@ -207,7 +207,7 @@ function quotientProblem(r) {
   const F = `${lim} ${quoTex(P, 0)}`;
   const n = P.forms.filter((x) => x !== 'none').length; // how many times the rule is used
   const trap = P.forms[0] === 'none';
-  const endsWords = (k) => `As $x \\to ${P.at},$ the top goes to $${P.ends[k][0]}$ and the bottom goes to $${P.ends[k][1]}.$`;
+  const endsWords = (k) => `As $x \\to ${P.at},$ the numerator goes to $${P.ends[k][0]}$ and the denominator goes to $${P.ends[k][1]}.$`;
   const chain = [F];
   for (let k = 1; k <= n; k++) chain.push(`${LH} ${lim} ${quoTex(P, k)}`);
   const lastLine = P.value.kind === 'num' && !/\\to/.test(P.last) ? `= ${P.last} = ${P.value.tex}` : `= ${P.value.tex}`;
@@ -224,7 +224,7 @@ function quotientProblem(r) {
   const hints = trap
     ? [`Before using l’Hôpital’s rule, check the form. ${endsWords(0)}`, `It isn’t indeterminate, so l’Hôpital’s rule doesn’t apply. Plug in: $${quoTex(P, 0)} \\to ${P.last}.$`]
     : [
-        `${endsWords(0)} That’s ${FORM_WORDS[P.forms[0]]}, so l’Hôpital’s rule applies: the limit of $\\frac{f}{g}$ is the limit of $\\frac{f'}{g'}$ (differentiate the top and the bottom separately).`,
+        `${endsWords(0)} That’s ${FORM_WORDS[P.forms[0]]}, so l’Hôpital’s rule applies: the limit of $\\frac{f}{g}$ is the limit of $\\frac{f'}{g'}$ (differentiate the numerator and the denominator separately).`,
         `$$${chain.join(' ')}$$ ${n > 1 ? 'Each time it was still indeterminate, so the rule was used again. ' : ''}${P.lastWords || 'Now plug in.'}`,
       ];
   const solution = trap
@@ -244,7 +244,7 @@ function quotientProblem(r) {
         why: () => endsWords(k),
         style: 'text',
       },
-      hints: ['Find what the top and the bottom each go to.'],
+      hints: ['Find what the numerator and the denominator each go to.'],
       summary: P.forms[k] === 'none' ? `${endsWords(k)} Not indeterminate.` : `${endsWords(k)} It’s ${FORM_WORDS[P.forms[k]]}.`,
     };
   };
@@ -258,28 +258,52 @@ function quotientProblem(r) {
       if (e.empty) return result('empty', msg('info', 'Enter the derivative.'));
       if (e.error) return result('error', msg('warn', e.error));
       if (e.ok) return correct();
-      if (sameFn(e.at, other, P.pts)) return wrong(`That’s the derivative of the ${which === 'top' ? 'bottom' : 'top'}.`);
+      if (sameFn(e.at, other, P.pts)) return wrong(`That’s the derivative of the ${which === 'numerator' ? 'denominator' : 'numerator'}.`);
       if (sameFn(e.at, self, P.pts)) return wrong('That’s the function itself: differentiate it.');
       return wrong(`That isn’t the derivative of the ${which}.`);
     };
     return {
-      title: k ? 'Use the rule again' : 'Differentiate the top and the bottom',
-      prompt: k ? 'Still indeterminate: differentiate the top and the bottom again.' : 'Differentiate the top and the bottom separately. (This isn’t the quotient rule.)',
+      title: k ? 'Use the rule again' : 'Differentiate the numerator and the denominator',
+      prompt: k ? 'Still indeterminate: differentiate the numerator and the denominator again.' : 'Differentiate the numerator and the denominator separately. (This isn’t the quotient rule.)',
       rows: [row(`${L1} =`, 'f'), row(`${L2} =`, 'g')],
       check: (v) =>
         combine([
-          { key: 'f', label: '\\text{Top}', res: one(v.f, P.fF[k + 1], P.gF[k + 1], P.fF[k], 'top') },
-          { key: 'g', label: '\\text{Bottom}', res: one(v.g, P.gF[k + 1], P.fF[k + 1], P.gF[k], 'bottom') },
+          { key: 'f', label: '\\text{Numerator}', res: one(v.f, P.fF[k + 1], P.gF[k + 1], P.fF[k], 'numerator') },
+          { key: 'g', label: '\\text{Denominator}', res: one(v.g, P.gF[k + 1], P.fF[k + 1], P.gF[k], 'denominator') },
         ]),
       answer: { f: plainOf(P.f[k + 1][1]), g: plainOf(P.g[k + 1][1]) },
       hints: [`Differentiate $${top}$ and $${bot}$ separately.`],
-      summary: `$$${lim} ${quoTex(P, k)} ${LH} ${lim} ${quoTex(P, k + 1)}$$`,
+      summary: `$$${L1} = ${P.f[k + 1][0]} \\qquad ${L2} = ${P.g[k + 1][0]}$$`,
+    };
+  };
+  // the student writes the new limit: the derivatives' quotient, still inside the limit
+  const rewriteStep = (k) => {
+    const [f0, g0, f1, g1] = [P.fF[k], P.gF[k], P.fF[k + 1], P.gF[k + 1]];
+    const done = `$$${lim} ${quoTex(P, k)} ${LH} ${lim} ${quoTex(P, k + 1)}$$`;
+    return {
+      title: k ? 'Rewrite the limit again' : 'Rewrite the limit',
+      prompt: `By l’Hôpital’s rule, this limit equals the limit of the derivative of the numerator over the derivative of the denominator. Write the new limit. Keep the limit sign in front: the two quotients aren’t equal, only their limits are.`,
+      rows: [row(`${lim} ${quoTex(P, k)} ${LH} ${lim}`, 'q', undefined, 'expr')],
+      check: (v) => {
+        const e = readExpr(v.q, (x) => f1(x) / g1(x), P.pts);
+        if (e.empty) return result('empty', msg('info', 'Enter the new quotient.'));
+        if (e.error) return result('error', msg('warn', e.error));
+        if (e.ok) return correct();
+        if (sameFn(e.at, (x) => g1(x) / f1(x), P.pts)) return wrong('That’s upside down: the derivative of the numerator goes in the numerator.');
+        if (sameFn(e.at, (x) => (f1(x) * g0(x) - f0(x) * g1(x)) / (g0(x) * g0(x)), P.pts)) return wrong('That’s the quotient rule. L’Hôpital’s rule uses the two derivatives separately, as a new quotient.');
+        if (sameFn(e.at, (x) => f0(x) / g0(x), P.pts)) return wrong('That’s the quotient you started with. Use the derivatives from the last step.');
+        return wrong('Not quite. Put the derivative of the numerator over the derivative of the denominator.');
+      },
+      answer: { q: `(${plainOf(P.f[k + 1][1])})/(${plainOf(P.g[k + 1][1])})` },
+      hints: [`The new numerator is $${P.f[k + 1][0]},$ and the new denominator is $${P.g[k + 1][0]}.$`, done],
+      summary: k ? done : `${done}<p>The “L’H” over the equals sign says which rule justifies it.</p>`,
     };
   };
   for (let k = 0; k < P.forms.length; k++) {
     stepwise.push(formStep(k));
     if (P.forms[k] === 'none') break;
     stepwise.push(derivStep(k));
+    stepwise.push(rewriteStep(k));
   }
   if (trap) {
     stepwise.push({

@@ -23,7 +23,7 @@ const around = (a, spread = 1) => [0.13, -0.29, 0.41, -0.57, 0.83, -0.71, 0.07, 
 const coefTex = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`);
 
 // ---------- the families: each gives { kind, a, tex, code, top, bottom, value, simp?, work?, pts } ----------
-//   top, bottom   LaTeX for what the top and bottom are at x = a (to explain plugging in)
+//   top, bottom   LaTeX for what the numerator and bottom are at x = a (to explain plugging in)
 //   simp          the simplified function { tex, code } (0/0 only), equal to f for x ≠ a
 //   work          [LaTeX]: the steps from f to simp (each equal to f for x ≠ a), one a line
 //   cancel        LaTeX for the factor that is canceled (0 at x = a)
@@ -209,7 +209,7 @@ const ROOT_PAIRS = [[4, 9, 5], [3, 16, 5], [2, 5, 3], [1, 3, 2], [6, 13, 7], [-2
 function directFamily(r) {
   const roll = r.next();
   if (roll < 0.55) {
-    // looks like one to factor, but the bottom isn't 0 there
+    // looks like one to factor, but the denominator isn't 0 there
     const a = r.int(-4, 4);
     let b;
     let c;
@@ -337,11 +337,11 @@ export function rationalLimit(r, { direct = true } = {}) {
 // ---------- the problem ----------
 
 const HOW = {
-  factor: 'Factor the top and the bottom: they have a factor in common.',
+  factor: 'Factor the numerator and the denominator: they have a factor in common.',
   cubes: 'Factor with $a^3 - b^3 = (a - b)(a^2 + ab + b^2)$ (or $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$).',
-  conjugate: 'Multiply the top and the bottom by the conjugate of the expression with the square root.',
-  fractions: 'Combine the two fractions on top into one fraction, over a common denominator.',
-  expand: 'Expand the square on top.',
+  conjugate: 'Multiply the numerator and the denominator by the conjugate of the expression with the square root.',
+  fractions: 'Combine the two fractions in the numerator into one fraction, over a common denominator.',
+  expand: 'Expand the square in the numerator.',
 };
 const TECH_TITLE = {
   factor: 'Factor and cancel',
@@ -366,7 +366,7 @@ const zzWrongs = (a) => [
 // What plugging in gives, in words.
 function plugWords(L) {
   if (L.kind === 'direct') return `Plugging in $x = ${L.a}$ gives $${L.plugged},$ a number.`;
-  return `Plugging in $x = ${L.a}{:}$ the top is $${L.top}$ and the bottom is $${L.bottom},$ so it’s $\\frac{0}{0}.$`;
+  return `Plugging in $x = ${L.a}{:}$ the numerator is $${L.top}$ and the denominator is $${L.bottom},$ so it’s $\\frac{0}{0}.$`;
 }
 
 // Plugging in to find the form is scratch work, off to the side: 0/0 is not a value.
@@ -386,8 +386,8 @@ export function genAlgebra(r) {
     ? { wrongs: [...zzWrongs(L.a), ...extraWrongs], fallback: `Not quite. ${HOW[L.kind]} Then plug in.` }
     : {
         wrongs: [
-          ['dne', `Plugging in $x = ${L.a}$ works here: the bottom isn’t $0.$`],
-          ['undef', `Plugging in $x = ${L.a}$ works here: the bottom isn’t $0.$`],
+          ['dne', `Plugging in $x = ${L.a}$ works here: the denominator isn’t $0.$`],
+          ['undef', `Plugging in $x = ${L.a}$ works here: the denominator isn’t $0.$`],
         ],
         fallback: `Not quite. Plug in $x = ${L.a}.$`,
       };
@@ -405,7 +405,7 @@ export function genAlgebra(r) {
       ];
   const solution = zz
     ? `<p>${plugWords(L)} ${ZZ_ASIDE(lim, L.tex)}</p><p>So simplify, keeping the limit on every line until you plug in:</p>$$${full}$$<p>${cancelWhy(L)} The limit sign goes away on the line where $x = ${L.a}$ is plugged in.</p>`
-    : `<p>${L.tex.includes('frac') ? 'The bottom isn’t $0$ at $x = ' + L.a + '$, so' : 'This function is continuous, so'} plug in:</p>$$${F} = ${L.plugged} = ${L.value.tex}$$<p>The limit sign goes away on the line where $x = ${L.a}$ is plugged in.</p>`;
+    : `<p>${L.tex.includes('frac') ? 'The denominator isn’t $0$ at $x = ' + L.a + '$, so' : 'This function is continuous, so'} plug in:</p>$$${F} = ${L.plugged} = ${L.value.tex}$$<p>The limit sign goes away on the line where $x = ${L.a}$ is plugged in.</p>`;
 
   // ---------- step by step ----------
   const formChoices = ['$\\frac{0}{0}$', 'A number', 'A nonzero number over $0$'];
@@ -419,7 +419,7 @@ export function genAlgebra(r) {
       why: () => plugWords(L),
       style: 'text',
     },
-    hints: [`Put $${L.a}$ in for $x$ in the top and in the bottom.`],
+    hints: [`Put $${L.a}$ in for $x$ in the numerator and in the denominator.`],
     summary: zz
       ? `Plugging in $x = ${L.a}$ gives $\\frac{0}{0}{:}$ more work is needed. ${ZZ_ASIDE(lim, L.tex)}`
       : `Plugging in $x = ${L.a}$ gives a number, so that’s the limit.`,

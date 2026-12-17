@@ -19,9 +19,9 @@ function family(r) {
   const kind = weighted(r, [[25, 'sin/x'], [15, 'sin/sin'], [15, 'tan/x'], [10, 'x/sin'], [8, 'sin2'], [7, 'cot'], [8, 'quad'], [6, 'shift'], [6, 'trap']]);
   const ab = qv(Q(a, b));
   const ba = qv(Q(b, a));
-  const upside = [ba.v, 'That’s upside down. Check which constant ends up on top.'];
+  const upside = [ba.v, 'That’s upside down. Check which constant ends up in the numerator.'];
   const one = [1, `$${SIN_LIM},$ but only when the same thing is in the sine and in the denominator. Here they aren’t the same, so rewrite first.`];
-  const zero = [0, 'The top goes to $0,$ but so does the bottom: it’s $\\frac{0}{0}.$ Rewrite it to use $\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1.$'];
+  const zero = [0, 'The numerator goes to $0,$ but so does the denominator: it’s $\\frac{0}{0}.$ Rewrite it to use $\\lim_{\\theta \\to 0} \\frac{\\sin\\theta}{\\theta} = 1.$'];
   const bx = cx(b);
   switch (kind) {
     case 'sin/x':
@@ -31,7 +31,7 @@ function family(r) {
         value: ab,
         rewrite: `${fr(a, b)}\\cdot ${frac(sinT(a), cx(a))}`,
         limits: `${fr(a, b)}\\cdot 1`,
-        how: `To use it with $${sinT(a)},$ you need $${cx(a)}$ in the denominator: multiply the top and the bottom by $${a}.$`,
+        how: `To use it with $${sinT(a)},$ you need $${cx(a)}$ in the denominator: multiply the numerator and the denominator by $${a}.$`,
         wrongs: [upside, one, zero],
       };
     case 'sin/sin': {
@@ -44,7 +44,7 @@ function family(r) {
         rewrite: `${frac(sinT(a), cx(a))}\\cdot ${frac(cx(bb), sinT(bb))}\\cdot ${frac(cx(a), cx(bb))}`,
         limits: `1 \\cdot 1 \\cdot ${frac(a, bb)}`,
         how: `Use it for each sine: write the quotient as $${frac(sinT(a), cx(a))}\\cdot ${frac(cx(bb), sinT(bb))}$ times what’s left over.`,
-        wrongs: [[bb / a, 'That’s upside down. Check which constant ends up on top.'], one, zero],
+        wrongs: [[bb / a, 'That’s upside down. Check which constant ends up in the numerator.'], one, zero],
       };
     }
     case 'tan/x':
@@ -64,8 +64,8 @@ function family(r) {
         value: ba,
         rewrite: `${frac(b, a)}\\cdot ${frac(cx(a), sinT(a))}`,
         limits: `${frac(b, a)}\\cdot 1`,
-        how: `$\\frac{\\theta}{\\sin\\theta} = \\frac{1}{\\sin\\theta / \\theta}$ goes to $1$ too. You need $${cx(a)}$ on top, to go with $${sinT(a)}.$`,
-        wrongs: [[ab.v, 'That’s upside down. Check which constant ends up on top.'], one, [0, 'The bottom goes to $0,$ but so does the top: it’s $\\frac{0}{0}.$']],
+        how: `$\\frac{\\theta}{\\sin\\theta} = \\frac{1}{\\sin\\theta / \\theta}$ goes to $1$ too. You need $${cx(a)}$ in the numerator, to go with $${sinT(a)}.$`,
+        wrongs: [[ab.v, 'That’s upside down. Check which constant ends up in the numerator.'], one, [0, 'The denominator goes to $0,$ but so does the numerator: it’s $\\frac{0}{0}.$']],
       };
     case 'sin2': {
       const q = qv(Q(a * a, b));
@@ -86,8 +86,8 @@ function family(r) {
         value: qv(Q(1, a)),
         rewrite: `${frac(`x${cosT(a)}`, sinT(a))} = ${frac(1, a)}\\cdot ${frac(cx(a), sinT(a))}\\cdot ${cosT(a)}`,
         limits: `${frac(1, a)}\\cdot 1 \\cdot 1`,
-        how: `Write $\\cot(${cx(a)}) = ${frac(cosT(a), sinT(a))}.$ Then you need $${cx(a)}$ on top, to go with $${sinT(a)}.$`,
-        wrongs: [[a, 'That’s upside down. Check which constant ends up on top.'], one, [0, 'It’s $0 \\cdot \\infty$ as it stands, which is indeterminate: rewrite it as a quotient.']],
+        how: `Write $\\cot(${cx(a)}) = ${frac(cosT(a), sinT(a))}.$ Then you need $${cx(a)}$ in the numerator, to go with $${sinT(a)}.$`,
+        wrongs: [[a, 'That’s upside down. Check which constant ends up in the numerator.'], one, [0, 'It’s $0 \\cdot \\infty$ as it stands, which is indeterminate: rewrite it as a quotient.']],
       };
     case 'quad':
       return {
@@ -96,7 +96,7 @@ function family(r) {
         value: ab,
         rewrite: `${frac(sinT(a), `x(x + ${b})`)} = ${frac(sinT(a), cx(a))}\\cdot ${frac(a, `x + ${b}`)}`,
         limits: `1 \\cdot ${fr(a, b)}`,
-        how: `Factor the bottom: $x^2 + ${bx} = x(x + ${b}).$ Then you need $${cx(a)}$ under $${sinT(a)}.$`,
+        how: `Factor the denominator: $x^2 + ${bx} = x(x + ${b}).$ Then you need $${cx(a)}$ under $${sinT(a)}.$`,
         wrongs: [upside, one, zero, [a, `Don’t forget the factor $x + ${b}{:}$ it goes to $${b}.$`]],
       };
     case 'shift': {
@@ -110,7 +110,7 @@ function family(r) {
         rewrite: `${frac(`\\sin(x - ${c})`, `x - ${c}`)}\\cdot ${frac(1, `x + ${c}`)}`,
         limits: `1 \\cdot ${frac(1, 2 * c)}`,
         how: `Factor $x^2 - ${c * c} = (x - ${c})(x + ${c}).$ As $x \\to ${c},$ $\\theta = x - ${c}$ goes to $0,$ so $\\frac{\\sin(x - ${c})}{x - ${c}} \\to 1.$`,
-        wrongs: [[1, `$\\frac{\\sin(x - ${c})}{x - ${c}} \\to 1,$ but there’s another factor: $\\frac{1}{x + ${c}}.$`], [0, 'It’s $\\frac{0}{0}$ as it stands. Factor the bottom.'], [1 / c, `Check the other factor: $x + ${c} \\to ${2 * c}.$`]],
+        wrongs: [[1, `$\\frac{\\sin(x - ${c})}{x - ${c}} \\to 1,$ but there’s another factor: $\\frac{1}{x + ${c}}.$`], [0, 'It’s $\\frac{0}{0}$ as it stands. Factor the denominator.'], [1 / c, `Check the other factor: $x + ${c} \\to ${2 * c}.$`]],
       };
     }
     default: {
@@ -129,7 +129,7 @@ function family(r) {
         trap: true,
         plugged: frac(sinv, at),
         how: `Here $x \\to ${at},$ not $0.$ $\\frac{\\sin x}{x}$ is continuous at $x = ${at},$ so plug in.`,
-        wrongs: [[1, `$\\frac{\\sin x}{x} \\to 1$ only as $x \\to 0.$ Here $x \\to ${at},$ and the bottom isn’t $0{:}$ plug in.`]],
+        wrongs: [[1, `$\\frac{\\sin x}{x} \\to 1$ only as $x \\to 0.$ Here $x \\to ${at},$ and the denominator isn’t $0{:}$ plug in.`]],
       };
     }
   }
