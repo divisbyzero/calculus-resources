@@ -86,7 +86,7 @@ export const ZERO_ZERO =
 const DIV_ZERO =
   'You can’t divide by $0.$ When the values grow without bound, the answer is $\\infty$ or $-\\infty$; when they don’t settle down (or go different ways on the two sides), the limit does not exist: type <code>DNE</code>.';
 const SAY_MORE =
-  'True, but you can say more. The values grow without bound, all in the same direction, so the limit is $\\infty$ or $-\\infty.$ Which is it?';
+  'True, but you can say more. The values grow without bound, all in the same direction, so the limit is $\\infty$ or $-\\infty.$ Which is it? (Type <code>infinity</code> or <code>-infinity</code>, or use the button.)';
 const NOT_UNDEF = 'For a limit, write <code>DNE</code> (does not exist). “Undefined” is for the value of a function at a point.';
 
 // A typed value against the right one.

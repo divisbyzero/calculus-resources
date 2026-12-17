@@ -6,7 +6,7 @@ import { ptex, pcode, peval, fromRoots, linTex, trim } from './poly.js';
 import { checkValue, checkList, combine, qv, iv, DNE } from './check.js';
 import { frac, limTex, row, weighted, valueStep, shuffler } from './common.js';
 import { genGraphContinuity } from './gen-graph.js';
-import { rationalLimit } from './gen-algebra.js';
+import { rationalLimit, limChain, cancelWhy } from './gen-algebra.js';
 
 const cases = (lines) => `\\begin{cases} ${lines.map(([e, cond]) => `${e} & \\text{if } ${cond}`).join(' \\\\ ')} \\end{cases}`;
 
@@ -54,11 +54,11 @@ function piecewiseLimits(r) {
   };
   const keys = ['l', 'r', 't', 'v'];
   return {
-    prompt: `Let $$f(x) = ${cases(lines)}$$ Find each limit and the value of $f$. (Type <code>DNE</code> for a limit that does not exist.)`,
+    prompt: `Let $$f(x) = ${cases(lines)}$$ Find each limit and the value of $f$. (Type the answers, or use the buttons for $\\infty,$ $-\\infty$ or a limit that does not exist.)`,
     ref: 'piecewise',
     steps: [
       {
-        rows: keys.map((k) => row(`${L[k]} =`, k)),
+        rows: keys.map((k) => row(`${L[k]} =`, k, undefined, k === 'v' ? 'value' : undefined)),
         check: (vals) => combine(keys.map((k) => ({ key: k, label: L[k], res: checkValue(vals[k], T[k], OPTS[k]) }))),
         answer: Object.fromEntries(keys.map((k) => [k, T[k].plain])),
         hints: [
@@ -166,11 +166,11 @@ function absProblem(r) {
   };
   const keys = ['l', 'r', 't'];
   return {
-    prompt: `Find each limit. (Type <code>DNE</code> for a limit that does not exist.)`,
+    prompt: `Find each limit. (Type the answers, or use the buttons for $\\infty,$ $-\\infty$ or a limit that does not exist.)`,
     ref: 'piecewise',
     steps: [
       {
-        rows: keys.map((k) => row(`${L[k]} =`, k)),
+        rows: keys.map((k) => row(`${L[k]} =`, k, undefined, k === 'v' ? 'value' : undefined)),
         check: (vals) => combine(keys.map((k) => ({ key: k, label: L[k].replace(tex, '').trim() || L[k], res: checkValue(vals[k], T[k], OPTS[k]) }))),
         answer: Object.fromEntries(keys.map((k) => [k, T[k].plain])),
         hints: [
@@ -198,10 +198,10 @@ function removable(r) {
     steps: [
       valueStep(`f(${L.a})`, L.value, { wrongs: [[0, `Plugging in gives $\\frac{0}{0},$ not $0.$ $f$ is continuous at $${L.a}$ when $f(${L.a})$ equals the limit there: find $${limTex(L.a)} f(x).$`], ['undef', 'Find the number that fills the hole.'], ['dne', 'The limit exists here: simplify, then plug in.']], fallback: `Not quite. $f$ is continuous at $x = ${L.a}$ when $f(${L.a}) = ${limTex(L.a)} f(x).$ Find that limit.` }, [
         `$f$ is continuous at $x = ${L.a}$ when $f(${L.a}) = ${limTex(L.a)} f(x).$ So find the limit.`,
-        `$$${L.tex} = ${L.work} = ${L.simp.tex}$$ for $x \\ne ${L.a}.$ Plug in $x = ${L.a}.$`,
+        `$$${limChain(limTex(L.a), 'f(x)', [L.tex, ...L.work, L.simp.tex])}$$ ${cancelWhy(L)} Now plug in $x = ${L.a}.$`,
       ]),
     ],
-    solution: `<p>For $x \\ne ${L.a},$</p>$$${L.tex} = ${L.work} = ${L.simp.tex},$$<p>so $${limTex(L.a)} f(x) = ${L.value.tex}.$ Defining $f(${L.a}) = ${L.value.tex}$ fills the hole and makes $f$ continuous there.</p>`,
+    solution: `<p>Find the limit, keeping the limit sign on every line until you plug in:</p>$$${limChain(limTex(L.a), 'f(x)', [L.tex, ...L.work, L.simp.tex], L.ends)}$$<p>${cancelWhy(L)} So $${limTex(L.a)} f(x) = ${L.value.tex}.$ Defining $f(${L.a}) = ${L.value.tex}$ fills the hole and makes $f$ continuous there.</p>`,
     numeric: { code: L.code, at: L.a, side: '', value: L.value },
   };
 }

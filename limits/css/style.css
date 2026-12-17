@@ -507,3 +507,29 @@ body:not(.plain-entry) .preview-row { display: none !important; }
 @media (max-width: 520px) { .hero-tagline { display: none; } }
 
 .prompt code, .hint code { white-space: nowrap; }
+
+/* Buttons beside a box: DNE: ∞, DNE: −∞, DNE: other (for a limit), undefined (for a value) */
+.quick { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; margin-left: 0.25rem; }
+.quick-btn {
+  font: inherit; font-size: 0.8rem; line-height: 1.2; padding: 0.28rem 0.55rem; border-radius: 999px;
+  border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; cursor: pointer; white-space: nowrap;
+}
+.quick-btn:hover { border-color: #15803d; color: #15803d; background: #f0fdf4; }
+.quick-btn .katex { font-size: 1em !important; }
+.step.done .quick-btn, .done .quick-btn { opacity: 0.45; pointer-events: none; }
+@media (max-width: 600px) { .quick { margin-left: 0; flex-basis: 100%; } }
+@media (max-width: 600px) { .row:has(.quick) { margin-bottom: 0.75rem; } }
+
+/* "Which line?" (the notation problems): one row of buttons when they fit */
+.choices.math.pick.lines.cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.choices.math.pick.lines.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.choices.math.pick.lines.cols5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 600px) { .choices.math.pick.lines { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Long chains of equalities (one step a line) in solutions, summaries and hints: smaller on a
+   phone, and they scroll sideways rather than widen the page if a line is still too long */
+.solution .katex-display, .step-summary .katex-display, .hints .katex-display, .feedback .katex-display { overflow-x: auto; overflow-y: hidden; padding-bottom: 2px; }
+@media (max-width: 600px) {
+  .solution .katex-display, .step-summary .katex-display, .hints .katex-display { font-size: 0.86em; }
+  .prompt .katex-display:has(.base + .base) { font-size: 1em; }
+}

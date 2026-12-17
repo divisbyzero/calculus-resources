@@ -247,7 +247,19 @@ for (const topic of TOPICS) {
           if (res.status !== 'wrong' || !/open circle/.test(res.messages[0].html)) fail(where, `the open circle for f(c) not named: ${res.messages[0]?.html}`);
         }
       }
-      if (topic === 'algebra' && p.stepwise.length === 3 && p.numeric.value.v !== 0) {
+      if (p.notation) {
+        // one line breaks the notation, and it is the right answer; the rest keep it
+        const { lines, bad } = p.notation;
+        if (p.steps[0].choices.correct !== bad) fail(where, 'notation: the wrong line is marked right');
+        const plugAt = lines.findIndex((ln) => ln.kind === 'plug' || ln.kind === 'value');
+        lines.forEach((ln, k) => {
+          const hasLim = ln.tex.includes('\\lim');
+          if (k === bad) {
+            if (ln.kind === 'dropped' ? hasLim || !/x/.test(ln.tex) : ln.tex !== '\\frac{0}{0}') fail(where, `notation: line ${k + 1} isn’t a mistake`);
+          } else if (k < plugAt ? !hasLim : hasLim) fail(where, `notation: line ${k + 1} is wrong too`);
+        });
+      }
+      if (topic === 'algebra' && p.stepwise?.length === 3 && p.numeric.value.v !== 0) {
         const res = p.steps[0].check({ a: '0' });
         if (res.status !== 'wrong' || !/isn’t \$0/.test(res.messages[0].html)) fail(where, `0/0 = 0 not named: ${res.messages[0]?.html}`);
         // the simplifying step: the unsimplified function is turned away as still 0/0

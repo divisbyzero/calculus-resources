@@ -163,10 +163,41 @@ function renderPanel() {
 const inputHtml = (key, label, size) =>
   `<input class="ans${size ? ' ' + size : ''}" data-key="${key}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
 
+// Buttons beside a box that fill it in: ∞, −∞ and DNE for a limit (all three are ways a limit
+// does not exist), undefined for a value. [label, plain text, LaTeX for a math field]
+const QUICK = {
+  limit: [
+    ['DNE: $\\infty$', 'infinity', '\\infty', 'Does not exist: infinity'],
+    ['DNE: $-\\infty$', '-infinity', '-\\infty', 'Does not exist: negative infinity'],
+    ['DNE: other', 'DNE', '\\mathrm{DNE}', 'Does not exist, and is not infinity or negative infinity'],
+  ],
+  value: [['undefined', 'undefined', '\\mathrm{undefined}', 'Undefined']],
+};
+const quickHtml = (key, kind) =>
+  QUICK[kind]
+    ? `<span class="quick" role="group" aria-label="${kind === 'limit' ? 'Limits that do not exist' : 'Values'}">${QUICK[kind]
+        .map(([label, plain, tex, aria], k) => `<button class="quick-btn" type="button" data-key="${key}" data-kind="${kind}" data-k="${k}" aria-label="${aria}">${label}</button>`)
+        .join('')}</span>`
+    : '';
+
+// Fill a box from a button, in its math field too when typeset entry is on.
+function fillBox(li, btn) {
+  const input = li.querySelector(`input.ans[data-key="${btn.dataset.key}"]`);
+  if (!input || input.readOnly) return;
+  const [, plain, tex] = QUICK[btn.dataset.kind][+btn.dataset.k];
+  input.value = plain;
+  if (input._mf) input._mf.value = tex;
+  input.dispatchEvent(new Event('input'));
+  focusBox(input);
+}
+
 function rowHtml(parts) {
   const lead = parts.filter((x) => x.tex !== undefined).map((x) => x.tex).join(' … ');
   // display style, so a limit's x → a sits under the lim and a fraction is full size
-  return `<div class="row">${parts.map((x) => (x.key ? inputHtml(x.key, lead.replace(/"/g, '&quot;'), x.size) : texHtml(`\\displaystyle ${tidyTex(x.tex)}`))).join('')}</div>`;
+  const kind = (x) => x.kind || (/\\lim(?![a-z])/.test(lead) ? 'limit' : null);
+  return `<div class="row">${parts
+    .map((x) => (x.key ? inputHtml(x.key, lead.replace(/"/g, '&quot;'), x.size) + quickHtml(x.key, kind(x)) : texHtml(`\\displaystyle ${tidyTex(x.tex)}`)))
+    .join('')}</div>`;
 }
 
 function stepHtml(s, i, multi) {
@@ -218,6 +249,7 @@ function wireStep(li) {
     });
   });
   li.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => pick(i, +b.dataset.k)));
+  li.querySelectorAll('.quick-btn').forEach((b) => b.addEventListener('click', () => fillBox(li, b)));
   li.querySelector('[data-act=check]')?.addEventListener('click', () => checkStep(i));
   li.querySelector('[data-act=hint]').addEventListener('click', () => showHint(i));
   li.querySelector('[data-act=stepwise]')?.addEventListener('click', stepByStep);

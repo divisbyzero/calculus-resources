@@ -54,7 +54,10 @@ export function referenceHtml(ref, flags = {}) {
         '<ol class="ref-steps"><li><b>Factor</b> and cancel the common factor.</li><li><b>Multiply by the conjugate</b> of a difference with a square root: $(\\sqrt{u} - b)(\\sqrt{u} + b) = u - b^2.$</li><li><b>Combine fractions</b> over a common denominator.</li><li><b>Expand</b> powers and simplify.</li></ol>' +
         '<p class="ref-note">Factoring formulas:</p>' +
         D('\\begin{aligned} a^2 - b^2 &= (a - b)(a + b) \\\\ a^3 - b^3 &= (a - b)(a^2 + ab + b^2) \\\\ a^3 + b^3 &= (a + b)(a^2 - ab + b^2) \\end{aligned}') +
-        '<p class="ref-note">Canceling is allowed because the two functions agree for every $x \\ne a,$ and so have the same limit at $a.$</p>'
+        '<p class="ref-note">Canceling is allowed because the two functions agree for every $x \\ne a,$ and so have the same limit at $a.$</p>' +
+        '<p><b>Notation.</b> Write the limit on every line until you plug in; once $x$ is plugged in, the limit sign goes away:</p>' +
+        D('\\begin{aligned} \\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2} &= \\lim_{x \\to 2} \\frac{(x - 2)(x + 2)}{x - 2} \\\\ &= \\lim_{x \\to 2} (x + 2) \\\\ &= 2 + 2 = 4 \\end{aligned}') +
+        '<p class="ref-note">Without the limit sign, a line says the limit equals a function of $x,$ which is false. And plugging in first to find $\\frac{0}{0}$ is scratch work: never write $\\displaystyle\\lim_{x \\to 2} \\frac{x^2 - 4}{x - 2} = \\frac{0}{0}.$</p>'
       );
     case 'trig':
       return (

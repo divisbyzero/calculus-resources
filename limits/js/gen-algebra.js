@@ -25,7 +25,8 @@ const coefTex = (k) => (k === 1 ? '' : k === -1 ? '-' : `${k}`);
 // ---------- the families: each gives { kind, a, tex, code, top, bottom, value, simp?, work?, pts } ----------
 //   top, bottom   LaTeX for what the top and bottom are at x = a (to explain plugging in)
 //   simp          the simplified function { tex, code } (0/0 only), equal to f for x ≠ a
-//   work          LaTeX from f to simp
+//   work          [LaTeX]: the steps from f to simp (each equal to f for x ≠ a), one a line
+//   cancel        LaTeX for the factor that is canceled (0 at x = a)
 
 function factorFamily(r) {
   let a = r.int(-5, 5);
@@ -77,7 +78,8 @@ function factorFamily(r) {
     top: '0',
     bottom: '0',
     simp,
-    work: `${frac(Nf, Df)}`,
+    work: [frac(Nf, Df)],
+    cancel: linTex(a),
     value,
     pts: around(a),
   };
@@ -99,7 +101,8 @@ function cubesFamily(r) {
     top: '0',
     bottom: '0',
     simp: flip ? { tex: frac(1, ptex(quad)), code: `1/${pcode(quad)}` } : { tex: ptex(quad), code: pcode(quad) },
-    work: flip ? frac(linTex(t), Nf) : frac(Nf, linTex(t)),
+    work: [flip ? frac(linTex(t), Nf) : frac(Nf, linTex(t))],
+    cancel: linTex(t),
     value: flip ? qv(Q(1, 3 * t * t)) : iv(3 * t * t),
     t,
     pts: around(t),
@@ -127,7 +130,8 @@ function conjugateFamily(r) {
       top: '0',
       bottom: `\\sqrt{${q * q}} - ${q} = 0`,
       simp: { tex: conj, code: `${rootCode} + ${q}` },
-      work: `${frac(`(${den})(${conj})`, `(${root} - ${q})(${conj})`)} = ${frac(`(${den})(${conj})`, `${inner} - ${q * q}`)} = ${frac(`(${den})(${conj})`, den)}`,
+      work: [frac(`(${den})(${conj})`, `(${root} - ${q})(${conj})`), frac(`(${den})(${conj})`, `${inner} - ${q * q}`), frac(`(${den})(${conj})`, den)],
+      cancel: den,
       value: iv(2 * q),
       conj,
       pts: around(a, 0.6),
@@ -145,7 +149,8 @@ function conjugateFamily(r) {
     top: neg ? `${q} - \\sqrt{${q * q}} = 0` : `\\sqrt{${q * q}} - ${q} = 0`,
     bottom: '0',
     simp: { tex: frac(neg ? -1 : 1, conj), code: `${neg ? -1 : 1}/(${rootCode} + ${q})` },
-    work: `${frac(`(${topTex})(${conj})`, `(${den})(${conj})`)} = ${frac(diff, `(${den})(${conj})`)} = ${frac(after, `(${den})(${conj})`)}`,
+    work: [frac(`(${topTex})(${conj})`, `(${den})(${conj})`), frac(diff, `(${den})(${conj})`), frac(after, `(${den})(${conj})`)],
+    cancel: den,
     value: qv(Q(neg ? -1 : 1, 2 * q)),
     conj,
     pts: around(a, 0.6),
@@ -172,7 +177,8 @@ function fractionsFamily(r) {
     top: `${neg ? `\\frac{1}{${m}} - \\frac{1}{${m}}` : `\\frac{1}{${m}} - \\frac{1}{${m}}`} = 0`,
     bottom: '0',
     simp: { tex: frac(neg ? 1 : -1, mxp), code: `${neg ? 1 : -1}/(${m}*(x + (${p})))` },
-    work: `${frac(frac(neg ? `${xp} - ${m}` : `${m} - (${xp})`, mxp), den)} = ${frac(neg ? den : `-(${den})`, `${mxp}(${den})`)}`,
+    work: [frac(frac(neg ? `${xp} - ${m}` : `${m} - (${xp})`, mxp), den), frac(neg ? den : `-(${den})`, `${mxp}(${den})`)],
+    cancel: den,
     value: qv(Q(neg ? 1 : -1, m * m)),
     m,
     pts: around(a, 0.5),
@@ -191,7 +197,8 @@ function expandFamily(r) {
     top: `${paren(t)}^2 - ${t2} = 0`,
     bottom: '0',
     simp: { tex: linTex(-2 * t), code: `x + (${2 * t})` },
-    work: `${frac(`x^2 ${t > 0 ? '+' : '-'} ${Math.abs(2 * t)}x + ${t2} - ${t2}`, 'x')} = ${frac(`x(${linTex(-2 * t)})`, 'x')}`,
+    work: [frac(`x^2 ${t > 0 ? '+' : '-'} ${Math.abs(2 * t)}x + ${t2} - ${t2}`, 'x'), frac(`x(${linTex(-2 * t)})`, 'x')],
+    cancel: 'x',
     value: iv(2 * t),
     pts: around(0, 0.5),
   };
@@ -251,6 +258,62 @@ function directFamily(r) {
   };
 }
 
+// Plug x = a into LaTeX for an expression in x: 2x → 2(3), x^{2} → (-2)^{2}, x + 4 → 3 + 4.
+// A lone x (a whole numerator or denominator, or the whole expression) needs no parentheses.
+export function plugIn(tex, a) {
+  if (tex === 'x') return `${a}`;
+  return tex
+    .replace(/(\d)x/g, `$1(${a})`)
+    .replace(/\{x\}/g, `{${a}}`)
+    .replace(/(?<!\\[a-zA-Z]*)x/g, paren(a));
+}
+
+// A chain of equalities that keeps \lim_{x → a} on every line until x = a is plugged in,
+// one step a line, so that it runs down the page rather than off the side:
+//   \lim f(x) = \lim (step 1)
+//             = \lim (step 2)
+//             = (plugged in)        (the limit is gone once x is gone)
+//             = value
+// lhs: the first function; steps: the functions after it; ends: what follows the last
+// limit (the plugged-in expression and the value), with no limit.
+// When the first line would be too wide for a phone, the first limit goes on a line of its own
+// and the steps follow, indented:
+//   \lim f(x)
+//     = \lim (step 1)
+//     = ...
+export function limChain(lim, lhs, steps, ends = []) {
+  const rhs = [...steps.map((t) => `${lim} ${t}`), ...ends];
+  const widest = Math.max(...rhs.map(texWidth));
+  if (texWidth(`${lim} ${lhs}`) + widest > 34) {
+    const lines = [`& ${lim} ${lhs}`, ...rhs.map((t) => `& \\qquad = ${t}`)];
+    return `\\begin{aligned} ${lines.join(' \\\\ ')} \\end{aligned}`;
+  }
+  const lines = [`${lim} ${lhs} &= ${rhs[0]}`, ...rhs.slice(1).map((t) => `&= ${t}`)];
+  return `\\begin{aligned} ${lines.join(' \\\\ ')} \\end{aligned}`;
+}
+
+// About how wide some LaTeX is, in characters: a fraction is as wide as its wider part.
+export function texWidth(tex) {
+  let t = tex.replace(/\\lim_\{[^{}]*\}/g, 'lim  ').replace(/\\left|\\right|\\displaystyle/g, '');
+  for (let k = 0; k < 20; k++) {
+    const u = t
+      .replace(/\\sqrt\{([^{}]*)\}/g, '√$1')
+      .replace(/\^\{([^{}]*)\}/g, (_, s) => 'e'.repeat(Math.ceil(s.length / 2)))
+      .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => 'w'.repeat(Math.max(a.length, b.length)));
+    if (u === t) break;
+    t = u;
+  }
+  return t.replace(/\\[a-zA-Z]+/g, 'c').replace(/[\s{}]/g, '').length;
+}
+
+// Why canceling is allowed inside the limit.
+export const cancelWhy = (L) =>
+  `Canceling $${L.cancel}$ is allowed because, as $x \\to ${L.a},$ $x$ is never equal to $${L.a},$ so $${L.cancel} \\ne 0.$`;
+
+// The rule for the notation, said once where it matters.
+export const NOTATION = (lim) =>
+  `Keep $${lim}$ in front of every line until you plug in $x$: each line is a limit, not a function. Once $x$ is plugged in, the limit sign goes away.`;
+
 export function rationalLimit(r, { direct = true } = {}) {
   const fam = weighted(r, [
     [direct ? 20 : 0, directFamily],
@@ -262,7 +325,12 @@ export function rationalLimit(r, { direct = true } = {}) {
   ]);
   const L = fam(r);
   L.fn = fnOf(L.code);
-  if (L.simp) L.simp.fn = fnOf(L.simp.code);
+  if (L.simp) {
+    L.simp.fn = fnOf(L.simp.code);
+    L.simpAt = plugIn(L.simp.tex, L.a);
+    // what follows the last limit: x plugged in, then the value (once, if they're the same)
+    L.ends = L.simpAt === L.value.tex ? [L.value.tex] : [L.simpAt, L.value.tex];
+  }
   return L;
 }
 
@@ -301,7 +369,12 @@ function plugWords(L) {
   return `Plugging in $x = ${L.a}{:}$ the top is $${L.top}$ and the bottom is $${L.bottom},$ so it’s $\\frac{0}{0}.$`;
 }
 
+// Plugging in to find the form is scratch work, off to the side: 0/0 is not a value.
+const ZZ_ASIDE = (lim, tex) =>
+  `That’s scratch work, not part of the answer: $\\frac{0}{0}$ isn’t a number, so never write $${lim} ${tex} = \\frac{0}{0}.$ It only tells you there’s more to do.`;
+
 export function genAlgebra(r) {
+  if (r.next() < 0.18) return notationProblem(r);
   const L = rationalLimit(r);
   const lim = limTex(L.a);
   const F = `${lim} ${L.tex}`;
@@ -318,25 +391,28 @@ export function genAlgebra(r) {
         ],
         fallback: `Not quite. Plug in $x = ${L.a}.$`,
       };
+  // the whole computation, and the part before plugging in
+  const full = zz ? limChain(lim, L.tex, [...L.work, L.simp.tex], L.ends) : null;
+  const simpChain = zz ? limChain(lim, L.tex, [...L.work, L.simp.tex]) : null;
   const hints = zz
     ? [
         `Plugging in $x = ${L.a}$ gives $\\frac{0}{0},$ which is indeterminate, so simplify first. ${HOW[L.kind]}`,
-        `$$${L.tex} = ${L.work} = ${L.simp.tex}$$ for $x \\ne ${L.a}.$ Now plug in $x = ${L.a}.$`,
+        `$$${simpChain}$$ ${cancelWhy(L)} Now plug in $x = ${L.a}.$`,
       ]
     : [
         'Try plugging in first. If that gives a number, that number is the limit.',
         `${plugWords(L)}`,
       ];
   const solution = zz
-    ? `<p>${plugWords(L)} Simplify:</p>$$${L.tex} = ${L.work} = ${L.simp.tex} \\quad (x \\ne ${L.a})$$<p>The two agree except at $x = ${L.a},$ so they have the same limit there:</p>$$${F} = ${lim} ${L.simp.tex} = ${L.value.tex}$$`
-    : `<p>${L.tex.includes('frac') ? 'The bottom isn’t $0$ at $x = ' + L.a + '$, so' : 'This function is continuous, so'} plug in:</p>$$${F} = ${L.plugged} = ${L.value.tex}$$`;
+    ? `<p>${plugWords(L)} ${ZZ_ASIDE(lim, L.tex)}</p><p>So simplify, keeping the limit on every line until you plug in:</p>$$${full}$$<p>${cancelWhy(L)} The limit sign goes away on the line where $x = ${L.a}$ is plugged in.</p>`
+    : `<p>${L.tex.includes('frac') ? 'The bottom isn’t $0$ at $x = ' + L.a + '$, so' : 'This function is continuous, so'} plug in:</p>$$${F} = ${L.plugged} = ${L.value.tex}$$<p>The limit sign goes away on the line where $x = ${L.a}$ is plugged in.</p>`;
 
   // ---------- step by step ----------
   const formChoices = ['$\\frac{0}{0}$', 'A number', 'A nonzero number over $0$'];
   const right = zz ? 0 : 1;
   const plugStep = {
     title: 'Plug in',
-    prompt: `What do you get when you plug $x = ${L.a}$ into $${L.tex}?$`,
+    prompt: `What do you get when you plug $x = ${L.a}$ into $${L.tex}?$ (This is scratch work, to see what kind of limit it is.)`,
     choices: {
       options: formChoices,
       correct: right,
@@ -344,38 +420,42 @@ export function genAlgebra(r) {
       style: 'text',
     },
     hints: [`Put $${L.a}$ in for $x$ in the top and in the bottom.`],
-    summary: zz ? `Plugging in $x = ${L.a}$ gives $\\frac{0}{0}{:}$ more work is needed.` : `Plugging in $x = ${L.a}$ gives a number, so that’s the limit.`,
+    summary: zz
+      ? `Plugging in $x = ${L.a}$ gives $\\frac{0}{0}{:}$ more work is needed. ${ZZ_ASIDE(lim, L.tex)}`
+      : `Plugging in $x = ${L.a}$ gives a number, so that’s the limit.`,
   };
-  const limitStep = (title, lhs, rhsTex) => ({
+  const limitStep = (title, lhs, ends, extra = {}) => ({
     title,
     rows: [row(`${lhs} =`)],
     check: (v) => checkValue(v.a, L.value, opts),
     answer: { a: L.value.plain },
-    hints: zz ? [`Plug $x = ${L.a}$ into $${L.simp.tex}.$`] : [plugWords(L)],
-    summary: `$$${lhs} = ${rhsTex}${rhsTex === L.value.tex ? '' : ` = ${L.value.tex}`}$$`,
+    hints: zz ? [`Plug $x = ${L.a}$ into $${L.simp.tex}.$ Once you do, the limit sign goes away: $$${limChain(lim, L.simp.tex, [], ends)}$$`] : [plugWords(L)],
+    summary: `$$${limChain(lim, lhs.replace(`${lim} `, ''), [], ends)}$$`,
+    ...extra,
   });
   let stepwise;
   if (zz) {
     const simpStep = {
       title: TECH_TITLE[L.kind],
-      prompt: `${HOW[L.kind]} Then cancel, and type what’s left.`,
-      rows: [row(`${L.tex} =`)],
+      prompt: `${HOW[L.kind]} Then cancel, and type what’s left. The limit stays in front of it: until you plug in $x,$ every line is a limit.`,
+      // the box is inside the limit: \lim f(x) = \lim [ ]
+      rows: [row(`${F} = ${lim}`, 'a', undefined, 'expr')],
       check: (v) => {
         const e = readExpr(v.a, L.fn, L.pts);
         if (e.empty) return result('empty', msg('info', 'Enter the simplified expression.'));
         if (e.error) return result('error', msg('warn', e.error));
-        if (!e.ok) return wrong(`That isn’t equal to $${L.tex}.$ ${HOW[L.kind]}`);
+        if (!e.ok) return wrong(`That isn’t equal to $${L.tex}$ (for $x \\ne ${L.a}$). ${HOW[L.kind]}`);
         const at = e.at(L.a);
         if (!Number.isFinite(at)) return result('error', msg('warn', `That’s equal to it, but it still gives $\\frac{0}{0}$ (or divides by $0$) at $x = ${L.a}.$ Cancel the factor that is $0$ there.`));
         return correct();
       },
       answer: { a: L.simp.code.replace(/\*/g, '') },
-      hints: [HOW[L.kind], `$$${L.tex} = ${L.work}$$ Cancel the common factor.`],
-      summary: `$$${L.tex} = ${L.work} = ${L.simp.tex} \\quad (x \\ne ${L.a})$$`,
+      hints: [HOW[L.kind], `$$${limChain(lim, L.tex, L.work)}$$ Cancel the common factor. ${cancelWhy(L)}`],
+      summary: `$$${simpChain}$$<p>${cancelWhy(L)}</p>`,
     };
-    stepwise = [plugStep, simpStep, limitStep('Plug in again', `${lim} ${L.simp.tex}`, L.value.tex)];
+    stepwise = [plugStep, simpStep, limitStep('Plug in again', `${lim} ${L.simp.tex}`, L.ends)];
   } else {
-    stepwise = [plugStep, limitStep('The limit', F, `${L.plugged}`)];
+    stepwise = [plugStep, limitStep('The limit', F, [L.plugged, L.value.tex])];
   }
 
   return {
@@ -396,3 +476,67 @@ export function genAlgebra(r) {
   };
 }
 
+// ---------- the notation ----------
+// A student's work, with one mistake in the notation: a line that has lost its limit sign, or
+// "= 0/0" written into the chain. Which line is it?
+
+const LINE_OK = {
+  lim: (i, lim) => `Line ${i} is fine: it still has $${lim},$ and what’s inside is equal to the line above for $x$ near the point (but not at it).`,
+  plug: (i) => `Line ${i} is fine: that’s where $x$ is plugged in, so the limit sign goes away there.`,
+  value: (i) => `Line ${i} is fine: it’s arithmetic, after $x$ has been plugged in.`,
+};
+
+function notationProblem(r) {
+  const L = rationalLimit(r, { direct: false });
+  const lim = limTex(L.a);
+  const F = `${lim} ${L.tex}`;
+  const lines = [
+    ...[...L.work, L.simp.tex].map((t) => ({ tex: `${lim} ${t}`, bare: t, kind: 'lim' })),
+    ...L.ends.map((t, k) => ({ tex: t, kind: k === 0 ? 'plug' : 'value' })),
+  ];
+  const nLim = L.work.length + 1;
+  const type = weighted(r, [[65, 'drop'], [35, 'zz']]);
+  let bad;
+  if (type === 'drop') {
+    bad = r.int(0, nLim - 1);
+    lines[bad] = { ...lines[bad], tex: lines[bad].bare, kind: 'dropped' };
+  } else {
+    lines.unshift({ tex: '\\frac{0}{0}', kind: 'zz' });
+    bad = 0;
+  }
+  const n = lines.length;
+  // the work, one line each, numbered on the left: (1) lim f = ..., (2) = ...
+  const work = `\\begin{aligned} ${lines
+    .map((ln, k) => `\\textsf{(${k + 1})} & & ${k === 0 ? F : ''} &= ${ln.tex}`)
+    .join(' \\\\[0.4em] ')} \\end{aligned}`;
+  const why = {
+    dropped: `Line ${bad + 1} has lost the limit sign. Without it, the line says the limit (a number) equals $${lines[bad].tex},$ a function of $x$, which isn’t true. The limit has to stay until $x$ is plugged in.`,
+    zz: `Line 1 says the limit equals $\\frac{0}{0}.$ But $\\frac{0}{0}$ isn’t a number, and the limit is $${L.value.tex}.$ Plugging in to see the $\\frac{0}{0}$ is scratch work: it goes off to the side, not into the chain of equalities.`,
+  }[type === 'drop' ? 'dropped' : 'zz'];
+  const okWhy = (k) => {
+    const ln = lines[k];
+    return LINE_OK[ln.kind](k + 1, lim);
+  };
+  const right = limChain(lim, L.tex, [...L.work, L.simp.tex], L.ends);
+  return {
+    prompt: `A student found this limit. The algebra and the answer are right, but one line has a mistake in the notation. Which line is it?$$${work}$$`,
+    ref: 'algebra',
+    steps: [
+      {
+        choices: {
+          options: lines.map((_, k) => `Line ${k + 1}`),
+          correct: bad,
+          why: okWhy,
+          // one row of buttons up to 5 lines; then two rows
+          style: `math pick lines cols${n <= 5 ? n : Math.ceil(n / 2)}`,
+        },
+        hints: [
+          'Every line before $x$ is plugged in should start with the limit, and every line should be equal to a number: the limit.',
+          type === 'drop' ? 'Look for a line with an $x$ in it but no limit sign.' : 'Is every line equal to the same number?',
+        ],
+      },
+    ],
+    solution: `<p>${why}</p><p>Written correctly:</p>$$${right}$$<p>${NOTATION(lim)}</p>`,
+    notation: { lines, bad },
+  };
+}

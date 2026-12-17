@@ -25,7 +25,9 @@ export function weighted(r, list) {
 }
 
 // One answer box, with what comes before and after it.
-export const row = (lead, key = 'a', trail) => [{ tex: lead }, { key }, ...(trail ? [{ tex: trail }] : [])];
+// kind: 'limit' (buttons for ∞, −∞ and DNE; the default when the lead has \lim) or 'value'
+// (a button for undefined).
+export const row = (lead, key = 'a', trail, kind) => [{ tex: lead }, { key, kind }, ...(trail ? [{ tex: trail }] : [])];
 
 // Where x goes: a number (LaTeX), with a side: '-' (from the left), '+' (from the right) or ''.
 export const toTex = (at, side = '') => `${at}${side ? `^${side}` : ''}`;

@@ -11,7 +11,7 @@ Continuity), a fourth row for Mixed practice, which draws from all nine, and one
 | Button | The student… |
 | --- | --- |
 | From a graph | reads the limits from the left and from the right, the two-sided limit and the value $f(c)$ from a graph with holes, filled dots, jumps and vertical asymptotes; or names the kind of discontinuity (removable, jump, infinite) at a point; or says whether $f$ is continuous at a point, and if not, which of the three conditions fails |
-| Algebraic limits | finds a limit by plugging in, factoring (including sums and differences of cubes), multiplying by a conjugate, combining fractions, or expanding. With **Walk me through it step by step**, plugs in first, sees $\frac{0}{0}$, simplifies, and plugs in again |
+| Algebraic limits | finds a limit by plugging in, factoring (including sums and differences of cubes), multiplying by a conjugate, combining fractions, or expanding. With **Walk me through it step by step**, plugs in first, sees $\frac{0}{0}$, simplifies (typing what's left inside the limit), and plugs in again. About one problem in six instead shows a student's worked solution with one mistake in the notation (a line that has lost its limit sign, or "$= \frac{0}{0}$" written into the chain) and asks which line it is. All the worked solutions keep the limit sign on every line until $x$ is plugged in |
 | Trigonometric limits | uses $\lim_{x \to 0} \frac{\sin x}{x} = 1$: $\frac{\sin ax}{bx}$, $\frac{\sin ax}{\sin bx}$, $\frac{\tan ax}{bx}$, $\frac{1 - \cos x}{x^2}$, $x\cot x$, and others, with traps such as $\frac{\sin x}{x}$ as $x \to \pi$ |
 | L'Hôpital's rule | finds limits of the forms $\frac{0}{0}$ and $\frac{\infty}{\infty}$, sometimes using the rule two or three times, plus some limits where the rule doesn't apply. With **Walk me through it step by step**, names the form, differentiates the top and the bottom, repeats as needed, and finds the limit |
 | Infinite limits | finds one-sided and two-sided limits that are $\infty$ or $-\infty$ (rational functions, $\ln$, $\tan$, $\sec$, $e^{1/x}$), working out the sign |
@@ -27,6 +27,8 @@ Continuity), a fourth row for Mixed practice, which draws from all nine, and one
   switch is remembered in the browser.
 - **Answers** are numbers, typed as typeset math or as plain text (`3/4`, `sqrt(2)/2`, `pi/2`, `e^2`), or `infinity`,
   `-infinity`, `DNE` or `undefined`; asymptotes and points of discontinuity are lists separated by commas, or `none`.
+  Each limit box also has buttons **DNE: ∞**, **DNE: −∞** and **DNE: other** (so that students see that all three
+  are ways a limit does not exist), and each box for a value such as $f(2)$ has a button **undefined**.
   Numbers are compared by value, so nothing needs simplifying. A decimal close to the answer is turned away as an
   approximation. `DNE` for a limit that is $\infty$ is answered "say more", since the limit is $\infty$, and typing
   $\frac{0}{0}$ as an answer gets a reminder that it is an indeterminate form, not a value.

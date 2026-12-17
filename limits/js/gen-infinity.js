@@ -147,7 +147,7 @@ export function genInfinite(r) {
     fallback: 'Not quite. Try a hint.',
   };
   return {
-    prompt: `Find the limit. (Type <code>infinity</code> or <code>-infinity</code> for $\\infty$ or $-\\infty,$ and <code>DNE</code> if the limit does not exist.)$$${F}$$`,
+    prompt: `Find the limit. (Type <code>infinity</code> or <code>-infinity</code> for $\\infty$ or $-\\infty,$ and <code>DNE</code> if the limit does not exist, or use the buttons.)$$${F}$$`,
     ref: 'infinite',
     steps: [valueStep(F, I.value, opts, [`${I.plug} ${I.zeroOk ? '' : 'So the limit is $\\infty$ or $-\\infty$ (or, for a two-sided limit, may not exist): it depends on the sign.'}`, I.sideHint])],
     solution: `<p>${I.why}</p>`,
@@ -303,7 +303,7 @@ export function genAtInf(r) {
   const lim = limTex(H.at);
   const F = `${lim} ${H.tex}`;
   return {
-    prompt: `Find the limit. (Type <code>infinity</code> or <code>-infinity</code> for $\\infty$ or $-\\infty,$ and <code>DNE</code> if the limit does not exist.)$$${F}$$`,
+    prompt: `Find the limit. (Type <code>infinity</code> or <code>-infinity</code> for $\\infty$ or $-\\infty,$ and <code>DNE</code> if the limit does not exist, or use the buttons.)$$${F}$$`,
     ref: 'atinf',
     steps: [valueStep(F, H.value, { wrongs: H.wrongs, signWhy: H.signWhy, dneWhy: H.dneWhy, fallback: 'Not quite. Try a hint.' }, [H.hint1, H.hint2])],
     solution: H.why.startsWith('<p>') ? H.why : `<p>${H.why}</p>`,

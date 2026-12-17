@@ -82,12 +82,12 @@ export function genGraph(r) {
       : `Both sides go to $${vtex(b.L)},$ so $${L.t} = ${vtex(b.L)}.$`
     : `The limits from the two sides are not the same, so $${L.t}$ does not exist.`;
   return {
-    prompt: `The graph of $y = f(x)$ is shown. Find each limit and the value of $f$. (Type <code>DNE</code> for a limit that does not exist, and <code>undefined</code> for a value that is undefined.)`,
+    prompt: `The graph of $y = f(x)$ is shown. Find each limit and the value of $f$. (Type the answers, or use the buttons for $\\infty,$ $-\\infty,$ a limit that does not exist, or a value that is undefined.)`,
     figure: () => limitGraph(G),
     ref: 'graph',
     steps: [
       {
-        rows: keys.map((k) => row(`${L[k]} =`, k)),
+        rows: keys.map((k) => row(`${L[k]} =`, k, undefined, k === 'v' ? 'value' : undefined)),
         check: (v) => combine(keys.map((k) => ({ key: k, label: L[k], res: checkValue(v[k], T[k], OPTS[k]) }))),
         answer: Object.fromEntries(keys.map((k) => [k, T[k].plain])),
         hints: [
