@@ -4,7 +4,7 @@ A practice page for students learning integration by parts, or brushing up on it
 [u-Substitution](../u-substitution/) page, and works the same way. Nothing is graded or recorded.
 
 The **Choose a problem type** panel at the top has three buttons: indefinite integral, definite integral, and choosing
-$u$ and $dv$. Every problem is done whole, and every one offers **Break it into steps**, above **Check**, which opens the
+$u$ and $dv$. Every problem is done whole, and the integrals offer **Break it into steps**, above **Check**, which opens the
 same problem broken into smaller steps. **New problem** then goes back to whole problems of the selected kind.
 
 **Broken into steps.** The integral is done one step at a time, and each step is checked before the next one opens.
@@ -31,7 +31,7 @@ same problem broken into smaller steps. **New problem** then goes back to whole 
 | --- | --- |
 | Definite integral | types the value (exact, or a decimal correct to about 3 places) |
 | Indefinite integral | types an antiderivative, with $+ C$ |
-| Choose $u$ and $dv$ | picks the best split from three choices |
+| Choose $u$ and $dv$ | picks the best split from three choices; once it is found (or shown), the only button left is **New problem** |
 
 - The poorer choices are explained when picked ("Then $v = \int x\,dx$ has a higher power of $x$, and the new integral is
   harder"); the student can then try again.

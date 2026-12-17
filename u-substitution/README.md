@@ -4,7 +4,7 @@ A practice page for students learning integration by substitution, or brushing u
 multivariable calculus, for example). Nothing is graded or recorded.
 
 The **Choose a problem type** panel at the top has three buttons: indefinite integral, definite integral, and choosing
-$u$. Every problem is done whole, and every one offers **Break it into steps**, above **Check**, which opens the
+$u$. Every problem is done whole, and the integrals offer **Break it into steps**, above **Check**, which opens the
 same problem broken into smaller steps. **New problem** then goes back to whole problems of the selected kind.
 
 **Broken into steps.** The integral is done one step at a time, and each step is checked before the next one opens.
@@ -35,7 +35,7 @@ same problem broken into smaller steps. **New problem** then goes back to whole 
 | --- | --- |
 | Definite integral | types the value (exact, or a decimal correct to about 3 places) |
 | Indefinite integral | types an antiderivative, with $+ C$ |
-| Choose $u$ | picks the best substitution from three or four choices |
+| Choose $u$ | picks the best substitution from three or four choices; once it is found (or shown), the only button left is **New problem** |
 
 - The poorer choices of $u$ are explained when picked; the student can then try again.
 - **Show a hint** gives up to three hints: where to look for $u$, then $u$ and $du$, then the integral in $u$.

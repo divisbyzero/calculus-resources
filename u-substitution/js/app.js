@@ -609,8 +609,7 @@ function renderChoices(kind) {
             },
           ]);
           $('solution').hidden = true;
-          $('steps-btn').textContent = 'Break the rest into steps';
-          $('steps-btn').classList.add('primary');
+          $('hint-btn').hidden = true; // done: New problem is the only way on
         } else {
           succeed([{ kind: 'good', html: '<b>Correct!</b> Here is how to get it.' }]);
         }
@@ -665,7 +664,7 @@ function showAnswer() {
     btn.classList.add('confirming');
     const options = [];
     if (state.hintsShown < state.hints.length) options.push('<b>Show a hint</b>');
-    options.push('<b>Break it into steps</b>');
+    if (!$('steps-btn').hidden) options.push('<b>Break it into steps</b>');
     showMsgs($('feedback'), [
       { kind: 'info nudge', html: `Before you look at the whole answer, try ${options.join(' or ')}. Still stuck? Click <b>Yes, show the answer</b>.` },
     ]);
@@ -693,6 +692,7 @@ function showAnswer() {
   }
   $('answer-btn').hidden = true;
   $('hint-btn').disabled = true;
+  $('hint-btn').hidden = kind === 'choose'; // Choose u: New problem is the only way on
   $('next-btn').classList.add('primary');
 }
 function withdraw() {
@@ -720,7 +720,7 @@ const PROMPTS = {
 };
 
 // opts.fromOffer: opened by Break it into steps, so the selected card stays (and New problem
-// goes back to whole problems). opts.uDone: open in steps with step 1 (choose u) already done.
+// goes back to whole problems).
 function load(code, picker = state.picker, opts = {}) {
   const parsed = parseCode(code);
   if (!parsed) return load(newCode(picker), picker);
@@ -768,8 +768,9 @@ function load(code, picker = state.picker, opts = {}) {
   $('hint-btn').hidden = kind === 'steps';
   $('hint-btn').disabled = false;
   $('hint-btn').textContent = 'Show a hint';
-  $('steps-btn').hidden = kind === 'steps';
-  $('stepwise-offer').hidden = kind === 'steps';
+  // Choose u is one question, with nothing to break into steps.
+  $('steps-btn').hidden = kind === 'steps' || kind === 'choose';
+  $('stepwise-offer').hidden = $('steps-btn').hidden;
   $('steps-btn').textContent = 'Break it into steps';
   $('steps-btn').classList.remove('primary');
   $('answer-btn').hidden = kind === 'steps';
@@ -786,7 +787,6 @@ function load(code, picker = state.picker, opts = {}) {
   else if (typed) renderTyped(kind);
   else renderChoices(kind);
   renderMethod();
-  if (kind === 'steps' && opts.uDone) completeStep(0, 'correct');
 }
 
 // ---------- wiring ----------
@@ -815,9 +815,7 @@ function init() {
   });
   $('steps-btn').addEventListener('click', () => {
     const mode = MODES[state.mode].definite ? 'steps-def' : 'steps';
-    // Coming from Choose u: if the student found u (not just shown it), step 1 is done.
-    const uDone = MODES[state.mode].kind === 'choose' && state.solved && !state.answerSeen;
-    load(`${mode}-${state.t + 1}-${state.seed}`, state.picker, { uDone, fromOffer: true });
+    load(`${mode}-${state.t + 1}-${state.seed}`, state.picker, { fromOffer: true });
   });
   // Doing anything else withdraws the "are you sure?" about the answer.
   document.addEventListener('click', (e) => {
