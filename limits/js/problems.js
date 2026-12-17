@@ -19,12 +19,11 @@ import { genAlgebra } from './gen-algebra.js';
 import { genTrig } from './gen-trig.js';
 import { genLhopital } from './gen-lhopital.js';
 import { genInfinite, genAtInf, genAsymptotes } from './gen-infinity.js';
-import { genPiecewise, genContinuity } from './gen-continuity.js';
+import { genContinuity } from './gen-continuity.js';
 
-export const TOPICS = ['graph', 'algebra', 'trig', 'lhopital', 'infinite', 'atinf', 'asymptotes', 'piecewise', 'continuity', 'mixed'];
-const MIXED_FROM = ['graph', 'algebra', 'algebra', 'trig', 'lhopital', 'infinite', 'atinf', 'asymptotes', 'piecewise', 'continuity'];
+export const TOPICS = ['graph', 'algebra', 'trig', 'lhopital', 'infinite', 'atinf', 'asymptotes', 'continuity'];
 // the topics the "other indeterminate forms" switch changes
-export const USES_OTHER = ['lhopital', 'mixed'];
+export const USES_OTHER = ['lhopital'];
 
 const GEN = {
   graph: genGraph,
@@ -34,16 +33,11 @@ const GEN = {
   infinite: genInfinite,
   atinf: genAtInf,
   asymptotes: genAsymptotes,
-  piecewise: genPiecewise,
   continuity: genContinuity,
 };
 
 export function generate(topic, flags = {}, seed = 1) {
   const r = makeRng((seed * 2654435761 + topic.length * 97) >>> 0);
-  if (topic === 'mixed') {
-    const from = r.pick(MIXED_FROM);
-    return { ...generate(from, flags, seed), from };
-  }
   const p = GEN[topic](r, flags);
   return { topic, figure: () => '', ...p };
 }

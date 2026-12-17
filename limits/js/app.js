@@ -32,9 +32,7 @@ const TITLES = {
   infinite: 'Infinite limits',
   atinf: 'Limits at infinity',
   asymptotes: 'Asymptotes',
-  piecewise: 'Piecewise functions',
   continuity: 'Continuity',
-  mixed: 'Mixed practice',
 };
 const GROUP = {
   graph: 'Finding limits',
@@ -44,9 +42,7 @@ const GROUP = {
   infinite: 'Infinity and asymptotes',
   atinf: 'Infinity and asymptotes',
   asymptotes: 'Infinity and asymptotes',
-  piecewise: 'Continuity',
   continuity: 'Continuity',
-  mixed: 'Mixed practice',
 };
 
 const state = { topic: 'graph', seed: 0, flags: { other: false }, p: null, current: 0, solved: false, refOpen: false, shownAny: false };
@@ -64,11 +60,13 @@ const savedOther = () => {
 
 // ---------- problem codes ----------
 
-const CODE_RE = new RegExp(`^#?(${TOPICS.join('|')})(?:-(o))?(?:-(\\d+))?$`);
+// an older topic: piecewise (now part of continuity)
+const OLD = { piecewise: 'continuity' };
+const CODE_RE = new RegExp(`^#?(${TOPICS.join('|')}|piecewise)(?:-(o))?(?:-(\\d+))?$`);
 function parseCode(str) {
   const m = CODE_RE.exec((str || '').trim());
   if (!m) return null;
-  return { topic: m[1], other: m[3] ? !!m[2] : m[2] ? true : null, seed: m[3] ? +m[3] : null };
+  return { topic: OLD[m[1]] || m[1], other: m[3] ? !!m[2] : m[2] ? true : null, seed: m[3] ? +m[3] : null };
 }
 const makeCode = (topic, other, seed) => `${topic}${other && USES_OTHER.includes(topic) ? '-o' : ''}-${seed}`;
 function newCode(topic) {
@@ -105,8 +103,7 @@ function load(code) {
 
 function render() {
   const p = state.p;
-  const from = p.from || p.topic;
-  $('problem-kind').innerHTML = state.topic === 'mixed' ? `Mixed practice <span class="sep">·</span> ${TITLES[from]}` : `${GROUP[from]} <span class="sep">·</span> ${TITLES[from]}`;
+  $('problem-kind').innerHTML = GROUP[p.topic] === TITLES[p.topic] ? TITLES[p.topic] : `${GROUP[p.topic]} <span class="sep">·</span> ${TITLES[p.topic]}`;
   $('problem-kind').classList.toggle('guided', state.stepwise);
   $('prompt').innerHTML = p.prompt;
   renderMath($('prompt'));
@@ -475,7 +472,7 @@ function init() {
       localStorage.setItem(FLAG_STORE, $('flag-other').checked ? '1' : '0');
     } catch (e) {}
     if (USES_OTHER.includes(state.topic)) load(newCode(state.topic));
-    else $('options-note').textContent = 'This applies to L’Hôpital’s rule and Mixed practice problems.';
+    else $('options-note').textContent = 'This applies to L’Hôpital’s rule problems.';
   });
   $('ref-toggle').addEventListener('click', () => {
     state.refOpen = !state.refOpen;

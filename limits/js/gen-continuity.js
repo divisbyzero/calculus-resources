@@ -184,10 +184,6 @@ function absProblem(r) {
   };
 }
 
-export function genPiecewise(r) {
-  return weighted(r, [[45, piecewiseLimits], [33, findKProblem], [22, absProblem]])(r);
-}
-
 // ---------- continuity ----------
 
 function removable(r) {
@@ -287,8 +283,13 @@ function ivt(r) {
   return null;
 }
 
+// All of continuity: piecewise functions (one-sided limits, making the pieces meet, |x - a|/(x - a)),
+// continuity from a graph, removable discontinuities, where a function is discontinuous, and the IVT.
 export function genContinuity(r) {
-  const kind = weighted(r, [[40, 'graph'], [20, 'removable'], [20, 'where'], [20, 'ivt']]);
+  const kind = weighted(r, [[18, 'pieces'], [13, 'findK'], [9, 'abs'], [24, 'graph'], [12, 'removable'], [12, 'where'], [12, 'ivt']]);
+  if (kind === 'pieces') return piecewiseLimits(r);
+  if (kind === 'findK') return findKProblem(r);
+  if (kind === 'abs') return absProblem(r);
   if (kind === 'graph') return genGraphContinuity(r);
   if (kind === 'removable') return removable(r);
   if (kind === 'where') return whereDiscontinuous(r);

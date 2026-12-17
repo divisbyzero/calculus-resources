@@ -5,8 +5,8 @@ l'Hôpital's rule, infinite limits and limits at infinity, vertical and horizont
 written for students who have taken Calculus I (multivariable calculus students, for instance) and want to practice
 these skills again, so it stays with computation: there is no $\varepsilon$–$\delta$. Nothing is graded or recorded.
 
-The **Choose a topic** panel at the top has nine topics in three groups (Finding limits; Infinity and asymptotes;
-Continuity), a fourth row for Mixed practice, which draws from all nine, and one switch.
+The **Choose a topic** panel at the top has eight topics in three groups (Finding limits; Infinity and asymptotes;
+Continuity) and one switch.
 
 | Button | The student… |
 | --- | --- |
@@ -17,12 +17,9 @@ Continuity), a fourth row for Mixed practice, which draws from all nine, and one
 | Infinite limits | finds one-sided and two-sided limits that are $\infty$ or $-\infty$ (rational functions, $\ln$, $\tan$, $\sec$, $e^{1/x}$), working out the sign |
 | Limits at infinity | finds limits as $x \to \pm\infty$: rational functions, square roots (with $\sqrt{x^2} = \lvert x \rvert$ as $x \to -\infty$), $\sqrt{x^2 + ax + b} - x$, exponentials, $\arctan x$, and $\frac{\sin x}{x}$ by squeezing |
 | Asymptotes | finds all the vertical and horizontal asymptotes of a function, typed as lists (a rational function with a hole, two horizontal asymptotes from a square root, exponentials, $\ln$) |
-| Piecewise functions | finds one-sided limits and values of a piecewise function, finds the $k$ that makes it continuous, or finds the limits of something like $\frac{\lvert x + 1 \rvert}{x + 1}$ |
-| Continuity | removes a removable discontinuity, lists where a rational function is discontinuous, uses the intermediate value theorem, or reads continuity from a graph |
-| Mixed practice | a problem from any of the above |
+| Continuity | finds one-sided limits and values of a piecewise function, finds the $k$ that makes it continuous, finds the limits of something like $\frac{\lvert x + 1 \rvert}{x + 1}$, removes a removable discontinuity, lists where a rational function is discontinuous, uses the intermediate value theorem, or reads continuity from a graph |
 
-- **Other indeterminate forms.** With the switch on, about half of the l'Hôpital problems (and so some of the mixed
-  ones) are of the forms $0 \cdot \infty$, $\infty - \infty$, $1^\infty$, $0^0$ and $\infty^0$, which are turned into
+- **Other indeterminate forms.** With the switch on, about half of the l'Hôpital problems are of the forms $0 \cdot \infty$, $\infty - \infty$, $1^\infty$, $0^0$ and $\infty^0$, which are turned into
   $\frac{0}{0}$ or $\frac{\infty}{\infty}$ first (and, for the powers, with logarithms). It is off by default. The
   switch is remembered in the browser.
 - **Answers** are numbers, typed as typeset math or as plain text (`3/4`, `sqrt(2)/2`, `pi/2`, `e^2`), or `infinity`,
