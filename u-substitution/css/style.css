@@ -211,6 +211,10 @@ body {
 .btn.last-resort.confirming:hover { background: #b45309; }
 .btn.steps-offer { color: #6d28d9; border-color: #a78bfa; background: #f5f3ff; }
 .btn.steps-offer:hover { background: #ede9fe; }
+.btn.steps-offer.primary { color: #fff; background: #7c3aed; border-color: #7c3aed; }
+.btn.steps-offer.primary:hover { background: #6d28d9; }
+.stepwise-offer { margin: 0.6rem 0 0; }
+.stepwise-offer[hidden] { display: none; }
 .step-actions .last-resort { margin-left: auto; }
 
 /* ---------- messages ---------- */

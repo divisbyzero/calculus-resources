@@ -794,6 +794,7 @@ function load(code, picker = state.picker, opts = {}) {
   $('hint-btn').disabled = false;
   $('hint-btn').textContent = 'Show a hint';
   $('steps-btn').hidden = kind === 'steps';
+  $('stepwise-offer').hidden = kind === 'steps';
   $('steps-btn').textContent = 'Break it into steps';
   $('steps-btn').classList.remove('primary');
   $('answer-btn').hidden = kind === 'steps';
