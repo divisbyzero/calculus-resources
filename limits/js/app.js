@@ -191,13 +191,14 @@ function fillBox(li, btn) {
   focusBox(input);
 }
 
+// A row's cells: { tex } (math), { text } (plain words, such as a label) or { key } (a box).
 function rowHtml(parts) {
-  const lead = parts.filter((x) => x.tex !== undefined).map((x) => x.tex).join(' … ');
+  const lead = parts.filter((x) => !x.key).map((x) => x.tex ?? x.text).join(' … ');
   // display style, so a limit's x → a sits under the lim and a fraction is full size
   const kind = (x) => x.kind || (/\\lim(?![a-z])/.test(lead) ? 'limit' : null);
-  return `<div class="row">${parts
-    .map((x) => (x.key ? inputHtml(x.key, lead.replace(/"/g, '&quot;'), x.size) + quickHtml(x.key, kind(x)) : texHtml(`\\displaystyle ${tidyTex(x.tex)}`)))
-    .join('')}</div>`;
+  const cell = (x) =>
+    x.key ? inputHtml(x.key, lead.replace(/"/g, '&quot;'), x.size) + quickHtml(x.key, kind(x)) : x.text !== undefined ? `<span class="row-text">${x.text}</span>` : texHtml(`\\displaystyle ${tidyTex(x.tex)}`);
+  return `<div class="row">${parts.map(cell).join('')}</div>`;
 }
 
 function stepHtml(s, i, multi) {
@@ -302,7 +303,7 @@ function updatePreview(i) {
   };
   // a list of numbers: each one
   const part = (str) => (str.includes(',') ? str.split(',').map(one).join(',\\ ') : one(str));
-  const lines = s.rows.map((rw) => rw.map((x) => (x.key ? part(v[x.key] || '') : x.tex)).join(' '));
+  const lines = s.rows.map((rw) => rw.map((x) => (x.key ? part(v[x.key] || '') : x.text !== undefined ? `\\text{${x.text}}\\ ` : x.tex)).join(' '));
   // one line per box, so two answers fit on a phone
   const t = lines.length > 1 ? `\\begin{gathered}${lines.join(' \\\\ ')}\\end{gathered}` : lines[0];
   row.querySelector('.preview').innerHTML = texHtml(t, true);

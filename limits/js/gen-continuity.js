@@ -54,7 +54,7 @@ function piecewiseLimits(r) {
   };
   const keys = ['l', 'r', 't', 'v'];
   return {
-    prompt: `Let $$f(x) = ${cases(lines)}$$ Find each limit and the value of $f$. (Type the answers, or use the buttons for $\\infty,$ $-\\infty$ or a limit that does not exist.)`,
+    prompt: `Let $$f(x) = ${cases(lines)}$$ Find each limit and the value of $f.$`,
     ref: 'piecewise',
     steps: [
       {
@@ -166,7 +166,7 @@ function absProblem(r) {
   };
   const keys = ['l', 'r', 't'];
   return {
-    prompt: `Find each limit. (Type the answers, or use the buttons for $\\infty,$ $-\\infty$ or a limit that does not exist.)`,
+    prompt: `Find each limit.`,
     ref: 'piecewise',
     steps: [
       {

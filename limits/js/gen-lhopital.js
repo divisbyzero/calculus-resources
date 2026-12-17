@@ -268,8 +268,8 @@ function quotientProblem(r) {
       rows: [row(`${L1} =`, 'f'), row(`${L2} =`, 'g')],
       check: (v) =>
         combine([
-          { key: 'f', label: '\\text{Numerator}', res: one(v.f, P.fF[k + 1], P.gF[k + 1], P.fF[k], 'numerator') },
-          { key: 'g', label: '\\text{Denominator}', res: one(v.g, P.gF[k + 1], P.fF[k + 1], P.gF[k], 'denominator') },
+          { key: 'f', name: 'Numerator', res: one(v.f, P.fF[k + 1], P.gF[k + 1], P.fF[k], 'numerator') },
+          { key: 'g', name: 'Denominator', res: one(v.g, P.gF[k + 1], P.fF[k + 1], P.gF[k], 'denominator') },
         ]),
       answer: { f: plainOf(P.f[k + 1][1]), g: plainOf(P.g[k + 1][1]) },
       hints: [`Differentiate $${top}$ and $${bot}$ separately.`],

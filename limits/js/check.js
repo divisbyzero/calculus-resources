@@ -86,7 +86,7 @@ export const ZERO_ZERO =
 const DIV_ZERO =
   'You can’t divide by $0.$ When the values grow without bound, the answer is $\\infty$ or $-\\infty$; when they don’t settle down (or go different ways on the two sides), the limit does not exist: type <code>DNE</code>.';
 const SAY_MORE =
-  'True, but you can say more. The values grow without bound, all in the same direction, so the limit is $\\infty$ or $-\\infty.$ Which is it? (Type <code>infinity</code> or <code>-infinity</code>, or use the button.)';
+  'True, but you can say more. The values grow without bound, all in the same direction, so the limit is $\\infty$ or $-\\infty.$ Which is it?';
 const NOT_UNDEF = 'For a limit, write <code>DNE</code> (does not exist). “Undefined” is for the value of a function at a point.';
 
 // A typed value against the right one.
@@ -130,8 +130,9 @@ export function checkValue(str, target, { wrongs = [], signWhy, dneWhy, undefWhy
   return wrong(fallback);
 }
 
-// Several boxes at once: [{ key, label, res }] (label: LaTeX naming the box) to one result.
+// Several boxes at once: [{ key, label | name, res }] (label: LaTeX naming the box; name: plain words) to one result.
 export function combine(parts) {
+  const tag = (p) => (p.name ? `${p.name}:` : `\$${p.label}{:}\$`);
   const fields = Object.fromEntries(parts.map((p) => [p.key, p.res.status]));
   const statuses = parts.map((p) => p.res.status);
   if (statuses.every((s) => s === 'correct')) return { ...correct(), fields };
@@ -140,10 +141,10 @@ export function combine(parts) {
   for (const p of parts) {
     if (p.res.status === 'correct') continue;
     if (p.res.status === 'empty') {
-      messages.push(msg('info', `$${p.label}{:}$ fill this one in too.`));
+      messages.push(msg('info', `${tag(p)} fill this one in too.`));
       continue;
     }
-    for (const m of p.res.messages) messages.push(msg(m.kind, `$${p.label}{:}$ ${m.html}`));
+    for (const m of p.res.messages) messages.push(msg(m.kind, `${tag(p)} ${m.html}`));
   }
   const status = statuses.includes('wrong') ? 'wrong' : statuses.includes('error') ? 'error' : 'empty';
   return { status, messages, fields };

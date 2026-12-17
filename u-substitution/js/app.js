@@ -275,8 +275,8 @@ function buildSteps(p, definite, limits = 'u') {
     lim: definite && {
       prompt: `Find the values of $u$ that go with the limits $x = ${D.a.tex}$ and $x = ${D.b.tex}.$`,
       rows: [
-        { lead: `\\text{When } x = ${D.a.tex}\\text{:}\\quad u =`, key: 'ua', size: 'short' },
-        { lead: `\\text{When } x = ${D.b.tex}\\text{:}\\quad u =`, key: 'ub', size: 'short' },
+        { text: 'When', lead: `x = ${D.a.tex}{:}\\quad u =`, key: 'ua', size: 'short' },
+        { text: 'When', lead: `x = ${D.b.tex}{:}\\quad u =`, key: 'ub', size: 'short' },
       ],
       preview: (v) => `x = ${D.a.tex} \\;\\Rightarrow\\; u = ${v.ua}, \\qquad x = ${D.b.tex} \\;\\Rightarrow\\; u = ${v.ub}`,
       check: (v) => {
@@ -354,8 +354,9 @@ function fieldHtml(key, label, size) {
 const limitsHtml = ([lo, hi], cls) =>
   `<span class="limits ${cls}">${fieldHtml(lo, 'lower limit', 'lim')}${fieldHtml(hi, 'upper limit', 'lim')}</span>`;
 
+// r.text: plain words before the math (a label)
 function rowHtml(r) {
-  let html = tex(r.lead);
+  let html = (r.text ? `<span class="row-text">${r.text}</span>` : '') + tex(r.lead);
   if (r.bigInt) html += `<span class="bigint">${tex('\\displaystyle\\int')}</span>`;
   if (r.limits) html += limitsHtml(r.limits, 'int-limits');
   html += fieldHtml(r.key, r.key, r.size);

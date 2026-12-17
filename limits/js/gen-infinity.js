@@ -314,7 +314,8 @@ export function genAtInf(r) {
 // ---------- finding the asymptotes ----------
 
 const listPlain = (xs) => (xs.length ? xs.map((x) => (typeof x === 'object' ? x.plain : `${x}`)).join(', ') : 'none');
-const listTex = (v, xs) => (xs.length ? xs.map((x) => `${v} = ${typeof x === 'object' ? x.tex : x}`).join(', \\; ') : '\\text{none}');
+// "x = 2, x = -1." in math, or "none." in words
+const listSentence = (v, xs) => (xs.length ? `$${xs.map((x) => `${v} = ${typeof x === 'object' ? x.tex : x}`).join(', \\; ')}.$` : 'none.');
 
 function asymFamily(r) {
   const kind = weighted(r, [[55, 'rational'], [12, 'exp'], [13, 'sqrt'], [10, 'ln'], [10, 'hyper']]);
@@ -429,7 +430,7 @@ function asymFamily(r) {
 export function genAsymptotes(r) {
   const A = asymFamily(r);
   const haVals = A.ha.map((x) => x.v);
-  const rows = [row('\\text{Vertical asymptotes: } x =', 'v'), row('\\text{Horizontal asymptotes: } y =', 'h')];
+  const rows = [[{ text: 'Vertical asymptotes:' }, { tex: 'x =' }, { key: 'v' }], [{ text: 'Horizontal asymptotes:' }, { tex: 'y =' }, { key: 'h' }]];
   return {
     prompt: `Find all the vertical and horizontal asymptotes of $$f(x) = ${A.tex}$$ Type the numbers separated by commas, or <code>none</code>.`,
     ref: 'asymptotes',
@@ -438,14 +439,14 @@ export function genAsymptotes(r) {
         rows,
         check: (v) =>
           combine([
-            { key: 'v', label: '\\text{Vertical}', res: checkList(v.v, A.va, { extraWhy: A.vaWhy, noneWhy: 'Where is the denominator $0$ (after canceling any common factor)?', fallback: 'Not quite. A vertical asymptote is where the denominator is $0$ (after canceling) and the numerator isn’t.' }) },
-            { key: 'h', label: '\\text{Horizontal}', res: checkList(v.h, haVals, { extraWhy: A.haWhy, noneWhy: A.noneHa || 'As $x \\to \\pm\\infty,$ does $f(x)$ approach a number?', missingWhy: A.missingHa || 'There’s another: find the limits as $x \\to \\infty$ and $x \\to -\\infty$ separately.', fallback: 'Not quite. Find the limits of $f(x)$ as $x \\to \\infty$ and as $x \\to -\\infty.$' }) },
+            { key: 'v', name: 'Vertical', res: checkList(v.v, A.va, { extraWhy: A.vaWhy, noneWhy: 'Where is the denominator $0$ (after canceling any common factor)?', fallback: 'Not quite. A vertical asymptote is where the denominator is $0$ (after canceling) and the numerator isn’t.' }) },
+            { key: 'h', name: 'Horizontal', res: checkList(v.h, haVals, { extraWhy: A.haWhy, noneWhy: A.noneHa || 'As $x \\to \\pm\\infty,$ does $f(x)$ approach a number?', missingWhy: A.missingHa || 'There’s another: find the limits as $x \\to \\infty$ and $x \\to -\\infty$ separately.', fallback: 'Not quite. Find the limits of $f(x)$ as $x \\to \\infty$ and as $x \\to -\\infty.$' }) },
           ]),
         answer: { v: listPlain(A.va), h: listPlain(A.ha) },
         hints: A.hints,
       },
     ],
-    solution: `${A.why}<p>Vertical: $${listTex('x', A.va)}.$ Horizontal: $${listTex('y', A.ha)}.$</p>`,
+    solution: `${A.why}<p>Vertical: ${listSentence('x', A.va)} Horizontal: ${listSentence('y', A.ha)}</p>`,
     asym: A,
   };
 }

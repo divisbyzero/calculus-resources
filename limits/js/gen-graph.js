@@ -82,7 +82,7 @@ export function genGraph(r) {
       : `Both sides go to $${vtex(b.L)},$ so $${L.t} = ${vtex(b.L)}.$`
     : `The limits from the two sides are not the same, so $${L.t}$ does not exist.`;
   return {
-    prompt: `The graph of $y = f(x)$ is shown. Find each limit and the value of $f$. (Type the answers, or use the buttons for $\\infty,$ $-\\infty,$ a limit that does not exist, or a value that is undefined.)`,
+    prompt: `The graph of $y = f(x)$ is shown. Find each limit and the value of $f.$`,
     figure: () => limitGraph(G),
     ref: 'graph',
     steps: [

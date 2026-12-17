@@ -29,13 +29,13 @@ export function generate(topic, flags = {}, seed = 1) {
 
 // ---------- helpers ----------
 
-const T = (s) => `\\text{${s}}`;
 const D$ = (t) => `$$${t}$$`;
 const P = (x, y) => [Q(x), Q(y)];
 const ptQ = ([x, y]) => `(${qtex(x)}, ${qtex(y)})`;
 const ptPlain = ([x, y]) => `(${qplain(x)}, ${qplain(y)})`;
 const listPlain = (pts) => (pts.length ? pts.map(ptPlain).join(', ') : 'none');
-const listTex = (pts) => (pts.length ? pts.map(ptQ).join(',\\ ') : T('none'));
+// the points in math, or the word "none" (end: punctuation, kept inside the math)
+const listTex = (pts, end = '') => (pts.length ? `$${pts.map(ptQ).join(',\\ ')}${end}$` : `none${end}`);
 const listWords = (pts) => (pts.length ? pts.map((p) => `$${ptQ(p)}$`).join(pts.length === 2 ? ' and ' : ', ') : 'none');
 const num = ([x, y]) => ({ x: qval(x), y: qval(y) });
 const sortPts = (pts) => [...pts].sort(([a, b], [c, d]) => qcmp(a, c) || qcmp(b, d));
@@ -72,7 +72,10 @@ function kindWhy(t, chosen) {
 
 const exprRow = (lead, key, vars = ['x', 'y']) => [{ tex: lead }, { key, kind: 'expr', vars }];
 const numRow = (lead, key) => [{ tex: lead }, { key, kind: 'num', size: 'short' }];
-const ptsRow = (lead, key) => [{ tex: lead }, { key, kind: 'points' }];
+// a row's lead: LaTeX (a string), or cells such as { text } for plain words
+const leadCells = (lead) => (typeof lead === 'string' ? [{ tex: lead }] : [lead].flat());
+const words = (text) => ({ text });
+const ptsRow = (lead, key) => [...leadCells(lead), { key, kind: 'points' }];
 
 // Several boxes checked together: each gets its own status, and the messages are labeled.
 function combine(parts) {
@@ -303,14 +306,14 @@ function localProblem(r, own) {
     {
       title: 'Find the critical points',
       prompt: `The critical points are where $f_x = 0$ and $f_y = 0$ at the same time: solve $${ptex(fx)} = 0$ and $${ptex(fy)} = 0$ together. Give each point as $(x, y),$ separated by commas.`,
-      rows: [ptsRow(T('critical points:'), 'pts')],
+      rows: [ptsRow(words('Critical points:'), 'pts')],
       check: (v) => checkPoints(v.pts, target, {
         why: notCritical,
         missing: (n) => `${n === 1 ? 'There’s one more critical point' : `There are ${n} more critical points`}. Check every case when you solve the equations.`,
       }),
       answer: { pts: listPlain(pts) },
       hints: [how, `There ${pts.length === 1 ? 'is one critical point' : `are ${pts.length} critical points`}.`],
-      summary: `${pts.length === 1 ? 'Critical point' : 'Critical points'}: $${listTex(pts)}$`,
+      summary: `${pts.length === 1 ? 'Critical point' : 'Critical points'}: ${listTex(pts)}`,
     },
     {
       title: 'Find the second partial derivatives and $D$',
@@ -392,7 +395,7 @@ function localProblem(r, own) {
   const cats = [['max', 'local maxima', 'local maximum'], ['min', 'local minima', 'local minimum'], ['saddle', 'saddle points', 'saddle point']];
   const direct = {
     prompt: `Find all the critical points of $f(x, y) = ${ftex},$ and use the second derivatives test to sort them. Type <code>none</code> for a list with nothing in it.`,
-    rows: cats.map(([k, plural]) => ptsRow(`${T(plural)}:`, k)),
+    rows: cats.map(([k, plural]) => ptsRow(words(`${plural[0].toUpperCase()}${plural.slice(1)}:`), k)),
     check: (v) => combine(cats.map(([k, plural, one]) => ({
       key: k,
       label: plural[0].toUpperCase() + plural.slice(1),
@@ -725,8 +728,8 @@ function absProblem(r, own) {
       rows: [
         exprRow(`g(${v}) =`, 'g', [v]),
         exprRow(`g'(${v}) =`, 'dg', [v]),
-        [{ tex: `g'(${v}) = 0 ${T(' when ')} ${v} =` }, { key: 'roots', kind: 'nums' }],
-        ptsRow(T('candidates on this piece:'), 'pts'),
+        [{ tex: `g'(${v}) = 0` }, words('when'), { tex: `${v} =` }, { key: 'roots', kind: 'nums' }],
+        ptsRow(words('Candidates on this piece:'), 'pts'),
       ],
       check: (vals) => combine([
         { key: 'g', label: `$g(${v})$`, res: checkExpr(vals.g, (x, y) => unum(g, v === 'x' ? x : y), { vars: [v], fallback: `Not quite. Substitute $${sub}$ into $f$ and simplify.`, empty: `Enter $g(${v}).$` }) },
@@ -776,7 +779,7 @@ function absProblem(r, own) {
     {
       title: 'Critical points inside $R$',
       prompt: 'Find $f_x$ and $f_y,$ then the critical points of $f$ that are inside $R$ (not on its boundary). Type <code>none</code> if there aren’t any.',
-      rows: [exprRow('f_x(x, y) =', 'fx'), exprRow('f_y(x, y) =', 'fy'), ptsRow(T('inside ') + 'R:', 'pts')],
+      rows: [exprRow('f_x(x, y) =', 'fx'), exprRow('f_y(x, y) =', 'fy'), ptsRow([words('Inside'), { tex: 'R{:}' }], 'pts')],
       check: (v) => combine([
         { key: 'fx', label: '$f_x$', res: checkPartial(v.fx, f, 'x') },
         { key: 'fy', label: '$f_y$', res: checkPartial(v.fy, f, 'y') },
@@ -803,11 +806,11 @@ function absProblem(r, own) {
     {
       title: 'The corners',
       prompt: 'List the corners of $R{:}$ the points where the pieces of its boundary meet.',
-      rows: [ptsRow(T('corners:'), 'pts')],
+      rows: [ptsRow(words('Corners:'), 'pts')],
       check: (v) => checkPoints(v.pts, R.corners.map(num), { why: (p) => `$${ptTex(p)}$ isn’t a corner of $R.$`, missing: (n) => `${n === 1 ? 'There’s one more corner' : `There are ${n} more corners`}.` }),
       answer: { pts: listPlain(R.corners) },
       hints: [`The corners are the ends of the pieces of the boundary. ${R.pieces.length === 2 ? 'Here, where the two curves meet.' : 'Here, the vertices.'}`],
-      summary: `Corners: $${listTex(R.corners)}.$`,
+      summary: `Corners: ${listTex(R.corners, '.')}`,
     },
     {
       title: 'Evaluate $f$ at every candidate',
@@ -826,8 +829,8 @@ function absProblem(r, own) {
       title: 'The absolute maximum and minimum',
       prompt: 'The largest of these values is the absolute maximum, and the smallest is the absolute minimum. Where does each happen?',
       rows: [
-        [{ tex: T('absolute maximum value') + ' =' }, { key: 'max', kind: 'num', size: 'short' }, { tex: T(' at ') }, { key: 'maxAt', kind: 'points' }],
-        [{ tex: T('absolute minimum value') + ' =' }, { key: 'min', kind: 'num', size: 'short' }, { tex: T(' at ') }, { key: 'minAt', kind: 'points' }],
+        [words('Absolute maximum value'), { tex: '=' }, { key: 'max', kind: 'num', size: 'short' }, words('at'), { key: 'maxAt', kind: 'points' }],
+        [words('Absolute minimum value'), { tex: '=' }, { key: 'min', kind: 'num', size: 'short' }, words('at'), { key: 'minAt', kind: 'points' }],
       ],
       check: (v) => conclusionCheck(v, cands, max, min, maxAt, minAt),
       answer: { max: qplain(max), maxAt: listPlain(maxAt), min: qplain(min), minAt: listPlain(minAt) },
@@ -878,9 +881,9 @@ function absProblem(r, own) {
   const direct = {
     prompt: 'List every candidate (the critical points of $f$ inside $R,$ the critical points on each piece of the boundary, and the corners), then give the absolute maximum and minimum values and where they happen.',
     rows: [
-      ptsRow(T('all candidates:'), 'cands'),
-      [{ tex: T('absolute maximum value') + ' =' }, { key: 'max', kind: 'num', size: 'short' }, { tex: T(' at ') }, { key: 'maxAt', kind: 'points' }],
-      [{ tex: T('absolute minimum value') + ' =' }, { key: 'min', kind: 'num', size: 'short' }, { tex: T(' at ') }, { key: 'minAt', kind: 'points' }],
+      ptsRow(words('All candidates:'), 'cands'),
+      [words('Absolute maximum value'), { tex: '=' }, { key: 'max', kind: 'num', size: 'short' }, words('at'), { key: 'maxAt', kind: 'points' }],
+      [words('Absolute minimum value'), { tex: '=' }, { key: 'min', kind: 'num', size: 'short' }, words('at'), { key: 'minAt', kind: 'points' }],
     ],
     check: (v) => {
       const c = checkPoints(v.cands, candNum, { why: candWhy, missing: () => missingWhy(v.cands), noneWhy: 'The corners, at least, are candidates.' });

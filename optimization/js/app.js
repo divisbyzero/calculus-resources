@@ -201,9 +201,11 @@ const spoken = (tex) => tex.replace(/\\text\{([^}]*)\}/g, '$1').replace(/\\quad|
 
 // own: the line gets its own Check button and feedback (j: its number)
 function rowHtml(parts, j, own) {
-  const lead = spoken(parts.filter((x) => x.tex !== undefined).map((x) => x.tex).join(' … '));
+  // cells: { tex } (math), { text } (plain words, such as a label) or a box
+  const lead = spoken(parts.filter((x) => !x.key).map((x) => x.tex ?? x.text).join(' … '));
   const box = (x) => (x.kind === 'select' ? selectHtml(x.key, lead, x.options) : inputHtml(x.key, lead, x.size || (x.kind === 'points' ? 'wide' : '')));
-  const row = `<div class="row" data-row="${j}">${parts.map((x) => (x.key ? box(x) : texHtml(x.tex))).join('')}${own ? `<button class="btn small row-check" data-act="row-check" data-row="${j}" type="button" aria-label="Check this line">Check</button>` : ''}</div>`;
+  const cell = (x) => (x.key ? box(x) : x.text !== undefined ? `<span class="row-text">${x.text}</span>` : texHtml(x.tex));
+  const row = `<div class="row" data-row="${j}">${parts.map(cell).join('')}${own ? `<button class="btn small row-check" data-act="row-check" data-row="${j}" type="button" aria-label="Check this line">Check</button>` : ''}</div>`;
   return own ? `${row}<div class="row-feedback" data-row="${j}" aria-live="polite"></div>` : row;
 }
 // In a guided step with more than one line of boxes, each line can be checked by itself.
@@ -319,7 +321,7 @@ function updatePreview(i) {
     const r = parseExpr(t, x.kind === 'expr' ? x.vars || ['x', 'y'] : []);
     return r.empty ? '\\square' : r.error ? BAD : r.tex;
   };
-  const lines = s.rows.map((rw) => rw.map((x) => (x.key ? part(x) : x.tex)).join(' '));
+  const lines = s.rows.map((rw) => rw.map((x) => (x.key ? part(x) : x.text !== undefined ? `\\text{${x.text}}\\ ` : x.tex)).join(' '));
   // one line per box, so two answers fit on a phone
   const t = lines.length > 1 ? `\\begin{gathered}${lines.join(' \\\\ ')}\\end{gathered}` : lines[0];
   row.querySelector('.preview').innerHTML = texHtml(t, true);

@@ -332,7 +332,7 @@ function genSides(r, flags, shuffle) {
   });
   const angleWords = `The marked angle is $${angleTex(markDeg, inRad)}$${inRad ? ` $= ${degTex(markDeg)}$` : ''}`;
   const refSides = type === 45 ? `legs $1$ and hypotenuse $\\sqrt{2}$` : `shorter leg $1,$ longer leg $\\sqrt{3}$ and hypotenuse $2$`;
-  const sideRows = unknownRoles.map((s) => row(`${T(rowName(s))} =`, s));
+  const sideRows = unknownRoles.map((s) => [{ text: rowName(s)[0].toUpperCase() + rowName(s).slice(1) }, { tex: '=' }, { key: s }]);
   const sideAnswer = Object.fromEntries(unknownRoles.map((s) => [s, xp(target[s])]));
   return {
     prompt: `Find the lengths of the other two sides of the right triangle.`,
@@ -499,7 +499,7 @@ function genCircle(r, flags) {
     solution:
       `<p>${how}</p>` +
       (f === 'tan'
-        ? `$$${F} = \\frac{\\sin ${ang}}{\\cos ${ang}} = ${target === null ? `\\frac{${xt(s)}}{0}, \\text{ which is undefined}` : `${frac(xt(s), xt(c))}${frac(xt(s), xt(c)) === xt(target) ? '' : ` = ${xt(target)}`}`}$$`
+        ? `$$${F} = \\frac{\\sin ${ang}}{\\cos ${ang}} = ${target === null ? `\\frac{${xt(s)}}{0},$$<p>which is undefined.</p>` : `${frac(xt(s), xt(c))}${frac(xt(s), xt(c)) === xt(target) ? '' : ` = ${xt(target)}`}$$`}`
         : `$$${F} = ${xt(target)}$$`) +
       pic(`$\\left(${xt(c)}, ${xt(s)}\\right)$`),
   };
@@ -513,7 +513,8 @@ const GRAPH_FACT = {
   tan: 'The graph of $y = \\tan x$ passes through the origin and has vertical asymptotes at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots$',
 };
 const K = '';
-// Questions about the graphs: { q, options (LaTeX), correct, explain, fn }
+// Questions about the graphs: { q, options (LaTeX, or plain words), correct, explain, fn }
+const WORDS_ONLY = /^[A-Za-z]+( [A-Za-z]+)+$/; // an option in words, such as "All real numbers"
 const FEATURES = [
   { fn: 'sin', q: 'What is the period of $y = \\sin x?$', options: ['2\\pi', '\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\sin x$ repeats every $2\\pi.$' },
   { fn: 'cos', q: 'What is the period of $y = \\cos x?$', options: ['2\\pi', '\\pi', '\\frac{\\pi}{2}', '4\\pi'], explain: 'The graph of $y = \\cos x$ repeats every $2\\pi.$' },
@@ -522,9 +523,9 @@ const FEATURES = [
   { fn: 'cos', q: 'Where does the graph of $y = \\cos x$ cross the $x$-axis?', options: [`x = \\frac{\\pi}{2} + k\\pi${K}`, `x = k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`], explain: '$\\cos x = 0$ at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots{:}$ halfway between the multiples of $\\pi.$' },
   { fn: 'tan', q: 'Where does the graph of $y = \\tan x$ have vertical asymptotes?', options: [`x = \\frac{\\pi}{2} + k\\pi${K}`, `x = k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{4} + k\\pi${K}`], explain: '$\\tan x = \\frac{\\sin x}{\\cos x}$ is undefined where $\\cos x = 0{:}$ at $x = \\pm\\frac{\\pi}{2}, \\pm\\frac{3\\pi}{2}, \\ldots$' },
   { fn: 'tan', q: 'Where does the graph of $y = \\tan x$ cross the $x$-axis?', options: [`x = k\\pi${K}`, `x = \\frac{\\pi}{2} + k\\pi${K}`, `x = 2k\\pi${K}`, `x = \\frac{\\pi}{4} + k\\pi${K}`], explain: '$\\tan x = 0$ where $\\sin x = 0{:}$ at the multiples of $\\pi.$' },
-  { fn: 'sin', q: 'What is the range of $y = \\sin x?$', options: ['[-1, 1]', '[0, 1]', '\\text{all real numbers}', '[-\\pi, \\pi]'], explain: 'The graph of $y = \\sin x$ goes between $-1$ and $1,$ reaching both.' },
-  { fn: 'cos', q: 'What is the range of $y = \\cos x?$', options: ['[-1, 1]', '[0, 1]', '\\text{all real numbers}', '[0, 2\\pi]'], explain: 'The graph of $y = \\cos x$ goes between $-1$ and $1,$ reaching both.' },
-  { fn: 'tan', q: 'What is the range of $y = \\tan x?$', options: ['\\text{all real numbers}', '[-1, 1]', '\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)', '[0, \\infty)'], explain: 'Between two asymptotes, the graph of $y = \\tan x$ rises from $-\\infty$ to $\\infty,$ so it takes every value.' },
+  { fn: 'sin', q: 'What is the range of $y = \\sin x?$', options: ['[-1, 1]', '[0, 1]', 'All real numbers', '[-\\pi, \\pi]'], explain: 'The graph of $y = \\sin x$ goes between $-1$ and $1,$ reaching both.' },
+  { fn: 'cos', q: 'What is the range of $y = \\cos x?$', options: ['[-1, 1]', '[0, 1]', 'All real numbers', '[0, 2\\pi]'], explain: 'The graph of $y = \\cos x$ goes between $-1$ and $1,$ reaching both.' },
+  { fn: 'tan', q: 'What is the range of $y = \\tan x?$', options: ['All real numbers', '[-1, 1]', '\\left(-\\frac{\\pi}{2}, \\frac{\\pi}{2}\\right)', '[0, \\infty)'], explain: 'Between two asymptotes, the graph of $y = \\tan x$ rises from $-\\infty$ to $\\infty,$ so it takes every value.' },
   { fn: 'sin', q: 'Where does $y = \\sin x$ reach its maximum, $1?$', options: [`x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\frac{3\\pi}{2} + 2k\\pi${K}`], explain: '$\\sin x = 1$ at $x = \\frac{\\pi}{2},$ and again every $2\\pi.$' },
   { fn: 'cos', q: 'Where does $y = \\cos x$ reach its maximum, $1?$', options: [`x = 2k\\pi${K}`, `x = \\frac{\\pi}{2} + 2k\\pi${K}`, `x = k\\pi${K}`, `x = \\pi + 2k\\pi${K}`], explain: '$\\cos x = 1$ at $x = 0,$ and again every $2\\pi.$' },
 ];
@@ -578,7 +579,7 @@ function genGraphs(r, flags, shuffle) {
       ref: 'graphs',
       steps: [
         {
-          choices: { options: order.map((i) => `$${q.options[i]}$`), correct: order.indexOf(0), why: () => q.explain, style: 'text' },
+          choices: { options: order.map((i) => (WORDS_ONLY.test(q.options[i]) ? q.options[i] : `$${q.options[i]}$`)), correct: order.indexOf(0), why: () => q.explain, style: 'text' },
           hints: [`Here is the graph of $y = \\${q.fn} x.$${showGraph(q.fn, { maxw: 400 })}`],
         },
       ],

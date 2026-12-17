@@ -177,9 +177,11 @@ function renderPanel() {
 const inputHtml = (key, label, size) =>
   `<input class="ans${size ? ' ' + size : ''}" data-key="${key}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${label}">`;
 
+// A row's cells: { tex } (math), { text } (plain words, such as a label) or { key } (a box).
 function rowHtml(parts) {
-  const lead = parts.filter((x) => x.tex !== undefined).map((x) => x.tex).join(' … ');
-  return `<div class="row">${parts.map((x) => (x.key ? inputHtml(x.key, lead, x.size) : texHtml(x.tex))).join('')}</div>`;
+  const lead = parts.filter((x) => !x.key).map((x) => x.tex ?? x.text).join(' … ');
+  const cell = (x) => (x.key ? inputHtml(x.key, lead, x.size) : x.text !== undefined ? `<span class="row-text">${x.text}</span>` : texHtml(x.tex));
+  return `<div class="row">${parts.map(cell).join('')}</div>`;
 }
 
 function stepHtml(s, i, multi) {
@@ -273,7 +275,7 @@ function updatePreview(i) {
     const r = parseExpr(t, []);
     return r.empty ? '\\square' : r.error ? '\\color{#dc2626}{?}' : r.tex;
   };
-  const lines = s.rows.map((rw) => rw.map((x) => (x.key ? part(v[x.key] || '') : x.tex)).join(' '));
+  const lines = s.rows.map((rw) => rw.map((x) => (x.key ? part(v[x.key] || '') : x.text !== undefined ? `\\text{${x.text}}\\ ` : x.tex)).join(' '));
   // one line per box, so two answers fit on a phone
   const t = lines.length > 1 ? `\\begin{gathered}${lines.join(' \\\\ ')}\\end{gathered}` : lines[0];
   row.querySelector('.preview').innerHTML = texHtml(t, true);

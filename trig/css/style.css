@@ -130,6 +130,7 @@ body {
 .row { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; margin: 0.35rem 0; }
 .row.big { font-size: 1.08rem; margin: 0.6rem 0; }
 .row .katex { font-size: 1.12em; }
+.row .row-text { white-space: nowrap; }
 .ans {
   width: 15rem; max-width: 100%; font: 0.98rem ui-monospace, SFMono-Regular, Menlo, monospace;
   padding: 0.35rem 0.5rem; border: 1.5px solid #cbd5e1; border-radius: 7px; background: #fff;
