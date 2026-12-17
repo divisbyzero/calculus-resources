@@ -17,7 +17,7 @@ const EMPTY = '\\square';
 const flat = (t) => t.replace(/\s+/g, '');
 
 // The steps of each kind, in order (see buildSteps in app.js).
-export const STEP_COUNT = { product: 4, quotient: 3, chain: 5 };
+export const STEP_COUNT = { product: 4, quotient: 3, chain: 4 };
 
 // { label, lines: [display LaTeX] }: lines is empty for the product, quotient and
 // chain rules, which show their pieces in the last step instead (pieces).
@@ -37,11 +37,11 @@ export function pieces(p) {
     case 'quotient':
       return aligned([row('f(x)', tex(p.f), "f'(x)", tex(d(p.f))), row('g(x)', tex(p.g), "g'(x)", tex(d(p.g)))]);
     case 'chain':
-      // what the steps before found: f, g, f', g' and f'(g(x)) (f is kept as F(u))
+      // what the steps before found: f, g, f' and g' (f is kept as F(u)). Plugging g(x)
+      // into f'(x) is part of the last step.
       return aligned([
         row('f(x)', tex(subst(p.F, 'u', X)), "f'(x)", tex(subst(d(p.F, 'u'), 'u', X))),
         row('g(x)', tex(p.g), "g'(x)", tex(d(p.g))),
-        `f'\\bigl(g(x)\\bigr) &= ${tex(subst(d(p.F, 'u'), 'u', p.g))}`,
       ]);
   }
   return '';

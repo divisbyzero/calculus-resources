@@ -262,13 +262,7 @@ export function checkQuotientRule(p, str) {
   return checkAssembled(r, xs, at, QUOTIENT_SLIPS, 'Not quite. Check that you’ve copied $f,$ $g,$ $f\'$ and $g\'$ correctly, and how they combine. The hint has a reminder of the quotient rule.');
 }
 
-// ---------- chain rule, steps 2 to 5 ----------
-
-// Wrong derivatives of the "outside" function f, evaluated at g(x): worked out
-// as functions of x, so that the messages read like the basic rules.
-function outsideWrongs(p) {
-  return wrongs(subst(p.F, 'u', X), 'x').map((w) => ({ e: subst(w.e, 'x', p.g), why: w.why }));
-}
+// ---------- chain rule, steps 2 to 4 ----------
 
 // An answer typed in u (from habit) is asked for in x.
 function inXOnly(str, fail, what) {
@@ -290,53 +284,24 @@ export function checkOuter(p, str) {
   const S = xs.map((t) => r.f({ x: t }));
   const Fp = values(subst(d(p.F, 'u'), 'u', p.g), 'x', xs);
   const B = values(d(p.g), 'x', xs);
-  if (allClose(S, Fp)) return result('wrong', msg('bad', `That’s $${FG},$ the next step. For now, find $f'(x){:}$ the derivative of $f(x) = ${tex(f)}$ itself.`));
+  if (allClose(S, Fp)) return result('wrong', msg('bad', `That’s $${FG},$ which comes in the last step. For now, find $f'(x){:}$ the derivative of $f(x) = ${tex(f)}$ itself.`));
   if (allClose(S, Fp.map((a, i) => a * B[i]))) {
     return result('wrong', msg('bad', `That’s the whole derivative, $${FG}\\,g'(x).$ Build it up one piece at a time: for now, find only $f'(x),$ the derivative of $f(x) = ${tex(f)}.$`));
   }
   return res;
 }
 
-export const OUTSIDE_SLIPS = [
-  ['whole', `That’s the whole derivative: you’ve already multiplied by $g'(x).$ That’s the last step. For now, write only $${FG}.$`],
-  ['changed', "You plugged in $g'(x)$ in place of $x.$ Plug in $g(x) = INSIDE$ instead."],
-  ['atX', "That’s $f'(x),$ from the step before. Now plug $g(x) = INSIDE$ into it in place of $x.$"],
-  ['same', `That’s $f\\bigl(g(x)\\bigr),$ the function itself. Use $f'$, not $f.$`],
-];
-
-// Step 3: f'(g(x)): f' evaluated at the "inside" function.
-export function checkOuterAt(p, str) {
-  const inside = tex(p.g);
-  const fp = tex(subst(d(p.F, 'u'), 'u', X));
-  const r = read(str, ['x'], `Enter $${FG}.$`);
-  if (r.fail) return inXOnly(str, r.fail, `$${FG}$`);
-  const xs = samples(p.domain);
-  const G = values(p.g, 'x', xs);
-  const B = values(d(p.g), 'x', xs);
-  const at = (F, pts) => values(F, 'u', pts);
-  const dF = d(p.F, 'u');
-  const [Fp, FpX, FpB, FG0] = [at(dF, G), at(dF, xs), at(dF, B), at(p.F, G)];
-  const ws = outsideWrongs(p);
-  const wv = ws.map((w) => values(w.e, 'x', xs));
-  const pt = (_, i) => ({ W: Fp[i], whole: Fp[i] * B[i], changed: FpB[i], atX: FpX[i], same: FG0[i], ...Object.fromEntries(wv.map((v, j) => [`w${j}`, v[i]])) });
-  const slips = [
-    ...OUTSIDE_SLIPS.map(([k, why]) => [k, why.replace('INSIDE', inside)]),
-    ...ws.map((w, j) => [`w${j}`, `Check the derivative of $f(x) = ${inX(p.F)}.$ ${w.why}`]),
-  ];
-  return checkAssembled(r, xs, pt, slips, `Not quite. Plug $\\left(${inside}\\right)$ into $f'(x) = ${fp}$ in place of $x,$ everywhere $x$ appears.`);
-}
-
 export const CHAIN_SLIPS = [
   ['outer', `That’s $${FG}$ alone. Multiply it by $g'(x).$`],
   ['timesG', "You multiplied by $g(x).$ Multiply by its derivative, $g'(x),$ instead."],
   ['sum', "You added $g'(x).$ Multiply by it instead."],
-  ['atX', `Check the first factor: you have $f'(x),$ but it should be $f'$ evaluated at the “inside” function, $${FG}.$`],
+  ['atX', `Check the first factor: you have $f'(x),$ but it should be $f'$ evaluated at the “inside” function, $${FG}{:}$ plug $g(x)$ into $f'(x)$ in place of $x.$`],
   ['atDg', `Check the first factor: you have $f'\\bigl(g'(x)\\bigr),$ but it should be $${FG}.$ Only the second factor is $g'(x).$`],
   ['undiff', `Check the first factor: you have $f\\bigl(g(x)\\bigr),$ but it should be $${FG}.$`],
   ['same', 'That’s the function itself. Differentiate it.'],
 ];
 
-// Step 5: put the pieces together: f'(g(x)) g'(x).
+// Step 4: put the pieces together: f'(g(x)) g'(x), plugging g(x) into f'(x).
 export function checkChainRule(p, str) {
   const inside = tex(p.g);
   const r = read(str, ['x'], 'Enter the derivative, using the pieces above.');
@@ -367,7 +332,7 @@ export function checkChainRule(p, str) {
     xs,
     pt,
     slips,
-    `Not quite. Check that you’ve copied $${FG}$ and $g'(x)$ correctly from above, and how they combine. The hint has a reminder of the chain rule.`
+    `Not quite. Check that you’ve plugged $g(x)$ into $f'(x)$ in place of $x$ everywhere, copied $g'(x)$ correctly, and how they combine. The hint has a reminder of the chain rule.`
   );
 }
 

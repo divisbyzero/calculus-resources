@@ -17,8 +17,8 @@ is called $h(x)$ there.
 For the basic rules, the derivative is built up above the steps as the student goes. For the product and quotient
 rules, the steps find the pieces, and the last step shows all four together and asks the student to use the rule to
 write $y'$. The chain rule is done with $h(x) = f\bigl(g(x)\bigr)$, where $f$ (the "outside" function) and $g$ (the
-"inside" function) are both written as functions of $x$: there is no $u$ and no box, and the steps find $f'(x)$,
-then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
+"inside" function) are both written as functions of $x$: there is no $u$ and no box, and the steps find $f'(x)$
+and $g'(x)$; the last step puts them together, plugging $g(x)$ into $f'(x)$ to get $f'\bigl(g(x)\bigr)$.
 
 | Problem | Steps |
 | --- | --- |
@@ -26,7 +26,7 @@ then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
 | Product rule | choose $f$ and $g$ from six functions (pick two), find $f'$, find $g'$, then write $y'$ from the four pieces |
 | Quotient rule | find $f'$ (the numerator's derivative), find $g'$ (the denominator's), then write $y'$ from the four pieces |
 | Random | first choose the rule to start with (basic rules, product, quotient or chain; a wrong choice is explained), then that rule's steps below. A function that takes two rules, or that is quicker after some algebra, then has one step: the whole derivative |
-| Chain rule | choose the "outside" function $f(x)$, such as $x^3$, and the "inside" function $g(x)$, such as $5x^2 + 4$, so that $f\bigl(g(x)\bigr)$ is the function (one from each of two lists); find $f'(x) = 3x^2$; find $f'\bigl(g(x)\bigr) = 3(5x^2 + 4)^2$ by plugging $g(x)$ into $f'(x)$ in place of $x$; find $g'(x)$; then write $y'$ from the pieces |
+| Chain rule | choose the "outside" function $f(x)$, such as $x^3$, and the "inside" function $g(x)$, such as $5x^2 + 4$, so that $f\bigl(g(x)\bigr)$ is the function (one from each of two lists); find $f'(x) = 3x^2$; find $g'(x)$; then write $y' = f'\bigl(g(x)\bigr)\,g'(x)$, plugging $g(x)$ into $f'(x)$ in place of $x$ |
 
 - Each step has **Hint** and **Show this step** (fills it in so the student can go on). A finished step stays on the
   page as one line of the solution, and the panel on the right shows where the student is in the method.
@@ -41,12 +41,10 @@ then $f'\bigl(g(x)\bigr)$, then $g'(x)$, so each step is one thing to do.
   - product rule: $f'g'$, $f' + g'$, a minus sign, only one of the two terms, or $fg + f'g'$;
   - quotient rule: the numerator in the wrong order, a plus sign, $g$ not squared, $f'/g'$, no denominator, or the
     product rule;
-  - chain rule, $f'(x)$: a step ahead, with $f'\bigl(g(x)\bigr)$ or the whole derivative, or a slip in the basic
+  - chain rule, $f'(x)$: jumping ahead, with $f'\bigl(g(x)\bigr)$ or the whole derivative, or a slip in the basic
     derivative;
-  - chain rule, $f'\bigl(g(x)\bigr)$: $f'(x)$ left as it is, $g'(x)$ plugged in in place of $x$, already multiplied by
-    $g'(x)$, the function itself, or a slip in the derivative of $f$;
-  - chain rule, last step: $g'(x)$ not multiplied, multiplied by $g(x)$ instead, $g'(x)$ added, $f'(x)$ or
-    $f'\bigl(g'(x)\bigr)$ or $f\bigl(g(x)\bigr)$ as the first factor, or a slip in $g'(x)$.
+  - chain rule, last step: $g'(x)$ not multiplied, multiplied by $g(x)$ instead, $g'(x)$ added, $f'(x)$ (with $g(x)$
+    not plugged in) or $f'\bigl(g'(x)\bigr)$ or $f\bigl(g(x)\bigr)$ as the first factor, or a slip in $g'(x)$.
 - In the chain rule, the four choices for $g(x)$ are the right one, $x$, $g'(x)$ and a look-alike; the four for
   $f(x)$ are the right one, the whole function, $f'(x)$ and a look-alike. The only other pair that gives the
   function is $g(x) = x$ with $f$ the whole function, which is explained (it leaves the chain rule nothing to do).

@@ -20,7 +20,7 @@ import { generate, parseFlags, flagsCode, samples } from './problems.js';
 import { d, tex, subst, X } from './expr.js';
 import { COMBINE_SHORT, CHAIN_WORDS } from './rules.js';
 import { DERIVATIVES, sheetHtml } from './sheet.js';
-import { checkDerivative, checkFinal, checkOuter, checkOuterAt, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule } from './check.js';
+import { checkDerivative, checkFinal, checkOuter, checkProductPick, checkProductRule, checkQuotientRule, checkChainPick, checkChainRule } from './check.js';
 import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlugged, productPlugged, quotientPlugged, grouped } from './explain.js';
 import { buildTex, productOptions, pieces, chainOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
@@ -178,7 +178,6 @@ const METHOD = {
   chain: [
     ['Choose $f$ and $g$', 'the “outside” and “inside” functions, with $h(x) = f\\bigl(g(x)\\bigr)$'],
     ["Find $f'(x)$", 'the derivative of the “outside” function'],
-    ["Find $f'\\bigl(g(x)\\bigr)$", "$f'$ evaluated at the “inside” function"],
     ["Find $g'(x)$", 'the derivative of the “inside” function'],
     ['Put it together', "$f'\\bigl(g(x)\\bigr)\\,g'(x)$"],
   ],
@@ -377,28 +376,18 @@ function ruleSteps(p) {
           check: (v) => checkOuter(p, v.d),
         },
         {
-          title: `Find $${FG}$`,
-          desc: "$f'$ evaluated at the “inside” function",
-          prompt: `Now evaluate $f'$ at the “inside” function: plug $g(x) = ${g}$ into $f'(x) = ${fp}$ in place of $x.$`,
-          rows: [{ lead: `${FG} =`, key: 'd', vars: ['x'] }],
-          preview: (v) => `${FG} = ${v.d}`,
-          check: (v) => checkOuterAt(p, v.d),
-          hint: `Wherever $x$ appears in $f'(x) = ${fp},$ write $\\left(${g}\\right)$ instead.`,
-          summary: `${FG} = ${tex(subst(d(p.F, 'u'), 'u', p.g))}`,
-        },
-        {
           ...derivStep("Find $g'(x)$", `Differentiate the “inside” function, $g(x) = ${g}.$`, "g'(x) =", p.g),
           desc: 'the derivative of the “inside” function',
         },
         {
           title: 'Use the chain rule',
-          desc: `put $${FG}$ and $g'(x)$ together`,
+          desc: `$${FG}\\,g'(x)$`,
           prompt: `Here are the pieces. Use the chain rule to put them together and write $${nt.lhs}.$ There’s no need to simplify.`,
           pieces: pieces(p),
           rows: [{ lead: `\\displaystyle ${nt.lhs} =`, key: 'd', vars: ['x'] }],
           preview: (v) => `${nt.lhs} = ${v.d}`,
           check: (v) => checkChainRule(p, v.d),
-          hint: `Here is the chain rule: $\\dfrac{d}{dx}f\\bigl(g(x)\\bigr) = ${FG}\\,g'(x).$ Put in the pieces.`,
+          hint: `Here is the chain rule: $\\dfrac{d}{dx}f\\bigl(g(x)\\bigr) = ${FG}\\,g'(x).$ For $${FG},$ plug $g(x) = ${g}$ into $f'(x) = ${fp}$ in place of $x.$ Then multiply by $g'(x).$`,
           reveals: true,
           summary: `${nt.lhs} = ${andThen(chainPlugged(p.F, p.g), p.h)}`,
         },
