@@ -1,10 +1,12 @@
 // u-Substitution.
 //
-// Step by step (two modes): the integral is done one step at a time, each step
+// Every problem is done whole (the three cards below), and Break it into steps opens the
+// same problem in one of the two step modes (also reachable by link: #steps, #steps-def).
+// The steps: the integral is done one step at a time, each step
 // checked before the next opens.
 //   steps      indefinite: choose u, find du, rewrite, integrate, back-substitute
 //   steps-def  definite:   choose u, find du, change the limits, rewrite, integrate, evaluate
-// On your own (three modes):
+// The cards:
 //   choose-u   multiple choice: which u?
 //   anti       type the antiderivative
 //   def        type the value of a definite integral
@@ -34,8 +36,8 @@ const MODES = {
 const isMode = (m) => Object.hasOwn(MODES, m);
 
 const state = {
-  picker: 'steps', // the card that is selected
-  mode: 'steps', // the mode of this problem
+  picker: 'anti', // the card that is selected (New problem gives more of it)
+  mode: 'anti', // the mode of this problem
   code: null,
   t: 0,
   seed: 0,
@@ -717,7 +719,8 @@ const PROMPTS = {
   value: 'Evaluate the definite integral. Give an exact answer if you can.',
 };
 
-// opts.uDone: open step by step with step 1 (choose u) already done.
+// opts.fromOffer: opened by Break it into steps, so the selected card stays (and New problem
+// goes back to whole problems). opts.uDone: open in steps with step 1 (choose u) already done.
 function load(code, picker = state.picker, opts = {}) {
   const parsed = parseCode(code);
   if (!parsed) return load(newCode(picker), picker);
@@ -729,7 +732,7 @@ function load(code, picker = state.picker, opts = {}) {
   const p = generate(parsed.t, parsed.seed, M.definite);
   if (M.accepts && !M.accepts(p)) return load(`anti-${parsed.t + 1}-${parsed.seed}`, 'anti'); // a hand-edited link
   Object.assign(state, {
-    picker: parsed.mode,
+    picker: opts.fromOffer ? state.picker : parsed.mode,
     mode: parsed.mode,
     code: `${parsed.mode}-${parsed.t + 1}-${parsed.seed}`,
     t: parsed.t,
@@ -748,10 +751,9 @@ function load(code, picker = state.picker, opts = {}) {
   document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.picker));
 
   const kind = M.kind;
-  const group = M.group === 'guided' ? 'Step by step' : 'On your own';
   const chip = $('problem-kind');
   chip.className = `problem-kind ${M.group}`;
-  chip.innerHTML = `${group}<span class="sep">·</span>${CARD_TITLES[state.mode]}`;
+  chip.innerHTML = M.group === 'guided' ? `${CARD_TITLES[state.mode]}<span class="sep">·</span>In steps` : CARD_TITLES[state.mode];
 
   $('prompt').innerHTML = PROMPTS[kind === 'steps' ? 'steps' : kind === 'choose' ? 'choose-u' : kind];
   renderMath($('prompt'));
@@ -815,7 +817,7 @@ function init() {
     const mode = MODES[state.mode].definite ? 'steps-def' : 'steps';
     // Coming from Choose u: if the student found u (not just shown it), step 1 is done.
     const uDone = MODES[state.mode].kind === 'choose' && state.solved && !state.answerSeen;
-    load(`${mode}-${state.t + 1}-${state.seed}`, mode, { uDone });
+    load(`${mode}-${state.t + 1}-${state.seed}`, state.picker, { uDone, fromOffer: true });
   });
   // Doing anything else withdraws the "are you sure?" about the answer.
   document.addEventListener('click', (e) => {
@@ -828,7 +830,7 @@ function init() {
     if (code) {
       if (h !== state.code) load(h, code.mode);
     } else {
-      const mode = h in MODES ? h : nextKind('steps', isMode);
+      const mode = h in MODES ? h : nextKind('anti', isMode);
       load(newCode(mode), mode);
     }
   };

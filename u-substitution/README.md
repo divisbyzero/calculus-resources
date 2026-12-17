@@ -3,9 +3,11 @@
 A practice page for students learning integration by substitution, or brushing up on it (at the start of
 multivariable calculus, for example). Nothing is graded or recorded.
 
-The **Choose a problem type** panel at the top has two groups of buttons.
+The **Choose a problem type** panel at the top has three buttons: indefinite integral, definite integral, and choosing
+$u$. Every problem is done whole, and every one offers **Break it into steps**, above **Check**, which opens the
+same problem broken into smaller steps. **New problem** then goes back to whole problems of the selected kind.
 
-**Step by step.** The integral is done one step at a time, and each step is checked before the next one opens.
+**Broken into steps.** The integral is done one step at a time, and each step is checked before the next one opens.
 
 | Button | Steps |
 | --- | --- |
@@ -27,7 +29,7 @@ The **Choose a problem type** panel at the top has two groups of buttons.
   $x$-limits in the antiderivative in $u$, or $u$-limits in the antiderivative in $x$.
 - When the new $u$-limits go downward (as in $\int_0^{\pi/2} \cos^4 x \sin x\,dx$, from $u = 1$ to $u = 0$), a note says that's fine.
 
-**On your own.** The student does the whole problem, then checks.
+**Whole problems.** The student does the whole problem, then checks.
 
 | Button | The student… |
 | --- | --- |
@@ -37,7 +39,7 @@ The **Choose a problem type** panel at the top has two groups of buttons.
 
 - The poorer choices of $u$ are explained when picked; the student can then try again.
 - **Show a hint** gives up to three hints: where to look for $u$, then $u$ and $du$, then the integral in $u$.
-  **Break it into steps** opens the same problem in Step by step mode.
+  **Break it into steps** opens the same problem broken into steps.
   **Show answer** first suggests a hint, then shows a worked solution.
 
 Answers are checked numerically, so any equivalent form is accepted (`(x^2+1)^6/12`, `1/12 (x^2+1)^6`, …),
@@ -94,13 +96,13 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/u-su
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | an integral, step by step (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed` | an indefinite integral (as the full app opens); **New problem** gives more of the same kind |
 | `index.html?embed#anti` | a new problem of that kind, and more of it |
 | `index.html?embed&types=anti,def` | random problems of these kinds only |
 | `index.html?embed#anti-3-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&inv#anti` | the same, with that switch on |
 
-The kinds, for `types=` and after `#`: `steps`, `steps-def` (step by step: indefinite, definite); `choose-u` (choose $u$); `anti` (an antiderivative); `def` (a definite integral). In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
+The kinds, for `types=` and after `#`: `anti` (an antiderivative); `def` (a definite integral); `choose-u` (choose $u$); and, to start broken into steps, `steps` (indefinite) and `steps-def` (definite). In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
 
 ## Running it
 

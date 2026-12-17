@@ -3,9 +3,11 @@
 A practice page for students learning integration by parts, or brushing up on it. It is built like the
 [u-Substitution](../u-substitution/) page, and works the same way. Nothing is graded or recorded.
 
-The **Choose a problem type** panel at the top has two groups of buttons.
+The **Choose a problem type** panel at the top has three buttons: indefinite integral, definite integral, and choosing
+$u$ and $dv$. Every problem is done whole, and every one offers **Break it into steps**, above **Check**, which opens the
+same problem broken into smaller steps. **New problem** then goes back to whole problems of the selected kind.
 
-**Step by step.** The integral is done one step at a time, and each step is checked before the next one opens.
+**Broken into steps.** The integral is done one step at a time, and each step is checked before the next one opens.
 
 | Button | Steps |
 | --- | --- |
@@ -23,7 +25,7 @@ The **Choose a problem type** panel at the top has two groups of buttons.
   the panel on the right shows where the student is in the method. It also has the formula, the basic integrals and
   the LIATE rule of thumb for choosing $u$.
 
-**On your own.** The student does the whole problem, then checks.
+**Whole problems.** The student does the whole problem, then checks.
 
 | Button | The student… |
 | --- | --- |
@@ -34,7 +36,7 @@ The **Choose a problem type** panel at the top has two groups of buttons.
 - The poorer choices are explained when picked ("Then $v = \int x\,dx$ has a higher power of $x$, and the new integral is
   harder"); the student can then try again.
 - **Show a hint** gives up to four hints: how to choose $u$, then $u$, $dv$, $du$ and $v$, then the formula
-  (and the second round, or solving for the integral). **Break it into steps** opens the same problem in Step by step mode.
+  (and the second round, or solving for the integral). **Break it into steps** opens the same problem broken into steps (a definite integral that takes parts twice is broken into the indefinite steps).
   **Show answer** first suggests a hint, then shows a worked solution.
 
 Answers are checked numerically, so any equivalent form is accepted, and antiderivatives are accepted up to a constant.
@@ -73,7 +75,7 @@ The rules for them appear in the side panel only when their switch is on. Openin
 its switch on.
 
 The once-only families also have a definite version, with limits chosen so the value comes out nicely; the twice
-families have one for **On your own**.
+families have one for whole problems only.
 
 ## Embedding in course notes
 
@@ -84,13 +86,13 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/inte
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | an integral, step by step (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed` | an indefinite integral (as the full app opens); **New problem** gives more of the same kind |
 | `index.html?embed#anti` | a new problem of that kind, and more of it |
 | `index.html?embed&types=anti,def` | random problems of these kinds only |
 | `index.html?embed#anti-3-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&inv#anti` | the same, with that switch on |
 
-The kinds, for `types=` and after `#`: `steps`, `steps-def` (step by step: indefinite, definite); `choose-u` (choose $u$ and $dv$); `anti` (an antiderivative); `def` (a definite integral). In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
+The kinds, for `types=` and after `#`: `anti` (an antiderivative); `def` (a definite integral); `choose-u` (choose $u$ and $dv$); and, to start broken into steps, `steps` (indefinite) and `steps-def` (definite). In a frame the switches start off and aren't remembered; turn them on in the address with `inv` (inverse trigonometric functions) and `bases` (other bases), the two switches. A problem code also turns on the switches it names.
 
 ## Running it
 
