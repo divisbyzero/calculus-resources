@@ -137,6 +137,7 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/deri
 | `index.html?embed` | a basic derivative (as the full app opens); **New problem** gives more of the same kind |
 | `index.html?embed#chain` | a new problem of that kind, and more of it |
 | `index.html?embed&types=chain,product,quotient` | random problems of these kinds only |
+| `index.html?embed&group=random` | buttons for **Random derivative** and **Random derivative (advanced)** above the problem, so that students choose, and the two switches; it opens on Random derivative |
 | `index.html?embed#chain-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&inv#chain` | the same, with that switch on |
 

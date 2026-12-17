@@ -433,3 +433,16 @@ body.embed .embed-only { display: inline-flex; }
 /* in a frame, no side panel (the reference or the rules): just the problem */
 body.embed .method-panel, body.embed .ref-reminder { display: none !important; }
 body.embed .layout { grid-template-columns: minmax(0, 1fr); }
+/* in a frame with group=: that group's buttons, compact, above the problem (and the switches not set in the address) */
+.picker-group.frame-only { display: none; }
+body.embed.embed-picker .picker { display: block !important; max-width: none; margin: 0; padding: 0.4rem 0.4rem 0; }
+body.embed .picker-title, body.embed .picker-group:not(.embed-shown), body.embed .picker .options:not(.embed-shown) { display: none; }
+body.embed .picker-group.embed-shown { display: block; padding: 0; margin: 0 0 0.3rem; border: none; background: none; }
+body.embed .picker-group.embed-shown .group-label { display: none; }
+body.embed .picker .mode-card { min-height: 2.5rem; padding: 0.35rem 0.7rem; }
+body.embed .picker .mode-sub { display: none; }
+body.embed .picker .options { padding: 0 0.2rem; }
+body.embed .picker .options-label, body.embed .picker .options .switch.set-in-address { display: none; }
+@media (max-width: 420px) { body.embed .picker .mode-title { font-size: 0.9rem; } }
+body.embed .picker .mode-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.embed .picker .options.embed-shown { margin-bottom: 0.4rem; }

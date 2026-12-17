@@ -25,7 +25,7 @@ import { solutionHtml, ownHints, hintFor, ruleWhy, pickWhy, WHICH_HINT, chainPlu
 import { buildTex, productOptions, pieces, chainOptions } from './build.js';
 import { parseExpr } from './mathenv.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
-import { EMBED, embedFlag, nextKind, setUpEmbed } from './embed.js';
+import { EMBED, embedFlag, groupKinds, nextKind, setUpEmbed } from './embed.js';
 import { makeRng } from './rng.js';
 
 const $ = (id) => document.getElementById(id);
@@ -854,6 +854,15 @@ function init() {
 
   startMathInput();
 
+  // In a frame with a group's buttons (group=random), the switches show too, except one the
+  // address already turns on. Every kind uses both.
+  const kinds = groupKinds();
+  if (kinds.length && !(embedFlag('inv') && embedFlag('bases'))) {
+    document.querySelector('.picker .options').classList.add('embed-shown');
+    if (embedFlag('inv')) $('flag-inv').closest('.switch').classList.add('set-in-address');
+    if (embedFlag('bases')) $('flag-bases').closest('.switch').classList.add('set-in-address');
+  }
+
   for (const id of ['flag-inv', 'flag-bases']) {
     $(id).addEventListener('change', () => {
       setFlags(chosenFlags());
@@ -881,7 +890,7 @@ function init() {
   const open = () => {
     const h = location.hash.slice(1);
     if (h && h === state.code) return;
-    load(parseCode(h) ? h : nextKind(START, isMode));
+    load(parseCode(h) ? h : nextKind(kinds[0] || START, isMode));
   };
   window.addEventListener('hashchange', open);
   open();
