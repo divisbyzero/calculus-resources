@@ -251,8 +251,8 @@ function quotientProblem(r) {
   const derivStep = (k) => {
     const top = P.f[k][0];
     const bot = P.g[k][0];
-    const L1 = `\\frac{d}{dx}\\left[${top}\\right]`;
-    const L2 = `\\frac{d}{dx}\\left[${bot}\\right]`;
+    const L1 = `\\frac{d}{dx}\\left(${top}\\right)`;
+    const L2 = `\\frac{d}{dx}\\left(${bot}\\right)`;
     const one = (str, want, other, self, which) => {
       const e = readExpr(str, want, P.pts);
       if (e.empty) return result('empty', msg('info', 'Enter the derivative.'));
