@@ -264,7 +264,7 @@ function quotientProblem(r) {
     };
     return {
       title: k ? 'Use the rule again' : 'Differentiate the numerator and the denominator',
-      prompt: k ? 'Still indeterminate: differentiate the numerator and the denominator again.' : 'Differentiate the numerator and the denominator separately. (This isn’t the quotient rule.)',
+      prompt: k ? 'Still indeterminate: differentiate the numerator and the denominator again.' : 'Differentiate the numerator and the denominator.',
       rows: [row(`${L1} =`, 'f'), row(`${L2} =`, 'g')],
       check: (v) =>
         combine([
@@ -282,7 +282,7 @@ function quotientProblem(r) {
     const done = `$$${lim} ${quoTex(P, k)} ${LH} ${lim} ${quoTex(P, k + 1)}$$`;
     return {
       title: k ? 'Rewrite the limit again' : 'Rewrite the limit',
-      prompt: `By l’Hôpital’s rule, this limit equals the limit of the derivative of the numerator over the derivative of the denominator. Write the new limit. Keep the limit sign in front: the two quotients aren’t equal, only their limits are.`,
+      prompt: `By l’Hôpital’s rule, the limit equals the limit of the derivative of the numerator over the derivative of the denominator. (This is not the quotient rule.) Write the new limit. We’re keeping the limit notation in front since the two quotients aren’t equal, only their limits are.`,
       rows: [row(`${lim} ${quoTex(P, k)} ${LH} ${lim}`, 'q', undefined, 'expr')],
       check: (v) => {
         const e = readExpr(v.q, (x) => f1(x) / g1(x), P.pts);
