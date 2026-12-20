@@ -382,9 +382,9 @@ function intro(kind, marks, r, water) {
   const what = {
     temp: 'the temperature function $T(x, y),$ in degrees Fahrenheit',
     topo: `the height function $h(x, y),$ in ${unit} above sea level`,
-    topolake: `the height function $h(x, y)$ of the ground, in ${unit} above sea level. Under ${water?.lakes.length > 1 ? 'the lakes' : 'the lake'}, $h$ is the height of the bottom, and its level curves are blue`,
+    topolake: `the height function $h(x, y)$ of the ground, in ${unit} above sea level. Under ${water?.lakes.length > 1 ? 'the lakes' : 'the lake'}, $h$ is the height of the bottom`,
     lake: `the depth function $d(x, y),$ in ${unit}, of a lake. The shoreline is the level curve where the depth is $0$`,
-    coast: `the depth function $d(x, y),$ in ${unit}, of the sea along a coast. The shoreline is the level curve where the depth is $0$`,
+    coast: `the depth function $d(x, y),$ in ${unit}, of the ocean along a coast. The shoreline is the level curve where the depth is $0$`,
   }[kind];
   const points = [...marks].sort((a, b) => (a.id < b.id ? -1 : 1));
   return `The map shows the level curves of ${what}. The positive $x$-axis points east and the positive $y$-axis points north. ${

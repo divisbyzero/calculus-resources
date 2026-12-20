@@ -10,7 +10,7 @@ There are three types of map, and **New map** gives a different type from the on
 - **topographic** maps, with contours every 10 feet or meters and a heavier, numbered one every 50;
 - **topographic maps with lakes**, half of the topographic ones. The function is the height of the *ground*, so the blue contours
   in a lake give the height of its bottom, and at least one of the points is under water;
-- **depth** maps of a lake or of the sea along a coast, with contours every 10 feet or meters and a number on every second one.
+- **depth** maps of a lake or of the ocean along a coast, with contours every 10 feet or meters and a number on every second one.
   The land is shaded gently by its height, in greens or in browns, but has no contours, so there is only one function on
   the map, and the shoreline is the level curve where the depth is 0.
 
