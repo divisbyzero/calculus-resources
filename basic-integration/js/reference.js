@@ -6,10 +6,9 @@ const D = (t) => `$$${t}$$`;
 export const REF_TITLE = {
   indefinite: 'Indefinite integrals',
   initial: 'Finding the constant',
-  graph: 'Integrals as signed areas',
-  properties: 'Properties of integrals',
-  evaluate: 'The Fundamental Theorem',
-  ftc1: 'The derivative of an integral',
+  areas: 'Areas and properties',
+  evaluate: 'The Fundamental Theorem, version 2',
+  ftc1: 'The Fundamental Theorem, version 1',
   average: 'Average value',
   motion: 'Net change and motion',
 };
@@ -18,8 +17,7 @@ export const REF_TITLE = {
 export const REF_WHAT = {
   indefinite: 'the basic integrals, and ways to rewrite an integrand',
   initial: 'the method, and the basic integrals',
-  graph: 'the sign rule and the area formulas',
-  properties: 'the properties of definite integrals',
+  areas: 'the sign rule, the area formulas and the properties of definite integrals',
   evaluate: 'the theorem, and the basic integrals',
   ftc1: 'the theorem, with and without the chain rule',
   average: 'the formula, and the basic integrals',
@@ -49,17 +47,15 @@ export function referenceHtml(ref, flags = {}) {
       );
     case 'initial':
       return '<ol class="ref-steps"><li>Integrate $f\'(x),$ with $+\\,C.$</li><li>Plug in the given point, and solve for $C.$</li><li>Write $f(x)$ with that value of $C.$</li></ol><p class="ref-note">If you’re given $f\'\'(x),$ do this twice, finding each constant as you go.</p>' + sheet(flags);
-    case 'graph':
+    case 'areas':
       return (
         '<p>$\\displaystyle\\int_a^b f(x)\\,dx$ is the <b>signed area</b> between the graph of $f$ and the $x$-axis: area above the axis counts as positive, and area below it as negative.</p>' +
         D('\\begin{aligned} \\text{triangle} &: \\tfrac{1}{2}bh \\\\ \\text{trapezoid} &: \\tfrac{1}{2}(b_1 + b_2)h \\\\ \\text{semicircle} &: \\tfrac{1}{2}\\pi r^2 \\end{aligned}') +
-        '<p class="ref-note">$\\displaystyle\\int_b^a f(x)\\,dx = -\\int_a^b f(x)\\,dx,$ and $\\displaystyle\\int_a^b |f(x)|\\,dx$ counts all the area as positive.</p>'
-      );
-    case 'properties':
-      return (
+        '<p class="ref-note">$\\displaystyle\\int_a^b |f(x)|\\,dx$ counts all the area as positive.</p>' +
+        '<p><b>Properties</b></p>' +
         D('\\int_a^b kf(x)\\,dx = k\\int_a^b f(x)\\,dx') +
         D('\\begin{aligned} &\\textstyle\\int_a^b (f(x) \\pm g(x))\\,dx \\\\ &\\textstyle\\quad = \\int_a^b f(x)\\,dx \\pm \\int_a^b g(x)\\,dx \\end{aligned}') +
-        D('\\int_a^c f(x)\\,dx = \\int_a^b f(x)\\,dx + \\int_b^c f(x)\\,dx') +
+        D('\\begin{aligned} &\\textstyle\\int_a^c f(x)\\,dx \\\\ &\\textstyle\\quad = \\int_a^b f(x)\\,dx + \\int_b^c f(x)\\,dx \\end{aligned}') +
         D('\\int_b^a f(x)\\,dx = -\\int_a^b f(x)\\,dx') +
         D('\\int_a^a f(x)\\,dx = 0') +
         D('\\int_a^b k\\,dx = k(b - a)')

@@ -26,9 +26,8 @@ const renderMath = (node) =>
 const TITLES = {
   indefinite: 'Indefinite integrals',
   initial: 'Find the constant',
-  graph: 'Areas from a graph',
-  properties: 'Properties',
-  evaluate: 'Evaluate',
+  areas: 'Areas and properties',
+  evaluate: 'Evaluating definite integrals',
   ftc1: 'Derivative of an integral',
   average: 'Average value',
   motion: 'Net change and motion',
@@ -36,8 +35,7 @@ const TITLES = {
 const GROUP = {
   indefinite: 'Antiderivatives',
   initial: 'Antiderivatives',
-  graph: 'Definite integrals',
-  properties: 'Definite integrals',
+  areas: 'Definite integrals',
   evaluate: 'Definite integrals',
   ftc1: 'Definite integrals',
   average: 'Using integrals',
@@ -65,9 +63,9 @@ const letters = (f) => (f.inv ? 'i' : '') + (f.bases ? 'b' : '');
 
 // ---------- problem codes ----------
 
-// older topics, now all part of indefinite integrals
-const OLD = { rules: 'indefinite', sums: 'indefinite', rewrite: 'indefinite' };
-const isTopic = (t) => TOPICS.includes(t);
+// older topics, now part of others (so that old links and types= still work)
+const OLD = { rules: 'indefinite', sums: 'indefinite', rewrite: 'indefinite', graph: 'areas', properties: 'areas' };
+const isTopic = (t) => TOPICS.includes(t) || t in OLD;
 const CODE_RE = new RegExp(`^#?(${[...TOPICS, ...Object.keys(OLD)].join('|')})(?:-(i?b?))?(?:-(\\d+))?$`);
 function parseCode(str) {
   const m = CODE_RE.exec((str || '').trim());
@@ -77,6 +75,7 @@ function parseCode(str) {
 }
 const makeCode = (topic, flags, seed) => `${topic}${letters(flags) && USES_FLAGS.includes(topic) ? `-${letters(flags)}` : ''}-${seed}`;
 function newCode(topic) {
+  topic = OLD[topic] || topic;
   let seed;
   do seed = 1000 + Math.floor(Math.random() * 9000);
   while (seed === state.seed);
@@ -411,7 +410,7 @@ function init() {
       try {
         if (!EMBED) localStorage.setItem(FLAG_STORE, letters(chosenFlags()));
       } catch (e) {}
-      $('options-note').textContent = USES_FLAGS.includes(state.topic) ? 'New problems will use this setting.' : 'This applies to antiderivatives, Evaluate and Mixed practice.';
+      $('options-note').textContent = USES_FLAGS.includes(state.topic) ? 'New problems will use this setting.' : 'This applies to antiderivatives, evaluating definite integrals and Mixed practice.';
     });
   }
   $('ref-toggle').addEventListener('click', () => {

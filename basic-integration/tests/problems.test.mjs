@@ -125,7 +125,7 @@ const FLAGS = [{ inv: false, bases: false }, { inv: true, bases: false }, { inv:
 for (const topic of TOPICS) {
   for (const flags of USES_FLAGS.includes(topic) ? FLAGS : FLAGS.slice(0, 1)) {
     const prompts = new Set();
-    const count = topic === 'indefinite' ? 3 * SEEDS : SEEDS; // three styles of problem
+    const count = ({ indefinite: 3, areas: 2 }[topic] || 1) * SEEDS; // (they come in three styles and two)
     for (let seed = 1000; seed < 1000 + count; seed++) {
       checked++;
       const where = `${topic}-${flags.inv ? 'i' : ''}${flags.bases ? 'b' : ''}-${seed}`;
@@ -142,7 +142,7 @@ for (const topic of TOPICS) {
       const name = p.style ? `${p.from} (${p.style})` : p.from;
       stats[name] = (stats[name] || 0) + 1;
       // the page doesn't say which style of indefinite integral it is
-      if (p.style && (p.prompt !== 'Find the indefinite integral.' || p.ref !== 'indefinite')) fail(where, 'the prompt or the reference gives the style away');
+      if (p.from === 'indefinite' && (p.prompt !== 'Find the indefinite integral.' || p.ref !== 'indefinite')) fail(where, 'the prompt or the reference gives the style away');
       htmlOk(p.prompt, `${where} prompt`);
       htmlOk(p.solution, `${where} solution`);
       htmlOk(p.figure(false), `${where} figure`);
@@ -265,6 +265,6 @@ for (const topic of TOPICS) {
 if (!parseExpr('x(x+1)', ['x']).node) fail('parse', 'x(x+1)');
 
 console.log('Problems by kind:', JSON.stringify(stats));
-if (Object.keys(stats).length !== KINDS.length + 2) fail('topics', 'a kind never came up');
+if (Object.keys(stats).length !== KINDS.length + 3) fail('topics', 'a kind never came up');
 console.log(failures ? `${failures} failures (${checked} problems checked)` : `All OK: ${checked} problems checked.`);
 process.exit(failures ? 1 : 0);

@@ -13,14 +13,13 @@
 // ftc, …) are the numbers behind the problem, for the tests.
 import { makeRng } from './rng.js';
 import { genIndefinite, genInitial } from './gen-anti.js';
-import { genGraph, genProperties, genFtc1 } from './gen-concepts.js';
+import { genAreas, genFtc1 } from './gen-concepts.js';
 import { genEvaluate, genAverage, genMotion } from './gen-definite.js';
 
 const GEN = {
   indefinite: genIndefinite,
   initial: genInitial,
-  graph: genGraph,
-  properties: genProperties,
+  areas: genAreas,
   evaluate: genEvaluate,
   ftc1: genFtc1,
   average: genAverage,
@@ -31,11 +30,14 @@ export const TOPICS = [...KINDS, 'mixed'];
 // the topics that the switches (inverse trig functions, other bases) change
 export const USES_FLAGS = ['indefinite', 'initial', 'evaluate', 'mixed'];
 
-// Mixed practice has more indefinite integrals than anything else, since they come in three styles.
-const MIX = ['indefinite', 'indefinite', ...KINDS];
+// Mixed practice has more of the kinds that come in several styles.
+const MIX = ['indefinite', 'indefinite', 'indefinite', 'initial', 'areas', 'areas', 'evaluate', 'ftc1', 'average', 'motion'];
+
+// Part of each problem's seed. Don't change these numbers: a code would then open another problem.
+const SALT = { indefinite: 0, initial: 1, areas: 2, evaluate: 4, ftc1: 5, average: 6, motion: 7, mixed: 8 };
 
 export function generate(topic, flags = {}, seed = 1) {
-  const r = makeRng((seed * 2654435761 + TOPICS.indexOf(topic) * 7919) >>> 0);
+  const r = makeRng((seed * 2654435761 + SALT[topic] * 7919) >>> 0);
   const from = topic === 'mixed' ? r.pick(MIX) : topic;
   return { topic, from, figure: () => '', ...GEN[from](r, flags) };
 }

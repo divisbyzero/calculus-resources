@@ -34,7 +34,7 @@ function region(r, x0, sign, semi) {
   return { x0, x1: x0 + w, sign, path: [[x0, 0], [x0 + 1, sign * h], [x0 + 1 + top, sign * h], [x0 + w, 0]], x: X(Q((w + top) * h, 2)), cx: x0 + w / 2, cy: (sign * h) / 2.2, how: `a trapezoid: $\\frac{1}{2}(${w} + ${top}) \\cdot ${h}$`, words: `a trapezoid with its top from (${x0 + 1}, ${sign * h}) to (${x0 + 1 + top}, ${sign * h})` };
 }
 
-export function genGraph(r) {
+function genGraph(r) {
   const regions = retry(() => {
     const n = r.pick([2, 3, 3]);
     let x = r.pick([0, 0, 0, -2, -3]);
@@ -96,7 +96,7 @@ export function genGraph(r) {
   const answers = Object.fromEntries(qs.map((q) => [q.key, value(q.x)]));
   return {
     prompt: 'Use geometry to find each integral from the graph of $f.$ (The curved parts, if there are any, are semicircles.)',
-    ref: 'graph',
+    ref: 'areas',
     figure: (solved) => regionGraph(regions, { shade: solved }),
     regions,
     asks: qs.map((q) => ({ v: answers[q.key].v, tex: q.tex })),
@@ -196,12 +196,12 @@ const PROPS = {
   },
 };
 
-export function genProperties(r) {
+function genProperties(r) {
   const q = retry(() => PROPS[weighted(r, [[38, 'split'], [28, 'linear'], [18, 'constant'], [12, 'reverse'], [4, 'same']])](r));
   const target = { v: q.v, tex: `${q.v}` };
   return {
     prompt: `Suppose that $$${q.given.join(' \\quad\\text{and}\\quad ')}.$$ Find the integral below.`,
-    ref: 'properties',
+    ref: 'areas',
     property: q,
     steps: [
       {
@@ -213,6 +213,12 @@ export function genProperties(r) {
     ],
     solution: `${q.note ? `<p>${q.note}</p>` : `<p>${q.hint}</p>`}$$\\begin{aligned} ${q.work.includes('&=') ? q.work : q.work.replace(' =', ' &=')} \\end{aligned}$$`,
   };
+}
+
+// Both are one activity: what a definite integral means, without any antiderivatives.
+export function genAreas(r) {
+  const [style, gen] = r.pick([['graph', genGraph], ['properties', genProperties]]);
+  return { style, ...gen(r) };
 }
 
 // ---------- the derivative of an integral ----------

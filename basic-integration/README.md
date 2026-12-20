@@ -4,23 +4,22 @@ A practice page for the integration that comes before substitution: antiderivati
 Fundamental Theorem of Calculus, and a few uses of integrals. It is for students learning the topic or brushing up on
 it, and leads into [`u-substitution/`](../u-substitution/). Nothing is graded or recorded.
 
-The **Choose a topic** panel at the top has eight kinds of problem in three groups, mixed practice, and two switches.
+The **Choose a topic** panel at the top has seven kinds of problem in three groups, mixed practice, and two switches.
 
 | Button | The student… |
 | --- | --- |
 | Indefinite integrals | finds an antiderivative, with $+ C$. The problems come in three styles, at random and without saying which: a constant multiple of one function (a power, $\frac{1}{x}$, $e^x$, $\sin x$, $\cos x$, $\sec^2 x$, $\csc^2 x$, $\sec x \tan x$ or $\csc x \cot x$); a sum of two to four such terms; or an integrand to rewrite first, by writing roots and fractions as powers, multiplying out, dividing term by term, factoring and canceling, or using a trig identity or a law of exponents |
 | Find the constant | finds $f$ from $f'$ and one value of $f$, or from $f''$, $f'(0)$ and $f(0)$ |
-| Areas from a graph | finds three integrals from a graph made of triangles, trapezoids and semicircles above and below the axis |
-| Properties | finds an integral from given ones: splitting the interval, sums and constant multiples, adding a constant, reversing the limits |
-| Evaluate | evaluates a definite integral with an antiderivative |
-| Derivative of an integral | finds $\frac{d}{dx}\int_a^x g(t)\,dt$, also with $x$ as the lower limit, with a function of $x$ as the upper limit (the chain rule), or at a point |
+| Areas and properties | at random, either finds three integrals from a graph made of triangles, trapezoids and semicircles above and below the axis, or finds an integral from given ones: splitting the interval, sums and constant multiples, adding a constant, reversing the limits |
+| Evaluating definite integrals | evaluates a definite integral with an antiderivative (the Fundamental Theorem of Calculus, version 2) |
+| Derivative of an integral | finds $\frac{d}{dx}\int_a^x g(t)\,dt$ (the Fundamental Theorem of Calculus, version 1), also with $x$ as the lower limit, with a function of $x$ as the upper limit (the chain rule), or at a point |
 | Average value | finds the average value of a function on an interval |
 | Net change and motion | finds the displacement and the total distance from a velocity, or an amount at a later time from its starting value and its rate of change |
 
 - **Break it into steps**, above **Check**, opens the same problem in steps, each checked before the next one opens. It is
   offered wherever there is more than one thing to do.
 - **The switches**, both off at first and remembered on the device, add **Inverse trig functions** (integrals that give
-  arcsin and arctan) and **Other bases** ($2^x$) to new antiderivative, Evaluate and Mixed problems, and to the reference.
+  arcsin and arctan) and **Other bases** ($2^x$) to new antiderivative, definite integral (evaluating) and Mixed problems, and to the reference.
 - **Any equivalent form is accepted.** Antiderivatives are compared with the right one at sample points, up to a constant,
   and values are compared as numbers. A decimal that rounds correctly is accepted, with a note giving the exact value.
 - **Notation counts.** An indefinite integral needs $+ C$, and $\frac{1}{x}$ needs $\ln|x|$, not $\ln x$, unless the problem
@@ -56,7 +55,7 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/basi
 | `index.html?embed&group=antiderivatives` | the two Antiderivatives buttons above the problem, so students choose the kind; and the switches |
 | `index.html?embed&group=definite`, `&group=using` | the same, for the other two groups |
 
-The kinds, for `types=` and after `#`: `indefinite`, `initial`, `graph`, `properties`, `evaluate`, `ftc1`
+The kinds, for `types=` and after `#`: `indefinite`, `initial`, `areas`, `evaluate`, `ftc1`
 (derivative of an integral), `average`, `motion`, `mixed`. In a frame the switches start off and aren't remembered; turn
 them on in the address with `inv` and `bases`. The reference panel isn't shown in a frame.
 
@@ -75,5 +74,5 @@ them on in the address with `inv` and `bases`. The reference panel isn't shown i
 ## Tests
 
 `node basic-integration/tests/problems.test.mjs` (from the top folder of the repo; about 20 seconds) checks 250 problems of
-every kind (750 indefinite integrals) for each setting of the switches: each right answer is accepted, whole and in steps, the antiderivatives differentiate back to
+every kind (750 indefinite integrals, 500 areas and properties) for each setting of the switches: each right answer is accepted, whole and in steps, the antiderivatives differentiate back to
 the integrand, the values agree with Simpson's rule, the known mistakes are named, and all the math renders.
