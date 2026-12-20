@@ -79,12 +79,9 @@ export function mark(m, big, { vectors = true, button = false } = {}) {
 // A short dashed line along the level curve at a point.
 const tangent = (m, big, l = 58) => `<path class="tangent" stroke-width="${big ? 3.4 : 2.4}" d="M${f1(m.x + (l * m.fy) / m.g)} ${f1(m.y - (l * m.fx) / m.g)}L${f1(m.x - (l * m.fy) / m.g)} ${f1(m.y + (l * m.fx) / m.g)}"/>`;
 
-// Whether a maximum or minimum has a contour around it alone, so that it can be seen on the map.
-const within = (pts, c) => pts.reduce((odd, [x, y], i) => {
-  const [u, v] = pts[(i + pts.length - 1) % pts.length];
-  return y > c.y !== v > c.y && c.x < ((u - x) * (c.y - y)) / (v - y) + x ? !odd : odd;
-}, false);
-export const ringed = (map, c) => c.type !== 'saddle' && map.levels.some((l) => l.lines.some((q) => q.closed && within(q.pts, c) && !map.crit.some((o) => o !== c && within(q.pts, o))));
+// The points that answer a question about maxima, minima or saddle points: all that the contours show,
+// and the one that the student found.
+export const answers = (p, part, hit = null) => p.map.crit.filter((c) => c.type === part.want && (c.seen || c === hit));
 
 // The answer to a part, drawn on the map once it's done.
 export function solutionMarks(p, part, big, hit = null) {
@@ -99,8 +96,7 @@ export function solutionMarks(p, part, big, hit = null) {
     const extra = part.vec ? '' : arrow(part.at.x, part.at.y, VECTOR * part.dir[0], VECTOR * part.dir[1], 'unit', big ? 4 : 3, big);
     return tangent(part.at, big) + grad(part.at, 58) + extra;
   }
-  return p.map.crit
-    .filter((c) => c.type === part.want && (c.clear || c === hit || ringed(p.map, c)))
+  return answers(p, part, hit)
     .map((c) => {
       const r = big ? 10 : 7;
       if (c.type !== 'saddle') return starAt(c.x, c.y, big, 'answer');

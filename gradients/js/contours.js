@@ -1,5 +1,5 @@
 // The contours of a field, traced by marching squares, and the places for their labels.
-import { W, H, inCorner } from './field.js';
+import { W, H, inCorner, inside } from './field.js';
 
 const S = 5; // the size of the grid's squares
 const [NX, NY] = [W / S + 1, H / S + 1];
@@ -199,4 +199,42 @@ export function labeledNear(F, levels, labels, p) {
     }
   }
   return found.size >= 2;
+}
+
+// ---------- which critical points the contours show ----------
+
+const within = (pts, c) => pts.reduce((odd, [x, y], i) => {
+  const [u, v] = pts[(i + pts.length - 1) % pts.length];
+  return y > c.y !== v > c.y && c.x < ((u - x) * (c.y - y)) / (v - y) + x ? !odd : odd;
+}, false);
+const area = (pts) => Math.abs(pts.reduce((a, [x, y], i) => a + x * pts[(i + 1) % pts.length][1] - y * pts[(i + 1) % pts.length][0], 0)) / 2;
+
+// Whether a critical point can be seen on the map. (The solution marks all of these; the rest are too slight.)
+//   A maximum or minimum: the next contour closes up around it, and it's the highest (lowest) point inside.
+//   A saddle: going up from it either way, and down either way, you come to a contour (or the edge of the
+//   map) before a top or bottom. If not, the contours look the same as if the saddle weren't there.
+// And not right at the edge, or under the axes, where part of the picture is missing.
+export function isSeen(F, levels, c, crit) {
+  if (!inside(c.x, c.y, 25)) return false;
+  const next = (s) => (s > 0 ? Math.floor(c.v / F.step) + 1 : Math.ceil(c.v / F.step) - 1) * F.step;
+  if (c.type !== 'saddle') {
+    const s = c.type === 'max' ? 1 : -1;
+    const rings = (levels.find((l) => l.level === next(-s))?.lines ?? []).filter((l) => l.closed && within(l.pts, c)).sort((a, b) => area(a.pts) - area(b.pts));
+    return rings.length > 0 && crit.every((o) => o.type !== c.type || s * (o.v - c.v) <= 0 || !within(rings[0].pts, o));
+  }
+  for (const s of [1, -1]) {
+    const level = next(s);
+    const a = c.up + (s > 0 ? 0 : Math.PI / 2);
+    for (const t of [a, a + Math.PI]) {
+      let [x, y] = [c.x + 3 * Math.cos(t), c.y + 3 * Math.sin(t)];
+      for (let i = 0; ; i++) {
+        const d = F.all(x, y);
+        if (s * (d.v - level) >= 0 || x < 0 || y < 0 || x > W || y > H) break;
+        if (i > 1500 || crit.some((o) => o.type === (s > 0 ? 'max' : 'min') && Math.hypot(o.x - x, o.y - y) < 2)) return false;
+        x += (s * d.fx) / d.g;
+        y += (s * d.fy) / d.g;
+      }
+    }
+  }
+  return true;
 }

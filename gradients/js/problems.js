@@ -14,7 +14,7 @@
 // The text is HTML with $…$ for math.
 import { makeRng } from './rng.js';
 import { W, H, makeField, criticalPoints, isClear, spot, inside, inCorner } from './field.js';
-import { allContours, placeLabels, labeledAround, labeledNear } from './contours.js';
+import { allContours, placeLabels, labeledAround, labeledNear, isSeen } from './contours.js';
 import { CITIES } from './us.js';
 
 export const TOPICS = ['gradient', 'steeper', 'partial', 'directional', 'critical', 'set', 'mixed'];
@@ -286,6 +286,7 @@ function attempt(r, topic, kind, need) {
     for (const p of chosen.parts) if (p.type === 'point' && p.want !== 'saddle' && !crit.some((c) => c.clear && c.type === p.want && labeledAround(map.levels, labels, c))) return null;
     map.labels[size] = labels;
   }
+  for (const c of crit) c.seen = c.clear || isSeen(F, map.levels, c, crit);
   return { F, map, ...chosen };
 }
 

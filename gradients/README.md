@@ -19,7 +19,9 @@ every 50. The **Map** setting chooses one kind or either, and is remembered in t
 | Mixed practice | gets a problem from any of the first five topics |
 
 - **After each answer** the map shows why: the gradient with the level curve's tangent line (dashed), the two gradients
-  to the same scale, or the directions in which a saddle point goes up (solid) and down (dashed).
+  to the same scale, or the directions in which a saddle point goes up (solid) and down (dashed). Every
+  maximum, minimum or saddle point of the kind asked for is marked, except any too slight for the contours to show, or right
+  at the edge. (A click on one of those still counts.)
 - **Feedback** names the mistake: a gradient pointing the wrong way, along the level curve, or toward higher values but
   not perpendicular to the level curve; a maximum clicked for a saddle; a point at the edge of the map.
 - Each question has two **Hints** and **Show answer** (asks to be pressed twice).

@@ -11,8 +11,8 @@ import { createRequire } from 'node:module';
 const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.js');
 const { generate, TOPICS, MAP_KINDS, SIZES } = await import('../js/problems.js');
 const { checkArrow, checkSteeper, checkSign, checkPoint } = await import('../js/check.js');
-const { baseMap, mark, solutionMarks } = await import('../js/draw.js');
-const { W, H } = await import('../js/field.js');
+const { baseMap, mark, solutionMarks, answers } = await import('../js/draw.js');
+const { W, H, inside } = await import('../js/field.js');
 
 const SEEDS = +(process.argv[2] || 60);
 let failures = 0;
@@ -122,6 +122,14 @@ for (const topic of TOPICS) {
             for (const [dx, dy] of [[17, 17], [-17, 17], [24, 0], [0, -24]]) right(check(c.x + dx, c.y + dy));
             if (c.type === 'saddle') ok(slope(F, c, [Math.cos(c.up), Math.sin(c.up)], 6) ** 2 < 1e-2 && F.value(c.x + 12 * Math.cos(c.up), c.y + 12 * Math.sin(c.up)) > F.value(c.x, c.y) && F.value(c.x - 12 * Math.sin(c.up), c.y + 12 * Math.cos(c.up)) < F.value(c.x, c.y), at, 'saddle directions');
           }
+          // every point that the solution marks is right, and any it leaves out is too slight for the contours
+          // to show: a saddle next to a top or bottom of nearly the same value, with no contour between
+          // (or one at the edge of the map)
+          for (const c of answers(p, part)) {
+            right(check(c.x, c.y));
+            ok(around(F, c) === part.want, at, `marked ${part.want} looks like ${around(F, c)}`);
+          }
+          if (part.want === 'saddle') for (const c of map.crit) if (c.type === 'saddle' && !answers(p, part).includes(c) && inside(c.x, c.y, 25)) ok(map.crit.some((o) => o.type !== 'saddle' && Math.floor(o.v / F.step) === Math.floor(c.v / F.step)), at, `unmarked saddle at ${c.x}, ${c.y}`);
           for (const c of map.crit) if (c.clear && c.type !== part.want && !map.crit.some((o) => o.type === part.want && Math.hypot(o.x - c.x, o.y - c.y) < 80)) wrong(check(c.x, c.y), `a ${c.type}`);
           // places far from every critical point
           for (let x = 30; x < W; x += 80) for (let y = 30; y < H; y += 80) if (map.crit.every((c) => Math.hypot(c.x - x, c.y - y) > 80)) wrong(check(x, y), 'an ordinary point');

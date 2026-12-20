@@ -2,7 +2,7 @@
 // on the same map (an exam-style set), done in order.
 import { TOPICS, MAP_KINDS, generate } from './problems.js';
 import { checkArrow, checkSteeper, checkSign, checkPoint } from './check.js';
-import { baseMap, mark, solutionMarks, arrow, starAt, boxAt } from './draw.js';
+import { baseMap, mark, solutionMarks, answers, arrow, starAt, boxAt } from './draw.js';
 import { W, H } from './field.js';
 import { EMBED, groupKinds, nextKind, setUpEmbed } from './embed.js';
 
@@ -241,6 +241,13 @@ function answerButtons(part, s) {
 
 const LETTER = (i) => String.fromCharCode(97 + i);
 
+// When there are several right answers, say so.
+function others(p, part, s) {
+  const n = part.type === 'point' ? answers(p, part, s.hit).length : 1;
+  const what = { max: 'local maxima', min: 'local minima', saddle: 'saddle points' }[part.want];
+  return n > 1 ? ` Any of the ${what} marked on the map is a right answer.` : '';
+}
+
 function questionHtml() {
   const { p, parts } = state;
   const i = state.view ?? state.now;
@@ -252,7 +259,7 @@ function questionHtml() {
   if (part.type === 'sign' || part.type === 'steeper') out += answerButtons(part, s);
   out += `<div class="hints">${part.hints.slice(0, s.hints).map((h) => `<div class="msg info small">${math(h)}</div>`).join('')}</div>`;
   const good = s.message && s.message.good;
-  out += `<div class="feedback" aria-live="polite">${s.message && !good ? `<div class="msg bad">${math(s.message.html)}</div>` : ''}${done ? `<div class="msg ${s.status === 'done' ? 'good' : 'shown'}"><b>${s.status === 'done' ? 'Correct!' : 'Answer.'}</b> ${math(part.solution)}</div>` : ''}</div>`;
+  out += `<div class="feedback" aria-live="polite">${s.message && !good ? `<div class="msg bad">${math(s.message.html)}</div>` : ''}${done ? `<div class="msg ${s.status === 'done' ? 'good' : 'shown'}"><b>${s.status === 'done' ? 'Correct!' : 'Answer.'}</b> ${math(part.solution)}${others(p, part, s)}</div>` : ''}</div>`;
   if (!done) {
     const needsCheck = part.type === 'arrow' || part.type === 'point';
     const ready = part.type === 'arrow' ? s.angle !== null : s.at;
