@@ -312,17 +312,17 @@ body:not(.plain-entry) .preview-row { display: none !important; }
    Basic Integration
    ====================================================================== */
 .picker-group[data-activity="definite"] { --g: var(--guided); --g-soft: #f0fdfa; --g-hover: #f7fefc; }
-.picker-group[data-activity="using"] { --g: #b45309; --g-soft: #fffbeb; --g-hover: #fffdf5; }
-/* Mixed practice: its own row under the topic rows, since it draws from all of them */
 .picker-group[data-activity="mixed"] { --g: #7c3aed; --g-soft: #f5f3ff; --g-hover: #faf8ff; }
-.mode-cards.one { grid-template-columns: minmax(0, 1fr); }
-.mode-cards.one .mode-card { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 0.75rem; min-height: 2.6rem; }
 @media (max-width: 900px) {
-  .mode-cards.one { grid-template-columns: minmax(0, 1fr); }
   /* three short titles fit on one row, so the row has no gap */
   .mode-cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 420px) { .mode-cards.three .mode-card { padding: 0.45rem 0.5rem; } .mode-cards.three .mode-title { font-size: 0.9rem; } }
+@media (max-width: 420px) {
+  /* (the first title has the longest word) */
+  .mode-cards.three { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .mode-cards.three .mode-card { padding: 0.45rem 0.5rem; }
+  .mode-cards.three .mode-title { font-size: 0.85rem; }
+}
 
 /* the help text's math, set by renderMathInElement */
 .help .katex { font-size: 1.05em; }

@@ -31,16 +31,6 @@ export const xsub = (a, b) => xadd(a, xscale(b, -1));
 export const xval = (x) => x.reduce((s, t) => s + (t.q.p / t.q.q) * t.b.v, 0);
 export const isRational = (x) => x.every((t) => t.b.key === '1');
 export const asQ = (x) => (x.length ? x[0].q : Q(0)); // for a rational x
-// x/π, if it can be written with this basis (or null)
-export function overPi(x) {
-  const out = [];
-  for (const t of x) {
-    const b = { 1: piPow(-1), pi1: ONE, pi2: piPow(1) }[t.b.key];
-    if (!b) return null;
-    out.push({ q: t.q, b });
-  }
-  return tidy(out);
-}
 // Small enough numbers to be worth asking for.
 export const isNice = (x, top = 200, bottom = 24) => x.every((t) => Math.abs(t.q.p) <= top && t.q.q <= bottom);
 

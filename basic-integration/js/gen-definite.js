@@ -1,7 +1,7 @@
-// Definite integrals with the Fundamental Theorem (evaluating, average value, and motion and
-// other net changes).
+// Definite integrals with the Fundamental Theorem (evaluating, and motion and other
+// net changes).
 import { Q, num } from './q.js';
-import { X, xadd, xsub, xscale, xval, value, isNice, overPi, isRational, asQ, ptQ, ptPi, ptE, ptLn, ptRoot, xtex, xparen } from './exact.js';
+import { X, xadd, xsub, xscale, xval, value, isNice, asQ, ptQ, ptPi, ptE, ptLn, ptRoot, xtex, xparen } from './exact.js';
 import { power, recip, expo, base, trig, atan, asin, sumf, sumF, sumAt, atTex } from './terms.js';
 import { compile } from './mathenv.js';
 import { checkAnti, checkNumber, combine } from './check.js';
@@ -192,85 +192,6 @@ export function genEvaluate(r, flags) {
       },
     ],
     solution: `${item.show && item.how ? `<p>${item.how}</p>` : ''}$$${defChain(item)}$$`,
-  };
-}
-
-// ---------- average value ----------
-
-export function genAverage(r) {
-  const item = retry(() => {
-    const terms = weighted(r, [
-      [50, () => poly(r, r.pick([1, 2, 2, 3]), 3)],
-      [25, () => [trig(r.pick(['sin', 'cos']), r.pick([1, 2, 3, 4])), ...(r.next() < 0.25 ? [power(r.int(1, 4), 0)] : [])]],
-      [12, () => [power(r.pick([1, 2, 3, 6]), Q(1, 2))]],
-      [13, () => [expo(r.pick([1, 2, 3]))]],
-    ])();
-    if (terms[0].c.p < 0 || (terms.length === 1 && terms[0].kind === 'const')) return null;
-    const lim = limitsFor(r, terms);
-    if (!lim || lim.some((p) => p.kind === 'ln')) return null;
-    const v = evaluate(terms, ...lim);
-    if (!v) return null;
-    const [a, b] = lim;
-    const width = xsub(b.x, a.x);
-    let avg;
-    if (isRational(width)) avg = xscale(v.x, Q(asQ(width).q, asQ(width).p));
-    else {
-      avg = overPi(v.x); // the interval is a multiple of π
-      if (avg) avg = xscale(avg, Q(width[0].q.q, width[0].q.p));
-    }
-    if (!avg || !isNice(avg, 60, 12)) return null;
-    return { terms, f: sumf(terms), a, b, ...v, width, avg };
-  });
-  const { terms, f, a, b, x, width, avg } = item;
-  const target = value(avg);
-  const [W, total] = [value(width), value(x)];
-  const ends = (numAt(f.s, a) + numAt(f.s, b)) / 2;
-  const lead = defTex(wrap(terms, f.tex), a, b);
-  const overW = W.v === 1 ? '' : `\\frac{1}{${W.tex}}`;
-  const one = /frac/.test(W.tex) ? `\\frac{1}{\\;${W.tex}\\;}` : `\\frac{1}{${W.tex}}`;
-  const wrongs = [
-    ...(W.v === 1 ? [] : [[total.v, `That’s the integral. Now divide by the length of the interval, $${W.tex}.$`]]),
-    [total.v * W.v, `<i>Divide</i> the integral by the length of the interval, $${W.tex}.$`],
-    [ends, `That’s the average of $f(${a.tex})$ and $f(${b.tex}),$ just the two ends. The average value uses all of the values in between too: integrate.`],
-    ...(b.v !== 0 ? [[total.v / b.v, `Divide by the length of the interval, $${b.tex} - ${a.v < 0 ? `(${a.tex})` : a.tex} = ${W.tex}.$`]] : []),
-    [(numAt(f.s, b) - numAt(f.s, a)) / W.v, 'That’s the average <i>rate of change</i> of $f.$ The average <i>value</i> is an integral divided by the length of the interval.'],
-    ...valueMistakes(item).map(([v, why]) => [v / W.v, why]),
-  ];
-  const check = (v) => checkNumber(v.a, target, { wrongs, fallback: `Not quite. The average value is $${one} ${lead}.$` });
-  const answer = { a: target.plain };
-  return {
-    prompt: `Find the average value of $f(x) = ${f.tex}$ on the interval $[${a.tex}, ${b.tex}].$`,
-    ref: 'average',
-    definite: { f: f.s, a: a.v, b: b.v, v: total.v },
-    average: { v: target.v, width: W.v },
-    item,
-    steps: [{ rows: [row('f_{\\text{avg}} =', 'a', 'mid')], check, answer, answerTex: { a: target.tex }, hints: ['The average value of $f$ on $[a, b]$ is $\\frac{1}{b - a}\\int_a^b f(x)\\,dx.$', `Here that’s $${one} ${lead}.$ An antiderivative is $${sumF(terms).tex}.$`] }],
-    stepwise: [
-      {
-        title: 'Find the length of the interval',
-        rows: [row('b - a =', 'a', 'short')],
-        check: (v) => checkNumber(v.a, W, { fallback: `Not quite. The interval goes from $a = ${a.tex}$ to $b = ${b.tex}.$` }),
-        answer: { a: W.plain }, answerTex: { a: W.tex },
-        hints: [`The interval is $[${a.tex}, ${b.tex}].$`],
-        summary: `$$b - a = ${b.tex} - ${a.v < 0 ? `(${a.tex})` : a.tex} = ${W.tex}$$`,
-      },
-      {
-        title: 'Integrate over the interval',
-        rows: [row(`${lead} =`, 'a', 'short')],
-        check: (v) => checkNumber(v.a, total, { wrongs: valueMistakes(item), fallback: `Not quite. An antiderivative is $${sumF(terms).tex}.$` }),
-        answer: { a: total.plain }, answerTex: { a: total.tex },
-        hints: [`An antiderivative is $F(x) = ${sumF(terms).tex}.$`],
-        summary: `$$${defChain(item)}$$`,
-      },
-      {
-        title: 'Divide by the length',
-        rows: [row('f_{\\text{avg}} =', 'a', 'short')],
-        check, answer, answerTex: { a: target.tex },
-        hints: [`Divide $${total.tex}$ by $${W.tex}.$`],
-        summary: `$$f_{\\text{avg}} = ${target.tex}$$`,
-      },
-    ],
-    solution: `<p>The average value is $\\displaystyle\\frac{1}{b - a}\\int_a^b f(x)\\,dx,$ and the interval has length $${W.tex}.$ The integral is</p>$$${defChain(item)}$$<p>so</p>$$f_{\\text{avg}} = ${overW ? `${one} \\cdot ${xparen(x)} = ` : ''}${target.tex}${approx(avg)}$$`,
   };
 }
 

@@ -34,6 +34,8 @@ export function preprocess(str) {
     .replace(/\*\*/g, '^')
     // a number before e means times e (2e-1 is 2e - 1, not 0.2): no scientific notation
     .replace(/(\d|\.)\s*e(?![a-zA-Z])/g, '$1*e')
+    // xe^x is x times e^x (and xye^x, xe)
+    .replace(/(?<![a-zA-Z])([xytu]+)e(?![a-zA-Z])/g, '$1*e')
     // sin^-1 x, tan^(-1)(x): the inverse functions
     .replace(/\b(sin|cos|tan)\s*\^\s*(?:-\s*1|\(\s*-\s*1\s*\))(?![0-9])/g, 'arc$1')
     // xy, yx, xyx: products of the variables, written side by side

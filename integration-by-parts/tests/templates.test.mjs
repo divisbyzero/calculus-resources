@@ -177,5 +177,14 @@ TEMPLATES.forEach((T, t) => {
   }
 });
 
+// x right before e is a product: xe^x
+{
+  const env = await import('../js/mathenv.js');
+  for (const [str, want] of [['xe^x', 2 * Math.E ** 2], ['2xe^(-x)', 4 * Math.E ** -2], ['x e^x', 2 * Math.E ** 2], ['x^2e^x - xe', 4 * Math.E ** 2 - 2 * Math.E], ['x*exp(x)', 2 * Math.E ** 2]]) {
+    const r = env.parseExpr(str, ['x']);
+    if (r.error || Math.abs(r.node.evaluate({ x: 2 }) - want) > 1e-9) fail(`parse ${str}`, r.error || 'the wrong value');
+  }
+}
+
 console.log(failures ? `${failures} failures (${checked} problems)` : `All ${TEMPLATES.length} families OK (${checked} problems checked).`);
 process.exit(failures ? 1 : 0);

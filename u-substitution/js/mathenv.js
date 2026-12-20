@@ -31,6 +31,8 @@ export function preprocess(str) {
     .replace(/\*\*/g, '^')
     // a number before e means times e (2e-1 is 2e - 1, not 0.2): no scientific notation
     .replace(/(\d|\.)\s*e(?![a-zA-Z])/g, '$1*e')
+    // xe^x is x times e^x (and xye^x, xe)
+    .replace(/(?<![a-zA-Z])([xytu]+)e(?![a-zA-Z])/g, '$1*e')
     .replace(/\btan\s*\^\s*-1/g, 'arctan')
     .replace(/\bsin\s*\^\s*-1/g, 'arcsin')
     .replace(/\bcos\s*\^\s*-1/g, 'arccos')

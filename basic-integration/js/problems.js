@@ -14,16 +14,15 @@
 import { makeRng } from './rng.js';
 import { rewrite, trade, oneFunction, TRADES } from './names.js';
 import { genIndefinite, genInitial } from './gen-anti.js';
-import { genAreas, genFtc1 } from './gen-concepts.js';
-import { genEvaluate, genAverage, genMotion } from './gen-definite.js';
+import { genConcepts, genFtc1 } from './gen-concepts.js';
+import { genEvaluate, genMotion } from './gen-definite.js';
 
 const GEN = {
   indefinite: genIndefinite,
   initial: genInitial,
-  areas: genAreas,
   evaluate: genEvaluate,
   ftc1: genFtc1,
-  average: genAverage,
+  concepts: genConcepts,
   motion: genMotion,
 };
 export const KINDS = Object.keys(GEN);
@@ -32,10 +31,10 @@ export const TOPICS = [...KINDS, 'mixed'];
 export const USES_FLAGS = ['indefinite', 'initial', 'evaluate', 'mixed'];
 
 // Mixed practice has more of the kinds that come in several styles.
-const MIX = ['indefinite', 'indefinite', 'indefinite', 'initial', 'areas', 'areas', 'evaluate', 'ftc1', 'average', 'motion'];
+const MIX = ['indefinite', 'indefinite', 'indefinite', 'initial', 'concepts', 'concepts', 'evaluate', 'evaluate', 'ftc1', 'motion'];
 
 // Part of each problem's seed. Don't change these numbers: a code would then open another problem.
-const SALT = { indefinite: 0, initial: 1, areas: 2, evaluate: 4, ftc1: 5, average: 6, motion: 7, mixed: 8 };
+const SALT = { indefinite: 0, initial: 1, concepts: 2, evaluate: 4, ftc1: 5, motion: 7, mixed: 8 };
 
 export function generate(topic, flags = {}, seed = 1) {
   const r = makeRng((seed * 2654435761 + SALT[topic] * 7919) >>> 0);
@@ -56,8 +55,7 @@ function named(p, r) {
     if (name === 'y' && r.next() < 0.5) out.prompt = out.prompt.replace(/\$y\(([^()]*)\) = ([^$]*)\.\$$/, (_, x, y) => `$y = ${y}$ when $x = ${x}.$`);
     return out;
   }
-  if (p.from === 'average' && r.next() < 0.3) return rewrite(p, oneFunction({ name: 'y' }));
-  if (p.from === 'areas') {
+  if (p.from === 'concepts') {
     const t = trade(r.pick(TRADES));
     const out = rewrite(p, t);
     return { ...out, figure: (s) => out.figure(s).replace('The graph of f:', `The graph of ${t('f')}:`) };

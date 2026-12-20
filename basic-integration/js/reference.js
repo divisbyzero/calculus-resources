@@ -6,10 +6,9 @@ const D = (t) => `$$${t}$$`;
 export const REF_TITLE = {
   indefinite: 'Indefinite integrals and antiderivatives',
   initial: 'Finding the constant',
-  areas: 'Areas and properties',
+  concepts: 'Understanding integrals',
   evaluate: 'The Fundamental Theorem, version 2',
   ftc1: 'The Fundamental Theorem, version 1',
-  average: 'Average value',
   motion: 'Net change and motion',
 };
 
@@ -17,10 +16,9 @@ export const REF_TITLE = {
 export const REF_WHAT = {
   indefinite: 'the basic integrals, and ways to rewrite an integrand',
   initial: 'the method, and the basic integrals',
-  areas: 'the sign rule, the area formulas and the properties of definite integrals',
+  concepts: 'signed area, the properties of integrals, and how a function and its antiderivatives are related',
   evaluate: 'the theorem, and the basic integrals',
   ftc1: 'the theorem, with and without the chain rule',
-  average: 'the formula, and the basic integrals',
   motion: 'displacement, distance and net change, and the basic integrals',
 };
 
@@ -50,18 +48,24 @@ export function referenceHtml(ref, flags = {}) {
       );
     case 'initial':
       return '<ol class="ref-steps"><li>Integrate $f\'(x),$ with $+\\,C.$</li><li>Plug in the given point, and solve for $C.$</li><li>Write $f(x)$ with that value of $C.$</li></ol><p class="ref-note">If you’re given $f\'\'(x),$ do this twice, finding each constant as you go.</p>' + sheet(flags);
-    case 'areas':
+    case 'concepts':
       return (
         '<p>$\\displaystyle\\int_a^b f(x)\\,dx$ is the <b>signed area</b> between the graph of $f$ and the $x$-axis: area above the axis counts as positive, and area below it as negative.</p>' +
         D('\\begin{aligned} \\text{triangle} &: \\tfrac{1}{2}bh \\\\ \\text{trapezoid} &: \\tfrac{1}{2}(b_1 + b_2)h \\\\ \\text{semicircle} &: \\tfrac{1}{2}\\pi r^2 \\end{aligned}') +
         '<p class="ref-note">$\\displaystyle\\int_a^b |f(x)|\\,dx$ counts all the area as positive.</p>' +
-        '<p><b>Properties</b></p>' +
+        '<p><b>Properties of definite integrals</b></p>' +
         D('\\int_a^b kf(x)\\,dx = k\\int_a^b f(x)\\,dx') +
         D('\\begin{aligned} &\\textstyle\\int_a^b (f(x) \\pm g(x))\\,dx \\\\ &\\textstyle\\quad = \\int_a^b f(x)\\,dx \\pm \\int_a^b g(x)\\,dx \\end{aligned}') +
         D('\\begin{aligned} &\\textstyle\\int_a^c f(x)\\,dx \\\\ &\\textstyle\\quad = \\int_a^b f(x)\\,dx + \\int_b^c f(x)\\,dx \\end{aligned}') +
         D('\\int_b^a f(x)\\,dx = -\\int_a^b f(x)\\,dx') +
         D('\\int_a^a f(x)\\,dx = 0') +
-        D('\\int_a^b k\\,dx = k(b - a)')
+        D('\\int_a^b k\\,dx = k(b - a)') +
+        '<p><b>Antiderivatives</b></p><p>$F$ is an antiderivative of $f$ if $F\'(x) = f(x).$ Then on an interval, every antiderivative of $f$ is $F(x) + C$ for some constant $C,$ and</p>' +
+        D('\\int f(x)\\,dx = F(x) + C') +
+        D('\\int_a^b f(x)\\,dx = F(b) - F(a)') +
+        '<p>Differentiating undoes integrating. Integrating undoes differentiating, up to a constant:</p>' +
+        D('\\begin{aligned} \\frac{d}{dx}\\int f(x)\\,dx &= f(x) \\\\ \\int F\'(x)\\,dx &= F(x) + C \\end{aligned}') +
+        '<p class="ref-note">Constant multiples and sums work the same way for indefinite integrals as for definite ones.</p>'
       );
     case 'evaluate':
       return FTC2 + '<p class="ref-note">Upper limit minus lower limit. The constant $C$ would cancel, so leave it out.</p>' + sheet(flags);
@@ -73,8 +77,6 @@ export function referenceHtml(ref, flags = {}) {
         D("\\frac{d}{dx}\\int_a^{u(x)} g(t)\\,dt = g(u(x)) \\cdot u'(x)") +
         '<p class="ref-note">If $x$ is in the lower limit, reverse the limits first, which changes the sign.</p>'
       );
-    case 'average':
-      return '<p>The average value of $f$ on $[a, b]$ is</p>' + D('f_{\\text{avg}} = \\frac{1}{b - a}\\int_a^b f(x)\\,dx') + '<p class="ref-note">A rectangle of this height over $[a, b]$ has the same signed area as the region under the graph.</p>' + sheet(flags);
     case 'motion':
       return (
         '<p>The integral of a rate of change is the net change:</p>' +

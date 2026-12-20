@@ -340,5 +340,14 @@ for (const [lt, scope, want] of latexCases) {
 }
 if (!parseExpr('x^2', ['u']).error) fail('parse', 'x accepted where only u is allowed');
 
+// x right before e is a product: xe^x
+{
+  const env = await import('../js/mathenv.js');
+  for (const [str, want] of [['xe^x', 2 * Math.E ** 2], ['2xe^(-x)', 4 * Math.E ** -2], ['x e^x', 2 * Math.E ** 2], ['x^2e^x - xe', 4 * Math.E ** 2 - 2 * Math.E], ['x*exp(x)', 2 * Math.E ** 2]]) {
+    const r = env.parseExpr(str, ['x']);
+    if (r.error || Math.abs(r.node.evaluate({ x: 2 }) - want) > 1e-9) fail(`parse ${str}`, r.error || 'the wrong value');
+  }
+}
+
 console.log(failures ? `${failures} failure(s)` : `All OK: ${checked} problems checked (${KINDS.length} kinds × ${FLAGS.length} settings × ${SEEDS} seeds).`);
 process.exit(failures ? 1 : 0);

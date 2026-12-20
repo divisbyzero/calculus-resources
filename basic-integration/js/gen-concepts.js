@@ -6,6 +6,7 @@ import { checkNumber, checkFn, combine } from './check.js';
 import { compile } from './mathenv.js';
 import { weighted, retry, row, signed, listOf } from './common.js';
 import { regionGraph } from './figures.js';
+import { genRelate } from './gen-relate.js';
 
 const int = (a, b, f = 'f(x)', v = 'x') => `\\int_{${a}}^{${b}} ${f}\\,d${v}`;
 
@@ -96,7 +97,7 @@ function genGraph(r) {
   const answers = Object.fromEntries(qs.map((q) => [q.key, value(q.x)]));
   return {
     prompt: 'Use geometry to find each integral from the graph of $f.$ (The curved parts, if there are any, are semicircles.)',
-    ref: 'areas',
+    ref: 'concepts',
     figure: (solved) => regionGraph(regions, { shade: solved }),
     regions,
     asks: qs.map((q) => ({ v: answers[q.key].v, tex: q.tex })),
@@ -201,7 +202,7 @@ function genProperties(r) {
   const target = { v: q.v, tex: `${q.v}` };
   return {
     prompt: `Suppose that $$${q.given.join(' \\quad\\text{and}\\quad ')}.$$ Find the integral below.`,
-    ref: 'areas',
+    ref: 'concepts',
     property: q,
     steps: [
       {
@@ -215,9 +216,9 @@ function genProperties(r) {
   };
 }
 
-// Both are one activity: what a definite integral means, without any antiderivatives.
-export function genAreas(r) {
-  const [style, gen] = r.pick([['graph', genGraph], ['properties', genProperties]]);
+// One activity: what integrals mean and how they're related, with nothing to integrate.
+export function genConcepts(r) {
+  const [style, gen] = r.pick([['graph', genGraph], ['properties', genProperties], ['antiderivatives', genRelate]]);
   return { style, ...gen(r) };
 }
 

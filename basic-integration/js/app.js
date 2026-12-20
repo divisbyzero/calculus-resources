@@ -26,20 +26,18 @@ const renderMath = (node) =>
 const TITLES = {
   indefinite: 'Find the antiderivatives',
   initial: 'Find the constant',
-  areas: 'Areas and properties',
   evaluate: 'Evaluating definite integrals',
   ftc1: 'Derivative of an integral',
-  average: 'Average value',
+  concepts: 'Understanding integrals',
   motion: 'Net change and motion',
 };
 const GROUP = {
   indefinite: 'Indefinite integrals and antiderivatives',
   initial: 'Indefinite integrals and antiderivatives',
-  areas: 'Definite integrals',
   evaluate: 'Definite integrals',
   ftc1: 'Definite integrals',
-  average: 'Using integrals',
-  motion: 'Using integrals',
+  concepts: 'Putting it all together',
+  motion: 'Putting it all together',
 };
 
 const state = { topic: 'indefinite', seed: 0, flags: { inv: false, bases: false }, p: null, current: 0, solved: false, refOpen: false, shownAny: false };
@@ -64,7 +62,7 @@ const letters = (f) => (f.inv ? 'i' : '') + (f.bases ? 'b' : '');
 // ---------- problem codes ----------
 
 // older topics, now part of others (so that old links and types= still work)
-const OLD = { rules: 'indefinite', sums: 'indefinite', rewrite: 'indefinite', graph: 'areas', properties: 'areas' };
+const OLD = { rules: 'indefinite', sums: 'indefinite', rewrite: 'indefinite', areas: 'concepts', graph: 'concepts', properties: 'concepts' };
 const isTopic = (t) => TOPICS.includes(t) || t in OLD;
 const CODE_RE = new RegExp(`^#?(${[...TOPICS, ...Object.keys(OLD)].join('|')})(?:-(i?b?))?(?:-(\\d+))?$`);
 function parseCode(str) {

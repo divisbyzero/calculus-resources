@@ -2,7 +2,7 @@
 //   each step's right answer is accepted, in the whole problem and in its steps, both as plain
 //   text and as the LaTeX a math field would hold;
 //   empty boxes are "empty", and an indefinite integral without + C is sent back;
-//   every antiderivative's derivative is the integrand, and every definite integral, average,
+//   every antiderivative's derivative is the integrand, and every definite integral,
 //   distance and area agrees with Simpson's rule, done from the integrand as the student sees it;
 //   the known mistakes are wrong answers, and get their own messages;
 //   a problem code always gives the same problem;
@@ -121,6 +121,7 @@ for (const ref of Object.keys(REF_TITLE)) {
 // ---------- every topic ----------
 const SEEDS = 250;
 const stats = {};
+const relations = {}; // the kinds in gen-relate.js
 const asks = {}; // the ways an indefinite integral is asked for (asks.js)
 const SAY = [
   'Find the indefinite integral.', 'Find an antiderivative $F$ of the function $$f(x) = .$$', 'Find the most general antiderivative of $$f(x) = .$$', 'Find all the antiderivatives of the function $$f(x) = .$$',
@@ -130,7 +131,7 @@ const FLAGS = [{ inv: false, bases: false }, { inv: true, bases: false }, { inv:
 for (const topic of TOPICS) {
   for (const flags of USES_FLAGS.includes(topic) ? FLAGS : FLAGS.slice(0, 1)) {
     const prompts = new Set();
-    const count = ({ indefinite: 3, areas: 2 }[topic] || 1) * SEEDS; // (they come in three styles and two)
+    const count = ({ indefinite: 3, concepts: 3 }[topic] || 1) * SEEDS; // (they come in three styles)
     for (let seed = 1000; seed < 1000 + count; seed++) {
       checked++;
       const where = `${topic}-${flags.inv ? 'i' : ''}${flags.bases ? 'b' : ''}-${seed}`;
@@ -206,7 +207,6 @@ for (const topic of TOPICS) {
         const g = fn(f);
         near(v, integrate(g, a, b), where, 'the integral');
         for (let k = 0; k <= 50; k++) if (!Number.isFinite(g(a + ((b - a) * k) / 50))) fail(where, `the integrand isn’t defined on all of [${a}, ${b}]`);
-        if (p.average) near(p.average.v, integrate(g, a, b) / (b - a), where, 'the average value');
         if (p.net) near(p.net.end, p.net.start + (p.net.out ? -1 : 1) * integrate(g, a, b), where, 'the final amount');
       }
       if (p.motion) {
@@ -238,6 +238,24 @@ for (const topic of TOPICS) {
         for (const [w] of p.property.wrongs) {
           const res = p.steps[0].check({ a: `${w}` });
           if (w !== p.property.v && res.status !== 'wrong') fail(where, `the mistake ${w} got ${res.status}`);
+        }
+      }
+      if (p.relation) {
+        const { kind, F, f, A, B, I, G: Ga, k = 1, ask } = p.relation;
+        relations[kind] = (relations[kind] || 0) + 1;
+        if (F) derivOf(fn(F), fn(f), where);
+        const right = p.steps[0].answer.a;
+        if (kind === 'values' && (I !== B - A || ![k * I, A, B].includes(ask))) fail(where, 'the values don’t fit together');
+        if (kind === 'constant' && ask - B !== Ga - A) fail(where, 'the antiderivatives don’t differ by a constant');
+        if (ask !== undefined && right !== `${ask}`) fail(where, `the answer is ${right}, not ${ask}`);
+        if (kind === 'combine' || kind === 'undo') {
+          const bare = p.steps[0].check({ a: F });
+          if (bare.status !== 'error' || !/constant of integration/.test(text(bare))) fail(where, `no + C got ${bare.status}`);
+          if (p.steps[0].check({ a: `${f} + C` }).status !== 'wrong') fail(where, 'the integrand is accepted');
+        }
+        if (kind === 'recover') {
+          if (!/antiderivative of/.test(text(p.steps[0].check({ a: F })))) fail(where, 'the antiderivative given for f isn’t named');
+          if (p.steps[0].check({ a: `${f} + C` }).status !== 'error') fail(where, '+ C accepted in f(x)');
         }
       }
       if (p.ftc) {
@@ -279,7 +297,18 @@ if (!parseExpr('x(x+1)', ['x']).node) fail('parse', 'x(x+1)');
 
 if (Object.keys(asks).length !== 4) fail('indefinite', 'a way of asking never came up');
 console.log('Ways of asking:', JSON.stringify(asks));
+if (Object.keys(relations).length !== 6) fail('relations', 'a kind never came up');
+console.log('Relations:', JSON.stringify(relations));
 console.log('Problems by kind:', JSON.stringify(stats));
-if (Object.keys(stats).length !== KINDS.length + 3) fail('topics', 'a kind never came up');
+if (Object.keys(stats).length !== KINDS.length + 4) fail('topics', 'a kind never came up');
+// x right before e is a product: xe^x
+{
+  const env = await import('../js/mathenv.js');
+  for (const [str, want] of [['xe^x', 2 * Math.E ** 2], ['2xe^(-x)', 4 * Math.E ** -2], ['x e^x', 2 * Math.E ** 2], ['x^2e^x - xe', 4 * Math.E ** 2 - 2 * Math.E], ['x*exp(x)', 2 * Math.E ** 2]]) {
+    const r = env.parseExpr(str, ['x']);
+    if (r.error || Math.abs(r.node.evaluate({ x: 2 }) - want) > 1e-9) fail(`parse ${str}`, r.error || 'the wrong value');
+  }
+}
+
 console.log(failures ? `${failures} failures (${checked} problems checked)` : `All OK: ${checked} problems checked.`);
 process.exit(failures ? 1 : 0);
