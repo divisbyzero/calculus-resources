@@ -13,10 +13,10 @@ const tex = (s, displayMode = false) => katex.renderToString(s, { throwOnError: 
 const math = (html) => html.replace(/\$[xy]\$-axis/g, '<span class="nowrap">$&</span>').replace(/\$([^$]+)\$([.,;?]?)/g, (_, t, end) => tex(t + end));
 
 const TITLES = {
-  gradient: 'Gradient vectors', steeper: 'Comparing rates of change', partial: 'Partial derivatives', directional: 'Directional derivatives',
+  gradient: 'Gradient vectors', steeper: 'Comparing rates of change', partial: 'Partial derivatives', directional: 'Directional derivatives', zero: 'Directions of zero change',
   critical: 'Maxima, minima and saddle points', set: 'Exam-style set', mixed: 'Mixed practice',
 };
-const GROUP = { gradient: 'The gradient', steeper: 'The gradient', partial: 'Rates of change', directional: 'Rates of change', critical: 'Critical points', set: 'Putting it all together' };
+const GROUP = { gradient: 'The gradient', steeper: 'The gradient', partial: 'Rates of change', directional: 'Rates of change', zero: 'Rates of change', critical: 'Critical points', set: 'Putting it all together' };
 
 const state = { topic: 'gradient', kind: 'temp', seed: 0, p: null, parts: [], now: 0, view: null, refOpen: false };
 const params = new URLSearchParams(location.search);

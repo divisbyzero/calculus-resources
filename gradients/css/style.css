@@ -410,4 +410,4 @@ svg[data-tool="arrow"], svg[data-tool="point"] { cursor: crosshair; touch-action
 .mode-sub i { padding-right: 0.12em; }
 .hero-mark.upright { font-size: 1.35rem; }
 .hero-mark i { font-family: "Times New Roman", serif; padding-right: 0.06em; }
-@media (max-width: 420px) { .progress-row { gap: 0.25rem; } .dotbtn { width: 1.9rem; height: 1.9rem; font-size: 0.85rem; } }
+@media (max-width: 420px) { .progress-row { gap: 0.2rem; } .dotbtn { width: 1.75rem; height: 1.75rem; font-size: 0.85rem; } }

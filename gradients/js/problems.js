@@ -7,7 +7,8 @@
 //   marks  the named points, { id, name, x, y, ... }
 // and each part is
 //   { type, title, ask, marks: [ids shown], hints, solution, ... }, where type is
-//   'arrow'   draw ∇f at a point: { at }
+//   'arrow'   draw ∇f at a point: { at, tops: the directions of the maxima, a common wrong answer },
+//             or (zero: true) a direction in which D_u f = 0: { at }
 //   'steeper' click the point where |∇f| is greater: { a, b, answer, ratio }
 //   'sign'    the sign of a rate of change: { at, dir: [dx, dy], vec: 'u' | null, answer }
 //   'point'   click a maximum, minimum or saddle: { want }
@@ -17,12 +18,12 @@ import { W, H, makeField, criticalPoints, isClear, spot, inside, inCorner } from
 import { allContours, placeLabels, labeledAround, labeledNear, isSeen } from './contours.js';
 import { CITIES } from './us.js';
 
-export const TOPICS = ['gradient', 'steeper', 'partial', 'directional', 'critical', 'set', 'mixed'];
-const SINGLE = ['gradient', 'steeper', 'partial', 'directional', 'critical'];
+export const TOPICS = ['gradient', 'steeper', 'partial', 'directional', 'zero', 'critical', 'set', 'mixed'];
+const SINGLE = ['gradient', 'steeper', 'partial', 'directional', 'zero', 'critical'];
 export const MAP_KINDS = ['temp', 'topo'];
 
 // Part of each problem's seed. Don't change these numbers: a code would then open another problem.
-const SALT = { gradient: 1, steeper: 2, partial: 3, directional: 4, critical: 5, set: 6, mixed: 7 };
+const SALT = { gradient: 1, steeper: 2, partial: 3, directional: 4, critical: 5, set: 6, mixed: 7, zero: 8 };
 const KIND_SALT = { temp: 0, topo: 1 };
 
 export const SIZES = { normal: 13, big: 21 }; // the labels' type, on a wide map and on a phone
@@ -43,13 +44,24 @@ const named$ = (m) => `$${'{'}${m.id} = ${at(m)}}$`; // (the braces keep it on o
 const list = (xs, sep = ', ') => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(sep)}${sep}and ${xs[xs.length - 1]}`);
 
 const PART = {
-  arrow(kind, m) {
+  arrow(kind, m, crit) {
     const n = names(kind);
     return {
-      type: 'arrow', at: m, marks: [m.id], title: `The gradient at ${m.id}`,
+      type: 'arrow', at: m, tops: crit.filter((c) => c.type === 'max').map((c) => Math.atan2(c.y - m.y, c.x - m.x)), marks: [m.id], title: `The gradient at ${m.id}`,
       ask: `Draw the gradient vector $\\nabla ${n.f}${at(m)}$ at $${m.id}$: drag from $${m.id}$ in its direction. Only the direction matters, not the length.`,
       hints: ['How does the gradient vector at a point meet the level curve through that point?', `It is perpendicular to the level curve, and it points toward ${n.higher} values. Read the numbers on the contours on each side of $${m.id}$.`],
       solution: `$\\nabla ${n.f}${at(m)}$ is perpendicular to the level curve through $${m.id}$ (dashed) and points toward ${n.higher} values: here, to the ${compass(m.fx, m.fy)}.`,
+    };
+  },
+  zero(kind, m) {
+    const n = names(kind);
+    const u = '\\vec{\\mathbf u}';
+    const D = `D_{${u}}${n.f}${at(m)}`;
+    return {
+      type: 'arrow', zero: true, at: m, marks: [m.id], title: `A direction of zero change at ${m.id}`,
+      ask: `Draw a vector $${u}$ at $${m.id}$ for which $${D} = 0.$ Drag from $${m.id}$ in its direction. Only the direction matters, not the length.`,
+      hints: [`$${D}$ is the rate of change of the ${n.value} as you leave $${m.id}$ in the direction of $${u}.$ Which way can you go so that the ${n.value} doesn’t change at first?`, `The ${n.value} is constant along a level curve. Picture the level curve through $${m.id}$, between the contours on each side of it.`],
+      solution: `$${D} = \\nabla ${n.f}${at(m)} \\cdot ${u}$ is zero when $${u}$ is perpendicular to $\\nabla ${n.f}$ (dashed), and so tangent to the level curve through $${m.id}$. There are two such directions, opposite each other, and either one is right.`,
     };
   },
   steeper(kind, a, b) {
@@ -106,6 +118,10 @@ const PART = {
 
 // ---------- choosing the points ----------
 
+// A common mistake is to aim the gradient at a maximum. So the points for drawing it are places where it
+// points well away from every maximum on the map (by more than the 20° that a drawn arrow may be off).
+const offTops = (crit, s) => crit.every((c) => c.type !== 'max' || ((c.x - s.x) * s.fx + (c.y - s.y) * s.fy) / (s.g * Math.hypot(c.x - s.x, c.y - s.y)) < Math.cos(deg(35)));
+
 // Each chooser gets { r, kind, F, spots, crit } and gives { marks, parts }, or null if the map won't do.
 // spots(name) lists places for a point, in random order.
 
@@ -140,9 +156,13 @@ function flatSpot(F, spots, axis) {
 const usable = (s) => inside(s.x, s.y, 42) && s.gap > (s.topo ? 5.5 : 12);
 
 const CHOOSE = {
-  gradient({ r, kind, places }) {
+  gradient({ kind, places, crit }) {
+    const m = places.find((s) => offTops(crit, s));
+    return m && { marks: [m], parts: [PART.arrow(kind, m, crit)] };
+  },
+  zero({ kind, places }) {
     const m = places[0];
-    return m && { marks: [m], parts: [PART.arrow(kind, m)] };
+    return m && { marks: [m], parts: [PART.zero(kind, m)] };
   },
   steeper({ r, kind, places, F }) {
     const two = steepAndFlat(F, places);
@@ -175,7 +195,7 @@ const CHOOSE = {
   // one map, with the questions of an exam problem
   set({ r, kind, F, places, crit, need }) {
     if (!crit.some((c) => c.clear && c.type === 'saddle') || !crit.some((c) => c.clear && c.type === need)) return null;
-    const two = steepAndFlat(F, places);
+    const two = steepAndFlat(F, places.filter((s) => offTops(crit, s)));
     if (!two) return null;
     const [a, b] = two;
     const signs = r.pick([['positive', 'negative'], ['negative', 'positive'], ['positive', 'zero'], ['zero', 'positive'], ['negative', 'zero'], ['zero', 'negative']]);
@@ -189,7 +209,7 @@ const CHOOSE = {
       return {
         marks: [a, b, { ...c, vectors: [['u', du], ['v', dv]] }],
         parts: [
-          PART.arrow(kind, a), PART.arrow(kind, b), PART.steeper(kind, a, b),
+          PART.arrow(kind, a, crit), PART.arrow(kind, b, crit), PART.steeper(kind, a, b), PART.zero(kind, m === a ? b : a),
           PART.sign(kind, m, axis === 'x' ? [1, 0] : [0, -1], null, r.next() < 0.5),
           PART.sign(kind, c, du, 'u'), PART.sign(kind, c, dv, 'v'),
           PART.point(kind, need), PART.point(kind, 'saddle'),
@@ -259,7 +279,7 @@ function attempt(r, topic, kind, need) {
       const ids = topic === 'set' ? shuffle(r, ['A', 'B', 'C']) : topic === 'steeper' ? shuffle(r, ['A', 'B']) : ['P'];
       const all = random(70);
       if (topic === 'set' || topic === 'steeper') {
-        const two = steepAndFlat(F, all.map((s, i) => ({ ...s, id: i })));
+        const two = steepAndFlat(F, all.map((s, i) => ({ ...s, id: i })).filter((s) => topic !== 'set' || offTops(crit, s)));
         if (!two) return null;
         places = [...two.map((s, i) => named(s, ids[i])), ...all.map((s) => named(s, ids[2] ?? ids[0]))];
       } else places = all.map((s) => named(s, ids[0]));

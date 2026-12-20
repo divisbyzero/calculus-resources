@@ -80,10 +80,10 @@ for (const topic of TOPICS) {
 
       ok(new Set(p.marks.map((m) => m.id)).size === p.marks.length, at, 'two points with one name');
       for (const m of p.marks) ok(!m.name || m.name[0] === m.id, at, `${m.name} is called ${m.id}`);
-      ok(p.parts.length === (p.from === 'set' ? 8 : 1), at, 'number of questions');
+      ok(p.parts.length === (p.from === 'set' ? 9 : 1), at, 'number of questions');
 
       for (const part of p.parts) {
-        count(`${part.type} ${part.type === 'sign' ? part.answer : part.want || ''}`);
+        count(`${part.type} ${part.zero ? 'zero' : ''}${part.type === 'sign' ? part.answer : part.want || ''}`);
         for (const t of [part.ask, part.solution, ...part.hints]) texts(t, at);
         ok(part.hints.length === 2, at, 'hints');
         const right = (res) => ok(res.ok, at, `${part.type}: right answer turned away`);
@@ -91,7 +91,18 @@ for (const topic of TOPICS) {
           ok(!res.ok, at, `${part.type}: ${what} accepted`);
           texts(res.html, at);
         };
-        if (part.type === 'arrow') {
+        if (part.zero) {
+          // the directions in which the values don't change, from the values alone
+          const { rate } = steepest(F, part.at);
+          for (let a = 0; a < 360; a += 5) {
+            const t = (a * Math.PI) / 180;
+            const share = Math.abs(slope(F, part.at, [Math.cos(t), Math.sin(t)])) / rate;
+            if (share < 0.3) right(checkArrow(part, t, words));
+            if (share > 0.38) wrong(checkArrow(part, t, words), `a rate of change of ${share}`);
+          }
+        } else if (part.type === 'arrow') {
+          // aiming at a maximum is never right, even by a hand that's off by 12°
+          for (const c of map.crit) if (c.type === 'max') for (const d of [0, -12, 12]) wrong(checkArrow(part, Math.atan2(c.y - part.at.y, c.x - part.at.x) + (d * Math.PI) / 180, words), 'aiming at a maximum');
           const s = steepest(F, part.at);
           const rad = (a) => (a * Math.PI) / 180;
           for (const d of [0, 15, -15]) right(checkArrow(part, rad(s.angle + d), words));

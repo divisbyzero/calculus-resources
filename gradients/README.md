@@ -10,13 +10,14 @@ every 50. The **Map** setting chooses one kind or either, and is remembered in t
 
 | Button | The student… |
 | --- | --- |
-| Gradient vectors | draws $\nabla f$ at a point by dragging. Only the direction counts, within 20° |
+| Gradient vectors | draws $\nabla f$ at a point by dragging. Only the direction counts, within 20°. The gradient never points within 35° of a maximum, so aiming at the maximum, a common mistake, is always wrong (and gets its own message) |
 | Comparing rates of change | clicks the one of two points where $\lvert \nabla f \rvert$ is greater (by a factor of at least 2.2) |
 | Partial derivatives | says whether $f_x$ or $f_y$ is positive, negative or zero at a point |
 | Directional derivatives | says whether $D_{\vec u} f$ is positive, negative or zero, for a unit vector $\vec u$ drawn on the map |
+| Directions of zero change | draws a vector $\vec u$ with $D_{\vec u} f = 0$: either way along the level curve, within 20° |
 | Maxima, minima and saddle points | clicks a point that could be a local maximum, a local minimum or a saddle point. Any correct one counts, and so does a click near it |
-| Exam-style set | answers eight questions about one map: the gradient at two points, where it's greater, a partial derivative, two directional derivatives, a maximum or minimum, and a saddle point |
-| Mixed practice | gets a problem from any of the first five topics |
+| Exam-style set | answers nine questions about one map: the gradient at two points, where it's greater, a direction of zero change, a partial derivative, two directional derivatives, a maximum or minimum, and a saddle point |
+| Mixed practice | gets a problem from any of the first six topics |
 
 - **After each answer** the map shows why: the gradient with the level curve's tangent line (dashed), the two gradients
   to the same scale, or the directions in which a saddle point goes up (solid) and down (dashed). Every
@@ -56,10 +57,10 @@ in the full app. Each address below starts with `https://divisbyzero.github.io/c
 | `index.html?embed#set-temp-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&map=topo#critical` | topographic maps only (`temp`: temperature maps only) |
 | `index.html?embed&group=gradient` | the Gradient vectors and Comparing rates of change buttons above the problem, so students choose, and the **Map** setting (unless `map` is in the address) |
-| `index.html?embed&group=rates` | the Partial derivatives and Directional derivatives buttons |
+| `index.html?embed&group=rates` | the Partial derivatives, Directional derivatives and Directions of zero change buttons |
 | `index.html?embed&group=mixed` | the Exam-style set and Mixed practice buttons |
 
-The kinds, for `types=` and after `#`: `gradient`, `steeper`, `partial`, `directional`, `critical`, `set`, `mixed`.
+The kinds, for `types=` and after `#`: `gradient`, `steeper`, `partial`, `directional`, `zero`, `critical`, `set`, `mixed`.
 Critical points is one kind, so use `#critical`. The reference panel isn't shown in a frame.
 
 ## Files

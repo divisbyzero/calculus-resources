@@ -87,6 +87,11 @@ export const answers = (p, part, hit = null) => p.map.crit.filter((c) => c.type 
 export function solutionMarks(p, part, big, hit = null) {
   const w = big ? 4.2 : 3.2;
   const grad = (m, l) => arrow(m.x, m.y, (l * m.fx) / m.g, (l * m.fy) / m.g, 'answer', w, big);
+  if (part.zero) {
+    const { at: m } = part;
+    const [dx, dy] = [(-58 * m.fy) / m.g, (58 * m.fx) / m.g];
+    return arrow(m.x, m.y, dy, -dx, 'answer down', w * 0.8, big) + arrow(m.x, m.y, dx, dy, 'answer', w, big) + arrow(m.x, m.y, -dx, -dy, 'answer', w, big);
+  }
   if (part.type === 'arrow') return tangent(part.at, big) + grad(part.at, 58);
   if (part.type === 'steeper') {
     const top = Math.max(part.a.g, part.b.g);

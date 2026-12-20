@@ -11,12 +11,23 @@ export function checkArrow(p, angle, words) {
   const want = Math.atan2(p.at.fy, p.at.fx);
   let off = Math.abs(((angle - want) * 180) / Math.PI) % 360;
   if (off > 180) off = 360 - off;
+  if (p.zero) return checkZero(p, off, words);
   if (off <= ARROW_TOLERANCE) return yes(p.solution);
   const g = `$\\nabla ${words.f}$`;
+  if (p.tops.some((t) => Math.cos(angle - t) > Math.cos(Math.PI / 15))) return no(`Your arrow points toward a local maximum, but ${g} doesn’t have to point that way. It points in the direction of the fastest increase <i>at $${p.at.id}$</i>. What angle does it make with the level curve through $${p.at.id}$?`);
   if (off >= 180 - ARROW_TOLERANCE - 5) return no(`Your arrow is perpendicular to the level curve, but it points the wrong way. ${g} points in the direction in which the ${words.value} <i>increases</i> fastest.`);
   if (off > 70 && off < 110) return no(`Your arrow points along the level curve, where the ${words.value} doesn’t change. ${g} points in the direction of the fastest increase.`);
   if (off < 70) return no(`Your arrow does point toward ${words.higher} values, but ${g} points in the direction of the <i>fastest</i> increase. What angle does it make with the level curve?`);
   return no(`Your arrow points toward ${words.lower} values. ${g} points in the direction in which the ${words.value} increases fastest.`);
+}
+
+// A direction in which the directional derivative is zero, off degrees from the gradient: either way along
+// the level curve.
+function checkZero(p, off, words) {
+  if (Math.abs(off - 90) <= ARROW_TOLERANCE) return yes(p.solution);
+  const u = '$\\vec{\\mathbf u}$';
+  if (off <= 25 || off >= 155) return no(`Your ${u} is perpendicular to the level curve. That’s the direction in which the ${words.value} ${off < 90 ? 'increases' : 'decreases'} <i>fastest</i>, so the rate of change isn’t zero.`);
+  return no(`Going in the direction of your ${u}, you cross the level curves toward ${off < 90 ? words.higher : words.lower} values, so the rate of change is ${off < 90 ? 'positive' : 'negative'}. Which way can you go without crossing them?`);
 }
 
 export function checkSteeper(p, id, words) {
