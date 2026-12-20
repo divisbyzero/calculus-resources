@@ -10,6 +10,7 @@ Department of Mathematics and Computer Science, Dickinson College.
 | --- | --- | --- |
 | [`surfaces/`](surfaces/) | Surfaces in 3-Dimensional Space: name and match surfaces, traces, an overview of every surface, a printable summary | <https://divisbyzero.github.io/calculus-resources/surfaces/> |
 | [`contour-maps/`](contour-maps/) | Contour Map Generator (for instructors): make temperature (isotherm), topographic and depth maps for class, homework and exams | <https://divisbyzero.github.io/calculus-resources/contour-maps/> |
+| [`gradients/`](gradients/) | Gradients and Contour Maps: gradient vectors, partial and directional derivatives, maxima, minima and saddle points, answered on temperature and topographic maps | <https://divisbyzero.github.io/calculus-resources/gradients/> |
 | [`double-integrals/`](double-integrals/) | Double Integrals over General Regions: set up and reverse iterated integrals | <https://divisbyzero.github.io/calculus-resources/double-integrals/> |
 | [`optimization/`](optimization/) | Optimization in Two Variables: critical points and the second derivatives test, and absolute extrema on closed and bounded regions, step by step or on your own | <https://divisbyzero.github.io/calculus-resources/optimization/> |
 | [`derivatives/`](derivatives/) | Derivative Rules: basic derivatives and the product, quotient and chain rules, step by step or on your own | <https://divisbyzero.github.io/calculus-resources/derivatives/> |
@@ -22,7 +23,7 @@ Department of Mathematics and Computer Science, Dickinson College.
 Each folder is a self-contained static site with its own `README.md`, code and `vendor/` libraries,
 so any folder can be copied elsewhere and still work. `contour-maps/` also has npm tooling for its tests and
 lint (see its README), which `.github/workflows/contour-maps.yml` runs on every change to it; the site itself
-needs no build. `basic-integration/`, `u-substitution/`, `integration-by-parts/`, `derivatives/`, `trig/`, `limits/` and `optimization/` have tests of their problem banks that need only Node: `node basic-integration/tests/problems.test.mjs`, `node u-substitution/tests/templates.test.mjs`, `node integration-by-parts/tests/templates.test.mjs`, `node derivatives/tests/problems.test.mjs`, `node trig/tests/problems.test.mjs`, `node limits/tests/problems.test.mjs` and `node optimization/tests/problems.test.mjs`.
+needs no build. `basic-integration/`, `u-substitution/`, `integration-by-parts/`, `derivatives/`, `trig/`, `limits/`, `optimization/` and `gradients/` have tests of their problem banks that need only Node: `node basic-integration/tests/problems.test.mjs`, `node u-substitution/tests/templates.test.mjs`, `node integration-by-parts/tests/templates.test.mjs`, `node derivatives/tests/problems.test.mjs`, `node trig/tests/problems.test.mjs`, `node limits/tests/problems.test.mjs`, `node optimization/tests/problems.test.mjs` and `node gradients/tests/problems.test.mjs`.
 
 Every practice app (all but `contour-maps/`) can be put in a frame in course notes, such as a PreTeXt
 `<interactive iframe="...">`: add `?embed` to its address to show just the problem, and `types=` to choose the kinds

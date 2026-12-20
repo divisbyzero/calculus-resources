@@ -1,0 +1,135 @@
+// Checks every topic in js/problems.js on both kinds of map, for many seeds:
+//   every answer agrees with the temperature or height itself, worked out from its values alone
+//   (not from the derivatives that the generator uses), and is clear: no borderline cases;
+//   the contours and their numbers are right, at both label sizes, and the numbers don't overlap
+//   each other, the named points or the vectors;
+//   right answers are accepted, wrong ones are turned away with a reason, and a click near a
+//   maximum, minimum or saddle point counts;
+//   a problem code always gives the same problem, and all the LaTeX renders.
+// Run from the repo:  node gradients/tests/problems.test.mjs
+import { createRequire } from 'node:module';
+const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.js');
+const { generate, TOPICS, MAP_KINDS, SIZES } = await import('../js/problems.js');
+const { checkArrow, checkSteeper, checkSign, checkPoint } = await import('../js/check.js');
+const { baseMap, mark, solutionMarks } = await import('../js/draw.js');
+const { W, H } = await import('../js/field.js');
+
+const SEEDS = +(process.argv[2] || 60);
+let failures = 0;
+let checked = 0;
+const ok = (cond, where, m) => {
+  checked++;
+  if (!cond && ++failures < 60) console.log(`FAIL ${where}: ${m}`);
+};
+function texts(html, where) {
+  ok(!/undefined|NaN|\[object/.test(html), where, `bad text: ${html}`);
+  ok((html.match(/\$/g) || []).length % 2 === 0, where, `unpaired $: ${html}`);
+  for (const [, t] of html.matchAll(/\$([^$]+)\$/g)) {
+    try {
+      katex.renderToString(t, { throwOnError: true, strict: 'error' });
+    } catch (e) {
+      ok(false, where, `${t}: ${e.message}`);
+    }
+  }
+}
+
+// from values only
+const slope = (F, m, [dx, dy], h = 0.5) => (F.value(m.x + h * dx, m.y + h * dy) - F.value(m.x - h * dx, m.y - h * dy)) / (2 * h);
+function steepest(F, m) {
+  let best = [-Infinity, 0];
+  for (let a = 0; a < 360; a += 0.5) {
+    const s = slope(F, m, [Math.cos((a * Math.PI) / 180), Math.sin((a * Math.PI) / 180)]);
+    if (s > best[0]) best = [s, a];
+  }
+  return { rate: best[0], angle: best[1] };
+}
+// how the values on a small circle compare with the center: the number of changes between up and down
+function around(F, c) {
+  const s = Array.from({ length: 72 }, (_, i) => Math.sign(F.value(c.x + 5 * Math.cos((i * Math.PI) / 36), c.y + 5 * Math.sin((i * Math.PI) / 36)) - F.value(c.x, c.y)));
+  const changes = s.filter((v, i) => v !== s[(i + 1) % 72]).length;
+  return changes === 0 ? (s[0] > 0 ? 'min' : 'max') : changes === 4 ? 'saddle' : 'none';
+}
+
+const counts = {};
+const count = (k) => (counts[k] = (counts[k] || 0) + 1);
+
+for (const topic of TOPICS) {
+  for (const kind of MAP_KINDS) {
+    for (let seed = 1000; seed < 1000 + SEEDS; seed++) {
+      const at = `${topic}-${kind}-${seed}`;
+      const p = generate(topic, kind, seed);
+      const { F, map, words } = p;
+      if (seed < 1006) {
+        const q = generate(topic, kind, seed);
+        ok(JSON.stringify([p.marks, p.map, p.parts, p.intro]) === JSON.stringify([q.marks, q.map, q.parts, q.intro]), at, 'not the same twice');
+      }
+      texts(p.intro, at);
+
+      // the map
+      for (const l of map.levels) for (const line of l.lines) for (const [x, y] of line.pts) ok(Math.abs(F.value(x, y) - l.level) < 0.12 * F.step, at, `contour ${l.level} passes through ${F.value(x, y)}`);
+      for (const [size, fs] of Object.entries(SIZES)) {
+        const ls = map.labels[size];
+        ls.forEach((l, i) => {
+          ok(Math.abs(F.value(l.x, l.y) - l.level) < 0.2 * F.step, at, `label ${l.level} at ${F.value(l.x, l.y)}`);
+          ok(Math.abs(l.angle) <= 90.5, at, `label upside down: ${l.angle}`);
+          for (const o of ls.slice(0, i)) ok(Math.hypot(l.x - o.x, l.y - o.y) > fs * 1.4, at, `${size} labels overlap`);
+          for (const m of p.marks) ok(Math.hypot(l.x - m.x, l.y - m.y) > 14, at, `${size} label on ${m.id}`);
+        });
+      }
+      for (const big of [true, false]) ok(!/NaN|undefined/.test(baseMap(p, big) + p.marks.map((m) => mark(m, big)).join('') + p.parts.map((q) => solutionMarks(p, q, big)).join('')), at, 'bad drawing');
+
+      ok(new Set(p.marks.map((m) => m.id)).size === p.marks.length, at, 'two points with one name');
+      for (const m of p.marks) ok(!m.name || m.name[0] === m.id, at, `${m.name} is called ${m.id}`);
+      ok(p.parts.length === (p.from === 'set' ? 8 : 1), at, 'number of questions');
+
+      for (const part of p.parts) {
+        count(`${part.type} ${part.type === 'sign' ? part.answer : part.want || ''}`);
+        for (const t of [part.ask, part.solution, ...part.hints]) texts(t, at);
+        ok(part.hints.length === 2, at, 'hints');
+        const right = (res) => ok(res.ok, at, `${part.type}: right answer turned away`);
+        const wrong = (res, what) => {
+          ok(!res.ok, at, `${part.type}: ${what} accepted`);
+          texts(res.html, at);
+        };
+        if (part.type === 'arrow') {
+          const s = steepest(F, part.at);
+          const rad = (a) => (a * Math.PI) / 180;
+          for (const d of [0, 15, -15]) right(checkArrow(part, rad(s.angle + d), words));
+          for (const d of [30, -30, 60, 90, -90, 130, 180, 200]) wrong(checkArrow(part, rad(s.angle + d), words), `${d}° off`);
+        }
+        if (part.type === 'steeper') {
+          const [a, b] = [part.a, part.b].map((m) => steepest(F, m).rate);
+          ok(Math.max(a, b) / Math.min(a, b) > 2.1, at, `too close: ${a}, ${b}`);
+          ok(Math.abs(Math.max(a, b) / Math.min(a, b) - part.ratio) < 0.05 * part.ratio, at, 'ratio');
+          const id = (a > b ? part.a : part.b).id;
+          right(checkSteeper(part, id, words));
+          wrong(checkSteeper(part, (a > b ? part.b : part.a).id, words), 'the other point');
+        }
+        if (part.type === 'sign') {
+          const share = slope(F, part.at, part.dir) / steepest(F, part.at).rate;
+          const s = Math.abs(share) < 0.02 ? 'zero' : share > 0 ? 'positive' : 'negative';
+          ok(s === 'zero' || Math.abs(share) > 0.55, at, `borderline sign: ${share}`);
+          ok(Math.abs(Math.hypot(...part.dir) - 1) < 1e-9, at, 'not a unit vector');
+          for (const v of ['positive', 'negative', 'zero']) v === s ? right(checkSign(part, v, words)) : wrong(checkSign(part, v, words), v);
+        }
+        if (part.type === 'point') {
+          const check = (x, y) => checkPoint(part, F, map.crit, { x, y }, 26, words);
+          const clear = map.crit.filter((c) => c.clear && c.type === part.want);
+          ok(clear.length > 0, at, `no clear ${part.want}`);
+          for (const c of clear) {
+            ok(around(F, c) === part.want, at, `${part.want} looks like ${around(F, c)}`);
+            right(check(c.x, c.y));
+            for (const [dx, dy] of [[17, 17], [-17, 17], [24, 0], [0, -24]]) right(check(c.x + dx, c.y + dy));
+            if (c.type === 'saddle') ok(slope(F, c, [Math.cos(c.up), Math.sin(c.up)], 6) ** 2 < 1e-2 && F.value(c.x + 12 * Math.cos(c.up), c.y + 12 * Math.sin(c.up)) > F.value(c.x, c.y) && F.value(c.x - 12 * Math.sin(c.up), c.y + 12 * Math.cos(c.up)) < F.value(c.x, c.y), at, 'saddle directions');
+          }
+          for (const c of map.crit) if (c.clear && c.type !== part.want && !map.crit.some((o) => o.type === part.want && Math.hypot(o.x - c.x, o.y - c.y) < 80)) wrong(check(c.x, c.y), `a ${c.type}`);
+          // places far from every critical point
+          for (let x = 30; x < W; x += 80) for (let y = 30; y < H; y += 80) if (map.crit.every((c) => Math.hypot(c.x - x, c.y - y) > 80)) wrong(check(x, y), 'an ordinary point');
+        }
+      }
+    }
+  }
+}
+console.log(Object.entries(counts).sort().map(([k, n]) => `${k}: ${n}`).join(', '));
+console.log(`${checked} checks, ${failures} failures`);
+process.exit(failures ? 1 : 0);

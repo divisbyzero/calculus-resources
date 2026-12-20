@@ -1,0 +1,55 @@
+// Checking answers: each check gives { ok, html }, the feedback as HTML with $…$ for math.
+import { sameBand } from './problems.js';
+import { W, H } from './field.js';
+
+const yes = (html) => ({ ok: true, html });
+const no = (html) => ({ ok: false, html });
+
+// An arrow for the gradient at p.at, at an angle on the map (y down). Within 20° is right.
+export const ARROW_TOLERANCE = 20;
+export function checkArrow(p, angle, words) {
+  const want = Math.atan2(p.at.fy, p.at.fx);
+  let off = Math.abs(((angle - want) * 180) / Math.PI) % 360;
+  if (off > 180) off = 360 - off;
+  if (off <= ARROW_TOLERANCE) return yes(p.solution);
+  const g = `$\\nabla ${words.f}$`;
+  if (off >= 180 - ARROW_TOLERANCE - 5) return no(`Your arrow is perpendicular to the level curve, but it points the wrong way. ${g} points in the direction in which the ${words.value} <i>increases</i> fastest.`);
+  if (off > 70 && off < 110) return no(`Your arrow points along the level curve, where the ${words.value} doesn’t change. ${g} points in the direction of the fastest increase.`);
+  if (off < 70) return no(`Your arrow does point toward ${words.higher} values, but ${g} points in the direction of the <i>fastest</i> increase. What angle does it make with the level curve?`);
+  return no(`Your arrow points toward ${words.lower} values. ${g} points in the direction in which the ${words.value} increases fastest.`);
+}
+
+export function checkSteeper(p, id, words) {
+  if (id === p.answer) return yes(p.solution);
+  return no(`The contours near $${id}$ are farther apart than near $${p.answer}$. Where the contours are far apart, does the ${words.value} change quickly or slowly?`);
+}
+
+export function checkSign(p, s, words) {
+  if (s === p.answer) return yes(p.solution);
+  const way = p.vec ? `in the direction of $\\vec{\\mathbf ${p.vec}}$` : p.dir[0] ? 'to the east (the positive $x$-direction)' : 'to the north (the positive $y$-direction)';
+  if (p.answer === 'zero') return no(`Look at the level curve through $${p.at.id}$. How does it run compared with the direction ${p.vec ? `of $\\vec{\\mathbf ${p.vec}}$` : way.replace(/^to the /, '').replace(/ \(.*/, '')}?`);
+  if (s === 'zero') return no(`It would be zero if that direction ran along the level curve at $${p.at.id}$. It crosses the level curves here. Are the values getting larger or smaller?`);
+  return no(`Start at $${p.at.id}$ and go a little way ${way}. Read the numbers on the contours: is the ${words.value} ${s === 'positive' ? 'increasing' : 'decreasing'}?`);
+}
+
+// A click for a maximum, minimum or saddle: near one counts (within tol), and so does anywhere in the
+// same band around it, since the contours don't show exactly where it is.
+const NAME = { max: 'local maximum', min: 'local minimum', saddle: 'saddle point' };
+export function checkPoint(p, F, crit, at, tol, words) {
+  const hit = (c) => {
+    const d = Math.hypot(c.x - at.x, c.y - at.y);
+    return d <= tol || (d < (c.type === 'saddle' ? 50 : 75) && sameBand(F, c, at));
+  };
+  const near = [...crit].sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y));
+  const right = near.find((c) => c.type === p.want && hit(c));
+  if (right) return { ...yes(p.solution), hit: right };
+  const other = near.find(hit);
+  if (other) {
+    const why = { max: `the ${words.value} gets lower in every direction from it`, min: `the ${words.value} gets higher in every direction from it`, saddle: `the ${words.value} goes up in two opposite directions and down in the two between them` }[other.type];
+    return no(`That looks like a ${NAME[other.type]}: ${why}. Look for a ${NAME[p.want]}.`);
+  }
+  const close = near.find((c) => c.type === p.want && Math.hypot(c.x - at.x, c.y - at.y) < 2.3 * tol);
+  if (close) return no(`You’re close. ${p.want === 'saddle' ? 'Move to the middle of the pass, between the contours that bend away from each other.' : 'Move to the middle of the closed contours.'}`);
+  if (p.want !== 'saddle' && (at.x < 25 || at.y < 25 || at.x > W - 25 || at.y > H - 25)) return no('That’s at the edge of the map, where you can’t see what happens on every side. Look for closed contours.');
+  return no(`Here the ${words.value} keeps rising in one direction and falling in the opposite one, so the gradient isn’t zero. ${p.want === 'saddle' ? 'Look for a pass between two highs, or between two lows.' : 'Look for closed contours.'}`);
+}

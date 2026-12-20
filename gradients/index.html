@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>Gradients and Contour Maps</title>
+  <meta name="description" content="Practice reading contour maps: gradient vectors, rates of change, directional derivatives, maxima, minima and saddle points, with hints and feedback.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Calculus Resources">
+  <meta property="og:title" content="Gradients and Contour Maps">
+  <meta property="og:description" content="Practice reading contour maps: gradient vectors, rates of change, directional derivatives, maxima, minima and saddle points, with hints and feedback.">
+  <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/gradients/">
+  <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/gradients/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Gradients and Contour Maps, from Calculus Resources by David Richeson">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header" style="--hero-a: #500724; --hero-b: #be185d;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M845.4 70.0L845.4 72.6L844.2 75.0L841.7 77.2L838.3 78.8L834.4 79.8L830.4 80.3L826.7 80.5L823.2 80.5L820.0 80.6L816.7 80.8L813.0 80.9L809.0 80.9L804.7 80.4L800.7 79.3L797.3 77.5L795.0 75.2L794.1 72.6L794.6 70.0L796.2 67.6L798.4 65.5L801.0 63.7L803.8 62.2L806.6 60.9L809.6 59.7L812.8 58.7L816.3 58.0L820.0 57.6L823.8 57.7L827.5 58.2L831.0 59.1L834.2 60.3L837.2 61.7L840.0 63.4L842.4 65.3L844.3 67.6L845.4 70.0Z"/><path d="M870.3 70.0L869.9 75.0L867.2 79.8L862.3 83.9L855.6 87.1L848.1 89.1L840.4 90.2L833.2 90.7L826.5 91.0L820.0 91.4L813.2 92.0L805.7 92.5L797.3 92.5L788.6 91.4L780.4 89.0L773.8 85.2L769.6 80.5L768.3 75.2L769.7 70.0L773.2 65.3L778.0 61.3L783.2 57.9L788.6 54.9L794.0 52.3L799.6 49.8L805.7 47.6L812.6 45.9L820.0 44.9L827.8 44.9L835.4 45.8L842.7 47.5L849.3 50.0L855.4 53.0L860.7 56.6L865.2 60.6L868.6 65.1L870.3 70.0Z"/><path d="M894.2 70.0L893.2 77.4L889.0 84.3L881.7 90.3L872.0 95.0L861.2 98.1L850.2 99.9L839.7 101.0L829.8 101.8L820.0 102.8L809.5 104.0L797.8 104.8L785.0 104.7L771.7 102.9L759.5 99.0L750.0 93.1L744.3 85.7L743.0 77.8L745.8 70.0L751.5 63.1L758.8 57.3L766.6 52.4L774.3 48.1L781.9 44.0L789.8 40.1L798.6 36.5L808.7 33.5L820.0 31.7L831.9 31.4L843.8 32.6L855.0 35.3L865.2 39.2L874.1 44.0L881.8 49.6L887.9 55.9L892.3 62.7L894.2 70.0Z"/><path d="M916.9 70.0L915.1 79.6L909.4 88.6L900.0 96.4L887.8 102.5L874.1 106.8L860.0 109.6L846.5 111.6L833.3 113.2L820.0 115.0L805.6 116.8L789.5 117.9L772.0 117.5L754.3 114.7L738.3 109.2L726.2 100.9L719.5 90.9L718.7 80.2L723.1 70.0L731.2 61.0L741.0 53.6L751.0 47.3L760.7 41.5L770.0 36.0L780.0 30.4L791.4 25.0L804.7 20.6L820.0 17.7L836.3 17.0L852.7 18.7L868.0 22.5L881.6 28.0L893.2 34.9L902.7 42.7L910.1 51.3L915.0 60.4L916.9 70.0Z"/><path d="M1099.2 66.0L1099.2 68.9L1097.8 71.8L1095.0 74.2L1091.1 76.1L1086.6 77.3L1082.0 77.9L1077.7 78.0L1073.7 78.1L1070.0 78.2L1066.2 78.4L1062.0 78.6L1057.3 78.5L1052.4 78.0L1047.8 76.7L1043.9 74.6L1041.3 72.0L1040.3 69.0L1040.8 66.0L1042.6 63.2L1045.2 60.8L1048.2 58.8L1051.4 57.1L1054.6 55.5L1058.0 54.1L1061.7 53.0L1065.7 52.1L1070.0 51.7L1074.4 51.8L1078.6 52.4L1082.7 53.5L1086.4 54.8L1089.8 56.5L1093.0 58.4L1095.8 60.6L1097.9 63.2L1099.2 66.0Z"/><path d="M1127.8 66.0L1127.4 71.8L1124.3 77.3L1118.6 82.0L1111.0 85.6L1102.3 88.0L1093.5 89.2L1085.2 89.8L1077.5 90.2L1070.0 90.7L1062.2 91.3L1053.5 91.9L1043.9 91.8L1033.9 90.6L1024.5 87.8L1016.9 83.5L1012.1 78.0L1010.6 72.0L1012.2 66.0L1016.2 60.6L1021.7 55.9L1027.7 52.1L1033.9 48.7L1040.1 45.6L1046.5 42.8L1053.6 40.2L1061.4 38.3L1070.0 37.2L1078.9 37.1L1087.7 38.1L1096.1 40.2L1103.7 43.0L1110.7 46.5L1116.8 50.6L1122.0 55.2L1125.8 60.4L1127.8 66.0Z"/><path d="M1155.4 66.0L1154.2 74.5L1149.3 82.5L1140.9 89.4L1129.8 94.7L1117.4 98.3L1104.7 100.4L1092.7 101.6L1081.3 102.6L1070.0 103.8L1057.9 105.1L1044.5 106.1L1029.7 105.9L1014.5 103.8L1000.5 99.3L989.5 92.6L982.9 84.1L981.5 74.9L984.6 66.0L991.2 58.1L999.6 51.4L1008.6 45.7L1017.4 40.8L1026.1 36.1L1035.3 31.6L1045.4 27.4L1057.1 24.0L1070.0 21.9L1083.7 21.6L1097.4 23.0L1110.3 26.1L1122.0 30.6L1132.2 36.2L1141.0 42.6L1148.1 49.8L1153.1 57.6L1155.4 66.0Z"/><path d="M1181.4 66.0L1179.4 77.0L1172.8 87.4L1162.0 96.3L1148.0 103.4L1132.2 108.3L1116.1 111.6L1100.4 113.8L1085.3 115.7L1070.0 117.7L1053.4 119.8L1034.9 121.1L1014.8 120.6L994.4 117.5L976.1 111.0L962.2 101.6L954.4 90.0L953.5 77.7L958.6 66.0L967.8 55.7L979.1 47.1L990.7 39.8L1001.8 33.3L1012.5 26.9L1023.9 20.4L1037.1 14.3L1052.5 9.2L1070.0 5.9L1088.8 5.1L1107.6 7.0L1125.2 11.4L1140.8 17.8L1154.2 25.6L1165.1 34.6L1173.6 44.4L1179.3 55.0L1181.4 66.0Z"/><path d="M1205.8 66.0L1202.9 79.4L1194.9 92.0L1182.2 103.0L1165.7 111.9L1147.0 118.5L1127.7 123.1L1108.6 126.6L1089.6 129.7L1070.0 132.7L1048.6 135.4L1024.8 136.9L999.4 135.9L974.1 131.3L951.8 122.7L935.5 110.4L927.1 95.7L927.1 80.4L934.2 66.0L946.1 53.5L960.0 43.1L973.7 34.2L986.4 25.9L998.8 17.5L1012.3 8.9L1028.3 0.5L1047.6 -6.6L1070.0 -11.2L1094.2 -12.3L1118.3 -9.8L1140.6 -3.9L1160.0 4.7L1176.0 15.2L1188.7 26.8L1198.0 39.4L1203.9 52.5L1205.8 66.0Z"/><path d="M600 22 C720 2 760 -20 945 8 S1150 -20 1200 -6"/><path d="M600 112 C700 150 800 150 940 130 S1160 160 1200 140"/><path d="M885 52l26 -18m-9 1l9 -1l-4 8" stroke-opacity="0.4"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark upright" aria-hidden="true"><span>∇<i>f</i></span></span>
+      <div>
+        <h1>Gradients and Contour Maps</h1>
+        <p class="hero-tagline">Gradients, rates of change and critical points from level curves.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a topic</h2>
+    <div class="picker-group" data-activity="gradient">
+      <div class="group-label">
+        <span class="group-name">The gradient</span>
+        <span class="group-desc">Direction and magnitude.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="gradient">
+          <span class="mode-title">Gradient vectors</span>
+          <span class="mode-sub">Direction of ∇<i>f</i> at a point</span>
+        </button>
+        <button class="mode-card" data-mode="steeper">
+          <span class="mode-title">Comparing rates of change</span>
+          <span class="mode-sub">Size of |∇<i>f</i>| at two points</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="rates">
+      <div class="group-label">
+        <span class="group-name">Rates of change</span>
+        <span class="group-desc">Positive, negative or zero.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="partial">
+          <span class="mode-title">Partial derivatives</span>
+          <span class="mode-sub">Change to the east and to the north</span>
+        </button>
+        <button class="mode-card" data-mode="directional">
+          <span class="mode-title">Directional derivatives</span>
+          <span class="mode-sub">Change in the direction of a unit vector</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="critical">
+      <div class="group-label">
+        <span class="group-name">Critical points</span>
+        <span class="group-desc">Highs, lows and passes.</span>
+      </div>
+      <div class="mode-cards one">
+        <button class="mode-card" data-mode="critical">
+          <span class="mode-title">Maxima, minima and saddle points</span>
+          <span class="mode-sub">Finding them from the level curves</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="mixed">
+      <div class="group-label">
+        <span class="group-name">Putting it all together</span>
+        <span class="group-desc">Review on a single map or many.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="set">
+          <span class="mode-title">Exam-style set</span>
+          <span class="mode-sub">Eight questions about one map</span>
+        </button>
+        <button class="mode-card" data-mode="mixed">
+          <span class="mode-title">Mixed practice</span>
+          <span class="mode-sub">Problems from every topic</span>
+        </button>
+      </div>
+    </div>
+    <div class="options">
+      <span class="options-label" id="options-label">Map</span>
+      <span class="opt-radio" role="radiogroup" aria-labelledby="options-label">
+        <label><input type="radio" name="map" value="any" checked>Either</label>
+        <label><input type="radio" name="map" value="temp">Temperature</label>
+        <label><input type="radio" name="map" value="topo">Topographic</label>
+      </span>
+      <span class="options-note" id="options-note" aria-live="polite"></span>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel">
+      <div class="work-top"><p id="problem-kind" class="problem-kind"></p></div>
+      <div id="prompt" class="prompt"></div>
+      <div class="map-host"><svg id="map" viewBox="0 0 700 430" role="group" aria-label="Contour map"><g id="map-base"></g><g id="map-top"></g></svg></div>
+      <div id="progress"></div>
+      <div id="work"></div>
+      <div class="actions"><span class="end-buttons"><button id="next-btn" class="btn" type="button">New problem</button></span></div>
+      <details class="help">
+        <summary>How to answer on the map</summary>
+        <p><b>Vectors:</b> press on the map and drag. The vector always starts at the named point and follows the pointer, and you can drag again to change it. Then press <b>Check</b>.</p>
+        <p><b>Points:</b> click the map to place the marker, and click again to move it. Then press <b>Check</b>. A click near the right place counts.</p>
+        <p><b>Keyboard:</b> press <kbd>Tab</kbd> to reach the map. The arrow keys turn the vector or move the marker (hold <kbd>Shift</kbd> to move it in small steps), and <kbd>Enter</kbd> checks.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="Reference">
+      <h2 class="method-title">Reading a contour map</h2>
+      <button id="ref-toggle" class="btn small ref-toggle" type="button" aria-controls="reference" aria-expanded="false">Show the reference</button>
+      <div id="reference" class="reference" hidden>
+        <p>The <b>level curves</b> (contours) of $f(x, y)$ are the curves where $f$ is constant.</p>
+        <ul>
+          <li><b>The gradient</b> $\nabla f = \langle f_x, f_y \rangle$ is perpendicular to the level curve and points in the direction in which $f$ increases fastest.</li>
+          <li><b>Its length</b> $|\nabla f|$ is that greatest rate of change. It’s large where the contours are close together.</li>
+          <li><b>Partial derivatives:</b> $f_x$ is the rate of change to the right (east), and $f_y$ is the rate of change upward (north).</li>
+          <li><b>Directional derivative:</b> for a unit vector $\vec{\mathbf u},$ $D_{\vec{\mathbf u}} f = \nabla f \cdot \vec{\mathbf u}$ is the rate of change in the direction of $\vec{\mathbf u}.$ It is positive if $\vec{\mathbf u}$ makes an acute angle with $\nabla f,$ negative if the angle is obtuse, and zero if $\vec{\mathbf u}$ points along the level curve.</li>
+          <li><b>Local maximum or minimum:</b> the contours close up around it, with values increasing (for a maximum) or decreasing (for a minimum) toward it.</li>
+          <li><b>Saddle point:</b> $f$ increases in two opposite directions and decreases in the directions between them. On a topographic map, it’s a mountain pass.</li>
+        </ul>
+      </div>
+      <p class="tip">Try each problem from memory first. The reference is here when you need it.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="share-note"><span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.</span>
+    <p class="embed-foot"><a id="embed-open" href="./" target="_blank" rel="noopener">Open in the full app ↗</a></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
+  </footer>
+</body>
+</html>
