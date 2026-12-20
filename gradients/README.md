@@ -8,8 +8,14 @@ There are three types of map, and **New map** gives a different type from the on
 
 - **temperature** maps, with contours every 5°F over a map of the United States and real cities as the points;
 - **topographic** maps, with contours every 10 feet or meters and a heavier, numbered one every 50;
+- **topographic maps with lakes and rivers**, half of the topographic ones. The function is the height of the *ground*, so the blue contours
+  in a lake give the height of its bottom, and at least one of the points is under water;
 - **depth** maps of a lake or of the sea along a coast, with contours every 10 feet or meters and a number on every second one.
-  The land is plain, so there is only one function on the map, and the shoreline is the level curve where the depth is 0.
+  The land is colored by its height but has no contours, so there is only one function on the map, and the shoreline is
+  the level curve where the depth is 0.
+
+The colors are those of the map generator, chosen at random (the same for the same problem code): the rainbow or softer
+colors for temperatures; brown contours on plain paper or an elevation tint for land; and plain or shaded by depth for lakes.
 
 Each problem is one map with 11 questions, in random order:
 
@@ -31,8 +37,16 @@ Each problem is one map with 11 questions, in random order:
 - Each question has two **Hints** and **Show answer** (asks to be pressed twice).
 - **Keyboard:** the arrow keys turn the vector or move the marker (Shift: small steps), and Enter checks.
 
-A problem code (at the bottom of the page and in the address) such as `temp-4821`, `topo-4821`, `lake-4821` or `coast-4821`
-brings back the same map and questions, and `#temp`, `#topo`, `#lake` or `#coast` opens a new map of that kind.
+A problem code (at the bottom of the page and in the address) such as `temp-4821`, `topo-4821`, `topolake-4821`, `lake-4821` or `coast-4821`
+brings back the same map and questions, and `#temp`, `#topo`, `#topolake`, `#lake` or `#coast` opens a new map of that kind.
+
+## Using a problem on paper
+
+At the very bottom of the page, after the problem code, are two small links (not shown in a frame):
+
+- **map (SVG)** saves the map as `topo-4821-map.svg`, with the three points and the vectors;
+- **questions (LaTeX)** saves `topo-4821.tex`, with the same 11 questions, worded for paper. Convert the map to
+  `topo-4821-map.pdf` in the same folder, and it appears above the questions. For short answers, change `\answersfalse` to `\answerstrue`.
 
 ## How the maps are made
 
@@ -41,6 +55,8 @@ are known exactly. Random maps are made until one passes every test that its que
 has one clear answer:
 
 - a depth map has one body of water, with land all around a lake or along one side of a coast, and at most two islands;
+- on a topographic map with lakes, each hollow is filled to the lowest gap in its rim, there is at least one large lake, and
+  no point is at a shore or on a river;
 - no contours run together, and none of the numbers cover a point, a vector or each other;
 - at a point with a question, the contours nearby are nearly straight and evenly spaced, with a number close by;
 - a point where students draw a vector is on a contour, so that they can see whether the vector is perpendicular or
@@ -59,7 +75,7 @@ in the full app. Each address below starts with `https://divisbyzero.github.io/c
 | Address | Shows |
 | --- | --- |
 | `index.html?embed` | a map of any type; **New map** gives another |
-| `index.html?embed&map=topo` | topographic maps only (`temp`: temperature, `depth`: lakes and coasts, `lake`, `coast`) |
+| `index.html?embed&map=topo` | topographic maps only, with and without lakes (`topolake`: with lakes, `temp`: temperature, `depth`: lakes and coasts, `lake`, `coast`) |
 | `index.html?embed&map=temp,topo` | only these types |
 | `index.html?embed#temp-4821` | that exact map and its questions first; **New map** gives another of any type (or of the types in `map`) |
 
@@ -70,8 +86,10 @@ The `map` setting works in the full app's address too. The reference panel isn't
 - `js/problems.js`: the questions, and choosing the points.
 - `js/field.js`: the random functions, their critical points, and the tests for clear points and critical points.
 - `js/contours.js`: the level curves and their numbers.
+- `js/water.js`, `js/lakes.js`, `js/rivers.js`: lakes and rivers (the last two are the map generator's files).
 - `js/check.js`: checking answers and naming mistakes.
 - `js/draw.js`: the map, marks and answers (SVG).
+- `js/download.js`: the map as an SVG file and the questions as a LaTeX file.
 - `js/us.js`: the outline of the states and the cities.
 - `js/app.js`: the page.
 - `js/embed.js`: embedding: `?embed` and its options (the same file in every app).

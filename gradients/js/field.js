@@ -5,12 +5,14 @@
 export const W = 700;
 export const H = 430;
 
-// kind: 'temp' (contours every 5 degrees), 'topo' (every 10 units, every fifth one darker and labeled),
+// kind: 'temp' (contours every 5 degrees), 'topo' (every 10 units, every fifth one darker and labeled), 'topolake'
+// (the same, with lakes and rivers: the function is the height of the ground, also under the water),
 // or the depth of the water in a 'lake' or off a 'coast' (every 10, every second one labeled). The depth is
 // 0 at the shore, and where it would be negative there is land, with no contours.
 export const KINDS = {
   temp: { step: 5, every: 1, unit: 5 },
   topo: { step: 10, every: 5, unit: 25 },
+  topolake: { step: 10, every: 5, unit: 25 },
   lake: { step: 10, every: 2, unit: 20 },
   coast: { step: 10, every: 2, unit: 20 },
 };
@@ -49,7 +51,7 @@ export function makeField(r, kind) {
     const t = u(0, Math.PI);
     bumps.push({ x, y, a: sign * I * (temp ? u(3.4, 5.4) : depth ? (kind === 'lake' ? (sign > 0 ? u(0.75, 1.6) : u(1.25, 2.1)) : sign > 0 ? u(1.25, 2.2) : u(1.75, 2.6)) : u(2.2, 4.4)), p: 1 / (u(46, 78) * wide) ** 2, q: 1 / (u(46, 88) * wide) ** 2, c: Math.cos(t), s: Math.sin(t) });
   };
-  const s0 = r.sign();
+  const s0 = kind === 'topolake' ? -1 : r.sign(); // (two hollows, for lakes)
   if (depth) {
     // (in the water, not near the shore)
     const under = (x, y) => {

@@ -3,6 +3,7 @@ import { MAP_KINDS, ARROW, generate } from './problems.js';
 import { checkArrow, checkSteeper, checkSign, checkPoint } from './check.js';
 import { baseMap, mark, solutionMarks, answers, arrow, starAt, boxAt } from './draw.js';
 import { W, H } from './field.js';
+import { mapSvg, questionsTex, save } from './download.js';
 import { setUpEmbed } from './embed.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,9 +17,9 @@ const params = new URLSearchParams(location.search);
 
 // ---------- the kind of map ----------
 
-// map=temp, topo, depth (or lake, coast), or several, such as map=temp,topo: only these kinds.
-const TYPES = { temp: ['temp'], topo: ['topo'], depth: ['lake', 'coast'], lake: ['lake'], coast: ['coast'] };
-const NAMES = { temp: 'Temperature', topo: 'Topographic', lake: 'Depth', coast: 'Depth' };
+// map=temp, topo, depth (or topolake: with lakes and rivers, lake, coast), or several, such as map=temp,topo: only these kinds.
+const TYPES = { temp: ['temp'], topo: ['topo', 'topolake'], topolake: ['topolake'], depth: ['lake', 'coast'], lake: ['lake'], coast: ['coast'] };
+const NAMES = { temp: 'Temperature', topo: 'Topographic', topolake: 'Topographic', lake: 'Depth', coast: 'Depth' };
 const asked = (params.get('map') ?? '').split(',').filter((t) => t in TYPES);
 const types = asked.length ? asked : ['temp', 'topo', 'depth'];
 const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
@@ -314,6 +315,11 @@ function init() {
   setUpEmbed();
   setUpMap();
   setUpWork();
+  $('get-svg').addEventListener('click', () => save(`${makeCode(state.kind, state.seed)}-map.svg`, mapSvg(state.p), 'image/svg+xml'));
+  $('get-tex').addEventListener('click', () => {
+    const code = makeCode(state.kind, state.seed);
+    save(`${code}.tex`, questionsTex(state.p, code, new URL(`./#${code}`, location.href).href), 'application/x-tex');
+  });
   $('next-btn').addEventListener('click', () => load(newCode()));
   $('ref-toggle').addEventListener('click', () => {
     state.refOpen = !state.refOpen;

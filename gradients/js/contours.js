@@ -1,19 +1,20 @@
 // The contours of a field, traced by marching squares, and the places for their labels.
 import { W, H, inCorner, inside } from './field.js';
 
-const S = 5; // the size of the grid's squares
-const [NX, NY] = [W / S + 1, H / S + 1];
+// A grid over the map, S the size of its squares.
+export const gridOf = (S) => ({ S, nx: W / S + 1, ny: H / S + 1 });
+const GRID = gridOf(5);
 
-export function sampleField(F) {
-  const v = new Float64Array(NX * NY);
-  for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) v[j * NX + i] = F.value(i * S, j * S);
+export function sampleField(F, { S, nx, ny } = GRID) {
+  const v = new Float64Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) v[j * nx + i] = F.value(i * S, j * S);
   return v;
 }
 
 // The region where the field is at least t, as closed rings (for coloring), and the contour itself,
 // as lines (the parts of the rings that aren't along the edge of the map). The grid has a border of
 // very low values around it, so that every ring closes.
-export function trace(v, t) {
+export function trace(v, t, { S, nx: NX, ny: NY } = GRID) {
   const at = (i, j) => (i < 0 || j < 0 || i >= NX || j >= NY ? -Infinity : v[j * NX + i]);
   const links = new Map(); // edge → [edge, edge]
   const point = new Map(); // edge → [x, y, along the border?]
@@ -98,8 +99,10 @@ export function trace(v, t) {
   return { level: t, rings, lines };
 }
 
-// All the contours: [{ level, index, rings, lines }], from the lowest up.
-export function allContours(F) {
+// All the contours, levels: [{ level, index, rings, lines }], from the lowest up. On a depth map, land has the same
+// for the levels below 0, for coloring the land (no contours are drawn there). On a map with lakes, the lines
+// under the water have under: the level of the lake.
+export function allContours(F, water = null) {
   const v = sampleField(F);
   let [lo, hi] = [Infinity, -Infinity];
   for (const x of v) {
@@ -108,7 +111,13 @@ export function allContours(F) {
   }
   const out = [];
   for (let n = F.depth ? 0 : Math.ceil(lo / F.step); n * F.step <= hi; n++) out.push({ ...trace(v, n * F.step), index: n % F.every === 0 });
-  return { lo, hi, levels: out };
+  for (const l of water ? out.flatMap((q) => q.lines) : []) {
+    const over = l.pts.map(([x, y]) => water.lakeAt(x, y)).filter((n) => n > l.level);
+    if (over.length > l.pts.length / 2) l.under = over[0];
+  }
+  const land = [];
+  for (let n = Math.ceil(lo / F.step); F.depth && n < 0; n++) land.push(trace(v, n * F.step));
+  return { lo, hi, levels: out, land };
 }
 
 // Places for the numbers: on the straighter parts of the index contours, apart from each other, the
@@ -201,6 +210,11 @@ export function labeledNear(F, levels, labels, p) {
   }
   return found.size >= 2;
 }
+
+// The same for a high or a low whose numbered contours don't all close up around it: they show it from at least
+// 6 of 8 directions.
+export const labeledFrom = (F, levels, labels, c) =>
+  [0, 1, 2, 3, 4, 5, 6, 7].filter((i) => labeledNear(F, levels, labels, { x: c.x + 14 * Math.cos((i * Math.PI) / 4), y: c.y + 14 * Math.sin((i * Math.PI) / 4) })).length >= 6;
 
 // ---------- which critical points the contours show ----------
 

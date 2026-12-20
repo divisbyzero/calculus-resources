@@ -2,11 +2,14 @@
 // same seed always gives the same problem. Random maps are made until one passes every test that the
 // questions need, so that each question has one clear answer (see field.js and contours.js for the tests).
 //
-// A problem is { kind, F, map, marks, intro, parts }:
+// A problem is { kind, F, map, water, look, marks, intro, parts }:
 //   F      the field (field.js); map = { levels, lo, hi, crit, labels: { big, normal } }
+//   water  the lakes and rivers on a topographic map that has them (water.js)
+//   look   the colors (draw.js)
 //   marks  the three named points, { id, name, x, y, ... }
 // and each part is
-//   { type, title, ask, marks: [ids shown], hints, solution, ... }, where type is
+//   { type, title, ask, marks: [ids shown], hints, solution, print, key, ... }, where print and key are the question
+// and a short answer for a page on paper (the same as ask if there's no print), and type is
 //   'arrow'   draw ∇f at a point: { at, tops: the directions of the maxima, a common wrong answer },
 //             or (zero: true) a direction in which D_u f = 0: { at, chords: the directions in which the tip
 //             of the vector would be back on the level curve, a common wrong answer }
@@ -16,13 +19,23 @@
 // The text is HTML with $…$ for math.
 import { makeRng } from './rng.js';
 import { W, H, makeField, isDepth, criticalPoints, isClear, spot, inside } from './field.js';
-import { allContours, placeLabels, labeledAround, labeledNear, isSeen } from './contours.js';
+import { allContours, placeLabels, labeledAround, labeledFrom, labeledNear, isSeen } from './contours.js';
+import { findWater, goodWater } from './water.js';
 import { CITIES } from './us.js';
 
-export const MAP_KINDS = ['temp', 'topo', 'lake', 'coast'];
+export const MAP_KINDS = ['temp', 'topo', 'topolake', 'lake', 'coast'];
+
+// The colors that each kind of map can have, all from the map generator except 'soft'. (See draw.js.)
+export const LOOKS = {
+  temp: ['soft', 'rainbow'],
+  topo: ['classic', 'tint'],
+  topolake: ['classic', 'tint', 'classic shaded', 'tint shaded'],
+  lake: ['depth'],
+  coast: ['depth'],
+};
 
 // Part of each problem's seed. Don't change these numbers: a code would then open another problem.
-const KIND_SALT = { temp: 1, topo: 2, lake: 3, coast: 4 };
+const KIND_SALT = { temp: 1, topo: 2, lake: 3, coast: 4, topolake: 5 };
 
 export const SIZES = { normal: 13, big: 21 }; // the labels' type, on a wide map and on a phone
 export const VECTOR = 46; // the length of a unit vector on the map
@@ -40,6 +53,7 @@ export const compass = (dx, dy) => COMPASS[(Math.round(Math.atan2(dy, dx) / (Mat
 const NAMES = {
   temp: { f: 'T', value: 'temperature', higher: 'warmer', lower: 'colder', up: 'warms up', down: 'cools down', top: 'high', bottom: 'low', pass: 'between two highs, or between two lows' },
   topo: { f: 'h', value: 'height', higher: 'higher', lower: 'lower', up: 'goes up', down: 'goes down', top: 'high', bottom: 'low', pass: 'between two highs, or between two lows' },
+  topolake: { f: 'h', value: 'height of the ground', higher: 'higher', lower: 'lower', up: 'goes up', down: 'goes down', top: 'high', bottom: 'low', pass: 'between two highs, or between two lows' },
   depth: { f: 'd', value: 'depth', higher: 'greater', lower: 'smaller', up: 'increases', down: 'decreases', top: 'deep', bottom: 'shallow', pass: 'between two deep spots, or between two shallow ones' },
 };
 const names = (kind) => NAMES[isDepth(kind) ? 'depth' : kind];
@@ -53,6 +67,8 @@ const PART = {
     return {
       type: 'arrow', at: m, tops: crit.filter((c) => c.type === 'max').map((c) => Math.atan2(c.y - m.y, c.x - m.x)), marks: [m.id], title: `The gradient at ${m.id}`,
       ask: `Draw the gradient vector $\\nabla ${n.f}${at(m)}$ at $${m.id}$: drag from $${m.id}$ in its direction. Only the direction matters, not the length.`,
+      print: `On the map, draw a vector at $${m.id}$ in the direction of the gradient $\\nabla ${n.f}${at(m)}.$ (Only the direction matters, not the length.)`,
+      key: `To the ${compass(m.fx, m.fy)}, perpendicular to the level curve.`,
       hints: ['How does the gradient vector at a point meet the level curve through that point?', `It is perpendicular to the level curve, and it points toward ${n.higher} values. Read the numbers on the contours on each side of $${m.id}$.`],
       solution: `$\\nabla ${n.f}${at(m)}$ is perpendicular to the level curve through $${m.id}$ (dashed) and points toward ${n.higher} values: here, to the ${compass(m.fx, m.fy)}.`,
     };
@@ -64,6 +80,8 @@ const PART = {
     return {
       type: 'arrow', zero: true, at: m, chords: m.chords, marks: [m.id], title: `A direction of zero change at ${m.id}`,
       ask: `Draw a vector $${u}$ at $${m.id}$ for which $${D} = 0.$ Drag from $${m.id}$ in its direction. Only the direction matters, not the length.`,
+      print: `On the map, draw a vector $${u}$ at $${m.id}$ for which $${D} = 0.$ (Only the direction matters, not the length.)`,
+      key: `Tangent to the level curve: to the ${compass(-m.fy, m.fx)} or the ${compass(m.fy, -m.fx)}.`,
       hints: [`$${D}$ is the rate of change of the ${n.value} as you leave $${m.id}$ in the direction of $${u}.$ Which way can you go so that the ${n.value} doesn’t change at first?`, `The ${n.value} is constant along a level curve. $${m.id}$ is on one of the contours. Which way does that curve go <i>right at</i> $${m.id}$?`],
       solution: `$${D} = \\nabla ${n.f}${at(m)} \\cdot ${u}$ is zero when $${u}$ is perpendicular to $\\nabla ${n.f}$ (dashed), and so tangent to the level curve through $${m.id}$. There are two such directions, opposite each other, and either one is right.`,
     };
@@ -76,6 +94,8 @@ const PART = {
     return {
       type: 'steeper', a: p, b: q, less, answer: (less ? y : x).id, other: (less ? x : y).id, ratio, marks: [p.id, q.id], title: `The ${less ? 'smaller' : 'greater'} rate of change`,
       ask: `Which is <b>${less ? 'smaller' : 'greater'}</b>, $|\\nabla ${n.f}${at(p)}|$ or $|\\nabla ${n.f}${at(q)}|?$ Click $${p.id}$ or $${q.id}$ on the map, or use the buttons.`,
+      print: `Which is <b>${less ? 'smaller' : 'greater'}</b>, $|\\nabla ${n.f}${at(p)}|$ or $|\\nabla ${n.f}${at(q)}|?$`,
+      key: `$|\\nabla ${n.f}${at(less ? y : x)}|$ is ${less ? 'smaller' : 'greater'}: the contours are ${less ? 'farther apart' : 'closer together'} there.`,
       hints: [`$|\\nabla ${n.f}|$ is the greatest rate of change at a point. How does a ${less ? 'slow' : 'fast'} change look on a contour map?`, 'Compare how close together the contours are near the two points.'],
       solution: `The contours are ${less ? `farther apart near $${y.id}$, so the ${n.value} changes more slowly there` : `closer together near $${x.id}$, so the ${n.value} changes faster there`}. $|\\nabla ${n.f}|$ is about ${ratio >= 4.5 ? Math.round(ratio) : Math.round(ratio * 2) / 2} times as great at $${x.id}$ as at $${y.id}$. (The arrows show the two gradients to the same scale.)`,
     };
@@ -91,6 +111,7 @@ const PART = {
     return {
       type: 'sign', at: m, dir, vec, answer, marks: [m.id], title: vec ? `A directional derivative at ${m.id}` : `A partial derivative at ${m.id}`,
       ask: `${vec ? `$\\vec{\\mathbf ${vec}}$ is the unit vector at $${m.id}$. ` : ''}Is $${D}$ positive, negative or zero?`,
+      key: `${answer[0].toUpperCase()}${answer.slice(1)}.`,
       hints: [
         vec ? `It’s the rate of change of the ${n.value} as you leave $${m.id}$ ${way}.` : `It’s the rate of change of the ${n.value} as you leave $${m.id}$ in the positive $${axis}$-direction, to the ${way}.`,
         `Read the contours near $${m.id}$. Going ${way}, do you head toward ${n.higher} values, toward ${n.lower} values, or along a contour?`,
@@ -105,9 +126,11 @@ const PART = {
     const n = names(kind);
     const what = { max: 'local maximum', min: 'local minimum', saddle: 'saddle point' }[want];
     const N = `$${n.f}$`;
+    const inner = want === 'saddle' ? '' : ' (not on the edge of the map)';
     return {
       type: 'point', want, marks: [], title: `A ${what}`,
-      ask: `Click a point that could be a <b>${what}</b> of ${N}${want === 'saddle' ? '' : ' (not on the edge of the map)'}.`,
+      ask: `Click a point that could be a <b>${what}</b> of ${N}${inner}.`,
+      print: `On the map, mark a point that could be a <b>${what}</b> of ${N}${inner}, and label it “${want}.”`,
       hints:
         want === 'saddle'
           ? ['At a saddle point, the values go up in some directions and down in others.', `Look for a point with ${n.higher} values on two opposite sides, and ${n.lower} values on the two sides between them. The contours bend away from it on all four sides.`]
@@ -149,7 +172,8 @@ function forTangent(F, s) {
 function bends(F, s) {
   const off = (l, least) => sameLevel(F, s, l).every((t) => Math.abs(Math.cos(t) * s.fx + Math.sin(t) * s.fy) / s.g > Math.sin(deg(least)));
   if (!fits(s, -s.fy, s.fx) || !fits(s, s.fy, -s.fx) || !off(ARROW, 25) || !off(0.75 * ARROW, 18) || !off(1.35 * ARROW, 18)) return false;
-  if (F.depth && ![0.85, 0.95, 1.05, 1.12, 1.2, 1.28].every((k) => off(k * ARROW, 18))) return false; // (these curl more)
+  const more = F.depth ? [0.85, 0.95, 1.05, 1.12, 1.2, 1.28] : F.kind === 'topolake' ? [0.82, 0.86, 0.9, 0.94, 0.98, 1.02, 1.06, 1.1, 1.15, 1.2, 1.28] : [];
+  if (!more.every((k) => off(k * ARROW, 18))) return false; // (these curl more)
   s.chords = sameLevel(F, s, ARROW);
   return true;
 }
@@ -165,13 +189,15 @@ const direction = (r, s, sign) => turn(s, sign === 'zero' ? (r.sign() * Math.PI)
 const usable = (s) => inside(s.x, s.y, 42) && s.gap > (s.topo ? 5.5 : 12);
 
 // The points and the questions, or null if the map won't do. places: where a point could go, in random order.
-function choose({ r, kind, F, places, crit }) {
+function choose({ r, kind, F, places, crit, water }) {
   const two = steepAndFlat(F, places.filter((s) => forGradient(crit, s)));
   if (!two) return null;
   const [a, b] = two;
   const signs = shuffle(r, [r.pick(['positive', 'negative']), 'zero']);
   for (const c of places) {
     if ([a, b].some((q) => q.id === c.id || !far(q, c))) continue;
+    // with lakes, at least one of the points is under the water
+    if (water && ![a, b, c].some((s) => water.lakeAt(s.x, s.y) > 0)) continue;
     if (!a.chords && !b.chords && !forTangent(F, c)) continue;
     const [du, dv] = signs.map((s) => direction(r, c, s));
     if (!roomFor(c, [du, dv]) || du[0] * dv[0] + du[1] * dv[1] > 0.5) continue;
@@ -298,11 +324,18 @@ function attempt(r, kind) {
   // On the temperature map the points are cities, each with its own letter. (Not T, the temperature.)
   const topo = kind !== 'temp';
   let places = topo
-    ? Array.from({ length: F.depth ? 400 : 70 }, () => place(F, kind, r.int(42, W - 42), r.int(42, H - 42)))
+    ? Array.from({ length: F.depth ? 400 : kind === 'topolake' ? 500 : 70 }, () => place(F, kind, r.int(42, W - 42), r.int(42, H - 42)))
     : shuffle(r, CITIES).map(([name, x, y]) => name[0] !== 'T' && place(F, kind, x, y) && named(place(F, kind, x, y), name[0], name));
   places = places.filter((s) => s && open(some, s));
   if (topo) places = places.map((s, i) => ({ ...s, id: i }));
   if (!steepAndFlat(F, places.filter((s) => forGradient(some, s)))) return null;
+
+  // The lakes and rivers. No point is right at a shore or on a river, where it would be hard to see.
+  const water = kind === 'topolake' ? findWater(F) : null;
+  if (water) {
+    if (!goodWater(F, water)) return null;
+    places = places.filter((s) => water.gap(s.x, s.y) > 13);
+  }
 
   const crit = find(false);
   if (!clear(crit)) return null;
@@ -314,11 +347,11 @@ function attempt(r, kind) {
     const ids = shuffle(r, ['A', 'B', 'C']);
     places = [...two.map((s, i) => named(s, ids[i])), ...places.map((s) => named(s, ids[2]))];
   }
-  const chosen = choose({ r, kind, F, places, crit });
+  const chosen = choose({ r, kind, F, places, crit, water });
   if (!chosen) return null;
 
   // the labels, at both sizes: each must show what the questions need
-  const map = { ...allContours(F), crit, labels: {} };
+  const map = { ...allContours(F, water), crit, labels: {} };
   const keep = [
     ...crit.filter((c) => inside(c.x, c.y, 10)).map((c) => ({ ...c, room: c.type === 'saddle' ? 20 : 4 })),
     ...chosen.marks.flatMap((m) => [{ ...m, room: 22 }, ...(m.vectors || []).flatMap(([, d]) => [0.5, 1.2].map((k) => ({ x: m.x + k * VECTOR * d[0], y: m.y + k * VECTOR * d[1], room: 14 })))]),
@@ -326,18 +359,27 @@ function attempt(r, kind) {
   for (const [size, fs] of Object.entries(SIZES)) {
     const labels = placeLabels(map.levels, keep, fs);
     if (!chosen.marks.every((m) => labeledNear(F, map.levels, labels, m))) return null;
-    for (const p of chosen.parts) if (p.type === 'point' && p.want !== 'saddle' && !crit.some((c) => c.clear && c.type === p.want && labeledAround(map.levels, labels, c))) return null;
+    for (const p of chosen.parts) if (p.type === 'point' && p.want !== 'saddle' && !crit.some((c) => c.clear && c.type === p.want && (labeledAround(map.levels, labels, c) || (water && labeledFrom(F, map.levels, labels, c))))) return null;
     map.labels[size] = labels;
   }
   for (const c of crit) c.seen = c.clear || isSeen(F, map.levels, c, crit);
-  return { F, map, ...chosen };
+  for (const p of chosen.parts) if (p.type === 'point') p.key = whereabouts(names(kind), crit.filter((c) => c.seen && c.type === p.want));
+  return { F, map, water, ...chosen };
 }
 
-function intro(kind, marks, r) {
+// Where some critical points are, in words: "In the northwest ($h \\approx 640$)."
+function whereabouts(n, crit) {
+  const where = ({ x, y }) => `${['north', '', 'south'][Math.floor((3 * y) / H)]}${['west', '', 'east'][Math.floor((3 * x) / W)]}` || 'middle';
+  const out = crit.map((c) => `in the ${where(c)} ($${n.f} \\approx ${Math.round(c.v)}$)`);
+  return `${out.length > 1 ? 'Any of these: ' : 'I'}${out.length > 1 ? list(out, '; ') : out[0].slice(1)}.`;
+}
+
+function intro(kind, marks, r, water) {
   const unit = kind === 'temp' ? '' : r.pick(['feet', 'meters']);
   const what = {
     temp: 'the temperature function $T(x, y),$ in degrees Fahrenheit',
     topo: `the height function $h(x, y),$ in ${unit} above sea level`,
+    topolake: `the height function $h(x, y)$ of the ground, in ${unit} above sea level. Under ${water?.lakes.length > 1 ? 'the lakes' : 'the lake'}, $h$ is the height of the bottom, and its level curves are blue${water?.rivers.length ? '. The blue lines on land are rivers' : ''}`,
     lake: `the depth function $d(x, y),$ in ${unit}, of a lake. The shoreline is the level curve where the depth is $0$`,
     coast: `the depth function $d(x, y),$ in ${unit}, of the sea along a coast. The shoreline is the level curve where the depth is $0$`,
   }[kind];
@@ -351,7 +393,7 @@ export function generate(kind, seed) {
   const r = makeRng((seed * 2654435761 + KIND_SALT[kind] * 104729) >>> 0);
   for (let i = 1; i < 50000; i++) {
     const p = attempt(r, kind);
-    if (p) return { kind, seed, tries: i, intro: intro(kind, p.marks, r), words: names(kind), ...p };
+    if (p) return { kind, seed, tries: i, look: makeRng(seed * 7919 + KIND_SALT[kind]).pick(LOOKS[kind]), intro: intro(kind, p.marks, r, p.water), words: names(kind), ...p };
   }
   throw new Error('no map found');
 }

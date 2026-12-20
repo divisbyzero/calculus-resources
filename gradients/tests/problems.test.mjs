@@ -6,11 +6,13 @@
 //   each other, the named points or the vectors;
 //   right answers are accepted, wrong ones are turned away with a reason, and a click near a
 //   maximum, minimum or saddle point counts;
+//   on a topographic map with lakes, the water is level and the ground under it is lower, the lines under it
+//   are the blue ones, and one of the points is under it;
 //   a problem code always gives the same problem, and all the LaTeX renders.
 // Run from the repo:  node gradients/tests/problems.test.mjs
 import { createRequire } from 'node:module';
 const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.js');
-const { generate, MAP_KINDS, SIZES, ARROW } = await import('../js/problems.js');
+const { generate, LOOKS, MAP_KINDS, SIZES, ARROW } = await import('../js/problems.js');
 const { checkArrow, checkSteeper, checkSign, checkPoint } = await import('../js/check.js');
 const { baseMap, mark, solutionMarks, answers } = await import('../js/draw.js');
 const { W, H, inside } = await import('../js/field.js');
@@ -55,6 +57,7 @@ const counts = {};
 const count = (k) => (counts[k] = (counts[k] || 0) + 1);
 
 const firsts = {};
+const looks = {};
 for (const kind of MAP_KINDS) {
   for (let seed = 1000; seed < 1000 + SEEDS; seed++) {
     const at = `${kind}-${seed}`;
@@ -65,6 +68,7 @@ for (const kind of MAP_KINDS) {
       ok(JSON.stringify([p.marks, p.map, p.parts, p.intro]) === JSON.stringify([q.marks, q.map, q.parts, q.intro]), at, 'not the same twice');
     }
     texts(p.intro, at);
+    (looks[kind] ??= new Set()).add(p.look);
 
     // the map
     if (F.depth) {
@@ -75,6 +79,20 @@ for (const kind of MAP_KINDS) {
       ok(land.length > 100, at, 'no land');
       for (const want of ['max', 'min', 'saddle']) for (const [x, y] of land) if (map.crit.every((c) => Math.hypot(c.x - x, c.y - y) > 27)) ok(checkPoint({ type: 'point', want, solution: '' }, F, map.crit, { x, y }, 26, words).html.includes('on land'), at, 'a click on land');
     }
+    if (kind === 'topolake') {
+      const { lakes, shore, lakeAt, gap } = p.water;
+      ok(lakes.length > 0 && shore.lines.length > 0, at, 'no lake');
+      ok(p.marks.some((m) => lakeAt(m.x, m.y) > F.value(m.x, m.y)), at, 'no point under the water');
+      for (const m of p.marks) ok(gap(m.x, m.y) > 13, at, `${m.id} is at a shore or on a river`);
+      for (const l of shore.lines) for (const [x, y] of l.pts) ok(lakes.some((q) => Math.abs(F.value(x, y) - q.level) < 1.2), at, `a shore at ${F.value(x, y)}`);
+      for (let x = 2.5; x < W; x += 12.5) for (let y = 2.5; y < H; y += 12.5) if (lakeAt(x, y) > 0) ok(F.value(x, y) < lakeAt(x, y) + 0.01, at, 'ground above the water');
+      for (const l of map.levels) for (const line of l.lines) {
+        const wet = line.pts.filter(([x, y]) => lakeAt(x, y) > l.level).length / line.pts.length;
+        ok(line.under ? wet > 0.9 : wet < 0.1, at, `contour ${l.level} is ${wet} under water`);
+      }
+      // rivers run downhill
+      for (const q of p.water.rivers) ok(F.value(...q.pts.at(-1)) < F.value(...q.pts[0]) + 0.5, at, 'a river runs uphill');
+    } else ok(!p.water && map.levels.every((l) => l.lines.every((n) => !n.under)), at, 'water');
     for (const l of map.levels) for (const line of l.lines) for (const [x, y] of line.pts) ok(Math.abs(F.value(x, y) - l.level) < 0.12 * F.step, at, `contour ${l.level} passes through ${F.value(x, y)}`);
     for (const [size, fs] of Object.entries(SIZES)) {
       const ls = map.labels[size];
@@ -95,7 +113,8 @@ for (const kind of MAP_KINDS) {
 
     for (const part of p.parts) {
       count(`${part.type} ${part.zero ? 'zero' : part.type === 'steeper' ? (part.less ? 'smaller' : 'greater') : ''}${part.type === 'sign' ? part.answer : part.want || ''}`);
-      for (const t of [part.ask, part.solution, ...part.hints]) texts(t, at);
+      for (const t of [part.ask, part.solution, part.print ?? part.ask, part.key, ...part.hints]) texts(t, at);
+      ok(!/drag|[Cc]lick|button/.test(part.print ?? part.ask), at, `on paper: ${part.print ?? part.ask}`);
       ok(part.hints.length === 2, at, 'hints');
       const right = (res) => ok(res.ok, at, `${part.type}: right answer turned away`);
       const wrong = (res, what) => {
@@ -173,6 +192,7 @@ for (const kind of MAP_KINDS) {
   }
 }
 console.log(Object.entries(counts).sort().map(([k, n]) => `${k}: ${n}`).join(', '));
+if (SEEDS >= 40) for (const kind of MAP_KINDS) ok(looks[kind].size === LOOKS[kind].length, kind, `looks: ${[...looks[kind]]}`);
 ok(Object.keys(firsts).length === 10, 'order', `first questions: ${Object.keys(firsts)}`);
 console.log(`${checked} checks, ${failures} failures`);
 process.exit(failures ? 1 : 0);
