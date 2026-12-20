@@ -100,7 +100,7 @@ export function trace(v, t, { S, nx: NX, ny: NY } = GRID) {
 }
 
 // All the contours, levels: [{ level, index, rings, lines }], from the lowest up. On a depth map, land has the same
-// for the levels below 0, for coloring the land (no contours are drawn there). On a map with lakes, the lines
+// for every half step below 0, for coloring the land (no contours are drawn there). On a map with lakes, the lines
 // under the water have under: the level of the lake.
 export function allContours(F, water = null) {
   const v = sampleField(F);
@@ -116,7 +116,7 @@ export function allContours(F, water = null) {
     if (over.length > l.pts.length / 2) l.under = over[0];
   }
   const land = [];
-  for (let n = Math.ceil(lo / F.step); F.depth && n < 0; n++) land.push(trace(v, n * F.step));
+  for (let n = Math.ceil((2 * lo) / F.step); F.depth && n < 0; n++) land.push(trace(v, (n * F.step) / 2)); // (in half steps, for gentle shading)
   return { lo, hi, levels: out, land };
 }
 

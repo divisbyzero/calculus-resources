@@ -21,10 +21,14 @@ function smooth(pts, n = 14) {
 // { lakes: [{ level, share (of the map), maxDepth }], shore: { rings, lines }, rivers: [{ width, pts }], lakeAt, gap }
 //   lakeAt(x, y): the level of the lake there, or NaN on land
 //   gap(x, y): the distance to the nearest shore or river
-export function findWater(F) {
-  const v = Float32Array.from(sampleField(F, G)); // (lakes.js compares with values in this precision)
-  const { nx, ny, S } = G;
-  const hydro = computeLakes(v, nx, ny, { minDepth: F.step, keep: lakeOrPond(F.step, THRESHOLD, v, nx, ny) });
+// coarse: only the lakes, on a grid of half as many squares each way, to turn down a map quickly.
+export function findWater(F, coarse = false) {
+  const grid = coarse ? gridOf(5) : G;
+  const v = Float32Array.from(sampleField(F, grid)); // (lakes.js compares with values in this precision)
+  const { nx, ny, S } = grid;
+  const hydro = computeLakes(v, nx, ny, { minDepth: F.step, keep: lakeOrPond(F.step, (THRESHOLD * nx * ny) / (G.nx * G.ny), v, nx, ny) });
+  const lakes = hydro.lakes.map((l) => ({ level: l.level, maxDepth: l.maxDepth, share: l.cells.length / (nx * ny) }));
+  if (coarse) return { lakes };
   const shore = trace(lakeShoreField(v, nx, ny, hydro.levelAt), 0, G);
   const toPx = (i, j) => [i * S, j * S];
   toPx.nx = nx;
@@ -34,7 +38,7 @@ export function findWater(F) {
   }));
   const wet = [...shore.lines, ...rivers].map((l) => l.pts);
   return {
-    lakes: hydro.lakes.map((l) => ({ level: l.level, maxDepth: l.maxDepth, share: l.cells.length / (nx * ny) })),
+    lakes,
     shore,
     rivers,
     lakeAt: (x, y) => hydro.levelAt[Math.min(ny - 1, Math.max(0, Math.round(y / S))) * nx + Math.min(nx - 1, Math.max(0, Math.round(x / S)))],

@@ -36,6 +36,8 @@ const between = (a, b) => (t) => mix([[0, hex(a)], [1, hex(b)]], t);
 const TINT = basis(['#9dc68a', '#c8dc9c', '#ebe3a9', '#e2c591', '#c89f6f', '#a97f58', '#eee8df']);
 const DEPTH = between('#dcf0f8', '#5f95c4');
 const WATER = between('#bcdcee', '#3f77a8');
+// the land around the water of a depth map: gentle shades, from the shore up
+const LAND = { green: between('#e6eed5', '#aec68f'), brown: between('#f2e8d2', '#cfb48c') };
 // the Turbo rainbow (d3.interpolateTurbo)
 const turbo = (t) => [
   34.61 + t * (1172.33 - t * (10793.56 - t * (33300.12 - t * (38394.49 - t * 14825.05)))),
@@ -85,10 +87,10 @@ function background({ map, F, look }) {
   const [style] = look.split(' ');
   const rect = (fill) => `<rect width="${W}" height="${H}" fill="${fill}"/>`;
   if (style === 'classic') return rect('#f7f2e4');
-  if (style === 'depth') {
+  if (F.depth) {
     // the colors go on past the shore, but the contours don't
-    const land = (v) => TINT(Math.min(1, v / lo));
-    return rect(land(lo)) + map.land.map((l) => region(l.rings, land(Math.min(0, l.level + F.step / 2)))).join('') + L.map((l) => region(l.rings, DEPTH(l.level / hi))).join('');
+    const land = (v) => LAND[style](Math.min(1, v / lo));
+    return rect(land(lo)) + map.land.map((l) => region(l.rings, land(Math.min(0, l.level + F.step / 4)))).join('') + L.map((l) => region(l.rings, DEPTH(l.level / hi))).join('');
   }
   const bands = style === 'rainbow' ? rainbow(map) : [lo - F.step / 2, ...L.map((l) => l.level)].map((v) => (style === 'soft' ? mix(SOFT, v + F.step / 2) : TINT((v - lo) / (hi - lo))));
   return rect(bands[0]) + L.map((l, i) => region(l.rings, bands[i + 1])).join('');
@@ -116,7 +118,7 @@ export function baseMap(p, big) {
   const temp = kind === 'temp';
   const fs = SIZES[big ? 'big' : 'normal'];
   const L = map.levels;
-  const ink = LINES[temp ? 'temp' : look.split(' ')[0]];
+  const ink = LINES[temp ? 'temp' : F.depth ? 'depth' : look.split(' ')[0]];
   const wet = LINES[look.endsWith('shaded') ? 'shaded' : 'water'];
   const inkOf = (line) => (line.under ? wet : ink);
   let out = background(p);

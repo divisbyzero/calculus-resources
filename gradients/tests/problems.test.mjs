@@ -8,6 +8,7 @@
 //   maximum, minimum or saddle point counts;
 //   on a topographic map with lakes, the water is level and the ground under it is lower, the lines under it
 //   are the blue ones, and one of the points is under it;
+//   (a saddle may go unmarked next to a top or a bottom that pokes less than 0.1 past the next contour: a speck)
 //   a problem code always gives the same problem, and all the LaTeX renders.
 // Run from the repo:  node gradients/tests/problems.test.mjs
 import { createRequire } from 'node:module';
@@ -183,7 +184,7 @@ for (const kind of MAP_KINDS) {
           right(check(c.x, c.y));
           ok(around(F, c) === part.want, at, `marked ${part.want} looks like ${around(F, c)}`);
         }
-        if (part.want === 'saddle') for (const c of map.crit) if (c.type === 'saddle' && !answers(p, part).includes(c) && inside(c.x, c.y, 25)) ok(map.crit.some((o) => o.type !== 'saddle' && Math.floor(o.v / F.step) === Math.floor(c.v / F.step)), at, `unmarked saddle at ${c.x}, ${c.y}`);
+        if (part.want === 'saddle') for (const c of map.crit) if (c.type === 'saddle' && !answers(p, part).includes(c) && inside(c.x, c.y, 25)) ok(map.crit.some((o) => o.type !== 'saddle' && Math.floor((o.v - 0.1 * Math.sign(o.v - c.v)) / F.step) === Math.floor(c.v / F.step)), at, `unmarked saddle at ${c.x}, ${c.y}`);
         for (const c of map.crit) if (c.clear && c.type !== part.want && !map.crit.some((o) => o.type === part.want && Math.hypot(o.x - c.x, o.y - c.y) < 80)) wrong(check(c.x, c.y), `a ${c.type}`);
         // places far from every critical point
         for (let x = 30; x < W; x += 80) for (let y = 30; y < H; y += 80) if (map.crit.every((c) => Math.hypot(c.x - x, c.y - y) > 80)) wrong(check(x, y), 'an ordinary point');

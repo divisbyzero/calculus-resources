@@ -87,7 +87,18 @@ export function makeField(r, kind) {
     b.C = b.p * b.s ** 2 + b.q * b.c ** 2;
   }
 
-  const value = (x, y) => {
+  // On a topographic map, the ground is a little rough: many short waves, whose height is in proportion to their
+  // length. They fade where the ground is nearly flat (around tops, pits and passes), so that they make no
+  // extra maxima, minima or saddle points: their weight is s = g⁴/(g⁴ + G0⁴), where g is the steepness without them. (With g² in place of g⁴, the
+  // faded waves would still bend the ground at a top or a pit, and could turn it into something else.)
+  const [RA, G0] = [1.3, 0.8];
+  const rough = temp || depth ? [] : Array.from({ length: 9 }, () => {
+    const [t, l] = [u(0, 2 * Math.PI), u(28, 85)];
+    const k = (2 * Math.PI) / l;
+    return { a: ((RA * l) / 60) * 1.25 * u(0.6, 1.4), kx: k * Math.cos(t), ky: k * Math.sin(t), p: u(0, 2 * Math.PI) };
+  });
+
+  const smooth = (x, y) => {
     let v = c0 + gx * x + gy * y;
     for (const w of waves) v += w.a * Math.sin(w.kx * x + w.ky * y + w.p);
     for (const b of bumps) {
@@ -98,7 +109,7 @@ export function makeField(r, kind) {
     return v;
   };
   // the value and the first and second derivatives
-  const all = (x, y) => {
+  const all0 = (x, y) => {
     let [v, fx, fy, xx, xy, yy] = [c0 + gx * x + gy * y, gx, gy, 0, 0, 0];
     for (const w of waves) {
       const t = w.kx * x + w.ky * y + w.p;
@@ -135,7 +146,47 @@ export function makeField(r, kind) {
     }
     return { v, fx, fy, g: Math.hypot(fx, fy), xx, xy, yy };
   };
-  return { value, all, kind, depth, ...KINDS[kind] };
+  // With the rough waves: the value and the gradient are exact. The second derivatives, only for finding and
+  // sorting the critical points, are those of the smooth shape: the waves have faded out there, and elsewhere
+  // their own would only send Newton's method astray.
+  const all = !rough.length ? all0 : (x, y) => {
+    const d = all0(x, y);
+    let [n, nx, ny] = [0, 0, 0];
+    for (const w of rough) {
+      const t = w.kx * x + w.ky * y + w.p;
+      const [S, C] = [w.a * Math.sin(t), w.a * Math.cos(t)];
+      n += S;
+      nx += C * w.kx;
+      ny += C * w.ky;
+    }
+    const [q, Q] = [d.fx * d.fx + d.fy * d.fy, G0 ** 4];
+    const s = (q * q) / (q * q + Q);
+    const ds = (2 * q * Q) / (q * q + Q) ** 2; // ds/dq, and q has the gradient 2 H ∇(smooth)
+    const [sx, sy] = [2 * ds * (d.xx * d.fx + d.xy * d.fy), 2 * ds * (d.xy * d.fx + d.yy * d.fy)];
+    const [fx, fy] = [d.fx + s * nx + n * sx, d.fy + s * ny + n * sy];
+    return { v: d.v + s * n, fx, fy, g: Math.hypot(fx, fy), xx: d.xx, xy: d.xy, yy: d.yy, plain: d.g };
+  };
+  // (the value alone: the waves, weighted by the steepness without them)
+  const value = !rough.length ? smooth : (x, y) => {
+    let [fx, fy, n] = [gx, gy, 0];
+    for (const w of waves) {
+      const c = w.a * Math.cos(w.kx * x + w.ky * y + w.p);
+      fx += c * w.kx;
+      fy += c * w.ky;
+    }
+    for (const b of bumps) {
+      const [dx, dy] = [x - b.x, y - b.y];
+      const [l, m] = [b.A * dx + b.B * dy, b.B * dx + b.C * dy];
+      const e = b.a * Math.exp(-(l * dx + m * dy) / 2);
+      fx -= e * l;
+      fy -= e * m;
+    }
+    for (const w of rough) n += w.a * Math.sin(w.kx * x + w.ky * y + w.p);
+    const q = fx * fx + fy * fy;
+    return smooth(x, y) + ((q * q) / (q * q + G0 ** 4)) * n;
+  };
+  // (rough: whether there are rough waves; plain: the value without them, as all gives the steepness without them)
+  return { value, all, rough: rough.length > 0, plain: rough.length ? smooth : null, kind, depth, ...KINDS[kind] };
 }
 
 // Every critical point on the map: { x, y, v, type: 'max' | 'min' | 'saddle', up } (Newton's method from a
@@ -177,6 +228,7 @@ export const inCorner = (x, y, m = 0) => x < 78 + m && y > H - 78 - m;
 export const inside = (x, y, m) => x > m && x < W - m && y > m && y < H - m && !inCorner(x, y, m / 3);
 
 // Whether a critical point is easy to recognize from the contours:
+// (On rough ground, by the smooth shape: the rough waves fade out near a critical point.)
 //   a maximum or minimum, when the values change by 1½ units in every direction within 80;
 //   a saddle, when there are two separate ranges of directions in which the values go up by 0.8 of a
 //   unit, and between them two in which they go down by as much.
@@ -188,7 +240,7 @@ export function isClear(F, c, others) {
     const t = (2 * Math.PI * i) / N;
     let [hi, lo] = [0, 0];
     for (let d = 10; d <= 82; d += 8) {
-      const v = F.value(c.x + d * Math.cos(t), c.y + d * Math.sin(t));
+      const v = (F.plain ?? F.value)(c.x + d * Math.cos(t), c.y + d * Math.sin(t));
       const w = ((F.depth ? Math.max(0, v) : v) - c.v) / F.unit; // (there are no contours on land)
       hi = Math.max(hi, w);
       lo = Math.min(lo, w);
@@ -206,10 +258,13 @@ export function isClear(F, c, others) {
 // spaced. Gives { x, y, fx, fy, g, gap } (gap: the distance between contours there), or null.
 export function spot(F, x, y) {
   const d = F.all(x, y);
+  // (rough ground is never quite as even: its directions may differ by 29° instead of 24°, and its steepness by
+  // half or twice instead of 0.6 or 1.65 times)
+  const most = F.rough ? [0.87, 0.5, 2] : [0.91, 0.6, 1.65];
   for (let i = 0; i < 12; i++) {
     const t = (i * Math.PI) / 6;
     const e = F.all(x + 26 * Math.cos(t), y + 26 * Math.sin(t));
-    if ((e.fx * d.fx + e.fy * d.fy) / (e.g * d.g) < 0.91 || e.g / d.g < 0.6 || e.g / d.g > 1.65) return null;
+    if ((e.fx * d.fx + e.fy * d.fy) / (e.g * d.g) < most[0] || e.g / d.g < most[1] || e.g / d.g > most[2]) return null;
   }
   return { x, y, v: d.v, fx: d.fx, fy: d.fy, g: d.g, gap: F.step / d.g };
 }

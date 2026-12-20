@@ -25,13 +25,14 @@ import { CITIES } from './us.js';
 
 export const MAP_KINDS = ['temp', 'topo', 'topolake', 'lake', 'coast'];
 
-// The colors that each kind of map can have, all from the map generator except 'soft'. (See draw.js.)
+// The colors that each kind of map can have, all from the map generator except 'soft' and the plain green or brown land around
+// the water of a depth map. (See draw.js.)
 export const LOOKS = {
   temp: ['soft', 'rainbow'],
   topo: ['classic', 'tint'],
   topolake: ['classic', 'tint', 'classic shaded', 'tint shaded'],
-  lake: ['depth'],
-  coast: ['depth'],
+  lake: ['green', 'brown'],
+  coast: ['green', 'brown'],
 };
 
 // Part of each problem's seed. Don't change these numbers: a code would then open another problem.
@@ -250,7 +251,8 @@ function tooSteep(F, kind) {
   for (let x = 10; x < W; x += 20) {
     for (let y = 10; y < H; y += 20) {
       const d = F.all(x, y);
-      if (F.step / d.g < least && !(F.depth && d.v < -5)) return true;
+      // (on rough ground, the smooth shape must pass, and the rough waves may crowd the contours a little more)
+      if (F.rough ? F.step / d.plain < least || F.step / d.g < 3.4 : F.step / d.g < least && !(F.depth && d.v < -5)) return true;
     }
   }
   return false;
@@ -324,13 +326,14 @@ function attempt(r, kind) {
   // On the temperature map the points are cities, each with its own letter. (Not T, the temperature.)
   const topo = kind !== 'temp';
   let places = topo
-    ? Array.from({ length: F.depth ? 400 : kind === 'topolake' ? 500 : 70 }, () => place(F, kind, r.int(42, W - 42), r.int(42, H - 42)))
+    ? Array.from({ length: F.depth || F.rough ? 400 : 70 }, () => place(F, kind, r.int(42, W - 42), r.int(42, H - 42)))
     : shuffle(r, CITIES).map(([name, x, y]) => name[0] !== 'T' && place(F, kind, x, y) && named(place(F, kind, x, y), name[0], name));
   places = places.filter((s) => s && open(some, s));
   if (topo) places = places.map((s, i) => ({ ...s, id: i }));
   if (!steepAndFlat(F, places.filter((s) => forGradient(some, s)))) return null;
 
   // The lakes and rivers. No point is right at a shore or on a river, where it would be hard to see.
+  if (kind === 'topolake' && !goodWater(F, findWater(F, true))) return null; // (a quick look first)
   const water = kind === 'topolake' ? findWater(F) : null;
   if (water) {
     if (!goodWater(F, water)) return null;
@@ -359,7 +362,7 @@ function attempt(r, kind) {
   for (const [size, fs] of Object.entries(SIZES)) {
     const labels = placeLabels(map.levels, keep, fs);
     if (!chosen.marks.every((m) => labeledNear(F, map.levels, labels, m))) return null;
-    for (const p of chosen.parts) if (p.type === 'point' && p.want !== 'saddle' && !crit.some((c) => c.clear && c.type === p.want && (labeledAround(map.levels, labels, c) || (water && labeledFrom(F, map.levels, labels, c))))) return null;
+    for (const p of chosen.parts) if (p.type === 'point' && p.want !== 'saddle' && !crit.some((c) => c.clear && c.type === p.want && (labeledAround(map.levels, labels, c) || (F.rough && labeledFrom(F, map.levels, labels, c))))) return null;
     map.labels[size] = labels;
   }
   for (const c of crit) c.seen = c.clear || isSeen(F, map.levels, c, crit);

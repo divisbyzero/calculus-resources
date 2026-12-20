@@ -11,11 +11,16 @@ There are three types of map, and **New map** gives a different type from the on
 - **topographic maps with lakes and rivers**, half of the topographic ones. The function is the height of the *ground*, so the blue contours
   in a lake give the height of its bottom, and at least one of the points is under water;
 - **depth** maps of a lake or of the sea along a coast, with contours every 10 feet or meters and a number on every second one.
-  The land is colored by its height but has no contours, so there is only one function on the map, and the shoreline is
-  the level curve where the depth is 0.
+  The land is shaded gently by its height, in greens or in browns, but has no contours, so there is only one function on
+  the map, and the shoreline is the level curve where the depth is 0.
 
-The colors are those of the map generator, chosen at random (the same for the same problem code): the rainbow or softer
-colors for temperatures; brown contours on plain paper or an elevation tint for land; and plain or shaded by depth for lakes.
+The colors are chosen at random (the same for the same problem code), mostly from the map generator's styles: the rainbow or softer
+colors for temperatures; brown contours on plain paper or an elevation tint for land; plain or shaded by depth for lakes; and
+green or brown land around the water of a depth map.
+
+The ground on topographic maps is a little rough, as on a real map, so the contours wiggle. The roughness fades out where the
+ground is nearly flat, around tops, pits and passes, so it makes no extra critical points, and the named points are always
+where the contours nearby are still nearly straight.
 
 Each problem is one map with 11 questions, in random order:
 
@@ -50,8 +55,8 @@ At the very bottom of the page, after the problem code, are two small links (not
 
 ## How the maps are made
 
-Each map is a formula (a tilt, a few long waves and some stretched bell-shaped bumps), so its gradient and critical points
-are known exactly. Random maps are made until one passes every test that its questions need, so that each question
+Each map is a formula (a tilt, a few long waves and some stretched bell-shaped bumps, and on topographic maps some short
+waves for the roughness), so its gradient and critical points are known exactly. Random maps are made until one passes every test that its questions need, so that each question
 has one clear answer:
 
 - a depth map has one body of water, with land all around a lake or along one side of a coast, and at most two islands;
