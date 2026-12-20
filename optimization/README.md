@@ -72,6 +72,7 @@ The kinds, for `types=` and after `#`: `local`, `classify` (critical points and 
 - `js/figures.js`: the region, with its numbered boundary and the candidates (SVG, with KaTeX labels over it).
 - `js/reference.js`: the side panel's reference.
 - `js/app.js`: the page.
+- `js/names.js`: names the function $f$, $g$, $h$ or $z$, with partial derivatives written $f_x$ or $\frac{\partial f}{\partial x}$, from the seed (the same file as in `basic-integration/`).
 - `js/embed.js`: embedding: `?embed` and its options (the same file in every app).
 - `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the other practice
   pages, with a keyboard for $x$, $y$, points and `none`).

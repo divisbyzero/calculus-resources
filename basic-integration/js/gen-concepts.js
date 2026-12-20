@@ -241,7 +241,24 @@ const INNER = [
   ['x^2', 'x^2', '2x', '2*x'], ['x^3', 'x^3', '3x^2', '3*x^2'], ['3x', '3*x', '3', '3'], ['5x', '5*x', '5', '5'], ['\\sin x', 'sin(x)', '\\cos x', 'cos(x)'], ['2x + 1', '2*x+1', '2', '2'], ['e^x', 'e^x', 'e^x', 'e^x'],
 ];
 
+// Asked as d/dx of the integral, or with a name for it: F(x) = ∫ … (or y = ∫ …), find F'(x), dF/dx,
+// y' or dy/dx.
 export function genFtc1(r) {
+  const p = ftc1Problem(r);
+  if (!p.whole || r.next() < 0.4) return p;
+  const [y, dy] = r.pick([['F(x)', "F'(x)"], ['F(x)', '\\frac{dF}{dx}'], ['y', "y'"], ['y', '\\frac{dy}{dx}']]);
+  const { D, I } = p.whole;
+  const lead = (s) => ({ ...s, rows: [[{ tex: `${dy} =` }, ...s.rows[0].slice(1)]] });
+  return {
+    ...p,
+    prompt: `Let $$${y} = ${I}.$$ Find $${dy}.$`,
+    steps: p.steps.map(lead),
+    ...(p.stepwise ? { stepwise: p.stepwise.map((s, i) => (i === p.stepwise.length - 1 ? lead(s) : s)) } : {}),
+    solution: p.solution.replace(`$$${D}`, () => `$$${dy} = ${D}`),
+  };
+}
+
+function ftc1Problem(r) {
   const [gt, gs] = r.pick(G);
   const a = r.pick([0, 1, 2, 3, -1, -2]);
   const kind = weighted(r, [[40, 'plain'], [16, 'lower'], [34, 'chain'], [10, 'value']]);
@@ -265,6 +282,7 @@ export function genFtc1(r) {
     return {
       ...base,
       prompt: 'Find the derivative.',
+      whole: { D: deriv(a, 'x'), I: int(a, 'x', g, 't') },
       ftc: { g: gs('t'), lo: `${a}`, hi: 'x', ans: gx.s },
       steps: [fnStep(deriv(a, 'x'), gx.s, gx.tex, [...common, { s: `-(${gx.s})`, why: 'Check the sign: the variable $x$ is the <i>upper</i> limit.' }], [STATE, `${noFormula} Just replace $t$ with $x$ in $${g}.$`], 'Not quite. Replace $t$ with $x$ in the integrand.')],
       solution: `<p>${STATE}</p>$$${deriv(a, 'x')} = ${gx.tex}$$<p class="check-line">The lower limit, $${a},$ doesn’t matter: changing it only adds a constant.</p>`,
@@ -275,6 +293,7 @@ export function genFtc1(r) {
     return {
       ...base,
       prompt: 'Find the derivative.',
+      whole: { D: deriv('x', a), I: int('x', a, g, 't') },
       ftc: { g: gs('t'), lo: 'x', hi: `${a}`, ans: ans.s },
       steps: [fnStep(deriv('x', a), ans.s, ans.tex, [{ s: gx.s, why: 'Look at the limits: $x$ is the <i>lower</i> limit here. Reverse the limits first, which changes the sign.' }], [`${STATE} But here $x$ is the lower limit.`, `$${int('x', a, g, 't')} = -${int(a, 'x', g, 't')}$`], 'Not quite. Reverse the limits first, then replace $t$ with $x.$')],
       solution: `<p>Reverse the limits, so that $x$ is the upper one:</p>$$${deriv('x', a)} = -${deriv(a, 'x')} = ${ans.tex}$$`,
@@ -315,6 +334,7 @@ export function genFtc1(r) {
   return {
     ...base,
     prompt: 'Find the derivative.',
+    whole: { D: deriv(a, ut), I: int(a, ut, g, 't') },
     ftc: { g: gs('t'), lo: `${a}`, hi: us, ans: ans.s, forgot: forgot.s },
     steps: [last],
     stepwise: [

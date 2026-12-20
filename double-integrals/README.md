@@ -1,7 +1,7 @@
 # Double Integrals over General Regions
 
 A practice page for multivariable calculus students: set up an iterated
-integral $\iint_R f(x,y)\,dA$ over a nonrectangular region $R$.
+integral $\iint_R f(x,y)\,dA$ over a nonrectangular region $R$. (The function is called $f$, $g$ or $h$, from the problem's code.)
 
 Both activities share one page. The **Choose a problem type** panel at the top has a row of
 buttons for each activity, and a label above the problem shows which kind it is.

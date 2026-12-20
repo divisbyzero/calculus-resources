@@ -43,6 +43,13 @@ Before the folders existed, the surfaces app was the whole site. Old links to it
 3. Give it the same page header (`.site-header`, with its own `--hero-a`/`--hero-b` colors, a mark and a tagline) and
    credit footer (`.site-credit`) as the others: the styles are at the end of each app's `css/style.css`.
 
+## Names and notation
+
+Students should meet the same math written in different ways, so the problems vary it: functions are $f$, $g$, $h$ or $y$
+(or $z$), and derivatives $f'(x)$, $y'$, $\frac{df}{dx}$ or $\frac{dy}{dx}$ (or $f_x$ and $\frac{\partial f}{\partial x}$). The choice comes from the
+problem's seed, separately from the math, so a problem code always reads the same. See `js/names.js` in `basic-integration/`,
+`limits/`, `optimization/` and `trig/`, `js/asks.js` in the three integration apps, and `notation` in `derivatives/js/app.js`.
+
 ## Running it locally
 
 Run `python3 -m http.server --bind 127.0.0.1` in this folder and open <http://localhost:8000>.

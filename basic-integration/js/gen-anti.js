@@ -1,9 +1,10 @@
 // Antiderivatives: indefinite integrals (one basic rule, a sum of them, or an integrand to rewrite
-// first, at random, without saying which), and finding the constant from an initial condition.
+// first, at random, without saying which; asked as an integral or as an antiderivative: see asks.js), and finding the constant from an initial condition.
 import { E, Q } from './q.js';
 import { xadd, X, isRational, asQ, ptQ, ptPi, value, isNice } from './exact.js';
 import { power, recip, expo, base, trig, atan, asin, TRIG_KINDS, RULES, sumf, sumF, sumAt } from './terms.js';
 import { checkAnti, checkFn, checkNumber, checkRewrite, combine, wrong } from './check.js';
+import { askFor } from './asks.js';
 import { weighted, sample, retry, row, signed, antiStep, antiSolution, ruleHint, useRules, coef, mono, poly, intTex, wrap } from './common.js';
 
 // ---------- one basic integral ----------
@@ -303,7 +304,7 @@ function genRewrite(r, flags) {
 // style: which of the three it is, for the tests
 export function genIndefinite(r, flags) {
   const [style, gen] = weighted(r, [[30, ['rule', genRules]], [32, ['sum', genSums]], [38, ['rewrite', genRewrite]]]);
-  return { style, ...gen(r, flags) };
+  return askFor(r, { style, ...gen(r, flags) });
 }
 
 // ---------- finding C ----------
@@ -359,7 +360,7 @@ export function genInitial(r, flags) {
   const check = (v) => checkSolved(v.a, terms, C, at, want.tex, 'f', on);
   const answer = { a: `${Fx.s} + (${C.p})` };
   return {
-    prompt: `Find $f(x)$ if $$f'(x) = ${f.tex}${oneSided ? '\\;\\; (x > 0)' : ''} \\quad\\text{and}\\quad f(${at.tex}) = ${want.tex}.$$`,
+    prompt: `Find $f(x)$ if $$f'(x) = ${f.tex}${oneSided ? '\\;\\; (x > 0)' : ''}$$ and $f(${at.tex}) = ${want.tex}.$`,
     ref: 'initial',
     initial: { f: f.s, F: `${Fx.s} + (${C.p})`, at: at.v, want: want.v },
     steps: [
@@ -413,7 +414,7 @@ function secondOrder(r) {
   const checkLast = (v) => checkSolved(v.a, first, Q(y0), zero, y0, 'f');
   const answer = { a: `${sumF(first).s} + (${y0})` };
   return {
-    prompt: `Find $f(x)$ if $$f''(x) = ${sumf(second).tex}, \\quad f'(0) = ${v0} \\quad\\text{and}\\quad f(0) = ${y0}.$$`,
+    prompt: `Find $f(x)$ if $$f''(x) = ${sumf(second).tex},$$ $f'(0) = ${v0}$ and $f(0) = ${y0}.$`,
     ref: 'initial',
     initial: { f: sumf(first).s, F: `${sumF(first).s} + (${y0})`, at: 0, want: y0, second: sumf(second).s, v0 },
     steps: [{ rows: [row('f(x) =')], check: checkLast, answer, answerTex: { a: ans }, hints: ['Integrate twice. Find each constant as soon as it appears: the first one from $f\'(0),$ the second from $f(0).$', `$f'(x) = ${dTex}.$`] }],

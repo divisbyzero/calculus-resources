@@ -8,8 +8,8 @@ The **Choose a topic** panel at the top has seven kinds of problem in three grou
 
 | Button | The student… |
 | --- | --- |
-| Indefinite integrals | finds an antiderivative, with $+ C$. The problems come in three styles, at random and without saying which: a constant multiple of one function (a power, $\frac{1}{x}$, $e^x$, $\sin x$, $\cos x$, $\sec^2 x$, $\csc^2 x$, $\sec x \tan x$ or $\csc x \cot x$); a sum of two to four such terms; or an integrand to rewrite first, by writing roots and fractions as powers, multiplying out, dividing term by term, factoring and canceling, or using a trig identity or a law of exponents |
-| Find the constant | finds $f$ from $f'$ and one value of $f$, or from $f''$, $f'(0)$ and $f(0)$ |
+| Find the antiderivatives | finds an indefinite integral, an antiderivative, the most general antiderivative, or all the functions with a given derivative: the same question asked in different ways, at random. All need $+ C$ except "find an antiderivative," where it's optional. The problems come in three styles, at random and without saying which: a constant multiple of one function (a power, $\frac{1}{x}$, $e^x$, $\sin x$, $\cos x$, $\sec^2 x$, $\csc^2 x$, $\sec x \tan x$ or $\csc x \cot x$); a sum of two to four such terms; or an integrand to rewrite first, by writing roots and fractions as powers, multiplying out, dividing term by term, factoring and canceling, or using a trig identity or a law of exponents |
+| Find the constant | finds a function from its derivative and one value (written $f'(x)$ and $f(2) = 3$, or $\frac{dy}{dx}$ and $y = 3$ when $x = 2$, and so on), or from $f''$, $f'(0)$ and $f(0)$ |
 | Areas and properties | at random, either finds three integrals from a graph made of triangles, trapezoids and semicircles above and below the axis, or finds an integral from given ones: splitting the interval, sums and constant multiples, adding a constant, reversing the limits |
 | Evaluating definite integrals | evaluates a definite integral with an antiderivative (the Fundamental Theorem of Calculus, version 2) |
 | Derivative of an integral | finds $\frac{d}{dx}\int_a^x g(t)\,dt$ (the Fundamental Theorem of Calculus, version 1), also with $x$ as the lower limit, with a function of $x$ as the upper limit (the chain rule), or at a point |
@@ -22,6 +22,8 @@ The **Choose a topic** panel at the top has seven kinds of problem in three grou
   arcsin and arctan) and **Other bases** ($2^x$) to new antiderivative, definite integral (evaluating) and Mixed problems, and to the reference.
 - **Any equivalent form is accepted.** Antiderivatives are compared with the right one at sample points, up to a constant,
   and values are compared as numbers. A decimal that rounds correctly is accepted, with a note giving the exact value.
+- **Names and notation vary.** Functions are called $f$, $g$, $h$ or $y$, and derivatives are written $f'(x)$, $y'$, $\frac{df}{dx}$ or
+  $\frac{dy}{dx}$, so that students meet all of them. The choice is part of the problem code.
 - **Notation counts.** An indefinite integral needs $+ C$, and $\frac{1}{x}$ needs $\ln|x|$, not $\ln x$, unless the problem
   keeps $x$ positive. When only that is missing, the feedback says the answer is otherwise right and what to add.
 - **Feedback names the mistake**, and in a sum, the term it is in: not dividing by the new exponent, or multiplying by it,
@@ -47,12 +49,12 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/basi
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | an indefinite integral (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed` | an indefinite integral or antiderivative (as the full app opens); **New problem** gives more of the same kind |
 | `index.html?embed#evaluate` | a new problem of that kind, and more of it |
 | `index.html?embed&types=indefinite,evaluate` | random problems of these kinds only |
 | `index.html?embed#evaluate-4821` | that exact problem; **New problem** gives more of the same kind |
 | `index.html?embed&inv&bases#indefinite` | the same, with those switches on |
-| `index.html?embed&group=antiderivatives` | the two Antiderivatives buttons above the problem, so students choose the kind; and the switches |
+| `index.html?embed&group=antiderivatives` | the two Indefinite integrals and antiderivatives buttons above the problem, so students choose the kind; and the switches |
 | `index.html?embed&group=definite`, `&group=using` | the same, for the other two groups |
 
 The kinds, for `types=` and after `#`: `indefinite`, `initial`, `areas`, `evaluate`, `ftc1`
@@ -63,6 +65,8 @@ them on in the address with `inv` and `bases`. The reference panel isn't shown i
 
 - `js/problems.js`: the topics, and what a problem is made of.
 - `js/gen-anti.js`, `js/gen-concepts.js`, `js/gen-definite.js`: the problem generators.
+- `js/asks.js`: the ways of asking for an antiderivative.
+- `js/names.js`: the names of the functions and the notation for derivatives (the same file as in `limits/`, `optimization/` and `trig/`).
 - `js/terms.js`: the basic integrals, each with its exact values and its common mistakes (edit this to add a rule or a mistake).
 - `js/exact.js`: exact values, such as $\frac{\pi}{4} + 1$, and the limits of integration.
 - `js/check.js`: checks answers and names mistakes.

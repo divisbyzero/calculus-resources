@@ -14,6 +14,7 @@
 //   choices  { options: [HTML], correct, why(i) => HTML, style: 'text' }
 // The prompt, hints and solution are HTML with $…$ for math.
 import { makeRng } from './rng.js';
+import { rewrite, oneFunction } from './names.js';
 import { genGraph } from './gen-graph.js';
 import { genAlgebra } from './gen-algebra.js';
 import { genTrig } from './gen-trig.js';
@@ -39,5 +40,14 @@ const GEN = {
 export function generate(topic, flags = {}, seed = 1) {
   const r = makeRng((seed * 2654435761 + topic.length * 97) >>> 0);
   const p = GEN[topic](r, flags);
-  return { topic, figure: () => '', ...p };
+  return named({ topic, figure: () => '', ...p }, seed);
+}
+
+// The function is called f, g or h, or (its asymptotes) y. The others are limits of an expression,
+// with no function to name.
+const NAMES = { graph: ['f', 'g', 'h'], continuity: ['f', 'g', 'h'], asymptotes: ['f', 'g', 'h', 'y'] };
+function named(p, seed) {
+  if (!NAMES[p.topic]) return p;
+  const name = makeRng((seed * 48271 + 11) >>> 0).pick(NAMES[p.topic]);
+  return name === 'f' ? p : rewrite(p, oneFunction({ name, bare: true }));
 }

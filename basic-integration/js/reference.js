@@ -4,7 +4,7 @@ import { RULES } from './terms.js';
 const D = (t) => `$$${t}$$`;
 
 export const REF_TITLE = {
-  indefinite: 'Indefinite integrals',
+  indefinite: 'Indefinite integrals and antiderivatives',
   initial: 'Finding the constant',
   areas: 'Areas and properties',
   evaluate: 'The Fundamental Theorem, version 2',
@@ -38,6 +38,9 @@ export function referenceHtml(ref, flags = {}) {
   switch (ref) {
     case 'indefinite':
       return (
+        '<p>$F$ is an <b>antiderivative</b> of $f$ if $F\'(x) = f(x).$ The <b>indefinite integral</b> is all of them, the <b>most general antiderivative</b>:</p>' +
+        D('\\int f(x)\\,dx = F(x) + C') +
+        '<p class="ref-note">These all ask for the same thing: find $\\int f(x)\\,dx;$ find the most general antiderivative of $f;$ find all the functions $y$ with $\\frac{dy}{dx} = f(x).$ And $y\',$ $\\frac{dy}{dx},$ $F\'(x)$ and $\\frac{dF}{dx}$ are all ways to write a derivative.</p>' +
         sheet(flags) +
         LINEAR +
         '<p><b>If no rule fits,</b> rewrite the integrand. There is no product rule or quotient rule for integrals, so turn the integrand into a sum first.</p>' +

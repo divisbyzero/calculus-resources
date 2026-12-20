@@ -63,7 +63,10 @@ const state = {
 
 const usable = (p, o) => !!(p.orders[o] && !p.orders[o].self);
 
+// (f is replaced by the problem's own name for the function: see fname)
 const SETUP = 'Set up $\\iint_R f(x,y)\\,dA$ as an iterated integral';
+// The integrand's name, f, g or h, from the seed: a problem code always reads the same.
+const fname = (seed) => 'fgh'[(seed * 7 + 1) % 3];
 const bothUsable = (p) => usable(p, 'dydx') && usable(p, 'dxdy');
 const MODES = {
   // Activity 1: set up the integral
@@ -135,7 +138,7 @@ function makeBuilders() {
       <div class="builder">
         <div class="int">${box('b', 'Outer upper limit')}<span class="int-glyph">${tex('\\displaystyle\\int')}</span>${box('a', 'Outer lower limit')}</div>
         <div class="int">${box('hi', 'Inner upper limit')}<span class="int-glyph">${tex('\\displaystyle\\int')}</span>${box('lo', 'Inner lower limit')}</div>
-        <span class="integrand">${tex(`f(x,y)\\,${ORDER_INFO[o].label}`)}</span>
+        <span class="integrand">${tex(`${state.fname}(x,y)\\,${ORDER_INFO[o].label}`)}</span>
       </div>
       <div class="preview-row"><span class="preview-label">Your integral:</span><span class="preview"></span></div>`;
     host.appendChild(block);
@@ -189,7 +192,7 @@ function part(o, k) {
 
 function updatePreview(o) {
   builders[o].preview.innerHTML = tex(
-    `\\int_{${part(o, 'a')}}^{${part(o, 'b')}}\\!\\int_{${part(o, 'lo')}}^{${part(o, 'hi')}} f(x,y)\\,${ORDER_INFO[o].label}`,
+    `\\int_{${part(o, 'a')}}^{${part(o, 'b')}}\\!\\int_{${part(o, 'lo')}}^{${part(o, 'hi')}} ${state.fname}(x,y)\\,${ORDER_INFO[o].label}`,
     true
   );
 }
@@ -228,6 +231,7 @@ function load(code) {
   state.given = mode.given ? mode.given(parsed.seed) : null;
   state.target = state.given && other(state.given);
   state.code = code;
+  state.fname = fname(parsed.seed);
   state.problem = problem;
   state.poly = regionPolygon(problem);
   state.solved = { dydx: false, dxdy: false };
@@ -248,7 +252,7 @@ function load(code) {
       `<span>Reverse the order of integration: rewrite this integral over a region $R$ as an integral in the order $${ORDER_INFO[state.target].label}.$</span>` +
       `<span class="given">${tex(integralTex(d, state.given), true)}</span>`;
   } else {
-    $('statement').innerHTML = `Let $R$ be ${problem.statement}. ${mode.task}`;
+    $('statement').innerHTML = `Let $R$ be ${problem.statement}. ${mode.task.replace('f(x,y)', `${state.fname}(x,y)`)}`;
   }
   renderMath($('statement'));
 
@@ -294,7 +298,7 @@ function load(code) {
 }
 
 function integralTex(d, o) {
-  return `\\int_{${d.a.tex}}^{${d.b.tex}}\\!\\int_{${d.lo.tex}}^{${d.hi.tex}} f(x,y)\\,${ORDER_INFO[o].label}`;
+  return `\\int_{${d.a.tex}}^{${d.b.tex}}\\!\\int_{${d.lo.tex}}^{${d.hi.tex}} ${state.fname}(x,y)\\,${ORDER_INFO[o].label}`;
 }
 
 function curveName(c, html = true) {
@@ -898,7 +902,7 @@ function renderBuild() {
   const part = (k) => (done.has(k) ? d[k].tex : '\\square');
   host.innerHTML =
     `<span class="build-label">Your integral:</span>` +
-    tex(`\\int_{${part('a')}}^{${part('b')}}\\!\\int_{${part('lo')}}^{${part('hi')}} f(x,y)\\,${ORDER_INFO[o].label}`, true);
+    tex(`\\int_{${part('a')}}^{${part('b')}}\\!\\int_{${part('lo')}}^{${part('hi')}} ${state.fname}(x,y)\\,${ORDER_INFO[o].label}`, true);
   host.hidden = false;
 }
 

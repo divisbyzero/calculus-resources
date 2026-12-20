@@ -11,6 +11,7 @@
 //   answer   the right answer for each box, as typed (for "Show answer")
 //   choices  { options: [HTML], correct, why(i) => HTML, style: 'text' | 'figs' }
 // The prompt, hints and solution are HTML with $…$ for math.
+import { rewrite } from './names.js';
 import { makeRng } from './rng.js';
 import { S, val, mul, div, inv, neg, tex as xt, plain as xp, same } from './exact.js';
 import { ACUTE, QUADRANTAL, OTHERS, radTex, radPlain, degTex, angleTex, trig, fnTex, reduce, cosSin, FNS, RECIP } from './angles.js';
@@ -43,7 +44,11 @@ export function generate(topic, flags = {}, seed = 1) {
     return { ...generate(from, flags, seed), from };
   }
   const p = GEN[topic](r, flags, shuffler(r));
-  return { topic, ref: topic, figure: () => '', ...p };
+  const out = { topic, ref: topic, figure: () => '', ...p };
+  if (topic !== 'graphs') return out;
+  // The graphs' functions are written y = sin x, or f(x) = sin x, with f, g or h.
+  const name = makeRng((seed * 48271 + 11) >>> 0).pick(['y', 'y', 'f(x)', 'g(x)', 'h(x)']);
+  return name === 'y' ? out : rewrite(out, (t) => t.replace(/(?<![A-Za-z\\])y = (?=\\(sin|cos|tan) x)/g, `${name} = `));
 }
 
 // ---------- radians and degrees ----------

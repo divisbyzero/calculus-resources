@@ -34,7 +34,7 @@ same problem broken into smaller steps. **New problem** then goes back to whole 
 | Button | The student… |
 | --- | --- |
 | Definite integral | types the value (exact, or a decimal correct to about 3 places) |
-| Indefinite integral | types an antiderivative, with $+ C$ |
+| Indefinite integral | types an antiderivative, with $+ C$. About half are asked as an integral; the others ask for the most general antiderivative of $f(x) = \ldots$ (or $g$, $h$), or for all the functions $y$ with $\frac{dy}{dx} = \ldots$ (or $y'$, $f'(x)$, $\frac{df}{dx}$) |
 | Choose $u$ | picks the best substitution from three or four choices; once it is found (or shown), the only button left is **New problem** |
 
 - The poorer choices of $u$ are explained when picked; the student can then try again.
@@ -124,6 +124,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/mathinput.js` | Typeset math entry: swaps the boxes for MathLive fields and converts their LaTeX to plain text |
 | `js/q.js` | Exact fractions, and helpers that write each expression as both math.js code and LaTeX |
 | `js/app.js` | Page logic |
+| `js/asks.js` | The ways of asking for an indefinite integral (the same file in `u-substitution/` and `integration-by-parts/`) |
 | `js/embed.js` | Embedding: `?embed` and its options (the same file in every app) |
 | `tests/templates.test.mjs` | Checks every problem family |
 

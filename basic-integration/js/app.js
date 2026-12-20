@@ -24,7 +24,7 @@ const renderMath = (node) =>
   });
 
 const TITLES = {
-  indefinite: 'Indefinite integrals',
+  indefinite: 'Find the antiderivatives',
   initial: 'Find the constant',
   areas: 'Areas and properties',
   evaluate: 'Evaluating definite integrals',
@@ -33,8 +33,8 @@ const TITLES = {
   motion: 'Net change and motion',
 };
 const GROUP = {
-  indefinite: 'Antiderivatives',
-  initial: 'Antiderivatives',
+  indefinite: 'Indefinite integrals and antiderivatives',
+  initial: 'Indefinite integrals and antiderivatives',
   areas: 'Definite integrals',
   evaluate: 'Definite integrals',
   ftc1: 'Definite integrals',
@@ -410,7 +410,7 @@ function init() {
       try {
         if (!EMBED) localStorage.setItem(FLAG_STORE, letters(chosenFlags()));
       } catch (e) {}
-      $('options-note').textContent = USES_FLAGS.includes(state.topic) ? 'New problems will use this setting.' : 'This applies to antiderivatives, evaluating definite integrals and Mixed practice.';
+      $('options-note').textContent = USES_FLAGS.includes(state.topic) ? 'New problems will use this setting.' : 'This applies to indefinite integrals and antiderivatives, evaluating definite integrals and Mixed practice.';
     });
   }
   $('ref-toggle').addEventListener('click', () => {

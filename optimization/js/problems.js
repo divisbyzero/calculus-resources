@@ -14,6 +14,7 @@
 // Everything is exact: critical points and values are fractions, so a student types
 // them exactly (3/2, not 1.5).
 import { makeRng } from './rng.js';
+import { rewrite, trade } from './names.js';
 import { Q, ZERO, qval, qtex, qplain, qcmp, qeq, qzero, qadd, qmul, qsub } from './q.js';
 import { poly, pd, pat, pnum, ptex, pplain, pOnly, padd, psub, pmul, pzero, restrict, uderiv, uat, unum, utex, uplain, rationalRoots, solve2, coef } from './poly.js';
 import { checkNumber, checkNumbers, checkExpr, checkPoints, readPoints, msg, result, numTex, ptTex } from './check.js';
@@ -24,7 +25,30 @@ export const TOPICS = ['local-steps', 'local', 'classify', 'abs-steps', 'abs'];
 export function generate(topic, flags = {}, seed = 1) {
   const r = makeRng((seed * 2654435761 + topic.length * 97) >>> 0);
   const p = GEN[topic](r);
-  return { topic, figure: () => '', ...p };
+  return named({ topic, figure: () => '', ...p }, seed);
+}
+
+// The function is called f, g or h, or (finding local extrema) z, as in z = x^2 + y^2, and the partial
+// derivatives are written f_x or with ∂: names and notation come from the seed. The function on a
+// piece of the boundary, g, trades letters with f.
+function named(p, seed) {
+  const r = makeRng((seed * 48271 + 11) >>> 0);
+  const name = r.pick(p.topic.startsWith('local') ? ['f', 'g', 'h', 'z'] : ['f', 'g', 'h']);
+  const curly = r.next() < 0.4;
+  if (name === 'f' && !curly) return p;
+  const swap = trade({ f: ['f', 'g', 'h'], g: ['g', 'h', 'f'], h: ['h', 'g', 'f'], z: ['f', 'g', 'h'] }[name]);
+  const d = (vars) => {
+    if (vars.length === 1) return `\\frac{\\partial f}{\\partial ${vars}}`;
+    // (f_{xy} is differentiated by x first, then y: the other order in this notation)
+    return `\\frac{\\partial^2 f}{${vars[0] === vars[1] ? `\\partial ${vars[0]}^2` : `\\partial ${vars[1]}\\,\\partial ${vars[0]}`}}`;
+  };
+  return rewrite(p, (tex) => {
+    let t = tex;
+    if (curly || name === 'z') t = t.replace(/(f_(?:[xy]|\{[xy]{2}\}))\(x, y\)/g, '$1');
+    if (curly) t = t.replace(/\(f_\{xy\}\)\^2/g, `\\left(${d('xy')}\\right)^2`).replace(/f_(?:([xy])|\{([xy]{2})\})/g, (_, a, b) => d(a || b));
+    if (name === 'z') return t.replace(/(?<![A-Za-z\\])f\(x, y\)/g, 'z').replace(/(?<![A-Za-z\\])f(?![A-Za-z])/g, 'z');
+    return swap(t);
+  });
 }
 
 // ---------- helpers ----------
@@ -441,7 +465,7 @@ function classifyProblem(r) {
   const sq = fxy < 0 ? `(${fxy})^2` : `${fxy}^2`;
   const calc = `D = f_{xx}f_{yy} - (f_{xy})^2 = (${fxx})(${fyy}) - ${sq} = ${D}`;
   return {
-    prompt: `A function $f$ has a critical point at $${at},$ where $$f_{xx}${at} = ${fxx}, \\qquad f_{yy}${at} = ${fyy}, \\qquad f_{xy}${at} = ${fxy}.$$ What does the second derivatives test say about $f$ at $${at}?$`,
+    prompt: `A function $f$ has a critical point at $${at},$ where $$\\begin{aligned} f_{xx}${at} &= ${fxx}, \\\\ f_{yy}${at} &= ${fyy}, \\\\ f_{xy}${at} &= ${fxy}. \\end{aligned}$$ What does the second derivatives test say about $f$ at $${at}?$`,
     ref: 'local',
     steps: [{
       choices: {

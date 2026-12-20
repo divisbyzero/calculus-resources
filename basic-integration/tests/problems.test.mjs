@@ -121,6 +121,11 @@ for (const ref of Object.keys(REF_TITLE)) {
 // ---------- every topic ----------
 const SEEDS = 250;
 const stats = {};
+const asks = {}; // the ways an indefinite integral is asked for (asks.js)
+const SAY = [
+  'Find the indefinite integral.', 'Find an antiderivative $F$ of the function $$f(x) = .$$', 'Find the most general antiderivative of $$f(x) = .$$', 'Find all the antiderivatives of the function $$f(x) = .$$',
+  'Find all the functions $y$ with $$\\frac{dy}{dx} = .$$', "Find all the functions $y$ with $$y' = .$$", "Find all the functions $f$ with $$f'(x) = .$$", 'Find all the functions $f$ with $$\\frac{df}{dx} = .$$', 'Find all the functions $f$ with $$\\frac{dg}{dx} = .$$', 'Find all the functions $f$ with $$\\frac{dh}{dx} = .$$',
+];
 const FLAGS = [{ inv: false, bases: false }, { inv: true, bases: false }, { inv: false, bases: true }, { inv: true, bases: true }];
 for (const topic of TOPICS) {
   for (const flags of USES_FLAGS.includes(topic) ? FLAGS : FLAGS.slice(0, 1)) {
@@ -142,7 +147,12 @@ for (const topic of TOPICS) {
       const name = p.style ? `${p.from} (${p.style})` : p.from;
       stats[name] = (stats[name] || 0) + 1;
       // the page doesn't say which style of indefinite integral it is
-      if (p.from === 'indefinite' && (p.prompt !== 'Find the indefinite integral.' || p.ref !== 'indefinite')) fail(where, 'the prompt or the reference gives the style away');
+      if (p.from === 'indefinite') {
+        asks[p.ask.kind] = (asks[p.ask.kind] || 0) + 1;
+        const say = p.prompt.replace(p.item.f.tex, '').replace(/[FGH]\b/g, 'F').replace(/\b[gh]\b/g, 'f');
+        if (!SAY.includes(say) || p.ref !== 'indefinite') fail(where, `the prompt or the reference gives the style away: ${say}`);
+        if (p.ask.kind !== 'integral' && /integrand/.test(p.prompt + p.solution + p.steps.map((s) => s.hints.join()).join())) fail(where, 'says “integrand”, but no integral is given');
+      }
       htmlOk(p.prompt, `${where} prompt`);
       htmlOk(p.solution, `${where} solution`);
       htmlOk(p.figure(false), `${where} figure`);
@@ -168,7 +178,10 @@ for (const topic of TOPICS) {
           if (res.status !== 'wrong' || !text(res).includes(w.why)) fail(where, `the mistake ${w.s} isn’t named: ${res.status} ${text(res)}`);
         }
         const bare = p.steps[0].check({ a: T.sumF(p.item.terms).s });
-        if (bare.status !== 'error' || !/constant of integration/.test(text(bare))) fail(where, `no + C got ${bare.status}`);
+        if (p.ask.kind === 'one') {
+          if (bare.status !== 'correct' || p.steps[0].check({ a: `${T.sumF(p.item.terms).s} + C` }).status !== 'correct') fail(where, 'an antiderivative is refused, with or without + C');
+          if (p.steps[0].check({ a: `${T.sumF(p.item.terms).s} + C x` }).status === 'correct') fail(where, 'C x is accepted');
+        } else if (bare.status !== 'error' || !/constant of integration/.test(text(bare))) fail(where, `no + C got ${bare.status}`);
       }
       if (p.rewritten) {
         const given = latexToPlain(p.item.f.tex);
@@ -264,6 +277,8 @@ for (const topic of TOPICS) {
 // two right answers typed the same way read the same
 if (!parseExpr('x(x+1)', ['x']).node) fail('parse', 'x(x+1)');
 
+if (Object.keys(asks).length !== 4) fail('indefinite', 'a way of asking never came up');
+console.log('Ways of asking:', JSON.stringify(asks));
 console.log('Problems by kind:', JSON.stringify(stats));
 if (Object.keys(stats).length !== KINDS.length + 3) fail('topics', 'a kind never came up');
 console.log(failures ? `${failures} failures (${checked} problems checked)` : `All OK: ${checked} problems checked.`);

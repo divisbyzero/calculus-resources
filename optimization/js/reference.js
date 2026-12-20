@@ -19,6 +19,7 @@ export function referenceHtml(ref) {
     case 'local':
       return (
         '<p><b>Critical points.</b> $(a, b)$ is a critical point of $f$ if $f_x(a, b) = 0$ and $f_y(a, b) = 0$ (or one of them doesn’t exist). A local maximum or minimum inside the domain can happen only at a critical point.</p>' +
+        '<p class="ref-note">The partial derivatives of $f$ are written $f_x$ or $\\frac{\\partial f}{\\partial x},$ and $f_{xx}$ or $\\frac{\\partial^2 f}{\\partial x^2},$ and $f_{xy}$ or $\\frac{\\partial^2 f}{\\partial y\\,\\partial x}.$ If $z = f(x, y),$ they are also $z_x$ and $\\frac{\\partial z}{\\partial x}.$</p>' +
         '<p><b>The second derivatives test.</b> At a critical point $(a, b),$ let</p>' +
         D('D = f_{xx}(a, b)\\,f_{yy}(a, b) - \\bigl(f_{xy}(a, b)\\bigr)^2.') +
         '<ul class="ref-list">' +

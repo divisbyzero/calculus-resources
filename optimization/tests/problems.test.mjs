@@ -233,7 +233,7 @@ for (const topic of TOPICS) {
       if (s.answer.fx && s.answer.fy && s.answer.fx !== s.answer.fy) {
         const r4 = s.check({ ...s.answer, fx: s.answer.fy });
         if (r4.status !== 'wrong') fail(w, 'f_y for f_x is accepted');
-        if (!/f_y/.test(msgs(r4))) fail(w, `f_y for f_x gets the catch-all: ${msgs(r4)}`);
+        if (!/([fghz]_y|partial y\}).*For \$/.test(msgs(r4))) fail(w, `f_y for f_x gets the catch-all: ${msgs(r4)}`);
       }
     }
 
@@ -259,7 +259,7 @@ for (const topic of TOPICS) {
       for (const s of p.steps.filter((st) => st.answer && 'roots' in st.answer)) {
         const w = `${where}: ${s.title}`;
         const A = s.answer;
-        const v = /g\(y\)/.test(s.rows[0][0].tex) ? 'y' : 'x';
+        const v = /[fgh]\(y\)/.test(s.rows[0][0].tex) ? 'y' : 'x';
         // g' really is the derivative of g, and is 0 at the roots
         const G = (t) => math.evaluate(A.g, { [v]: t });
         const dG = (t) => math.evaluate(A.dg, { [v]: t });

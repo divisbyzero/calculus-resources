@@ -7,10 +7,10 @@ The **Choose a problem type** panel at the top has one group of buttons, and two
 the whole derivative. All but **Random—advanced** also offer **Break it into steps**, above **Check**, which opens
 the same problem broken into smaller steps, each checked before the next one opens.
 
-**How a problem is asked.** Each problem is posed in one of four ways, chosen from its seed (so a problem code
+**How a problem is asked.** Each problem is posed in one of five ways, chosen from its seed (so a problem code
 always reads the same): $\frac{d}{dx}(\ldots)$; $y = \ldots$, asking for $\frac{dy}{dx}$; $y = \ldots$, asking for $y'$ or
-"the derivative"; or $f(x) = \ldots$, asking for $f'(x)$ or "the derivative". The answer box and the steps use the same
-notation. In the product, quotient and chain rules (and mixed problems), $f$ and $g$ name the pieces, so the function
+"the derivative"; $f(x) = \ldots$, asking for $f'(x)$ or "the derivative"; or $f(x) = \ldots$, asking for $\frac{df}{dx}$. The answer box and the steps use the same
+notation. In the basic derivatives the function is $f$, $g$ or $h$. In the product, quotient and chain rules (and mixed problems), $f$ and $g$ name the pieces, so the function
 is called $h(x)$ there.
 
 **Broken into steps.** The derivative is found one step at a time, and each step is checked before the next one opens.

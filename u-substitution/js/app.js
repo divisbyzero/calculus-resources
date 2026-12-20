@@ -13,6 +13,7 @@
 import { TEMPLATES, RULES } from './templates.js';
 import { DERIVATIVES, INTEGRALS, sheetHtml } from './sheet.js';
 import { makeRng } from './rng.js';
+import { askFor } from './asks.js';
 import { parseExpr, compile, close } from './mathenv.js';
 import { checkU, checkDu, checkLimit, checkULimits, checkXLimits, checkLabeledXLimits, withLimits, checkG, checkGanti, checkF, checkValue } from './check.js';
 import { startMathInput, refreshMathInput, focusBox } from './mathinput.js';
@@ -538,7 +539,7 @@ function finishSteps() {
 function renderTyped(kind) {
   const p = state.p;
   const definite = kind === 'value';
-  const lead = `\\displaystyle ${intTex(p, definite)} =`;
+  const lead = `\\displaystyle ${definite ? '' : state.ask.lead}${intTex(p, definite)} =`;
   const key = definite ? 'val' : 'F';
   $('work').innerHTML = `
     <div class="row big">${tex(lead)}${fieldHtml(key, definite ? 'The value of the integral' : 'An antiderivative', definite ? 'short' : '')}</div>
@@ -715,7 +716,6 @@ const CARD_TITLES = {
 const PROMPTS = {
   steps: 'Find the integral by substitution, one step at a time.',
   'choose-u': 'Which substitution makes this integral simplest?',
-  anti: 'Find the antiderivative. Any correct form is accepted.',
   value: 'Evaluate the definite integral. Give an exact answer if you can.',
 };
 
@@ -755,7 +755,8 @@ function load(code, picker = state.picker, opts = {}) {
   chip.className = `problem-kind ${M.group}`;
   chip.innerHTML = M.group === 'guided' ? `${CARD_TITLES[state.mode]}<span class="sep">·</span>In steps` : CARD_TITLES[state.mode];
 
-  $('prompt').innerHTML = PROMPTS[kind === 'steps' ? 'steps' : kind === 'choose' ? 'choose-u' : kind];
+  state.ask = askFor(p.f.tex, parsed.seed);
+  $('prompt').innerHTML = kind === 'anti' ? state.ask.prompt : PROMPTS[kind === 'choose' ? 'choose-u' : kind];
   renderMath($('prompt'));
   $('given').innerHTML = kind === 'steps' || kind === 'choose' ? tex(intTex(p, M.definite), true) : '';
   ['hints', 'feedback'].forEach((id) => ($(id).innerHTML = ''));

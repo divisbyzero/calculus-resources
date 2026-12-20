@@ -78,6 +78,7 @@ The kinds, for `types=` and after `#`: `graph`, `algebra`, `trig`, `lhopital`, `
 - `js/figures.js`: the graphs (SVG, with KaTeX labels over them).
 - `js/reference.js`: the side panel's reference.
 - `js/app.js`: the page.
+- `js/names.js`: names the function $f$, $g$ or $h$ (or $y$, for asymptotes), from the seed (the same file as in `basic-integration/`).
 - `js/embed.js`: embedding: `?embed` and its options (the same file in every app).
 - `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the other pages,
   with a keyboard for limits).

@@ -117,19 +117,20 @@ const showMsgs = (host, msgs) => {
 };
 const ddx = (h) => `\\frac{d}{dx}${grouped(tex(h))}`;
 // How a problem is asked: d/dx(h); y = h, asking for dy/dx, y' or "the derivative";
-// or f(x) = h, asking for f'(x) or "the derivative". Chosen from the seed, so a
-// problem code always reads the same. The product, quotient and chain rules use f
-// and g for the pieces, so there (and in mixed problems) the function is h(x).
+// or f(x) = h, asking for f'(x), df/dx or "the derivative". Chosen from the seed, so a
+// problem code always reads the same. In the basic rules the function is f, g or h. The product,
+// quotient and chain rules use f and g for the pieces, so there (and in random problems, where a
+// name must not give the rule away) the function is h(x).
 //   given  what is shown ("y = ...", or d/dx(...))
 //   ask    the instruction, e.g. "Find $f'(x)$"
 //   lhs    the left side of the answer box
 //   y, dy  the function and its derivative in the basic rules' build-up
 function notation(p, seed) {
   const r = makeRng((seed * 48271 + 11) >>> 0);
-  const way = ['ddx', 'dydx', 'yprime', 'fprime'][Math.floor(r.next() * 4)];
+  const way = ['ddx', 'dydx', 'yprime', 'fprime', 'dfdx'][Math.floor(r.next() * 5)];
   const plain = r.next() < 0.5; // "Find the derivative" rather than the symbol
   const h = tex(p.h);
-  const F = (p.from || p.kind) === 'basic' ? 'f' : 'h';
+  const F = p.kind === 'basic' && !p.from ? 'fgh'[Math.floor(r.next() * 3)] : 'h';
   switch (way) {
     case 'dydx':
       return { given: `y = ${h}`, ask: 'Find $\\dfrac{dy}{dx}$', lhs: '\\frac{dy}{dx}', y: 'y', dy: '\\frac{dy}{dx}', named: true };
@@ -137,6 +138,8 @@ function notation(p, seed) {
       return { given: `y = ${h}`, ask: plain ? 'Find the derivative' : "Find $y'$", lhs: "y'", y: 'y', dy: "y'", named: true };
     case 'fprime':
       return { given: `${F}(x) = ${h}`, ask: plain ? 'Find the derivative' : `Find $${F}'(x)$`, lhs: `${F}'(x)`, y: `${F}(x)`, dy: `${F}'(x)`, named: true };
+    case 'dfdx':
+      return { given: `${F}(x) = ${h}`, ask: `Find $\\dfrac{d${F}}{dx}$`, lhs: `\\frac{d${F}}{dx}`, y: `${F}(x)`, dy: `\\frac{d${F}}{dx}`, named: true };
   }
   return { given: ddx(p.h), ask: 'Find the derivative', lhs: ddx(p.h), y: 'y', dy: "y'", named: false };
 }

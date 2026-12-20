@@ -30,7 +30,7 @@ same problem broken into smaller steps. **New problem** then goes back to whole 
 | Button | The student… |
 | --- | --- |
 | Definite integral | types the value (exact, or a decimal correct to about 3 places) |
-| Indefinite integral | types an antiderivative, with $+ C$ |
+| Indefinite integral | types an antiderivative, with $+ C$. About half are asked as an integral; the others ask for the most general antiderivative of $f(x) = \ldots$ (or $g$, $h$), or for all the functions $y$ with $\frac{dy}{dx} = \ldots$ (or $y'$, $f'(x)$, $\frac{df}{dx}$) |
 | Choose $u$ and $dv$ | picks the best split from three choices; once it is found (or shown), the only button left is **New problem** |
 
 - The poorer choices are explained when picked ("Then $v = \int x\,dx$ has a higher power of $x$, and the new integral is
@@ -114,6 +114,7 @@ It is a static site with no build step. KaTeX, math.js and MathLive are included
 | `js/mathinput.js` | Typeset math entry, with a keyboard for integration by parts |
 | `js/q.js` | Exact fractions, and expressions written as both math.js code and LaTeX |
 | `js/app.js` | Page logic |
+| `js/asks.js` | The ways of asking for an indefinite integral (the same file in `u-substitution/` and `integration-by-parts/`) |
 | `js/embed.js` | Embedding: `?embed` and its options (the same file in every app) |
 | `tests/templates.test.mjs` | Checks every problem family |
 

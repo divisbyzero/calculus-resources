@@ -72,6 +72,7 @@ The kinds, for `types=` and after `#`: `angles`, `soh`, `values`, `sides`, `circ
 - `js/figures.js`: the right triangles, the unit circle and the graphs (SVG, with KaTeX labels over them).
 - `js/reference.js`: the side panel's reference.
 - `js/app.js`: the page.
+- `js/names.js`: writes the graphs' functions as $y = \sin x$ or $f(x) = \sin x$ (or $g$, $h$), from the seed (the same file as in `basic-integration/`).
 - `js/embed.js`: embedding: `?embed` and its options (the same file in every app).
 - `js/mathenv.js`, `js/mathinput.js`: reading typed math, and the typeset math boxes (shared with the derivative
   and $u$-substitution pages, with a keyboard for trigonometry).

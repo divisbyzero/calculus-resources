@@ -107,6 +107,8 @@ const NEED_C = 'the constant of integration: an indefinite integral stands for <
 //   extra    more known mistakes, for the whole integral: [{ s, why }]
 //   given    LaTeX of the integrand as the student sees it
 //   on       an interval the variable is kept to: [lo, hi] (then ln x is as good as ln|x|)
+// C: 'need' (+ C is required), 'opt' (an antiderivative: right with or without it), 'any' (one step of
+// several: not looked at) or 'none' (not allowed).
 export function checkAnti(str, terms, { v = 'x', C = 'need', extra = [], given, on = null } = {}) {
   const r = parseExpr(str, C === 'none' ? [v] : [v, 'C']);
   if (r.empty) return empty(`Enter an antiderivative in terms of $${v}$${C === 'need' ? ', with $+\\,C$' : ''}.`);
@@ -124,7 +126,7 @@ export function checkAnti(str, terms, { v = 'x', C = 'need', extra = [], given, 
   if (!all.some((x) => Number.isFinite(S(x)))) return warn(`I couldn’t work out values of this function. Check it for a division by $0$ or a logarithm of a negative number.`);
 
   if (constOn(groups, S, F)) {
-    if (C !== 'need') return correct();
+    if (C !== 'need' && !(C === 'opt' && r.vars.has('C'))) return correct();
     const form = constForm(at, r.vars.has('C'), all);
     if (form === 'ok') return correct();
     if (form === 'missing') return warn(`That’s the right antiderivative, but don’t forget ${NEED_C}`);

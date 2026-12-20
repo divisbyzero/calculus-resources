@@ -416,7 +416,7 @@ function genNetChange(r) {
     const v = evaluate(terms, ptQ(0), b);
     if (!v || xval(v.x) === 0 || Math.abs(xval(v.x)) > 150) return null;
     const start = S.out ? Math.ceil((xval(v.x) + r.int(10, 60)) / 10) * 10 : S.up ? 5 * r.int(1, 12) : r.int(1, 9) * r.sign();
-    return { terms, f: sumf(given), show: terms.some((t) => t.kind === 'frac') ? sumf(terms).tex : null, a: ptQ(0), b, ...v, start };
+    return { terms, sum: terms.length > 1, f: sumf(given), show: terms.some((t) => t.kind === 'frac') ? sumf(terms).tex : null, a: ptQ(0), b, ...v, start };
   });
   const { terms, f, b, x, start } = N;
   const change = value(x);
