@@ -77,7 +77,6 @@ function drawMap() {
   const i = shownPart();
   const s = state.parts[state.now];
   const part = current();
-  const picking = i === null && open() && part.type === 'steeper';
   // The vectors appear with the questions about them, and the points stay put.
   const about = i === null ? part : p.parts[i];
   let out = '';
@@ -88,7 +87,7 @@ function drawMap() {
   }
   for (const m of p.marks) {
     const vectors = (m.vectors || []).filter(([name]) => about.type === 'sign' && about.at.id === m.id && about.vec === name);
-    out += mark({ ...m, vectors }, b, { button: picking && part.marks.includes(m.id) });
+    out += mark({ ...m, vectors }, b);
   }
   if (i === null && part.type === 'point' && s.at) out += (part.want === 'saddle' ? boxAt : starAt)(s.at.x, s.at.y, b, 'mine');
   $('map-top').innerHTML = out;
@@ -144,16 +143,7 @@ function setUpMap() {
     else if (svg.dataset.tool === 'point') place(position(e));
   });
   for (const t of ['pointerup', 'pointercancel']) svg.addEventListener(t, () => (dragging = false));
-  svg.addEventListener('click', (e) => {
-    const b = e.target.closest('.pick');
-    if (b) answer(b.dataset.id);
-  });
   svg.addEventListener('keydown', (e) => {
-    const b = e.target.closest('.pick');
-    if (b && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      return answer(b.dataset.id);
-    }
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     const s = state.parts[state.now];
     const tool = svg.dataset.tool;

@@ -13,7 +13,7 @@
 //   'arrow'   draw ∇f at a point: { at, tops: the directions of the maxima, a common wrong answer },
 //             or (zero: true) a direction in which D_u f = 0: { at, chords: the directions in which the tip
 //             of the vector would be back on the level curve, a common wrong answer }
-//   'steeper' click the point where |∇f| is greater, or smaller: { a, b, answer, other, less, ratio }
+//   'steeper' choose the point (with the buttons) where |∇f| is greater, or smaller: { a, b, answer, other, less, ratio }
 //   'sign'    the sign of a rate of change: { at, dir: [dx, dy], vec: 'u' | null, answer }
 //   'point'   click a maximum, minimum or saddle: { want }
 // The text is HTML with $…$ for math.
@@ -94,7 +94,7 @@ const PART = {
     const [p, q] = [a, b].sort((s, t) => (s.id < t.id ? -1 : 1));
     return {
       type: 'steeper', a: p, b: q, less, answer: (less ? y : x).id, other: (less ? x : y).id, ratio, marks: [p.id, q.id], title: `The ${less ? 'smaller' : 'greater'} rate of change`,
-      ask: `Which is <b>${less ? 'smaller' : 'greater'}</b>, $|\\nabla ${n.f}${at(p)}|$ or $|\\nabla ${n.f}${at(q)}|?$ Click $${p.id}$ or $${q.id}$ on the map, or use the buttons.`,
+      ask: `Which is <b>${less ? 'smaller' : 'greater'}</b>, $|\\nabla ${n.f}${at(p)}|$ or $|\\nabla ${n.f}${at(q)}|?$`,
       print: `Which is <b>${less ? 'smaller' : 'greater'}</b>, $|\\nabla ${n.f}${at(p)}|$ or $|\\nabla ${n.f}${at(q)}|?$`,
       key: `$|\\nabla ${n.f}${at(less ? y : x)}|$ is ${less ? 'smaller' : 'greater'}: the contours are ${less ? 'farther apart' : 'closer together'} there.`,
       hints: [`$|\\nabla ${n.f}|$ is the greatest rate of change at a point. How does a ${less ? 'slow' : 'fast'} change look on a contour map?`, 'Compare how close together the contours are near the two points.'],

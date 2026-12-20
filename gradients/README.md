@@ -27,7 +27,7 @@ Each problem is one map with 11 questions, in random order:
 | Question | The student… |
 | --- | --- |
 | The gradient, at two points | draws $\nabla f$ by dragging. Only the direction counts, within 15°. The gradient never points within 35° of a maximum (28° in a lake), so aiming at the maximum, a common mistake, is always wrong (and gets its own message) |
-| Comparing rates of change | clicks the one of those two points where $\lvert \nabla f \rvert$ is greater, or smaller (by a factor of at least 2.2) |
+| Comparing rates of change | chooses, with a button under the question, the one of those two points where $\lvert \nabla f \rvert$ is greater, or smaller (by a factor of at least 2.2) |
 | A direction of zero change | draws a vector $\vec w$ with $D_{\vec w} f = 0$: either way along the level curve, within 15°. The level curve always bends enough there that a vector with its tip back on the curve, a common mistake, is wrong (and gets its own message) |
 | Both partial derivatives | says whether $\frac{\partial f}{\partial x}$ is positive, negative or zero at one of the points, and $\frac{\partial f}{\partial y}$ at one of them |
 | Two directional derivatives | does the same for $D_{\vec u} f$ and $D_{\vec v} f,$ with the unit vectors drawn at the third point. One is zero, and the other is positive or negative |

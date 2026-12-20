@@ -144,7 +144,7 @@ export function baseMap(p, big) {
 }
 
 // A named point, with its vectors. Its letter goes on the side away from them.
-export function mark(m, big, { vectors = true, button = false } = {}) {
+export function mark(m, big, { vectors = true } = {}) {
   const fs = big ? 27 : 19;
   const vs = vectors ? m.vectors || [] : [];
   let [sx, sy] = [0.75, -0.75];
@@ -165,7 +165,7 @@ export function mark(m, big, { vectors = true, button = false } = {}) {
     out += `<text class="vname" x="${f1(tx)}" y="${f1(ty + fs * 0.3)}" font-size="${fs}">${name}</text><path class="over" d="M${f1(tx - fs * 0.3)} ${f1(ty - fs * 0.42)}h${f1(fs * 0.56)}m${f1(-fs * 0.16)} ${f1(-fs * 0.12)}l${f1(fs * 0.18)} ${f1(fs * 0.12)}l${f1(-fs * 0.18)} ${f1(fs * 0.12)}"/>`;
   }
   out += `<circle class="dot" cx="${f1(m.x)}" cy="${f1(m.y)}" r="${big ? 7 : 5}"/><text class="pname" x="${f1(m.x + sx * off)}" y="${f1(m.y + sy * off + fs * 0.35)}" font-size="${fs}">${m.id}</text>`;
-  return button ? `<g class="pick" data-id="${m.id}" tabindex="0" role="button" aria-label="${m.id}"><circle class="halo" cx="${f1(m.x)}" cy="${f1(m.y)}" r="${big ? 32 : 24}"/>${out}</g>` : `<g class="mark">${out}</g>`;
+  return `<g class="mark">${out}</g>`;
 }
 
 // A short dashed line along the level curve at a point.
