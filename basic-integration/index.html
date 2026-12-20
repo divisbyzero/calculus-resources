@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>Basic Integration</title>
+  <meta name="description" content="Practice antiderivatives, definite integrals and the Fundamental Theorem of Calculus, with hints, feedback and the option to work in steps.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Calculus Resources">
+  <meta property="og:title" content="Basic Integration">
+  <meta property="og:description" content="Practice antiderivatives, definite integrals and the Fundamental Theorem of Calculus, with hints, feedback and the option to work in steps.">
+  <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/basic-integration/">
+  <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/basic-integration/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Basic Integration, from Calculus Resources by David Richeson">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+  <script src="vendor/math.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header" style="--hero-a: #3b0764; --hero-b: #a21caf;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M600.0 74.0 L606.0 71.2 L612.0 68.5 L618.0 65.8 L624.0 63.2 L630.0 60.7 L636.0 58.3 L642.0 56.1 L648.0 54.0 L654.0 52.1 L660.0 50.4 L666.0 48.9 L672.0 47.5 L678.0 46.5 L684.0 45.6 L690.0 44.9 L696.0 44.5 L702.0 44.3 L708.0 44.3 L714.0 44.4 L720.0 44.8 L726.0 45.3 L732.0 46.0 L738.0 46.8 L744.0 47.7 L750.0 48.8 L756.0 49.9 L762.0 51.0 L768.0 52.2 L774.0 53.4 L780.0 54.6 L786.0 55.8 L792.0 57.0 L798.0 58.1 L804.0 59.1 L810.0 60.1 L816.0 60.9 L822.0 61.7 L828.0 62.5 L834.0 63.1 L840.0 63.6 L846.0 64.0 L852.0 64.4 L858.0 64.7 L864.0 64.9 L870.0 65.1 L876.0 65.2 L882.0 65.3 L888.0 65.5 L894.0 65.6 L900.0 65.7 L906.0 65.9 L912.0 66.1 L918.0 66.4 L924.0 66.8 L930.0 67.3 L936.0 67.9 L942.0 68.6 L948.0 69.5 L954.0 70.4 L960.0 71.5 L966.0 72.8 L972.0 74.2 L978.0 75.7 L984.0 77.3 L990.0 79.1 L996.0 80.9 L1002.0 82.8 L1008.0 84.8 L1014.0 86.9 L1020.0 89.0 L1026.0 91.1 L1032.0 93.2 L1038.0 95.2 L1044.0 97.2 L1050.0 99.2 L1056.0 101.0 L1062.0 102.7 L1068.0 104.2 L1074.0 105.6 L1080.0 106.8 L1086.0 107.8 L1092.0 108.6 L1098.0 109.2 L1104.0 109.5 L1110.0 109.6 L1116.0 109.5 L1122.0 109.1 L1128.0 108.4 L1134.0 107.5 L1140.0 106.4 L1146.0 105.1 L1152.0 103.6 L1158.0 101.8 L1164.0 99.9 L1170.0 97.9 L1176.0 95.7 L1182.0 93.4 L1188.0 91.0 L1194.0 88.5 L1200.0 86.0"/><line x1="600" y1="122" x2="1200" y2="122" stroke-opacity="0.12"/><rect x="720" y="46.0" width="24" height="76.0" stroke-opacity="0.11"/><rect x="744" y="49.9" width="24" height="72.1" stroke-opacity="0.11"/><rect x="768" y="54.6" width="24" height="67.4" stroke-opacity="0.11"/><rect x="792" y="59.1" width="24" height="62.9" stroke-opacity="0.11"/><rect x="816" y="62.5" width="24" height="59.5" stroke-opacity="0.11"/><rect x="840" y="64.4" width="24" height="57.6" stroke-opacity="0.11"/><rect x="864" y="65.2" width="24" height="56.8" stroke-opacity="0.11"/><rect x="888" y="65.7" width="24" height="56.3" stroke-opacity="0.11"/><rect x="912" y="66.8" width="24" height="55.2" stroke-opacity="0.11"/><rect x="936" y="69.5" width="24" height="52.5" stroke-opacity="0.11"/><rect x="960" y="74.2" width="24" height="47.8" stroke-opacity="0.11"/><rect x="984" y="80.9" width="24" height="41.1" stroke-opacity="0.11"/><rect x="1008" y="89.0" width="24" height="33.0" stroke-opacity="0.11"/><rect x="1032" y="97.2" width="24" height="24.8" stroke-opacity="0.11"/><rect x="1056" y="104.2" width="24" height="17.8" stroke-opacity="0.11"/><rect x="1080" y="108.6" width="24" height="13.4" stroke-opacity="0.11"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark upright" aria-hidden="true">∫</span>
+      <div>
+        <h1>Basic Integration</h1>
+        <p class="hero-tagline">Antiderivatives, definite integrals and the Fundamental Theorem of Calculus: everything before <i>u</i>-substitution.</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a topic</h2>
+    <div class="picker-group" data-activity="antiderivatives">
+      <div class="group-label">
+        <span class="group-name">Antiderivatives</span>
+        <span class="group-desc">Find indefinite integrals, with <i>+ C</i>.</span>
+      </div>
+      <div class="mode-cards four">
+        <button class="mode-card" data-mode="rules">
+          <span class="mode-title">One basic integral</span>
+          <span class="mode-sub">Powers, 1/<i>x</i>, <i>e<sup>x</sup></i> and trig functions</span>
+        </button>
+        <button class="mode-card" data-mode="sums">
+          <span class="mode-title">Sums</span>
+          <span class="mode-sub">Several terms, with constant multiples</span>
+        </button>
+        <button class="mode-card" data-mode="rewrite">
+          <span class="mode-title">Rewrite first</span>
+          <span class="mode-sub">Multiply out, divide, or use an identity</span>
+        </button>
+        <button class="mode-card" data-mode="initial">
+          <span class="mode-title">Find the constant</span>
+          <span class="mode-sub">Find <i>f</i> from <i>f</i> ′ and one value</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="definite">
+      <div class="group-label">
+        <span class="group-name">Definite integrals</span>
+        <span class="group-desc">What they mean, and the Fundamental Theorem of Calculus.</span>
+      </div>
+      <div class="mode-cards four">
+        <button class="mode-card" data-mode="graph">
+          <span class="mode-title">Areas from a graph</span>
+          <span class="mode-sub">Signed areas, using geometry</span>
+        </button>
+        <button class="mode-card" data-mode="properties">
+          <span class="mode-title">Properties</span>
+          <span class="mode-sub">Split, combine and reverse integrals</span>
+        </button>
+        <button class="mode-card" data-mode="evaluate">
+          <span class="mode-title">Evaluate</span>
+          <span class="mode-sub">With an antiderivative</span>
+        </button>
+        <button class="mode-card" data-mode="ftc1">
+          <span class="mode-title">Derivative of an integral</span>
+          <span class="mode-sub">When the limit of integration is a variable</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="using">
+      <div class="group-label">
+        <span class="group-name">Using integrals</span>
+        <span class="group-desc">Averages, and totals from rates.</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="average">
+          <span class="mode-title">Average value</span>
+          <span class="mode-sub">Of a function on an interval</span>
+        </button>
+        <button class="mode-card" data-mode="motion">
+          <span class="mode-title">Net change and motion</span>
+          <span class="mode-sub">Displacement, distance, and amounts from rates</span>
+        </button>
+      </div>
+    </div>
+    <div class="picker-group" data-activity="mixed">
+      <div class="group-label">
+        <span class="group-name">Mixed practice</span>
+        <span class="group-desc">All ten kinds, at random.</span>
+      </div>
+      <div class="mode-cards one">
+        <button class="mode-card" data-mode="mixed">
+          <span class="mode-title">Mixed practice</span>
+          <span class="mode-sub">Decide for yourself what each problem needs</span>
+        </button>
+      </div>
+    </div>
+    <div class="options" role="group" aria-labelledby="options-label">
+      <span class="options-label" id="options-label">Also include</span>
+      <label class="switch" title="Include integrals that give arcsin and arctan in new problems">
+        <input type="checkbox" id="flag-inv">
+        <span class="switch-track" aria-hidden="true"></span>
+        Inverse trig functions <span class="opt-eg">(arcsin, arctan)</span>
+      </label>
+      <label class="switch" title="Include exponentials with bases other than e in new problems">
+        <input type="checkbox" id="flag-bases">
+        <span class="switch-track" aria-hidden="true"></span>
+        Other bases <span class="opt-eg">(2<sup><i>x</i></sup>, 5<sup><i>x</i></sup>, …)</span>
+      </label>
+      <span class="options-note" id="options-note" aria-live="polite"></span>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="panel work-panel">
+      <div class="work-top">
+        <p id="problem-kind" class="problem-kind"></p>
+      </div>
+      <div id="prompt" class="prompt"></div>
+      <div id="figure" class="figure-host"></div>
+
+      <div id="work"></div>
+
+      <div id="solution" class="solution" hidden></div>
+      <div class="actions">
+        <span class="end-buttons">
+          <button id="next-btn" class="btn" type="button">New problem</button>
+        </span>
+      </div>
+
+      <details class="help" id="help">
+        <summary>How to type math</summary>
+        <table>
+          <tr><td><code>x^4/4 + C</code></td><td class="tex" data-tex="\tfrac{x^4}{4} + C"></td><td><code>ln|x| + C</code></td><td class="tex" data-tex="\ln|x| + C"></td></tr>
+          <tr><td><code>2/3 x^(3/2)</code></td><td class="tex" data-tex="\tfrac23 x^{3/2}"></td><td><code>sqrt(x)</code></td><td class="tex" data-tex="\sqrt{x}"></td></tr>
+          <tr><td><code>-cos(x)</code></td><td class="tex" data-tex="-\cos x"></td><td><code>sec^2(x)</code></td><td class="tex" data-tex="\sec^2 x"></td></tr>
+          <tr><td><code>x^(-2)</code></td><td class="tex" data-tex="x^{-2}"></td><td><code>3e^x</code></td><td class="tex" data-tex="3e^x"></td></tr>
+          <tr><td><code>2^x/ln(2)</code></td><td class="tex" data-tex="\tfrac{2^x}{\ln 2}"></td><td><code>arctan(x/3)</code></td><td class="tex" data-tex="\arctan\left(\tfrac{x}{3}\right)"></td></tr>
+          <tr><td><code>sqrt(3)/2</code></td><td class="tex" data-tex="\tfrac{\sqrt3}{2}"></td><td><code>e^2 - 1</code></td><td class="tex" data-tex="e^2 - 1"></td></tr>
+          <tr><td><code>pi/4</code></td><td class="tex" data-tex="\tfrac{\pi}{4}"></td><td><code>ln(3)</code></td><td class="tex" data-tex="\ln 3"></td></tr>
+        </table>
+        <p class="typeset-only">The math appears as you type. <kbd>^</kbd> starts an exponent and <kbd>/</kbd> a fraction: press <kbd>→</kbd> or <kbd>Space</kbd> to leave it. Type <code>sqrt</code> for a square root and <code>pi</code> for π. The keyboard icon at the right of a box opens an on-screen keyboard.</p>
+        <p class="plain-only">Type the math as plain text, as in the table. Use parentheses around exponents and function inputs: <code>x^(3/2)</code>, not <code>x^3/2</code>. Watch the “Reads as” line to see how your answer is read.</p>
+        <p>An indefinite integral needs <i>+ C</i>. Write $\ln|x|$ with the absolute value when $x$ could be negative.</p>
+        <p>Any equivalent form is accepted, and there’s no need to simplify. Give exact values when you can. Press <kbd>Enter</kbd> to check.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="Reference">
+      <h2 class="method-title" id="ref-title">Reference</h2>
+      <ol id="method" class="method" hidden></ol>
+      <button id="ref-toggle" class="btn small ref-toggle" type="button" aria-controls="reference" aria-expanded="false">Show the reference</button>
+      <div id="reference" class="reference" hidden></div>
+      <p class="tip">Try each problem from memory first. The reference is here when you need it.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="share-note"><span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.</span>
+    <p class="entry-note"><span id="entry-state"></span> <button id="entry-switch" class="link-btn" type="button"></button></p>
+    <p class="embed-foot"><a id="embed-open" href="./" target="_blank" rel="noopener">Open in the full app ↗</a></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
+  </footer>
+</body>
+</html>

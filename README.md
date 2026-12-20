@@ -13,6 +13,7 @@ Department of Mathematics and Computer Science, Dickinson College.
 | [`double-integrals/`](double-integrals/) | Double Integrals over General Regions: set up and reverse iterated integrals | <https://divisbyzero.github.io/calculus-resources/double-integrals/> |
 | [`optimization/`](optimization/) | Optimization in Two Variables: critical points and the second derivatives test, and absolute extrema on closed and bounded regions, step by step or on your own | <https://divisbyzero.github.io/calculus-resources/optimization/> |
 | [`derivatives/`](derivatives/) | Derivative Rules: basic derivatives and the product, quotient and chain rules, step by step or on your own | <https://divisbyzero.github.io/calculus-resources/derivatives/> |
+| [`basic-integration/`](basic-integration/) | Basic Integration: antiderivatives, definite integrals, the Fundamental Theorem of Calculus, average value and net change, step by step or on your own | <https://divisbyzero.github.io/calculus-resources/basic-integration/> |
 | [`u-substitution/`](u-substitution/) | u-Substitution: integration by substitution, step by step or on your own | <https://divisbyzero.github.io/calculus-resources/u-substitution/> |
 | [`integration-by-parts/`](integration-by-parts/) | Integration by Parts: choosing u and dv, parts twice, and integrals that come back, step by step or on your own | <https://divisbyzero.github.io/calculus-resources/integration-by-parts/> |
 | [`trig/`](trig/) | Trigonometric Essentials: radians and degrees, SOH–CAH–TOA, the reference triangles, the unit circle, the graphs and the basic identities | <https://divisbyzero.github.io/calculus-resources/trig/> |
@@ -21,7 +22,7 @@ Department of Mathematics and Computer Science, Dickinson College.
 Each folder is a self-contained static site with its own `README.md`, code and `vendor/` libraries,
 so any folder can be copied elsewhere and still work. `contour-maps/` also has npm tooling for its tests and
 lint (see its README), which `.github/workflows/contour-maps.yml` runs on every change to it; the site itself
-needs no build. `u-substitution/`, `integration-by-parts/`, `derivatives/`, `trig/`, `limits/` and `optimization/` have tests of their problem banks that need only Node: `node u-substitution/tests/templates.test.mjs`, `node integration-by-parts/tests/templates.test.mjs`, `node derivatives/tests/problems.test.mjs`, `node trig/tests/problems.test.mjs`, `node limits/tests/problems.test.mjs` and `node optimization/tests/problems.test.mjs`.
+needs no build. `basic-integration/`, `u-substitution/`, `integration-by-parts/`, `derivatives/`, `trig/`, `limits/` and `optimization/` have tests of their problem banks that need only Node: `node basic-integration/tests/problems.test.mjs`, `node u-substitution/tests/templates.test.mjs`, `node integration-by-parts/tests/templates.test.mjs`, `node derivatives/tests/problems.test.mjs`, `node trig/tests/problems.test.mjs`, `node limits/tests/problems.test.mjs` and `node optimization/tests/problems.test.mjs`.
 
 Every practice app (all but `contour-maps/`) can be put in a frame in course notes, such as a PreTeXt
 `<interactive iframe="...">`: add `?embed` to its address to show just the problem, and `types=` to choose the kinds

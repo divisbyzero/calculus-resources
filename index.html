@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculus Resources</title>
   <meta name="author" content="David Richeson, Dickinson College">
-  <meta name="description" content="Interactive practice for students learning or brushing up on trigonometry, limits, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
+  <meta name="description" content="Interactive practice for students learning or brushing up on trigonometry, limits, derivatives, integration, surfaces and double integrals, with hints and feedback.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Calculus Resources">
   <meta property="og:title" content="Calculus Resources">
-  <meta property="og:description" content="Interactive practice for students learning or brushing up on trigonometry, limits, derivatives, u-substitution, surfaces and double integrals, with hints and feedback.">
+  <meta property="og:description" content="Interactive practice for students learning or brushing up on trigonometry, limits, derivatives, integration, surfaces and double integrals, with hints and feedback.">
   <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/">
   <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/social.jpg">
   <meta property="og:image:width" content="1200">
@@ -107,15 +107,6 @@
     .cards.two .thumb { aspect-ratio: 16 / 8; }
     .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
     @media (max-width: 1060px) { .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    /* Five: across on a wide screen; on a tablet, three and two (six columns, cards spanning two, then three) */
-    .cards.five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
-    .cards.five .body { padding: 1rem 1.05rem 1.1rem; }
-    .cards.five .card h2 { font-size: 1.1rem; }
-    @media (max-width: 1060px) {
-      .cards.five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-      .cards.five .card { grid-column: span 2; }
-      .cards.five .card:nth-child(n + 4) { grid-column: span 3; }
-    }
 
     /* For instructors: quieter than the student pages */
     .faculty { margin-top: 2.6rem; padding-top: 1.4rem; border-top: 1px solid #d5dde8; }
@@ -139,8 +130,7 @@
 
     /* Five across in the first section (three and two on a tablet), three in the second, then one */
     @media (max-width: 820px) {
-      .cards, .cards.two, .cards.four, .cards.five { grid-template-columns: 1fr; }
-      .cards.five .card, .cards.five .card:nth-child(n + 4) { grid-column: auto; }
+      .cards, .cards.two, .cards.four { grid-template-columns: 1fr; }
       .cards.two .thumb { aspect-ratio: 16 / 10; }
       .faculty-thumb { width: 5.5rem; }
     }
@@ -178,7 +168,7 @@
     <!-- To add a page: put it in its own folder and add a card to a section here (with a 16:10 picture). -->
     <section aria-labelledby="sec-single">
       <h2 class="section-title" id="sec-single">Trigonometry and single-variable calculus</h2>
-      <div class="cards five">
+      <div class="cards">
       <article class="card">
         <a class="thumb" href="trig/" tabindex="-1" aria-hidden="true">
           <!-- The unit circle, with the point at 30° and its reference triangle -->
@@ -260,6 +250,32 @@
           <p>The basic derivatives and the product, quotient and chain rules, step by step or on your own.</p>
           <ul class="links">
             <li><a class="primary" href="derivatives/">Start practicing</a></li>
+          </ul>
+        </div>
+      </article>
+      <article class="card">
+        <a class="thumb" href="basic-integration/" tabindex="-1" aria-hidden="true">
+          <!-- A definite integral as signed area: above the axis counts as positive, below it as negative -->
+          <svg viewBox="0 0 320 200">
+            <rect width="320" height="200" fill="#fdf4ff"/>
+            <path d="M54 118 L54 93.6 L58 90.2 L62 87.0 L66 84.0 L70 81.3 L74 78.9 L78 76.7 L82 74.9 L86 73.3 L90 72.0 L94 71.0 L98 70.4 L102 70.0 L106 69.9 L110 70.1 L114 70.6 L118 71.3 L122 72.3 L126 73.6 L130 75.1 L134 76.8 L138 78.8 L142 80.9 L146 83.2 L150 85.7 L154 88.4 L158 91.1 L162 94.0 L166 96.9 L170 100.0 L174 103.0 L178 106.1 L182 109.2 L186 112.4 L190 115.4 L193.4 118 Z" fill="#2563eb" fill-opacity="0.2"/>
+            <path d="M193.4 118 L196 120.0 L200 122.9 L204 125.8 L208 128.5 L212 131.2 L216 133.7 L220 136.1 L224 138.3 L228 140.4 L232 142.3 L236 144.0 L240 145.5 L244 146.8 L248 148.0 L252 148.9 L256 149.6 L260 150.1 L264 150.5 L268 150.6 L268 118 Z" fill="#c2410c" fill-opacity="0.2"/>
+            <path d="M16 118 H306 M30 24 V180" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
+            <path d="M54 118 V93.6 M268 118 V150.6" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <path d="M30 118.0 L34 113.6 L38 109.3 L42 105.1 L46 101.1 L50 97.3 L54 93.6 L58 90.2 L62 87.0 L66 84.0 L70 81.3 L74 78.9 L78 76.7 L82 74.9 L86 73.3 L90 72.0 L94 71.0 L98 70.4 L102 70.0 L106 69.9 L110 70.1 L114 70.6 L118 71.3 L122 72.3 L126 73.6 L130 75.1 L134 76.8 L138 78.8 L142 80.9 L146 83.2 L150 85.7 L154 88.4 L158 91.1 L162 94.0 L166 96.9 L170 100.0 L174 103.0 L178 106.1 L182 109.2 L186 112.4 L190 115.4 L194 118.5 L198 121.5 L202 124.4 L206 127.2 L210 129.9 L214 132.5 L218 134.9 L222 137.2 L226 139.4 L230 141.3 L234 143.1 L238 144.8 L242 146.2 L246 147.4 L250 148.4 L254 149.3 L258 149.9 L262 150.3 L266 150.6 L270 150.6 L274 150.4 L278 150.1 L282 149.5 L286 148.8 L290 147.9 L294 146.9 L298 145.7 L302 144.4" fill="none" stroke="#a21caf" stroke-width="2.8" stroke-linecap="round"/>
+            <g font-family="'Times New Roman', serif" text-anchor="middle" fill="#1e293b" font-size="17">
+              <text x="54" y="136" font-style="italic">a</text><text x="268" y="110" font-style="italic">b</text>
+              <text x="114" y="102" font-size="24" fill="#1d4ed8">+</text><text x="234" y="145" font-size="24" fill="#c2410c">−</text>
+              <text x="236" y="52" font-size="22"><tspan font-size="32" dy="5">∫</tspan><tspan dy="-5" dx="3" font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>)<tspan dx="4" font-style="italic">dx</tspan></text>
+            </g>
+          </svg>
+        </a>
+        <div class="body">
+          <span class="tag integ">Integration</span>
+          <h2><a href="basic-integration/">Basic Integration</a></h2>
+          <p>Antiderivatives, definite integrals and the Fundamental Theorem of Calculus, step by step or on your own.</p>
+          <ul class="links">
+            <li><a class="primary" href="basic-integration/">Start practicing</a></li>
           </ul>
         </div>
       </article>
