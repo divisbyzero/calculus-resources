@@ -9,7 +9,7 @@
 // Run from the repo:  node gradients/tests/problems.test.mjs
 import { createRequire } from 'node:module';
 const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.js');
-const { generate, TOPICS, MAP_KINDS, SIZES } = await import('../js/problems.js');
+const { generate, TOPICS, MAP_KINDS, SIZES, ARROW } = await import('../js/problems.js');
 const { checkArrow, checkSteeper, checkSign, checkPoint } = await import('../js/check.js');
 const { baseMap, mark, solutionMarks, answers } = await import('../js/draw.js');
 const { W, H, inside } = await import('../js/field.js');
@@ -91,6 +91,18 @@ for (const topic of TOPICS) {
           ok(!res.ok, at, `${part.type}: ${what} accepted`);
           texts(res.html, at);
         };
+        if (part.type === 'arrow') {
+          const level = Math.round(F.value(part.at.x, part.at.y) / F.step) * F.step;
+          ok(Math.abs(F.value(part.at.x, part.at.y) - level) < 0.001, at, `${part.at.id} isn't on a contour`);
+          // a vector with its tip back on the contour through the point, as it's drawn on the map
+          if (part.zero) for (const l of map.levels.find((q) => q.level === level).lines) {
+            if (!l.pts.some(([x, y]) => Math.hypot(x - part.at.x, y - part.at.y) < 6)) continue;
+            for (const [x, y] of l.pts) {
+              const d = Math.hypot(x - part.at.x, y - part.at.y);
+              if (d > 0.85 * ARROW && d < 1.2 * ARROW) wrong(checkArrow(part, Math.atan2(y - part.at.y, x - part.at.x), words), `tip back on the curve, ${d} away`);
+            }
+          }
+        }
         if (part.zero) {
           // the directions in which the values don't change, from the values alone
           const { rate } = steepest(F, part.at);

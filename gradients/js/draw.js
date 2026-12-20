@@ -2,7 +2,7 @@
 // drawn larger, since the whole map is smaller.
 import { W, H } from './field.js';
 import { STATES } from './us.js';
-import { SIZES, VECTOR } from './problems.js';
+import { SIZES, VECTOR, ARROW } from './problems.js';
 
 const f1 = (v) => v.toFixed(1);
 const mix = (stops, t) => {
@@ -89,10 +89,10 @@ export function solutionMarks(p, part, big, hit = null) {
   const grad = (m, l) => arrow(m.x, m.y, (l * m.fx) / m.g, (l * m.fy) / m.g, 'answer', w, big);
   if (part.zero) {
     const { at: m } = part;
-    const [dx, dy] = [(-58 * m.fy) / m.g, (58 * m.fx) / m.g];
-    return arrow(m.x, m.y, dy, -dx, 'answer down', w * 0.8, big) + arrow(m.x, m.y, dx, dy, 'answer', w, big) + arrow(m.x, m.y, -dx, -dy, 'answer', w, big);
+    const [dx, dy] = [(-ARROW * m.fy) / m.g, (ARROW * m.fx) / m.g];
+    return arrow(m.x, m.y, dy * 0.6, -dx * 0.6, 'answer down', w * 0.8, big) + arrow(m.x, m.y, dx, dy, 'answer', w, big) + arrow(m.x, m.y, -dx, -dy, 'answer', w, big);
   }
-  if (part.type === 'arrow') return tangent(part.at, big) + grad(part.at, 58);
+  if (part.type === 'arrow') return tangent(part.at, big, 75) + grad(part.at, ARROW);
   if (part.type === 'steeper') {
     const top = Math.max(part.a.g, part.b.g);
     return [part.a, part.b].map((m) => grad(m, (80 * m.g) / top)).join('');

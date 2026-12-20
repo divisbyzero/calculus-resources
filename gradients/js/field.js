@@ -87,7 +87,9 @@ export function makeField(r, kind) {
 
 // Every critical point on the map: { x, y, v, type: 'max' | 'min' | 'saddle', up } (Newton's method from a
 // grid of starting points). up is the angle of one of the two directions in which a saddle rises most.
-export function criticalPoints(F) {
+// quick: start only where the first step is short, so where one is probably near. It may miss a few, so it's
+// only for turning down a map early.
+export function criticalPoints(F, quick = false) {
   const out = [];
   for (let x0 = -15; x0 <= W + 15; x0 += 22) {
     for (let y0 = -15; y0 <= H + 15; y0 += 22) {
@@ -98,6 +100,7 @@ export function criticalPoints(F) {
         if (Math.abs(D) < 1e-14) break;
         let [a, b] = [-(d.yy * d.fx - d.xy * d.fy) / D, -(d.xx * d.fy - d.xy * d.fx) / D];
         const l = Math.hypot(a, b);
+        if (quick && i === 0 && l > 30) break;
         if (l > 15) [a, b] = [(a * 15) / l, (b * 15) / l];
         x += a;
         y += b;

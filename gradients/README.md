@@ -14,7 +14,7 @@ every 50. The **Map** setting chooses one kind or either, and is remembered in t
 | Comparing rates of change | clicks the one of two points where $\lvert \nabla f \rvert$ is greater (by a factor of at least 2.2) |
 | Partial derivatives | says whether $f_x$ or $f_y$ is positive, negative or zero at a point |
 | Directional derivatives | says whether $D_{\vec u} f$ is positive, negative or zero, for a unit vector $\vec u$ drawn on the map |
-| Directions of zero change | draws a vector $\vec u$ with $D_{\vec u} f = 0$: either way along the level curve, within 15° |
+| Directions of zero change | draws a vector $\vec u$ with $D_{\vec u} f = 0$: either way along the level curve, within 15°. The level curve always bends enough there that a vector with its tip back on the curve, a common mistake, is wrong (and gets its own message) |
 | Maxima, minima and saddle points | clicks a point that could be a local maximum, a local minimum or a saddle point. Any correct one counts, and so does a click near it |
 | Exam-style set | answers nine questions about one map: the gradient at two points, where it's greater, a direction of zero change, a partial derivative, two directional derivatives, a maximum or minimum, and a saddle point |
 | Mixed practice | gets a problem from any of the first six topics |
@@ -39,6 +39,8 @@ has one clear answer:
 
 - no contours run together, and none of the numbers cover a point, a vector or each other;
 - at a point with a question, the contours nearby are nearly straight and evenly spaced, with a number close by;
+- a point where students draw a vector is on a contour, so that they can see whether the vector is perpendicular or
+  tangent to it (a city may be moved by up to about 30 miles for this);
 - a rate of change is either exactly zero (the direction runs along the contour) or at least about 55% of
   $\lvert \nabla f \rvert$ in size, so it's never a close call;
 - each question about a maximum, minimum or saddle point has at least one that stands out: closed contours with numbers

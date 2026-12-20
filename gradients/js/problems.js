@@ -8,7 +8,8 @@
 // and each part is
 //   { type, title, ask, marks: [ids shown], hints, solution, ... }, where type is
 //   'arrow'   draw ∇f at a point: { at, tops: the directions of the maxima, a common wrong answer },
-//             or (zero: true) a direction in which D_u f = 0: { at }
+//             or (zero: true) a direction in which D_u f = 0: { at, chords: the directions in which the tip
+//             of the vector would be back on the level curve, a common wrong answer }
 //   'steeper' click the point where |∇f| is greater: { a, b, answer, ratio }
 //   'sign'    the sign of a rate of change: { at, dir: [dx, dy], vec: 'u' | null, answer }
 //   'point'   click a maximum, minimum or saddle: { want }
@@ -28,6 +29,7 @@ const KIND_SALT = { temp: 0, topo: 1 };
 
 export const SIZES = { normal: 13, big: 21 }; // the labels' type, on a wide map and on a phone
 export const VECTOR = 46; // the length of a unit vector on the map
+export const ARROW = 110; // and of a vector that the student draws
 
 const deg = (a) => (a * Math.PI) / 180;
 const far = (a, b, d = 105) => Math.hypot(a.x - b.x, a.y - b.y) > d;
@@ -58,9 +60,9 @@ const PART = {
     const u = '\\vec{\\mathbf u}';
     const D = `D_{${u}}${n.f}${at(m)}`;
     return {
-      type: 'arrow', zero: true, at: m, marks: [m.id], title: `A direction of zero change at ${m.id}`,
+      type: 'arrow', zero: true, at: m, chords: m.chords, marks: [m.id], title: `A direction of zero change at ${m.id}`,
       ask: `Draw a vector $${u}$ at $${m.id}$ for which $${D} = 0.$ Drag from $${m.id}$ in its direction. Only the direction matters, not the length.`,
-      hints: [`$${D}$ is the rate of change of the ${n.value} as you leave $${m.id}$ in the direction of $${u}.$ Which way can you go so that the ${n.value} doesn’t change at first?`, `The ${n.value} is constant along a level curve. Picture the level curve through $${m.id}$, between the contours on each side of it.`],
+      hints: [`$${D}$ is the rate of change of the ${n.value} as you leave $${m.id}$ in the direction of $${u}.$ Which way can you go so that the ${n.value} doesn’t change at first?`, `The ${n.value} is constant along a level curve. $${m.id}$ is on one of the contours. Which way does that curve go <i>right at</i> $${m.id}$?`],
       solution: `$${D} = \\nabla ${n.f}${at(m)} \\cdot ${u}$ is zero when $${u}$ is perpendicular to $\\nabla ${n.f}$ (dashed), and so tangent to the level curve through $${m.id}$. There are two such directions, opposite each other, and either one is right.`,
     };
   },
@@ -120,7 +122,34 @@ const PART = {
 
 // A common mistake is to aim the gradient at a maximum. So the points for drawing it are places where it
 // points well away from every maximum on the map (by more than the 15° that a drawn arrow may be off).
+// And the vector must fit on the map.
+const fits = (s, dx, dy) => inside(s.x + (ARROW * dx) / s.g, s.y + (ARROW * dy) / s.g, 6);
+const forGradient = (crit, s) => offTops(crit, s) && fits(s, s.fx, s.fy);
 const offTops = (crit, s) => crit.every((c) => c.type !== 'max' || ((c.x - s.x) * s.fx + (c.y - s.y) * s.fy) / (s.g * Math.hypot(c.x - s.x, c.y - s.y)) < Math.cos(deg(35)));
+
+// The other common mistake, when drawing a vector along the level curve, is to put its tip back on the curve
+// instead of making it tangent. So the curve must bend enough for that to be clearly wrong: wherever the
+// values at the tip of a vector from s are the same as at s, the vector is well off the tangent line.
+function sameLevel(F, s, l) {
+  const out = [];
+  const N = 180;
+  const v = (i) => F.value(s.x + l * Math.cos((2 * Math.PI * i) / N), s.y + l * Math.sin((2 * Math.PI * i) / N)) - s.v;
+  for (let i = 0, a = v(0); i < N; i++) {
+    const b = v(i + 1);
+    if (a * b <= 0) out.push((2 * Math.PI * (i + a / (a - b || 1))) / N);
+    a = b;
+  }
+  return out;
+}
+function forTangent(F, s) {
+  return (s.bends ??= bends(F, s));
+}
+function bends(F, s) {
+  const off = (l, least) => sameLevel(F, s, l).every((t) => Math.abs(Math.cos(t) * s.fx + Math.sin(t) * s.fy) / s.g > Math.sin(deg(least)));
+  if (!fits(s, -s.fy, s.fx) || !fits(s, s.fy, -s.fx) || !off(ARROW, 25) || !off(0.75 * ARROW, 18) || !off(1.35 * ARROW, 18)) return false;
+  s.chords = sameLevel(F, s, ARROW);
+  return true;
+}
 
 // Each chooser gets { r, kind, F, spots, crit } and gives { marks, parts }, or null if the map won't do.
 // spots(name) lists places for a point, in random order.
@@ -157,11 +186,11 @@ const usable = (s) => inside(s.x, s.y, 42) && s.gap > (s.topo ? 5.5 : 12);
 
 const CHOOSE = {
   gradient({ kind, places, crit }) {
-    const m = places.find((s) => offTops(crit, s));
+    const m = places.find((s) => forGradient(crit, s));
     return m && { marks: [m], parts: [PART.arrow(kind, m, crit)] };
   },
-  zero({ kind, places }) {
-    const m = places[0];
+  zero({ kind, places, F }) {
+    const m = places.find((s) => forTangent(F, s));
     return m && { marks: [m], parts: [PART.zero(kind, m)] };
   },
   steeper({ r, kind, places, F }) {
@@ -195,7 +224,7 @@ const CHOOSE = {
   // one map, with the questions of an exam problem
   set({ r, kind, F, places, crit, need }) {
     if (!crit.some((c) => c.clear && c.type === 'saddle') || !crit.some((c) => c.clear && c.type === need)) return null;
-    const two = steepAndFlat(F, places.filter((s) => offTops(crit, s)));
+    const two = steepAndFlat(F, places.filter((s) => forGradient(crit, s)), true);
     if (!two) return null;
     const [a, b] = two;
     const signs = r.pick([['positive', 'negative'], ['negative', 'positive'], ['positive', 'zero'], ['zero', 'positive'], ['negative', 'zero'], ['zero', 'negative']]);
@@ -204,12 +233,13 @@ const CHOOSE = {
       const du = direction(r, c, signs[0]);
       const dv = direction(r, c, signs[1]);
       if (!roomFor(c, [du, dv]) || du[0] * dv[0] + du[1] * dv[1] > 0.5) continue;
-      const m = r.pick([a, b]);
+      const z = b.chords ? b : a; // for the direction of zero change
+      const m = z === a ? b : a;
       const axis = Math.abs(m.fx) > 0.58 * m.g && (Math.abs(m.fy) < 0.58 * m.g || r.next() < 0.5) ? 'x' : 'y';
       return {
         marks: [a, b, { ...c, vectors: [['u', du], ['v', dv]] }],
         parts: [
-          PART.arrow(kind, a, crit), PART.arrow(kind, b, crit), PART.steeper(kind, a, b), PART.zero(kind, m === a ? b : a),
+          PART.arrow(kind, a, crit), PART.arrow(kind, b, crit), PART.steeper(kind, a, b), PART.zero(kind, z),
           PART.sign(kind, m, axis === 'x' ? [1, 0] : [0, -1], null, r.next() < 0.5),
           PART.sign(kind, c, du, 'u'), PART.sign(kind, c, dv, 'v'),
           PART.point(kind, need), PART.point(kind, 'saddle'),
@@ -221,12 +251,13 @@ const CHOOSE = {
 };
 
 // Two places where the contours are clearly closer together at one than at the other, in random order.
-function steepAndFlat(F, places) {
-  for (let i = 0; i < places.length && i < 40; i++) {
+// (with bend: the level curve bends enough at one of them to ask for a vector along it)
+function steepAndFlat(F, places, bend = false) {
+  for (let i = 0; i < places.length && i < 60; i++) {
     for (let j = 0; j < i; j++) {
       const [p, q] = [places[j], places[i]];
       const ratio = p.g / q.g;
-      if ((ratio > 2.2 || ratio < 1 / 2.2) && ratio < 7 && ratio > 1 / 7 && p.id !== q.id && far(p, q)) return [p, q];
+      if ((ratio > 2.2 || ratio < 1 / 2.2) && ratio < 7 && ratio > 1 / 7 && p.id !== q.id && far(p, q) && (!bend || forTangent(F, p) || forTangent(F, q))) return [p, q];
     }
   }
   return null;
@@ -250,19 +281,47 @@ function tooSteep(F, kind) {
   return false;
 }
 
+// The place for a point at or near (x, y), or null if it won't do.
+//   When students draw a vector, the point is on a contour, so that they can see whether the vector is
+// perpendicular or tangent to it. (A city is moved to one nearby, by 8 units, or about 30 miles, at most.)
+function onContour(F, x, y, most) {
+  const level = Math.round(F.value(x, y) / F.step) * F.step;
+  let p = { x, y };
+  for (let i = 0; i < 12; i++) {
+    const d = F.all(p.x, p.y);
+    p = { x: p.x + ((level - d.v) * d.fx) / d.g ** 2, y: p.y + ((level - d.v) * d.fy) / d.g ** 2 };
+    if (!(Math.hypot(p.x - x, p.y - y) < most)) return null;
+  }
+  return p;
+}
+function place(F, topic, kind, x, y, id) {
+  const topo = kind === 'topo';
+  const p = ['gradient', 'zero', 'set'].includes(topic) ? onContour(F, x, y, topo ? 16 : 8) : { x, y };
+  if (!p || !inside(p.x, p.y, 42)) return null;
+  const s = spot(F, p.x, p.y);
+  if (!s) return null;
+  s.topo = topo;
+  if (id) s.id = id;
+  return usable(s) && s.gap < (topo ? 30 : 75) ? s : null;
+}
+
 function attempt(r, topic, kind, need) {
   const F = makeField(r, kind);
   if (tooSteep(F, kind)) return null;
+  // (Few maps will do for a set, so first some quick tests, since finding every critical point is slow.)
+  if (topic === 'set') {
+    const some = criticalPoints(F, true);
+    if (![need, 'saddle'].every((t) => some.some((c) => c.type === t && isClear(F, c, some)))) return null;
+    const cities = kind === 'temp' && CITIES.filter(([name]) => name[0] !== 'T').map(([name, x, y]) => place(F, topic, kind, x, y, name[0])).filter((s) => s && forGradient(some, s) && some.every((c) => Math.hypot(c.x - s.x, c.y - s.y) > 46));
+    if (cities && !steepAndFlat(F, cities, true)) return null;
+  }
   const crit = criticalPoints(F);
   for (const c of crit) c.clear = isClear(F, c, crit);
   const open = (x, y) => crit.every((c) => Math.hypot(c.x - x, c.y - y) > 46);
   const topo = kind === 'topo';
   const good = (x, y) => {
-    if (!inside(x, y, 42) || !open(x, y)) return null;
-    const s = spot(F, x, y);
-    if (!s) return null;
-    s.topo = topo;
-    return usable(s) && s.gap < (topo ? 30 : 75) ? s : null;
+    const s = place(F, topic, kind, x, y);
+    return s && open(s.x, s.y) ? s : null;
   };
   const random = (n) => {
     const out = [];
@@ -279,7 +338,7 @@ function attempt(r, topic, kind, need) {
       const ids = topic === 'set' ? shuffle(r, ['A', 'B', 'C']) : topic === 'steeper' ? shuffle(r, ['A', 'B']) : ['P'];
       const all = random(70);
       if (topic === 'set' || topic === 'steeper') {
-        const two = steepAndFlat(F, all.map((s, i) => ({ ...s, id: i })).filter((s) => topic !== 'set' || offTops(crit, s)));
+        const two = steepAndFlat(F, all.map((s, i) => ({ ...s, id: i })).filter((s) => topic !== 'set' || forGradient(crit, s)), topic === 'set');
         if (!two) return null;
         places = [...two.map((s, i) => named(s, ids[i])), ...all.map((s) => named(s, ids[2] ?? ids[0]))];
       } else places = all.map((s) => named(s, ids[0]));

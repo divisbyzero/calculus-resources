@@ -11,7 +11,7 @@ export function checkArrow(p, angle, words) {
   const want = Math.atan2(p.at.fy, p.at.fx);
   let off = Math.abs(((angle - want) * 180) / Math.PI) % 360;
   if (off > 180) off = 360 - off;
-  if (p.zero) return checkZero(p, off, words);
+  if (p.zero) return checkZero(p, angle, off, words);
   if (off <= ARROW_TOLERANCE) return yes(p.solution);
   const g = `$\\nabla ${words.f}$`;
   if (p.tops.some((t) => Math.cos(angle - t) > Math.cos(Math.PI / 15))) return no(`Your arrow points toward a local maximum, but ${g} doesn’t have to point that way. It points in the direction of the fastest increase <i>at $${p.at.id}$</i>. What angle does it make with the level curve through $${p.at.id}$?`);
@@ -23,9 +23,10 @@ export function checkArrow(p, angle, words) {
 
 // A direction in which the directional derivative is zero, off degrees from the gradient: either way along
 // the level curve.
-function checkZero(p, off, words) {
+function checkZero(p, angle, off, words) {
   if (Math.abs(off - 90) <= ARROW_TOLERANCE) return yes(p.solution);
   const u = '$\\vec{\\mathbf u}$';
+  if (p.chords.some((t) => Math.cos(angle - t) > Math.cos(Math.PI / 18))) return no(`The tip of your vector is back on the level curve, but ${u} should point the way the curve goes <i>at $${p.at.id}$</i>. The curve bends, so that’s a different direction: along the tangent line at $${p.at.id}$.`);
   if (off <= 25 || off >= 155) return no(`Your ${u} is perpendicular to the level curve. That’s the direction in which the ${words.value} ${off < 90 ? 'increases' : 'decreases'} <i>fastest</i>, so the rate of change isn’t zero.`);
   return no(`Going in the direction of your ${u}, you cross the level curves toward ${off < 90 ? words.higher : words.lower} values, so the rate of change is ${off < 90 ? 'positive' : 'negative'}. Which way can you go without crossing them?`);
 }

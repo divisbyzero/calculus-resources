@@ -1,6 +1,6 @@
 // The page: the topics, the map, and the question being worked on. A problem has one part, or several
 // on the same map (an exam-style set), done in order.
-import { TOPICS, MAP_KINDS, generate } from './problems.js';
+import { TOPICS, MAP_KINDS, ARROW, generate } from './problems.js';
 import { checkArrow, checkSteeper, checkSign, checkPoint } from './check.js';
 import { baseMap, mark, solutionMarks, answers, arrow, starAt, boxAt } from './draw.js';
 import { W, H } from './field.js';
@@ -95,7 +95,7 @@ function drawMap() {
   let out = '';
   if (i !== null) out += solutionMarks(p, about, b, state.parts[i].hit);
   if (i === null && part.type === 'arrow' && s.angle !== null) {
-    const l = b ? 78 : 64;
+    const l = ARROW;
     out += arrow(part.at.x, part.at.y, l * Math.cos(s.angle), l * Math.sin(s.angle), 'mine', b ? 5 : 4, b);
   }
   for (const m of p.marks) {
