@@ -5,7 +5,7 @@ const D = (t) => `$$${t}$$`;
 
 export const REF_TITLE = {
   indefinite: 'Indefinite integrals and antiderivatives',
-  initial: 'Finding the constant',
+  initial: 'Initial value problems',
   concepts: 'Understanding integrals',
   evaluate: 'The Fundamental Theorem, version 2',
   ftc1: 'The Fundamental Theorem, version 1',

@@ -1,5 +1,5 @@
 // Antiderivatives: indefinite integrals (one basic rule, a sum of them, or an integrand to rewrite
-// first, at random, without saying which; asked as an integral or as an antiderivative: see asks.js), and finding the constant from an initial condition.
+// first, at random, without saying which; asked as an integral or as an antiderivative: see asks.js), and initial value problems: finding the constant from an initial condition.
 import { E, Q } from './q.js';
 import { xadd, X, isRational, asQ, ptQ, ptPi, value, isNice } from './exact.js';
 import { power, recip, expo, base, trig, atan, asin, TRIG_KINDS, RULES, sumf, sumF, sumAt } from './terms.js';

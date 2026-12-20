@@ -25,7 +25,7 @@ const renderMath = (node) =>
 
 const TITLES = {
   indefinite: 'Find the antiderivatives',
-  initial: 'Find the constant',
+  initial: 'Initial value problems',
   evaluate: 'Evaluating definite integrals',
   ftc1: 'Derivative of an integral',
   concepts: 'Understanding integrals',

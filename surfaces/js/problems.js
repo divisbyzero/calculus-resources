@@ -19,9 +19,9 @@ import {
 } from './conics.js';
 
 export const GROUPS = {
-  name: { title: 'Name the surface', desc: 'Which kind of surface is it?' },
-  match: { title: 'Match equations and graphs', desc: 'Which equation goes with which picture?' },
-  traces: { title: 'Traces', desc: 'Slice the surface with a plane <span class="tex" data-tex="x = k,"></span> <span class="tex" data-tex="y = k"></span> or <span class="tex" data-tex="z = k."></span>' },
+  name: { title: 'Name the surface', desc: 'Identify a surface from its equation, graph or traces.' },
+  match: { title: 'Match equations and graphs', desc: 'Pair equations with their 3D graphs.' },
+  traces: { title: 'Traces', desc: 'Cross-sections in the planes <span class="tex" data-tex="x = k,"></span> <span class="tex" data-tex="y = k"></span> and <span class="tex" data-tex="z = k."></span>' },
 };
 
 export const MODES = {
