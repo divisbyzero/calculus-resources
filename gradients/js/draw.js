@@ -1,7 +1,7 @@
 // Drawing a map as SVG. The map is always 700 × 430 units; on a phone (big) the type and the marks are
 // drawn larger, since the whole map is smaller.
 import { W, H } from './field.js';
-import { STATES } from './us.js';
+import { STATES, OUTLINE } from './us.js';
 import { SIZES, VECTOR, ARROW } from './problems.js';
 
 const f1 = (v) => v.toFixed(1);
@@ -16,6 +16,9 @@ const mix = (stops, t) => {
 // weather map, or by the height within the map.
 const TEMP = [[10, [196, 181, 230]], [28, [170, 190, 236]], [42, [165, 214, 236]], [54, [176, 226, 205]], [64, [214, 236, 178]], [74, [252, 240, 170]], [84, [253, 211, 146]], [95, [247, 172, 133]], [110, [228, 134, 134]]];
 const TOPO = [[0, [226, 238, 214]], [0.35, [243, 242, 220]], [0.7, [245, 230, 205]], [1, [236, 214, 192]]];
+
+const DEPTH = [[0, [220, 240, 248]], [0.5, [165, 203, 229]], [1, [112, 163, 208]]];
+const LAND = 'rgb(239,230,207)';
 
 const ringPath = (rings) => rings.map((r) => `M${r.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`).join('');
 const linePath = (l) => `M${l.pts.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}`;
@@ -33,18 +36,21 @@ export const arrow = (x, y, dx, dy, cls, w = 3, big = false) => {
 export function baseMap(p, big) {
   const { map, kind, F } = p;
   const temp = kind === 'temp';
-  const color = (v) => (temp ? mix(TEMP, v) : mix(TOPO, (v - map.lo) / (map.hi - map.lo)));
+  const color = (v) => (temp ? mix(TEMP, v) : F.depth ? (v < 0 ? LAND : mix(DEPTH, v / map.hi)) : mix(TOPO, (v - map.lo) / (map.hi - map.lo)));
   const fs = SIZES[big ? 'big' : 'normal'];
   const L = map.levels;
   // (topographic maps are tinted from one index contour to the next)
-  const tinted = L.filter((l) => l.index);
-  const band = F.step * F.every;
+  const tinted = L.filter((l) => l.index || F.depth);
+  const band = F.step * (F.depth ? 1 : F.every);
   let out = `<rect width="${W}" height="${H}" fill="${color((tinted[0]?.level ?? map.lo) - band / 2)}"/>`;
   for (const l of tinted) out += `<path d="${ringPath(l.rings)}" fill="${color(l.level + band / 2)}" fill-rule="evenodd"/>`;
-  if (temp) out += `<path class="states" d="${STATES}"/>`;
+  // the United States stands out from the land and sea around it, which is a little darker
+  if (temp) out += `<path class="abroad" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z${OUTLINE}"/><path class="states" d="${STATES}"/><path class="outline" d="${OUTLINE}"/>`;
   const bold = temp ? 1.5 : 1.9;
-  for (const l of L) out += `<path class="contour ${kind}" d="${l.lines.map(linePath).join('')}" stroke-width="${(l.index ? bold : 0.8) * (big ? 1.25 : 1)}"/>`;
-  for (const l of map.labels[big ? 'big' : 'normal']) out += `<text class="level ${kind}" transform="translate(${f1(l.x)} ${f1(l.y)}) rotate(${l.angle.toFixed(0)})" dy="${f1(fs * 0.35)}" font-size="${fs}">${l.level}</text>`;
+  const look = F.depth ? 'depth' : kind;
+  const width = (l) => (F.depth && l.level === 0 ? 2.4 : l.index ? (F.depth ? 1.5 : bold) : 0.8);
+  for (const l of L) out += `<path class="contour ${look}" d="${l.lines.map(linePath).join('')}" stroke-width="${width(l) * (big ? 1.25 : 1)}"/>`;
+  for (const l of map.labels[big ? 'big' : 'normal']) out += `<text class="level ${look}" transform="translate(${f1(l.x)} ${f1(l.y)}) rotate(${l.angle.toFixed(0)})" dy="${f1(fs * 0.35)}" font-size="${fs}">${l.level}</text>`;
   // the axes, in the lower left corner
   const [ox, oy, s] = [20, H - 20, big ? 38 : 34];
   out += `<g class="axes"><rect x="5" y="${H - (big ? 78 : 68)}" width="${big ? 74 : 64}" height="${big ? 73 : 63}" rx="7"/>${arrow(ox, oy, s, 0, 'axis', 1.6)}${arrow(ox, oy, 0, -s, 'axis', 1.6)}<text x="${ox + s + (big ? 9 : 7)}" y="${oy + 4}" font-size="${big ? 23 : 15}">x</text><text x="${ox - 1}" y="${oy - s - 3}" font-size="${big ? 23 : 15}">y</text></g>`;

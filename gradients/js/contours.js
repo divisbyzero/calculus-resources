@@ -107,7 +107,7 @@ export function allContours(F) {
     if (x > hi) hi = x;
   }
   const out = [];
-  for (let n = Math.ceil(lo / F.step); n * F.step <= hi; n++) out.push({ ...trace(v, n * F.step), index: n % F.every === 0 });
+  for (let n = F.depth ? 0 : Math.ceil(lo / F.step); n * F.step <= hi; n++) out.push({ ...trace(v, n * F.step), index: n % F.every === 0 });
   return { lo, hi, levels: out };
 }
 
@@ -186,6 +186,7 @@ export function labeledNear(F, levels, labels, p) {
       y += (way * 4 * d.fy) / d.g;
       if (x < 0 || y < 0 || x > W || y > H) break;
       const w = F.value(x, y);
+      if (F.depth && w < -F.step) break;
       const n = Math.floor(v / big) !== Math.floor(w / big) ? Math.max(Math.floor(v / big), Math.floor(w / big)) * big : null;
       v = w;
       if (n === null) continue;

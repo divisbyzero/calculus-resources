@@ -29,41 +29,8 @@ body {
 .site-header h1 i { font-family: "Times New Roman", serif; font-size: 1.12em; padding-right: 0.04em; }
 .home { color: var(--muted); font-size: 0.88rem; }
 
-/* ---------- picker ---------- */
-.picker { max-width: 1200px; margin: 0.6rem auto 0; padding: 0 1.5rem; }
-.picker-title {
-  margin: 0 0 0.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted);
-}
-.picker-group {
-  --g: var(--accent); --g-soft: #eff6ff; --g-hover: #f8fbff;
-  display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; align-items: center;
-  background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--g);
-  border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 0.6rem;
-}
-.picker-group[data-activity="guided"] { --g: var(--guided); --g-soft: #f0fdfa; --g-hover: #f7fefc; }
-.group-label { display: flex; flex-direction: column; gap: 0.15rem; }
-.group-name { font-weight: 700; font-size: 1.05rem; color: var(--g); }
-.group-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
-.mode-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.55rem; }
-.mode-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mode-cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.mode-cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.mode-cards.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.mode-card {
-  font: inherit; text-align: left; cursor: pointer; min-height: 3.4rem;
-  display: flex; flex-direction: column; justify-content: center; gap: 0.1rem;
-  padding: 0.5rem 0.75rem; border-radius: 10px;
-  border: 1px solid #cbd5e1; background: var(--panel); color: var(--ink);
-  transition: border-color 0.12s, background 0.12s, transform 0.12s, box-shadow 0.12s;
-}
-.mode-card:hover { border-color: var(--g); background: var(--g-hover); transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); }
-.mode-card:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
-.mode-card.active { border-color: var(--g); background: var(--g-soft); box-shadow: inset 0 0 0 1px var(--g); }
-.mode-card.active .mode-title { color: var(--g); }
-.mode-title { font-weight: 600; font-size: 0.98rem; }
-.mode-sub { color: var(--muted); font-size: 0.84rem; line-height: 1.3; }
-.mode-card i, .problem-kind i { font-family: "Times New Roman", serif; font-size: 1.1em; }
+
+.problem-kind i { font-family: "Times New Roman", serif; font-size: 1.1em; }
 
 /* ---------- layout ---------- */
 .layout {
@@ -73,20 +40,13 @@ body {
 .layout > * { min-width: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; }
 
-@media (max-width: 1060px) {
-  .picker-group { grid-template-columns: 1fr; gap: 0.55rem; }
-  .mode-cards.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .group-label { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; }
-}
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; padding: 0.8rem; }
   .site-header { padding: 1rem 0.8rem 0; }
-  .picker { padding: 0 0.8rem; }
   .panel { padding: 0.8rem; }
-  .mode-cards, .mode-cards.three, .mode-cards.four, .mode-cards.six { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .picker-group { padding: 0.7rem; }
-  .group-desc { display: none; }
-  .mode-sub { display: none; }
+
+  
+  
 }
 
 /* ---------- work panel ---------- */
@@ -222,32 +182,12 @@ body {
 
 [hidden] { display: none !important; }
 
-/* ---------- the two toggles: which functions new problems may use ---------- */
-.options {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1.3rem;
-  padding: 0.3rem 0.2rem 0.2rem;
-}
-.options-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.options .switch { font-size: 0.92rem; }
-.opt-eg { color: var(--muted); font-size: 0.86em; }
-.switch:has(input:checked) .opt-eg { color: var(--muted); }
-.options-note { font-size: 0.85rem; color: var(--guided); }
-@media (max-width: 600px) { .opt-eg { display: none; } }
 
 /* the typeset / plain text switch at the bottom of the page */
 .entry-note { margin: 0.4rem 0 0; }
 .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer; }
 .link-btn:hover { color: #1d4ed8; }
-/* Mixed practice: its own row under the two topic rows, since it draws from both */
-.picker-group[data-activity="mixed"] { --g: #7c3aed; --g-soft: #f5f3ff; --g-hover: #faf8ff; }
-.mode-cards.one { grid-template-columns: minmax(0, 1fr); }
-.mode-cards.one .mode-card { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 0.75rem; min-height: 2.6rem; }
-@media (max-width: 900px) {
-  .mode-cards.one { grid-template-columns: minmax(0, 1fr); }
-  /* three short titles fit on one row, so the row has no gap */
-  .mode-cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 420px) { .mode-cards.three .mode-card { padding: 0.45rem 0.5rem; } .mode-cards.three .mode-title { font-size: 0.9rem; } }
+
 /* one-answer problems: the step card without its frame */
 .single-step { border: 0; background: none; }
 .single-step .step-body { padding: 0.2rem 0 0.2rem; }
@@ -314,7 +254,7 @@ body {
 /* ---------- embedded (index.html?embed): just the problem, for a frame in course notes ---------- */
 .embed-foot, .embed-only { display: none; }
 body.embed { background: #fff; }
-body.embed .site-header, body.embed .picker, body.embed .site-credit, body.embed .share-note { display: none !important; }
+body.embed .site-header, body.embed .site-credit, body.embed .share-note { display: none !important; }
 body.embed .layout { padding: 0.4rem; max-width: none; }
 body.embed .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3rem 1rem; padding: 0.2rem 0.6rem 0.6rem; text-align: left; }
 body.embed .site-footer p { margin: 0; }
@@ -325,32 +265,14 @@ body.embed .embed-only { display: inline-flex; }
 body.embed .method-panel, body.embed .ref-reminder { display: none !important; }
 body.embed .layout { grid-template-columns: minmax(0, 1fr); }
 /* in a frame with group=: that group's buttons, compact, above the problem (and its switch, if it applies) */
-body.embed.embed-picker .picker { display: block !important; max-width: none; margin: 0; padding: 0.4rem 0.4rem 0; }
-body.embed .picker-title, body.embed .picker-group:not(.embed-shown), body.embed .picker .options:not(.embed-shown) { display: none; }
-body.embed .picker-group.embed-shown { display: block; padding: 0; margin: 0 0 0.3rem; border: none; background: none; }
-body.embed .picker-group.embed-shown .group-label { display: none; }
-body.embed .picker .mode-card { min-height: 2.5rem; padding: 0.35rem 0.7rem; }
-body.embed .picker .mode-sub { display: none; }
-body.embed .picker .options { padding: 0 0.2rem; }
-body.embed .picker .options-label { display: none; }
-@media (max-width: 420px) { body.embed .picker .mode-title { font-size: 0.9rem; } }
-@media (min-width: 640px) {
-  body.embed .picker .mode-cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body.embed .picker .mode-cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-body.embed .picker .options.embed-shown { margin-bottom: 0.4rem; }
+
+
+
 
 /* ======================================================================
    Gradients and Contour Maps
    ====================================================================== */
-.picker-group[data-activity="rates"] { --g: var(--guided); --g-soft: #f0fdfa; --g-hover: #f7fefc; }
-.picker-group[data-activity="critical"] { --g: #b45309; --g-soft: #fffbeb; --g-hover: #fffdf5; }
-.opt-radio { display: inline-flex; border: 1px solid #cbd5e1; border-radius: 999px; overflow: hidden; background: #fff; }
-.opt-radio label { position: relative; font-size: 0.88rem; padding: 0.22rem 0.8rem; color: var(--muted); cursor: pointer; }
-.opt-radio label + label { border-left: 1px solid #cbd5e1; }
-.opt-radio input { position: absolute; opacity: 0; pointer-events: none; }
-.opt-radio label:has(input:checked) { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
-.opt-radio label:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+
 
 .map-host { max-width: 700px; margin: 0.5rem auto 0.6rem; }
 .map-host svg { display: block; width: 100%; height: auto; border-radius: 4px; user-select: none; -webkit-user-select: none; }
@@ -358,11 +280,15 @@ body.embed .picker .options.embed-shown { margin-bottom: 0.4rem; }
 .map-host svg:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 /* while a vector is being drawn, a finger on the map draws instead of scrolling the page */
 svg[data-tool="arrow"], svg[data-tool="point"] { cursor: crosshair; touch-action: none; }
-.states { fill: none; stroke: #475569; stroke-opacity: 0.28; stroke-width: 0.8; stroke-linejoin: round; }
+.abroad { fill: #1e293b; fill-opacity: 0.2; }
+.states { fill: none; stroke: #475569; stroke-opacity: 0.55; stroke-width: 0.9; stroke-linejoin: round; }
+.outline { fill: none; stroke: #475569; stroke-width: 1.7; stroke-linejoin: round; }
 .contour { fill: none; stroke: #334155; stroke-linejoin: round; }
 .contour.topo { stroke: #9a5b34; }
+.contour.depth { stroke: #24557f; }
 .level { text-anchor: middle; font-weight: 700; fill: #1e293b; stroke: #fff; stroke-width: 0.26em; stroke-linejoin: round; paint-order: stroke; }
 .level.topo { fill: #7c3f1d; }
+.level.depth { fill: #17446c; }
 .map-host text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .frame { fill: none; stroke: #334155; }
 .axes rect { fill: #fff; fill-opacity: 0.9; stroke: #cbd5e1; }
@@ -395,8 +321,8 @@ svg[data-tool="arrow"], svg[data-tool="point"] { cursor: crosshair; touch-action
 .choices.row2 .choice, .choices.row3 .choice { min-height: 2.6rem; padding: 0.4rem 0.85rem; justify-content: center; }
 .choice.correct::after, .choice.wrong::after { margin-left: 0.2rem; }
 .msg.shown { background: #f5f3ff; border-color: #a78bfa; }
-.progress-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin: 0 0 0.6rem; }
-.dotbtn { font: inherit; font-size: 0.9rem; font-weight: 600; width: 2.1rem; height: 2.1rem; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; color: #64748b; cursor: pointer; }
+.progress-row { display: flex; justify-content: center; gap: clamp(0.15rem, 1vw, 0.35rem); margin: 0 0 0.6rem; }
+.dotbtn { font: inherit; font-size: 0.9rem; font-weight: 600; flex: 0 1 2.1rem; min-width: 0; aspect-ratio: 1; padding: 0; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; color: #64748b; cursor: pointer; }
 .dotbtn:disabled { color: #94a3b8; background: #f8fafc; cursor: default; }
 .dotbtn.done { background: #dcfce7; border-color: #86efac; color: #14532d; }
 .dotbtn.shown { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
@@ -405,9 +331,8 @@ svg[data-tool="arrow"], svg[data-tool="point"] { cursor: crosshair; touch-action
 .total { text-align: center; margin: 0 0 0.6rem; font-size: 0.95rem; color: #334155; }
 .reference ul { margin: 0.4rem 0; padding-left: 1.1rem; }
 .reference li { margin: 0.45rem 0; }
-@media (max-width: 420px) { .picker-group[data-activity="mixed"] .mode-card { min-height: 2.5rem; } .choices.row3 .choice { padding: 0.4rem; font-size: 0.95rem; } }
+@media (max-width: 420px) {  .choices.row3 .choice { padding: 0.4rem; font-size: 0.95rem; } }
 .nowrap { white-space: nowrap; }
-.mode-sub i { padding-right: 0.12em; }
+
 .hero-mark.upright { font-size: 1.35rem; }
 .hero-mark i { font-family: "Times New Roman", serif; padding-right: 0.06em; }
-@media (max-width: 420px) { .progress-row { gap: 0.2rem; } .dotbtn { width: 1.75rem; height: 1.75rem; font-size: 0.85rem; } }

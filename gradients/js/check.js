@@ -25,7 +25,7 @@ export function checkArrow(p, angle, words) {
 // the level curve.
 function checkZero(p, angle, off, words) {
   if (Math.abs(off - 90) <= ARROW_TOLERANCE) return yes(p.solution);
-  const u = '$\\vec{\\mathbf u}$';
+  const u = '$\\vec{\\mathbf w}$';
   if (p.chords.some((t) => Math.cos(angle - t) > Math.cos(Math.PI / 18))) return no(`The tip of your vector is back on the level curve, but ${u} should point the way the curve goes <i>at $${p.at.id}$</i>. The curve bends, so that’s a different direction: along the tangent line at $${p.at.id}$.`);
   if (off <= 25 || off >= 155) return no(`Your ${u} is perpendicular to the level curve. That’s the direction in which the ${words.value} ${off < 90 ? 'increases' : 'decreases'} <i>fastest</i>, so the rate of change isn’t zero.`);
   return no(`Going in the direction of your ${u}, you cross the level curves toward ${off < 90 ? words.higher : words.lower} values, so the rate of change is ${off < 90 ? 'positive' : 'negative'}. Which way can you go without crossing them?`);
@@ -33,7 +33,11 @@ function checkZero(p, angle, off, words) {
 
 export function checkSteeper(p, id, words) {
   if (id === p.answer) return yes(p.solution);
-  return no(`The contours near $${id}$ are farther apart than near $${p.answer}$. Where the contours are far apart, does the ${words.value} change quickly or slowly?`);
+  return no(
+    p.less
+      ? `The contours near $${id}$ are closer together than near $${p.answer}$. Where the contours are close together, does the ${words.value} change quickly or slowly?`
+      : `The contours near $${id}$ are farther apart than near $${p.answer}$. Where the contours are far apart, does the ${words.value} change quickly or slowly?`,
+  );
 }
 
 export function checkSign(p, s, words) {
@@ -55,13 +59,14 @@ export function checkPoint(p, F, crit, at, tol, words) {
   const near = [...crit].sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y));
   const right = near.find((c) => c.type === p.want && hit(c));
   if (right) return { ...yes(p.solution), hit: right };
+  if (F.depth && F.value(at.x, at.y) < 0) return no('That’s on land, where the depth isn’t defined. Look in the water.');
   const other = near.find(hit);
   if (other) {
-    const why = { max: `the ${words.value} gets lower in every direction from it`, min: `the ${words.value} gets higher in every direction from it`, saddle: `the ${words.value} goes up in two opposite directions and down in the two between them` }[other.type];
+    const why = { max: `the ${words.value} decreases in every direction from it`, min: `the ${words.value} increases in every direction from it`, saddle: `the ${words.value} increases in two opposite directions and decreases in the two between them` }[other.type];
     return no(`That looks like a ${NAME[other.type]}: ${why}. Look for a ${NAME[p.want]}.`);
   }
   const close = near.find((c) => c.type === p.want && Math.hypot(c.x - at.x, c.y - at.y) < 2.3 * tol);
-  if (close) return no(`You’re close. ${p.want === 'saddle' ? 'Move to the middle of the pass, between the contours that bend away from each other.' : 'Move to the middle of the closed contours.'}`);
+  if (close) return no(`You’re close. ${p.want === 'saddle' ? 'Move to the middle, between the contours that bend away from each other.' : 'Move to the middle of the closed contours.'}`);
   if (p.want !== 'saddle' && (at.x < 25 || at.y < 25 || at.x > W - 25 || at.y > H - 25)) return no('That’s at the edge of the map, where you can’t see what happens on every side. Look for closed contours.');
-  return no(`Here the ${words.value} keeps rising in one direction and falling in the opposite one, so the gradient isn’t zero. ${p.want === 'saddle' ? 'Look for a pass between two highs, or between two lows.' : 'Look for closed contours.'}`);
+  return no(`Here the ${words.value} keeps increasing in one direction and decreasing in the opposite one, so the gradient isn’t zero. ${p.want === 'saddle' ? `Look ${words.pass}.` : 'Look for closed contours.'}`);
 }

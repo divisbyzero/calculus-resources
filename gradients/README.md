@@ -4,20 +4,23 @@ A practice page for multivariable calculus: reading gradients, rates of change a
 curves of a function. Students answer on the map itself, by drawing a vector or clicking a point. Nothing is graded or
 recorded. (For making maps for class and exams, see the instructors' tool in `contour-maps/`.)
 
-There are two kinds of map: **temperature** maps, with contours every 5°F over a faint outline of the United States and
-real cities as the points, and **topographic** maps, with contours every 10 feet or meters and a heavier, numbered one
-every 50. The **Map** setting chooses one kind or either, and is remembered in the browser.
+There are three types of map, and **New map** gives a different type from the one before it:
 
-| Button | The student… |
+- **temperature** maps, with contours every 5°F over a map of the United States and real cities as the points;
+- **topographic** maps, with contours every 10 feet or meters and a heavier, numbered one every 50;
+- **depth** maps of a lake or of the sea along a coast, with contours every 10 feet or meters and a number on every second one.
+  The land is plain, so there is only one function on the map, and the shoreline is the level curve where the depth is 0.
+
+Each problem is one map with 11 questions, in random order:
+
+| Question | The student… |
 | --- | --- |
-| Gradient vectors | draws $\nabla f$ at a point by dragging. Only the direction counts, within 15°. The gradient never points within 35° of a maximum, so aiming at the maximum, a common mistake, is always wrong (and gets its own message) |
-| Comparing rates of change | clicks the one of two points where $\lvert \nabla f \rvert$ is greater (by a factor of at least 2.2) |
-| Partial derivatives | says whether $f_x$ or $f_y$ is positive, negative or zero at a point |
-| Directional derivatives | says whether $D_{\vec u} f$ is positive, negative or zero, for a unit vector $\vec u$ drawn on the map |
-| Directions of zero change | draws a vector $\vec u$ with $D_{\vec u} f = 0$: either way along the level curve, within 15°. The level curve always bends enough there that a vector with its tip back on the curve, a common mistake, is wrong (and gets its own message) |
-| Maxima, minima and saddle points | clicks a point that could be a local maximum, a local minimum or a saddle point. Any correct one counts, and so does a click near it |
-| Exam-style set | answers nine questions about one map: the gradient at two points, where it's greater, a direction of zero change, a partial derivative, two directional derivatives, a maximum or minimum, and a saddle point |
-| Mixed practice | gets a problem from any of the first six topics |
+| The gradient, at two points | draws $\nabla f$ by dragging. Only the direction counts, within 15°. The gradient never points within 35° of a maximum (28° in a lake), so aiming at the maximum, a common mistake, is always wrong (and gets its own message) |
+| Comparing rates of change | clicks the one of those two points where $\lvert \nabla f \rvert$ is greater, or smaller (by a factor of at least 2.2) |
+| A direction of zero change | draws a vector $\vec w$ with $D_{\vec w} f = 0$: either way along the level curve, within 15°. The level curve always bends enough there that a vector with its tip back on the curve, a common mistake, is wrong (and gets its own message) |
+| Both partial derivatives | says whether $\frac{\partial f}{\partial x}$ is positive, negative or zero at one of the points, and $\frac{\partial f}{\partial y}$ at one of them |
+| Two directional derivatives | does the same for $D_{\vec u} f$ and $D_{\vec v} f,$ with the unit vectors drawn at the third point. One is zero, and the other is positive or negative |
+| A local maximum, a local minimum and a saddle point | clicks one on the map. Any correct one counts, and so does a click near it |
 
 - **After each answer** the map shows why: the gradient with the level curve's tangent line (dashed), the two gradients
   to the same scale, or the directions in which a saddle point goes up (solid) and down (dashed). Every
@@ -28,8 +31,8 @@ every 50. The **Map** setting chooses one kind or either, and is remembered in t
 - Each question has two **Hints** and **Show answer** (asks to be pressed twice).
 - **Keyboard:** the arrow keys turn the vector or move the marker (Shift: small steps), and Enter checks.
 
-A problem code (at the bottom of the page and in the address) such as `gradient-temp-4821` or `set-topo-4821` brings
-back the same problem, and a link to a topic, such as `#critical`, opens a new problem of that kind.
+A problem code (at the bottom of the page and in the address) such as `temp-4821`, `topo-4821`, `lake-4821` or `coast-4821`
+brings back the same map and questions, and `#temp`, `#topo`, `#lake` or `#coast` opens a new map of that kind.
 
 ## How the maps are made
 
@@ -37,13 +40,14 @@ Each map is a formula (a tilt, a few long waves and some stretched bell-shaped b
 are known exactly. Random maps are made until one passes every test that its questions need, so that each question
 has one clear answer:
 
+- a depth map has one body of water, with land all around a lake or along one side of a coast, and at most two islands;
 - no contours run together, and none of the numbers cover a point, a vector or each other;
 - at a point with a question, the contours nearby are nearly straight and evenly spaced, with a number close by;
 - a point where students draw a vector is on a contour, so that they can see whether the vector is perpendicular or
   tangent to it (a city may be moved by up to about 30 miles for this);
 - a rate of change is either exactly zero (the direction runs along the contour) or at least about 55% of
   $\lvert \nabla f \rvert$ in size, so it's never a close call;
-- each question about a maximum, minimum or saddle point has at least one that stands out: closed contours with numbers
+- there is at least one maximum, one minimum and one saddle point that stands out: closed contours with numbers
   around it, or a pass with clear rises and falls.
 
 ## Embedding in course notes
@@ -54,16 +58,12 @@ in the full app. Each address below starts with `https://divisbyzero.github.io/c
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed#gradient` | a new problem of that kind; **New problem** gives more of it |
-| `index.html?embed&types=partial,directional` | random problems of these kinds only |
-| `index.html?embed#set-temp-4821` | that exact problem; **New problem** gives more of the same kind |
-| `index.html?embed&map=topo#critical` | topographic maps only (`temp`: temperature maps only) |
-| `index.html?embed&group=gradient` | the Gradient vectors and Comparing rates of change buttons above the problem, so students choose, and the **Map** setting (unless `map` is in the address) |
-| `index.html?embed&group=rates` | the Partial derivatives, Directional derivatives and Directions of zero change buttons |
-| `index.html?embed&group=mixed` | the Exam-style set and Mixed practice buttons |
+| `index.html?embed` | a map of any type; **New map** gives another |
+| `index.html?embed&map=topo` | topographic maps only (`temp`: temperature, `depth`: lakes and coasts, `lake`, `coast`) |
+| `index.html?embed&map=temp,topo` | only these types |
+| `index.html?embed#temp-4821` | that exact map and its questions first; **New map** gives another of any type (or of the types in `map`) |
 
-The kinds, for `types=` and after `#`: `gradient`, `steeper`, `partial`, `directional`, `zero`, `critical`, `set`, `mixed`.
-Critical points is one kind, so use `#critical`. The reference panel isn't shown in a frame.
+The `map` setting works in the full app's address too. The reference panel isn't shown in a frame.
 
 ## Files
 
@@ -79,6 +79,6 @@ Critical points is one kind, so use `#critical`. The reference panel isn't shown
 
 ## Tests
 
-`node gradients/tests/problems.test.mjs` (from the repository) checks every topic on both kinds of map, for 60 seeds
+`node gradients/tests/problems.test.mjs` (from the repository) checks every kind of map, for 200 seeds
 each (give another number to change that). It works out each answer again from the function's values alone, checks that
 it's clear, and checks the contours, the numbers, the accepted and refused answers, the feedback and the math.

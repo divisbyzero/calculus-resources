@@ -5,40 +5,78 @@
 export const W = 700;
 export const H = 430;
 
-// kind: 'temp' (contours every 5 degrees) or 'topo' (every 10 units, every fifth one darker and labeled)
+// kind: 'temp' (contours every 5 degrees), 'topo' (every 10 units, every fifth one darker and labeled),
+// or the depth of the water in a 'lake' or off a 'coast' (every 10, every second one labeled). The depth is
+// 0 at the shore, and where it would be negative there is land, with no contours.
 export const KINDS = {
   temp: { step: 5, every: 1, unit: 5 },
   topo: { step: 10, every: 5, unit: 25 },
+  lake: { step: 10, every: 2, unit: 20 },
+  coast: { step: 10, every: 2, unit: 20 },
 };
+
+export const isDepth = (kind) => kind === 'lake' || kind === 'coast';
+
+// The broad shape of a depth map, as one big bump: a basin, or a shelf that gets deeper away from the land on
+// one side. (flat: the bottom is nearly level, and drops off near the shore, as exp(−m²/2) in place of exp(−m/2).)
+// Its depth, before the deep and shallow spots are added, is level + a·exp(…).
+function basin(r, kind, u) {
+  if (kind === 'lake') return { flat: true, level: u(-80, -68), x: W / 2 + u(-15, 15), y: H / 2 + u(-8, 8), a: u(155, 180), p: 1 / u(282, 300) ** 2, q: 1 / u(158, 170) ** 2, c: 1, s: 0 };
+  const side = r.int(0, 3); // where the land is: west, east, north or south
+  const L = side < 2 ? W : H;
+  const far = 1 / (u(0.52, 0.6) * L) ** 2;
+  return { level: u(-90, -75), x: [W, 0, W / 2, W / 2][side], y: [H / 2, H / 2, H, 0][side], a: u(190, 220), p: side < 2 ? far : 0, q: side < 2 ? 0 : far, c: 1, s: 0 };
+}
 
 export function makeField(r, kind) {
   const temp = kind === 'temp';
+  const depth = isDepth(kind);
   const u = (a, b) => a + (b - a) * r.next();
   const I = temp ? 5 : 45;
-  const gx = u(-0.004, 0.004) * I;
-  const gy = (temp ? u(0.012, 0.02) : u(-0.005, 0.005)) * I; // it's warmer in the south
-  const c0 = temp ? u(38, 62) : 50 * r.int(12, 60);
+  const base = depth ? basin(r, kind, u) : null;
+  const gx = depth ? 0 : u(-0.004, 0.004) * I;
+  const gy = depth ? 0 : (temp ? u(0.01, 0.017) : u(-0.005, 0.005)) * I; // it's warmer in the south
+  const c0 = depth ? base.level : temp ? u(38, 62) : 50 * r.int(12, 60);
   const waves = [0, 1, 2].map(() => {
     const [t, k] = [u(0, 2 * Math.PI), (2 * Math.PI) / u(380, 700)];
-    return { a: I * u(0.2, 0.6), kx: k * Math.cos(t), ky: k * Math.sin(t), p: u(0, 2 * Math.PI) };
+    return { a: I * u(0.2, 0.6) * (depth ? 0.3 : 1), kx: k * Math.cos(t), ky: k * Math.sin(t), p: u(0, 2 * Math.PI) };
   });
   // two bumps of the same sign side by side (there is often a saddle between them), one of the other
   // sign, and a few more, spread out
   const bumps = [];
+  const wide = kind === 'lake' ? 0.66 : depth ? 0.88 : 1;
   const add = (x, y, sign) => {
     const t = u(0, Math.PI);
-    bumps.push({ x, y, a: sign * I * u(2.2, 4.4), p: 1 / u(46, 78) ** 2, q: 1 / u(46, 88) ** 2, c: Math.cos(t), s: Math.sin(t) });
+    bumps.push({ x, y, a: sign * I * (temp ? u(3.4, 5.4) : depth ? (kind === 'lake' ? (sign > 0 ? u(0.75, 1.6) : u(1.25, 2.1)) : sign > 0 ? u(1.25, 2.2) : u(1.75, 2.6)) : u(2.2, 4.4)), p: 1 / (u(46, 78) * wide) ** 2, q: 1 / (u(46, 88) * wide) ** 2, c: Math.cos(t), s: Math.sin(t) });
   };
   const s0 = r.sign();
-  const [x0, y0, t0, d0] = [u(110, W - 110), u(90, H - 90), u(0, 2 * Math.PI), u(150, 210)];
-  add(x0, y0, s0);
-  add(Math.min(W - 60, Math.max(60, x0 + d0 * Math.cos(t0))), Math.min(H - 60, Math.max(60, y0 + d0 * Math.sin(t0))), s0);
-  for (let i = 0, n = r.int(2, 4); i < n; i++) {
-    for (let k = 0; k < 12; k++) {
-      const [x, y] = [u(50, W - 50), u(50, H - 50)];
-      if (bumps.some((b) => Math.hypot(b.x - x, b.y - y) < 135)) continue;
-      add(x, y, i ? r.sign() : -s0);
-      break;
+  if (depth) {
+    // (in the water, not near the shore)
+    const under = (x, y) => {
+      const m = base.p * (x - base.x) ** 2 + base.q * (y - base.y) ** 2;
+      return base.level + base.a * Math.exp(-(base.flat ? m * m : m) / 2);
+    };
+    const signs = kind === 'lake' ? [-1, 1, -1, 1, -1] : [s0, s0, -s0, -s0, r.sign()].slice(0, r.int(4, 5));
+    for (const sign of signs) {
+      for (let k = 0; k < 25; k++) {
+        const [x, y] = [u(60, W - 60), u(60, H - 60)];
+        if (under(x, y) < 45 || bumps.some((b) => Math.hypot(b.x - x, b.y - y) < 135)) continue;
+        add(x, y, sign);
+        break;
+      }
+    }
+    bumps.push(base);
+  } else {
+    const [x0, y0, t0, d0] = [u(110, W - 110), u(90, H - 90), u(0, 2 * Math.PI), u(150, 210)];
+    add(x0, y0, s0);
+    add(Math.min(W - 60, Math.max(60, x0 + d0 * Math.cos(t0))), Math.min(H - 60, Math.max(60, y0 + d0 * Math.sin(t0))), s0);
+    for (let i = 0, n = r.int(2, 4); i < n; i++) {
+      for (let k = 0; k < 12; k++) {
+        const [x, y] = [u(50, W - 50), u(50, H - 50)];
+        if (bumps.some((b) => Math.hypot(b.x - x, b.y - y) < 135)) continue;
+        add(x, y, i ? r.sign() : -s0);
+        break;
+      }
     }
   }
   for (const b of bumps) {
@@ -52,7 +90,8 @@ export function makeField(r, kind) {
     for (const w of waves) v += w.a * Math.sin(w.kx * x + w.ky * y + w.p);
     for (const b of bumps) {
       const [dx, dy] = [x - b.x, y - b.y];
-      v += b.a * Math.exp(-(b.A * dx * dx + 2 * b.B * dx * dy + b.C * dy * dy) / 2);
+      const m = b.A * dx * dx + 2 * b.B * dx * dy + b.C * dy * dy;
+      v += b.a * Math.exp(-(b.flat ? m * m : m) / 2);
     }
     return v;
   };
@@ -72,6 +111,18 @@ export function makeField(r, kind) {
     for (const b of bumps) {
       const [dx, dy] = [x - b.x, y - b.y];
       const [l, m] = [b.A * dx + b.B * dy, b.B * dx + b.C * dy];
+      if (b.flat) {
+        const n = l * dx + m * dy;
+        const e = b.a * Math.exp((-n * n) / 2);
+        const [gx, gy] = [2 * n * l, 2 * n * m]; // the gradient of n²/2
+        v += e;
+        fx -= e * gx;
+        fy -= e * gy;
+        xx += e * (gx * gx - 4 * l * l - 2 * n * b.A);
+        xy += e * (gx * gy - 4 * l * m - 2 * n * b.B);
+        yy += e * (gy * gy - 4 * m * m - 2 * n * b.C);
+        continue;
+      }
       const e = b.a * Math.exp(-(l * dx + m * dy) / 2);
       v += e;
       fx -= e * l;
@@ -82,7 +133,7 @@ export function makeField(r, kind) {
     }
     return { v, fx, fy, g: Math.hypot(fx, fy), xx, xy, yy };
   };
-  return { value, all, kind, ...KINDS[kind] };
+  return { value, all, kind, depth, ...KINDS[kind] };
 }
 
 // Every critical point on the map: { x, y, v, type: 'max' | 'min' | 'saddle', up } (Newton's method from a
@@ -135,7 +186,8 @@ export function isClear(F, c, others) {
     const t = (2 * Math.PI * i) / N;
     let [hi, lo] = [0, 0];
     for (let d = 10; d <= 82; d += 8) {
-      const w = (F.value(c.x + d * Math.cos(t), c.y + d * Math.sin(t)) - c.v) / F.unit;
+      const v = F.value(c.x + d * Math.cos(t), c.y + d * Math.sin(t));
+      const w = ((F.depth ? Math.max(0, v) : v) - c.v) / F.unit; // (there are no contours on land)
       hi = Math.max(hi, w);
       lo = Math.min(lo, w);
     }

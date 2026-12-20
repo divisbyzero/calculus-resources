@@ -1,10 +1,9 @@
-// The page: the topics, the map, and the question being worked on. A problem has one part, or several
-// on the same map (an exam-style set), done in order.
-import { TOPICS, MAP_KINDS, ARROW, generate } from './problems.js';
+// The page: one map, and the questions about it, done in order.
+import { MAP_KINDS, ARROW, generate } from './problems.js';
 import { checkArrow, checkSteeper, checkSign, checkPoint } from './check.js';
 import { baseMap, mark, solutionMarks, answers, arrow, starAt, boxAt } from './draw.js';
 import { W, H } from './field.js';
-import { EMBED, groupKinds, nextKind, setUpEmbed } from './embed.js';
+import { setUpEmbed } from './embed.js';
 
 const $ = (id) => document.getElementById(id);
 const katex = globalThis.katex;
@@ -12,59 +11,47 @@ const tex = (s, displayMode = false) => katex.renderToString(s, { throwOnError: 
 // (the span keeps "x-axis" on one line, and punctuation goes into the math, so that it stays there too)
 const math = (html) => html.replace(/\$[xy]\$-axis/g, '<span class="nowrap">$&</span>').replace(/\$([^$]+)\$([.,;?]?)/g, (_, t, end) => tex(t + end));
 
-const TITLES = {
-  gradient: 'Gradient vectors', steeper: 'Comparing rates of change', partial: 'Partial derivatives', directional: 'Directional derivatives', zero: 'Directions of zero change',
-  critical: 'Maxima, minima and saddle points', set: 'Exam-style set', mixed: 'Mixed practice',
-};
-const GROUP = { gradient: 'The gradient', steeper: 'The gradient', partial: 'Rates of change', directional: 'Rates of change', zero: 'Rates of change', critical: 'Critical points', set: 'Putting it all together' };
-
-const state = { topic: 'gradient', kind: 'temp', seed: 0, p: null, parts: [], now: 0, view: null, refOpen: false };
+const state = { kind: 'temp', seed: 0, p: null, parts: [], now: 0, view: null, refOpen: false };
 const params = new URLSearchParams(location.search);
 
-// ---------- the kind of map (remembered in the browser) ----------
+// ---------- the kind of map ----------
 
-const STORE = 'gradients:map';
-function savedMap() {
-  const asked = params.get('map');
-  if (MAP_KINDS.includes(asked)) return asked;
-  if (EMBED) return 'any';
-  try {
-    const s = localStorage.getItem(STORE);
-    return MAP_KINDS.includes(s) ? s : 'any';
-  } catch (e) {
-    return 'any';
-  }
+// map=temp, topo, depth (or lake, coast), or several, such as map=temp,topo: only these kinds.
+const TYPES = { temp: ['temp'], topo: ['topo'], depth: ['lake', 'coast'], lake: ['lake'], coast: ['coast'] };
+const NAMES = { temp: 'Temperature', topo: 'Topographic', lake: 'Depth', coast: 'Depth' };
+const asked = (params.get('map') ?? '').split(',').filter((t) => t in TYPES);
+const types = asked.length ? asked : ['temp', 'topo', 'depth'];
+const pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
+// A random kind, but another type of map than the one before it, if there is a choice.
+function randomKind() {
+  const others = types.filter((t) => !state.p || !TYPES[t].includes(state.kind));
+  return pick(TYPES[pick(others.length ? others : types)]);
 }
-const chosenMap = () => document.querySelector('input[name=map]:checked').value;
-const setMap = (v) => (document.querySelector(`input[name=map][value=${v}]`).checked = true);
 
-// ---------- problem codes: topic-kind-seed, such as gradient-temp-4821 ----------
+// ---------- problem codes: kind-seed, such as temp-4821 ----------
 
-const CODE_RE = new RegExp(`^#?(${TOPICS.join('|')})(?:-(${MAP_KINDS.join('|')}))?(?:-(\\d{1,9}))?$`);
-const isTopic = (t) => TOPICS.includes(t);
-const makeCode = (topic, kind, seed) => `${topic}-${kind}-${seed}`;
-function newCode(topic, kind = null) {
-  const k = kind || (chosenMap() === 'any' ? MAP_KINDS[Math.floor(Math.random() * 2)] : chosenMap());
+const CODE_RE = new RegExp(`^#?(${MAP_KINDS.join('|')})(?:-(\\d{1,9}))?$`);
+const makeCode = (kind, seed) => `${kind}-${seed}`;
+function newCode(kind = null) {
+  const k = kind || randomKind();
   let seed;
   do seed = 1000 + Math.floor(Math.random() * 9000);
   while (seed === state.seed);
-  return makeCode(topic, k, seed);
+  return makeCode(k, seed);
 }
 
 function load(code) {
   const m = CODE_RE.exec((code || '').trim());
-  if (!m || !m[2] || !m[3]) return load(newCode(m ? m[1] : 'gradient', m?.[2]));
-  const [, topic, kind, seed] = m;
-  Object.assign(state, { topic, kind, seed: +seed, now: 0, refOpen: false });
-  state.p = generate(topic, kind, +seed);
+  if (!m || !m[2]) return load(newCode(m?.[1]));
+  const [, kind, seed] = m;
+  Object.assign(state, { kind, seed: +seed, now: 0, refOpen: false });
+  state.p = generate(kind, +seed);
   state.parts = state.p.parts.map(() => ({ status: 'open', tries: [], hints: 0, confirm: false, message: null, angle: null, at: null, hit: null }));
   state.view = null;
-  const full = makeCode(topic, kind, +seed);
+  const full = makeCode(kind, +seed);
   if (location.hash.slice(1) !== full) history.replaceState(null, '', `#${full}`);
   $('problem-code').textContent = full;
   $('problem-code').href = `#${full}`;
-  $('options-note').textContent = '';
-  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === topic));
   render();
 }
 
@@ -90,7 +77,7 @@ function drawMap() {
   const s = state.parts[state.now];
   const part = current();
   const picking = i === null && open() && part.type === 'steeper';
-  // In a set, the vectors appear with the questions about them, and the points stay put.
+  // The vectors appear with the questions about them, and the points stay put.
   const about = i === null ? part : p.parts[i];
   let out = '';
   if (i !== null) out += solutionMarks(p, about, b, state.parts[i].hit);
@@ -253,9 +240,8 @@ function questionHtml() {
   const i = state.view ?? state.now;
   const part = p.parts[i];
   const s = parts[i];
-  const set = p.parts.length > 1;
   const done = s.status !== 'open';
-  let out = `<p class="ask">${set ? `<b class="letter">(${LETTER(i)})</b> ` : ''}${math(part.ask)}</p>`;
+  let out = `<p class="ask"><b class="letter">(${LETTER(i)})</b> ${math(part.ask)}</p>`;
   if (part.type === 'sign' || part.type === 'steeper') out += answerButtons(part, s);
   out += `<div class="hints">${part.hints.slice(0, s.hints).map((h) => `<div class="msg info small">${math(h)}</div>`).join('')}</div>`;
   const good = s.message && s.message.good;
@@ -264,14 +250,13 @@ function questionHtml() {
     const needsCheck = part.type === 'arrow' || part.type === 'point';
     const ready = part.type === 'arrow' ? s.angle !== null : s.at;
     out += `<div class="step-actions">${needsCheck ? `<button class="btn primary" type="button" data-act="check"${ready ? '' : ' disabled'}>Check</button>` : ''}<button class="btn" type="button" data-act="hint"${s.hints >= part.hints.length ? ' disabled' : ''}>${s.hints ? 'Another hint' : 'Hint'}</button><button class="btn last-resort${s.confirm ? ' confirming' : ''}" type="button" data-act="show">${s.confirm ? 'Really show it?' : 'Show answer'}</button></div>`;
-  } else if (set && state.now === i && i + 1 < p.parts.length) out += `<div class="step-actions"><button class="btn primary" type="button" data-act="next">Next question</button></div>`;
-  else if (set && state.view !== null && state.view !== state.now) out += `<div class="step-actions"><button class="btn" type="button" data-act="back">Back to question (${LETTER(state.now)})</button></div>`;
+  } else if (state.now === i && i + 1 < p.parts.length) out += `<div class="step-actions"><button class="btn primary" type="button" data-act="next">Next question</button></div>`;
+  else if (state.view !== null && state.view !== state.now) out += `<div class="step-actions"><button class="btn" type="button" data-act="back">Back to question (${LETTER(state.now)})</button></div>`;
   return out;
 }
 
 function progressHtml() {
   const { p, parts } = state;
-  if (p.parts.length < 2) return '';
   const done = parts.filter((s) => s.status === 'done').length;
   const over = parts.every((s) => s.status !== 'open');
   const at = state.view ?? state.now;
@@ -282,8 +267,7 @@ function progressHtml() {
 
 function render(focus = null) {
   const { p } = state;
-  const from = p.from;
-  $('problem-kind').innerHTML = state.topic === 'mixed' ? `Mixed practice<span class="sep">·</span>${TITLES[from]}` : `${GROUP[from]}<span class="sep">·</span>${TITLES[from]}`;
+  $('problem-kind').innerHTML = `${NAMES[state.kind]} map<span class="sep">·</span>${p.parts.length} questions`;
   $('prompt').innerHTML = math(p.intro);
   $('progress').innerHTML = progressHtml();
   $('work').innerHTML = questionHtml();
@@ -328,32 +312,21 @@ function setUpWork() {
 
 function init() {
   setUpEmbed();
-  setMap(savedMap());
-  if (groupKinds().length && !params.has('map')) document.querySelector('.picker .options').classList.add('embed-shown');
   setUpMap();
   setUpWork();
-  document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => load(newCode(b.dataset.mode))));
-  $('next-btn').addEventListener('click', () => load(newCode(nextKind(state.topic, isTopic))));
-  document.querySelectorAll('input[name=map]').forEach((i) =>
-    i.addEventListener('change', () => {
-      try {
-        if (!EMBED) localStorage.setItem(STORE, chosenMap());
-      } catch (e) {}
-      $('options-note').textContent = 'New problems will use this setting.';
-    }),
-  );
+  $('next-btn').addEventListener('click', () => load(newCode()));
   $('ref-toggle').addEventListener('click', () => {
     state.refOpen = !state.refOpen;
     render();
   });
   $('reference').innerHTML = math($('reference').innerHTML);
   window.addEventListener('hashchange', () => {
-    if (location.hash.slice(1) !== makeCode(state.topic, state.kind, state.seed) && CODE_RE.test(location.hash)) load(location.hash);
+    if (location.hash.slice(1) !== makeCode(state.kind, state.seed) && CODE_RE.test(location.hash)) load(location.hash);
   });
   new ResizeObserver(() => {
     if (state.p && big() !== drawnBig) drawMap();
   }).observe($('map'));
-  load(location.hash || newCode(nextKind(groupKinds()[0] || 'gradient', isTopic)));
+  load(location.hash);
 }
 
 init();

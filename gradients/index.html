@@ -34,83 +34,6 @@
     </div>
   </header>
 
-  <nav class="picker" aria-label="Get a new problem">
-    <h2 class="picker-title">Choose a topic</h2>
-    <div class="picker-group" data-activity="gradient">
-      <div class="group-label">
-        <span class="group-name">The gradient</span>
-        <span class="group-desc">Direction and magnitude.</span>
-      </div>
-      <div class="mode-cards two">
-        <button class="mode-card" data-mode="gradient">
-          <span class="mode-title">Gradient vectors</span>
-          <span class="mode-sub">Direction of ∇<i>f</i> at a point</span>
-        </button>
-        <button class="mode-card" data-mode="steeper">
-          <span class="mode-title">Comparing rates of change</span>
-          <span class="mode-sub">Size of |∇<i>f</i>| at two points</span>
-        </button>
-      </div>
-    </div>
-    <div class="picker-group" data-activity="rates">
-      <div class="group-label">
-        <span class="group-name">Rates of change</span>
-        <span class="group-desc">Positive, negative or zero.</span>
-      </div>
-      <div class="mode-cards three">
-        <button class="mode-card" data-mode="partial">
-          <span class="mode-title">Partial derivatives</span>
-          <span class="mode-sub">Change to the east and to the north</span>
-        </button>
-        <button class="mode-card" data-mode="directional">
-          <span class="mode-title">Directional derivatives</span>
-          <span class="mode-sub">Change in the direction of a unit vector</span>
-        </button>
-        <button class="mode-card" data-mode="zero">
-          <span class="mode-title">Directions of zero change</span>
-          <span class="mode-sub">Vectors with a directional derivative of zero</span>
-        </button>
-      </div>
-    </div>
-    <div class="picker-group" data-activity="critical">
-      <div class="group-label">
-        <span class="group-name">Critical points</span>
-        <span class="group-desc">Highs, lows and passes.</span>
-      </div>
-      <div class="mode-cards one">
-        <button class="mode-card" data-mode="critical">
-          <span class="mode-title">Maxima, minima and saddle points</span>
-          <span class="mode-sub">Finding them from the level curves</span>
-        </button>
-      </div>
-    </div>
-    <div class="picker-group" data-activity="mixed">
-      <div class="group-label">
-        <span class="group-name">Putting it all together</span>
-        <span class="group-desc">Review on a single map or many.</span>
-      </div>
-      <div class="mode-cards two">
-        <button class="mode-card" data-mode="set">
-          <span class="mode-title">Exam-style set</span>
-          <span class="mode-sub">Nine questions about one map</span>
-        </button>
-        <button class="mode-card" data-mode="mixed">
-          <span class="mode-title">Mixed practice</span>
-          <span class="mode-sub">Problems from every topic</span>
-        </button>
-      </div>
-    </div>
-    <div class="options">
-      <span class="options-label" id="options-label">Map</span>
-      <span class="opt-radio" role="radiogroup" aria-labelledby="options-label">
-        <label><input type="radio" name="map" value="any" checked>Either</label>
-        <label><input type="radio" name="map" value="temp">Temperature</label>
-        <label><input type="radio" name="map" value="topo">Topographic</label>
-      </span>
-      <span class="options-note" id="options-note" aria-live="polite"></span>
-    </div>
-  </nav>
-
   <main class="layout">
     <section class="panel work-panel">
       <div class="work-top"><p id="problem-kind" class="problem-kind"></p></div>
@@ -118,7 +41,7 @@
       <div class="map-host"><svg id="map" viewBox="0 0 700 430" role="group" aria-label="Contour map"><g id="map-base"></g><g id="map-top"></g></svg></div>
       <div id="progress"></div>
       <div id="work"></div>
-      <div class="actions"><span class="end-buttons"><button id="next-btn" class="btn" type="button">New problem</button></span></div>
+      <div class="actions"><span class="end-buttons"><button id="next-btn" class="btn" type="button">New map</button></span></div>
       <details class="help">
         <summary>How to answer on the map</summary>
         <p><b>Vectors:</b> press on the map and drag. The vector always starts at the named point and follows the pointer, and you can drag again to change it. Then press <b>Check</b>.</p>
@@ -141,7 +64,7 @@
           <li><b>Saddle point:</b> $f$ increases in two opposite directions and decreases in the directions between them. On a topographic map, it’s a mountain pass.</li>
         </ul>
       </div>
-      <p class="tip">Try each problem from memory first. The reference is here when you need it.</p>
+      <p class="tip">Try each question from memory first. The reference is here when you need it.</p>
     </aside>
   </main>
 
