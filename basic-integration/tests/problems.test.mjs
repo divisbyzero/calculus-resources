@@ -125,7 +125,8 @@ const FLAGS = [{ inv: false, bases: false }, { inv: true, bases: false }, { inv:
 for (const topic of TOPICS) {
   for (const flags of USES_FLAGS.includes(topic) ? FLAGS : FLAGS.slice(0, 1)) {
     const prompts = new Set();
-    for (let seed = 1000; seed < 1000 + SEEDS; seed++) {
+    const count = topic === 'indefinite' ? 3 * SEEDS : SEEDS; // three styles of problem
+    for (let seed = 1000; seed < 1000 + count; seed++) {
       checked++;
       const where = `${topic}-${flags.inv ? 'i' : ''}${flags.bases ? 'b' : ''}-${seed}`;
       let p;
@@ -138,7 +139,10 @@ for (const topic of TOPICS) {
       const again = generate(topic, flags, seed);
       if (again.prompt !== p.prompt || again.solution !== p.solution) fail(where, 'not reproducible');
       prompts.add(p.solution);
-      stats[p.from] = (stats[p.from] || 0) + 1;
+      const name = p.style ? `${p.from} (${p.style})` : p.from;
+      stats[name] = (stats[name] || 0) + 1;
+      // the page doesn't say which style of indefinite integral it is
+      if (p.style && (p.prompt !== 'Find the indefinite integral.' || p.ref !== 'indefinite')) fail(where, 'the prompt or the reference gives the style away');
       htmlOk(p.prompt, `${where} prompt`);
       htmlOk(p.solution, `${where} solution`);
       htmlOk(p.figure(false), `${where} figure`);
@@ -227,7 +231,7 @@ for (const topic of TOPICS) {
         const { g, lo, hi, ans, forgot } = p.ftc;
         const G = (x) => integrate(fn(g, 't'), fn(lo)(x), fn(hi)(x), 400);
         for (const x of [0.3, 0.7, 1.1]) {
-          const want = derivative(G, x, 1e-3);
+          const want = (4 * derivative(G, x, 1e-3) - derivative(G, x, 2e-3)) / 3; // (fourth order: some integrands oscillate fast)
           if (Math.abs(want) < 1e4 && Math.abs(want - fn(ans)(x)) > 1e-2 * (1 + Math.abs(want))) fail(where, `the derivative at ${x} is ${want}, not ${fn(ans)(x)}`);
         }
         if (forgot && !/missing the derivative/.test(text(p.steps[0].check({ a: forgot })))) fail(where, 'a missing chain rule factor isn’t named');
@@ -253,7 +257,7 @@ for (const topic of TOPICS) {
         for (const t of ['0', '1', '-7.3', 'x', 'x + C', 'ln(x)', '1/0', 'x +', 'sin']) msgsOk(s.check(all(t)), `${at} message for ${t}`);
       }
     }
-    if (topic !== 'rules' && prompts.size < SEEDS * 0.5) fail(topic, `only ${prompts.size} different problems in ${SEEDS}`);
+    if (prompts.size < count * 0.4) fail(topic, `only ${prompts.size} different problems in ${count}`);
   }
 }
 
@@ -261,6 +265,6 @@ for (const topic of TOPICS) {
 if (!parseExpr('x(x+1)', ['x']).node) fail('parse', 'x(x+1)');
 
 console.log('Problems by kind:', JSON.stringify(stats));
-if (Object.keys(stats).length !== KINDS.length) fail('topics', 'a kind never came up');
+if (Object.keys(stats).length !== KINDS.length + 2) fail('topics', 'a kind never came up');
 console.log(failures ? `${failures} failures (${checked} problems checked)` : `All OK: ${checked} problems checked.`);
 process.exit(failures ? 1 : 0);

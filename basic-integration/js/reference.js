@@ -4,8 +4,7 @@ import { RULES } from './terms.js';
 const D = (t) => `$$${t}$$`;
 
 export const REF_TITLE = {
-  rules: 'Basic integrals',
-  rewrite: 'Rewriting integrands',
+  indefinite: 'Indefinite integrals',
   initial: 'Finding the constant',
   graph: 'Integrals as signed areas',
   properties: 'Properties of integrals',
@@ -17,8 +16,7 @@ export const REF_TITLE = {
 
 // What the reference holds, for the reminder in the last hint.
 export const REF_WHAT = {
-  rules: 'the basic integrals',
-  rewrite: 'the algebra and the identities to use, and the basic integrals',
+  indefinite: 'the basic integrals, and ways to rewrite an integrand',
   initial: 'the method, and the basic integrals',
   graph: 'the sign rule and the area formulas',
   properties: 'the properties of definite integrals',
@@ -40,15 +38,14 @@ const FTC2 = '<p>If $F$ is any antiderivative of $f$ (so $F\' = f$), and $f$ is 
 
 export function referenceHtml(ref, flags = {}) {
   switch (ref) {
-    case 'rules':
-      return sheet(flags) + LINEAR;
-    case 'rewrite':
+    case 'indefinite':
       return (
-        '<p>There is no product rule or quotient rule for integrals, so turn the integrand into a sum first.</p>' +
+        sheet(flags) +
+        LINEAR +
+        '<p><b>If no rule fits,</b> rewrite the integrand. There is no product rule or quotient rule for integrals, so turn the integrand into a sum first.</p>' +
         '<ul class="ref-steps"><li><b>Roots and fractions</b> as powers: $\\sqrt[n]{x^m} = x^{m/n},$ $\\frac{1}{x^n} = x^{-n}.$</li><li><b>Products:</b> multiply out.</li><li><b>Fractions with one term on the bottom:</b> divide each term, $\\frac{a + b}{c} = \\frac{a}{c} + \\frac{b}{c}.$</li><li><b>Other fractions:</b> factor and cancel.</li><li><b>Trig functions:</b> use identities.</li></ul>' +
         D('\\begin{aligned} \\tan^2 x &= \\sec^2 x - 1 \\\\ \\cot^2 x &= \\csc^2 x - 1 \\\\ \\sin 2x &= 2\\sin x\\cos x \\end{aligned}') +
-        '<ul class="ref-steps"><li><b>Exponentials:</b> $a^{x + k} = a^k a^x,$ $\\frac{a^x}{a^y} = a^{x - y}$' + (flags.bases ? ', $a^x b^x = (ab)^x$' : '') + '.</li></ul>' +
-        sheet(flags)
+        '<ul class="ref-steps"><li><b>Exponentials:</b> $a^{x + k} = a^k a^x,$ $\\frac{a^x}{a^y} = a^{x - y}$' + (flags.bases ? ', $a^x b^x = (ab)^x$' : '') + '.</li></ul>'
       );
     case 'initial':
       return '<ol class="ref-steps"><li>Integrate $f\'(x),$ with $+\\,C.$</li><li>Plug in the given point, and solve for $C.$</li><li>Write $f(x)$ with that value of $C.$</li></ol><p class="ref-note">If you’re given $f\'\'(x),$ do this twice, finding each constant as you go.</p>' + sheet(flags);

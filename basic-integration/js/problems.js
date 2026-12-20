@@ -12,14 +12,12 @@
 // The prompt, hints and solution are HTML with $…$ for math. Other properties (definite, motion,
 // ftc, …) are the numbers behind the problem, for the tests.
 import { makeRng } from './rng.js';
-import { genRules, genSums, genRewrite, genInitial } from './gen-anti.js';
+import { genIndefinite, genInitial } from './gen-anti.js';
 import { genGraph, genProperties, genFtc1 } from './gen-concepts.js';
 import { genEvaluate, genAverage, genMotion } from './gen-definite.js';
 
 const GEN = {
-  rules: genRules,
-  sums: genSums,
-  rewrite: genRewrite,
+  indefinite: genIndefinite,
   initial: genInitial,
   graph: genGraph,
   properties: genProperties,
@@ -31,10 +29,13 @@ const GEN = {
 export const KINDS = Object.keys(GEN);
 export const TOPICS = [...KINDS, 'mixed'];
 // the topics that the switches (inverse trig functions, other bases) change
-export const USES_FLAGS = ['rules', 'sums', 'rewrite', 'initial', 'evaluate', 'mixed'];
+export const USES_FLAGS = ['indefinite', 'initial', 'evaluate', 'mixed'];
+
+// Mixed practice has more indefinite integrals than anything else, since they come in three styles.
+const MIX = ['indefinite', 'indefinite', ...KINDS];
 
 export function generate(topic, flags = {}, seed = 1) {
   const r = makeRng((seed * 2654435761 + TOPICS.indexOf(topic) * 7919) >>> 0);
-  const from = topic === 'mixed' ? r.pick(KINDS) : topic;
+  const from = topic === 'mixed' ? r.pick(MIX) : topic;
   return { topic, from, figure: () => '', ...GEN[from](r, flags) };
 }

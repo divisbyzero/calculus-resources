@@ -4,13 +4,11 @@ A practice page for the integration that comes before substitution: antiderivati
 Fundamental Theorem of Calculus, and a few uses of integrals. It is for students learning the topic or brushing up on
 it, and leads into [`u-substitution/`](../u-substitution/). Nothing is graded or recorded.
 
-The **Choose a topic** panel at the top has ten kinds of problem in three groups, mixed practice, and two switches.
+The **Choose a topic** panel at the top has eight kinds of problem in three groups, mixed practice, and two switches.
 
 | Button | The student… |
 | --- | --- |
-| One basic integral | integrates a constant multiple of one function: a power (whole, negative or fractional), $\frac{1}{x}$, $e^x$, $\sin x$, $\cos x$, $\sec^2 x$, $\csc^2 x$, $\sec x \tan x$ or $\csc x \cot x$ |
-| Sums | integrates a polynomial or another sum of two to four such terms |
-| Rewrite first | writes roots and fractions as powers, multiplies out, divides term by term, factors and cancels, or uses a trig identity or a law of exponents, and then integrates |
+| Indefinite integrals | finds an antiderivative, with $+ C$. The problems come in three styles, at random and without saying which: a constant multiple of one function (a power, $\frac{1}{x}$, $e^x$, $\sin x$, $\cos x$, $\sec^2 x$, $\csc^2 x$, $\sec x \tan x$ or $\csc x \cot x$); a sum of two to four such terms; or an integrand to rewrite first, by writing roots and fractions as powers, multiplying out, dividing term by term, factoring and canceling, or using a trig identity or a law of exponents |
 | Find the constant | finds $f$ from $f'$ and one value of $f$, or from $f''$, $f'(0)$ and $f(0)$ |
 | Areas from a graph | finds three integrals from a graph made of triangles, trapezoids and semicircles above and below the axis |
 | Properties | finds an integral from given ones: splitting the interval, sums and constant multiples, adding a constant, reversing the limits |
@@ -38,7 +36,7 @@ Answers are typed in typeset math fields ([MathLive](https://mathlive.io)), with
 at the bottom of the page switches to plain text, for every app on the site.
 
 A problem code such as `evaluate-4821` (at the bottom of the page and in the address) always opens the same problem. The
-switches that were on are part of it: `rules-i-4821` (inverse trig functions), `rules-b-4821` (other bases), `rules-ib-4821`
+switches that were on are part of it: `indefinite-i-4821` (inverse trig functions), `indefinite-b-4821` (other bases), `indefinite-ib-4821`
 (both). A link to a kind, such as `#evaluate`, opens a new problem of that kind.
 
 ## Embedding in course notes
@@ -50,15 +48,15 @@ address below starts with `https://divisbyzero.github.io/calculus-resources/basi
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | one basic integral (as the full app opens); **New problem** gives more of the same kind |
+| `index.html?embed` | an indefinite integral (as the full app opens); **New problem** gives more of the same kind |
 | `index.html?embed#evaluate` | a new problem of that kind, and more of it |
-| `index.html?embed&types=rules,sums` | random problems of these kinds only |
+| `index.html?embed&types=indefinite,evaluate` | random problems of these kinds only |
 | `index.html?embed#evaluate-4821` | that exact problem; **New problem** gives more of the same kind |
-| `index.html?embed&inv&bases#rules` | the same, with those switches on |
-| `index.html?embed&group=antiderivatives` | the four Antiderivatives buttons above the problem, so students choose the kind; and the switches |
+| `index.html?embed&inv&bases#indefinite` | the same, with those switches on |
+| `index.html?embed&group=antiderivatives` | the two Antiderivatives buttons above the problem, so students choose the kind; and the switches |
 | `index.html?embed&group=definite`, `&group=using` | the same, for the other two groups |
 
-The kinds, for `types=` and after `#`: `rules`, `sums`, `rewrite`, `initial`, `graph`, `properties`, `evaluate`, `ftc1`
+The kinds, for `types=` and after `#`: `indefinite`, `initial`, `graph`, `properties`, `evaluate`, `ftc1`
 (derivative of an integral), `average`, `motion`, `mixed`. In a frame the switches start off and aren't remembered; turn
 them on in the address with `inv` and `bases`. The reference panel isn't shown in a frame.
 
@@ -77,5 +75,5 @@ them on in the address with `inv` and `bases`. The reference panel isn't shown i
 ## Tests
 
 `node basic-integration/tests/problems.test.mjs` (from the top folder of the repo; about 20 seconds) checks 250 problems of
-every kind for each setting of the switches: each right answer is accepted, whole and in steps, the antiderivatives differentiate back to
+every kind (750 indefinite integrals) for each setting of the switches: each right answer is accepted, whole and in steps, the antiderivatives differentiate back to
 the integrand, the values agree with Simpson's rule, the known mistakes are named, and all the math renders.

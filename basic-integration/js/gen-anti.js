@@ -1,5 +1,5 @@
-// Antiderivatives: one basic rule, sums of them, integrands to rewrite first, and finding the
-// constant from an initial condition.
+// Antiderivatives: indefinite integrals (one basic rule, a sum of them, or an integrand to rewrite
+// first, at random, without saying which), and finding the constant from an initial condition.
 import { E, Q } from './q.js';
 import { xadd, X, isRational, asQ, ptQ, ptPi, value, isNice } from './exact.js';
 import { power, recip, expo, base, trig, atan, asin, TRIG_KINDS, RULES, sumf, sumF, sumAt } from './terms.js';
@@ -27,13 +27,13 @@ function ruleTerm(r, flags) {
   return trig(kind, c);
 }
 
-export function genRules(r, flags) {
+function genRules(r, flags) {
   const t = ruleTerm(r, flags);
   const item = { f: t.f, terms: [t] };
   const times = t.c.p !== 1 || t.c.q !== 1;
   return {
     prompt: 'Find the indefinite integral.',
-    ref: 'rules',
+    ref: 'indefinite',
     item,
     steps: [antiStep(item, [ruleHint(t.rule) + (times && t.rule !== 'const' ? ' The constant multiple just stays in front.' : ''), `Use $${RULES[t.rule]}.$`])],
     solution: antiSolution(item),
@@ -88,12 +88,12 @@ const termSteps = (item) => {
   ];
 };
 
-export function genSums(r, flags) {
+function genSums(r, flags) {
   const terms = sumTerms(r, flags);
   const item = { f: sumf(terms), terms, sum: true };
   return {
     prompt: 'Find the indefinite integral.',
-    ref: 'rules',
+    ref: 'indefinite',
     item,
     steps: [antiStep(item, ['Integrate one term at a time. Constant multiples stay in front, and one $+\\,C$ at the end is enough.', `Use ${useRules(terms)}`])],
     stepwise: termSteps(item),
@@ -168,6 +168,7 @@ function divide(r) {
   const den = overRoot ? E('sqrt(x)', '\\sqrt{x}') : power(1, k).f;
   const T = sumf(top);
   return {
+    hole: 0, // the integrand isn't defined at 0, even if every exponent left is positive
     f: E(`(${T.s})/(${den.s})`, `\\frac{${T.tex}}{${den.tex}}`), terms,
     how: `Divide each term of the numerator by $${den.tex}${overRoot ? ' = x^{1/2}' : ''},$ subtracting the exponents.`,
     extra: [{ s: `(${sumF(top).s})/(${power(1, k).F.s})`, why: QUOT }],
@@ -261,15 +262,15 @@ export function rewriteItem(r, flags, only = null) {
   return { extra: [], ...item, show: sumf(item.terms).tex };
 }
 
-export function genRewrite(r, flags) {
+function genRewrite(r, flags) {
   const item = rewriteItem(r, flags);
   const { terms } = item;
   item.extra = item.extra.map((w) => ({ ...w, why: `<b>Careful:</b> ${w.why}` }));
   const intro = 'None of the basic rules applies to this as it is written. Rewrite the integrand first, as a sum of terms that they do apply to.';
   const { f } = item;
   return {
-    prompt: 'Rewrite the integrand, then find the indefinite integral.',
-    ref: 'rewrite',
+    prompt: 'Find the indefinite integral.',
+    ref: 'indefinite',
     item,
     rewritten: true,
     steps: [antiStep(item, [`${intro} ${item.how}`, `The integrand is $${item.show}.$`])],
@@ -295,6 +296,14 @@ export function genRewrite(r, flags) {
     ],
     solution: `<p>${item.how}</p>${antiSolution(item)}`,
   };
+}
+
+// ---------- indefinite integrals ----------
+
+// style: which of the three it is, for the tests
+export function genIndefinite(r, flags) {
+  const [style, gen] = weighted(r, [[30, ['rule', genRules]], [32, ['sum', genSums]], [38, ['rewrite', genRewrite]]]);
+  return { style, ...gen(r, flags) };
 }
 
 // ---------- finding C ----------

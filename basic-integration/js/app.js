@@ -3,7 +3,7 @@
 // broken into steps.
 //
 // A problem code is "<topic>-<seed>", with the switches that were on in between: i for inverse
-// trig functions and b for other bases, e.g. rules-ib-4821. A link to a topic (#evaluate) opens
+// trig functions and b for other bases, e.g. indefinite-ib-4821. A link to a topic (#evaluate) opens
 // a new problem of that kind.
 import { generate, TOPICS, USES_FLAGS } from './problems.js';
 import { EMBED, embedFlag, groupKinds, nextKind, setUpEmbed } from './embed.js';
@@ -24,9 +24,7 @@ const renderMath = (node) =>
   });
 
 const TITLES = {
-  rules: 'One basic integral',
-  sums: 'Sums',
-  rewrite: 'Rewrite first',
+  indefinite: 'Indefinite integrals',
   initial: 'Find the constant',
   graph: 'Areas from a graph',
   properties: 'Properties',
@@ -36,9 +34,7 @@ const TITLES = {
   motion: 'Net change and motion',
 };
 const GROUP = {
-  rules: 'Antiderivatives',
-  sums: 'Antiderivatives',
-  rewrite: 'Antiderivatives',
+  indefinite: 'Antiderivatives',
   initial: 'Antiderivatives',
   graph: 'Definite integrals',
   properties: 'Definite integrals',
@@ -48,7 +44,7 @@ const GROUP = {
   motion: 'Using integrals',
 };
 
-const state = { topic: 'rules', seed: 0, flags: { inv: false, bases: false }, p: null, current: 0, solved: false, refOpen: false, shownAny: false };
+const state = { topic: 'indefinite', seed: 0, flags: { inv: false, bases: false }, p: null, current: 0, solved: false, refOpen: false, shownAny: false };
 
 // ---------- the switches (remembered in the browser) ----------
 
@@ -69,13 +65,15 @@ const letters = (f) => (f.inv ? 'i' : '') + (f.bases ? 'b' : '');
 
 // ---------- problem codes ----------
 
+// older topics, now all part of indefinite integrals
+const OLD = { rules: 'indefinite', sums: 'indefinite', rewrite: 'indefinite' };
 const isTopic = (t) => TOPICS.includes(t);
-const CODE_RE = new RegExp(`^#?(${TOPICS.join('|')})(?:-(i?b?))?(?:-(\\d+))?$`);
+const CODE_RE = new RegExp(`^#?(${[...TOPICS, ...Object.keys(OLD)].join('|')})(?:-(i?b?))?(?:-(\\d+))?$`);
 function parseCode(str) {
   const m = CODE_RE.exec((str || '').trim());
   if (!m) return null;
   const on = m[2] || '';
-  return { topic: m[1], flags: m[3] || on ? { inv: on.includes('i'), bases: on.includes('b') } : null, seed: m[3] ? +m[3] : null };
+  return { topic: OLD[m[1]] || m[1], flags: m[3] || on ? { inv: on.includes('i'), bases: on.includes('b') } : null, seed: m[3] ? +m[3] : null };
 }
 const makeCode = (topic, flags, seed) => `${topic}${letters(flags) && USES_FLAGS.includes(topic) ? `-${letters(flags)}` : ''}-${seed}`;
 function newCode(topic) {
@@ -87,14 +85,14 @@ function newCode(topic) {
 
 // ---------- loading a problem ----------
 
-// A new problem of a topic from a link without a seed (#rules, or #rules-i to turn a switch on).
+// A new problem of a topic from a link without a seed (#indefinite, or #indefinite-i to turn a switch on).
 function openTopic(c) {
   if (c.flags) setFlags(c.flags);
   load(newCode(c.topic));
 }
 
 function load(code) {
-  const c = parseCode(code) || parseCode(newCode('rules'));
+  const c = parseCode(code) || parseCode(newCode('indefinite'));
   if (c.seed === null) return openTopic(c);
   // The switches follow the problem (a shared link, say), so New problem gives more like it.
   if (USES_FLAGS.includes(c.topic)) setFlags(c.flags);
@@ -428,7 +426,7 @@ function init() {
   });
   document.querySelectorAll('.tex').forEach((el) => (el.innerHTML = texHtml(el.dataset.tex)));
   renderMath($('help'));
-  load(location.hash || newCode(nextKind(kinds[0] || 'rules', isTopic)));
+  load(location.hash || newCode(nextKind(kinds[0] || 'indefinite', isTopic)));
   startMathInput();
 }
 
