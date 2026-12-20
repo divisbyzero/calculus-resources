@@ -97,16 +97,16 @@ for (const topic of TOPICS) {
           for (let a = 0; a < 360; a += 5) {
             const t = (a * Math.PI) / 180;
             const share = Math.abs(slope(F, part.at, [Math.cos(t), Math.sin(t)])) / rate;
-            if (share < 0.3) right(checkArrow(part, t, words));
-            if (share > 0.38) wrong(checkArrow(part, t, words), `a rate of change of ${share}`);
+            if (share < 0.22) right(checkArrow(part, t, words));
+            if (share > 0.3) wrong(checkArrow(part, t, words), `a rate of change of ${share}`);
           }
         } else if (part.type === 'arrow') {
           // aiming at a maximum is never right, even by a hand that's off by 12°
           for (const c of map.crit) if (c.type === 'max') for (const d of [0, -12, 12]) wrong(checkArrow(part, Math.atan2(c.y - part.at.y, c.x - part.at.x) + (d * Math.PI) / 180, words), 'aiming at a maximum');
           const s = steepest(F, part.at);
           const rad = (a) => (a * Math.PI) / 180;
-          for (const d of [0, 15, -15]) right(checkArrow(part, rad(s.angle + d), words));
-          for (const d of [30, -30, 60, 90, -90, 130, 180, 200]) wrong(checkArrow(part, rad(s.angle + d), words), `${d}° off`);
+          for (const d of [0, 14, -14]) right(checkArrow(part, rad(s.angle + d), words));
+          for (const d of [16, -16, 30, -30, 60, 90, -90, 130, 180, 200]) wrong(checkArrow(part, rad(s.angle + d), words), `${d}° off`);
         }
         if (part.type === 'steeper') {
           const [a, b] = [part.a, part.b].map((m) => steepest(F, m).rate);

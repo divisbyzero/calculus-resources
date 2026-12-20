@@ -119,7 +119,7 @@ const PART = {
 // ---------- choosing the points ----------
 
 // A common mistake is to aim the gradient at a maximum. So the points for drawing it are places where it
-// points well away from every maximum on the map (by more than the 20° that a drawn arrow may be off).
+// points well away from every maximum on the map (by more than the 15° that a drawn arrow may be off).
 const offTops = (crit, s) => crit.every((c) => c.type !== 'max' || ((c.x - s.x) * s.fx + (c.y - s.y) * s.fy) / (s.g * Math.hypot(c.x - s.x, c.y - s.y)) < Math.cos(deg(35)));
 
 // Each chooser gets { r, kind, F, spots, crit } and gives { marks, parts }, or null if the map won't do.

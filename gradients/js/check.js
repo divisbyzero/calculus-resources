@@ -5,8 +5,8 @@ import { W, H } from './field.js';
 const yes = (html) => ({ ok: true, html });
 const no = (html) => ({ ok: false, html });
 
-// An arrow for the gradient at p.at, at an angle on the map (y down). Within 20° is right.
-export const ARROW_TOLERANCE = 20;
+// An arrow for the gradient at p.at, at an angle on the map (y down). Within 15° is right.
+export const ARROW_TOLERANCE = 15;
 export function checkArrow(p, angle, words) {
   const want = Math.atan2(p.at.fy, p.at.fx);
   let off = Math.abs(((angle - want) * 180) / Math.PI) % 360;

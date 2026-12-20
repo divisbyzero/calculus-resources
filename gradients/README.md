@@ -10,11 +10,11 @@ every 50. The **Map** setting chooses one kind or either, and is remembered in t
 
 | Button | The student… |
 | --- | --- |
-| Gradient vectors | draws $\nabla f$ at a point by dragging. Only the direction counts, within 20°. The gradient never points within 35° of a maximum, so aiming at the maximum, a common mistake, is always wrong (and gets its own message) |
+| Gradient vectors | draws $\nabla f$ at a point by dragging. Only the direction counts, within 15°. The gradient never points within 35° of a maximum, so aiming at the maximum, a common mistake, is always wrong (and gets its own message) |
 | Comparing rates of change | clicks the one of two points where $\lvert \nabla f \rvert$ is greater (by a factor of at least 2.2) |
 | Partial derivatives | says whether $f_x$ or $f_y$ is positive, negative or zero at a point |
 | Directional derivatives | says whether $D_{\vec u} f$ is positive, negative or zero, for a unit vector $\vec u$ drawn on the map |
-| Directions of zero change | draws a vector $\vec u$ with $D_{\vec u} f = 0$: either way along the level curve, within 20° |
+| Directions of zero change | draws a vector $\vec u$ with $D_{\vec u} f = 0$: either way along the level curve, within 15° |
 | Maxima, minima and saddle points | clicks a point that could be a local maximum, a local minimum or a saddle point. Any correct one counts, and so does a click near it |
 | Exam-style set | answers nine questions about one map: the gradient at two points, where it's greater, a direction of zero change, a partial derivative, two directional derivatives, a maximum or minimum, and a saddle point |
 | Mixed practice | gets a problem from any of the first six topics |
