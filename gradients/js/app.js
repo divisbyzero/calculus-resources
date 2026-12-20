@@ -17,7 +17,7 @@ const params = new URLSearchParams(location.search);
 
 // ---------- the kind of map ----------
 
-// map=temp, topo, depth (or topolake: with lakes and rivers, lake, coast), or several, such as map=temp,topo: only these kinds.
+// map=temp, topo, depth (or topolake: with lakes, lake, coast), or several, such as map=temp,topo: only these kinds.
 const TYPES = { temp: ['temp'], topo: ['topo', 'topolake'], topolake: ['topolake'], depth: ['lake', 'coast'], lake: ['lake'], coast: ['coast'] };
 const NAMES = { temp: 'Temperature', topo: 'Topographic', topolake: 'Topographic', lake: 'Depth', coast: 'Depth' };
 const asked = (params.get('map') ?? '').split(',').filter((t) => t in TYPES);

@@ -45,6 +45,8 @@ export function isIndexLevel(t, interval, indexEvery) {
 export const TOPO_COLORS = {
     // Classic: brown contours on pale paper, like a printed USGS quadrangle
     classic: { paper: "#f7f2e4", minor: "#b98457", index: "#7b4a22", label: "#7b4a22", halo: "#f7f2e4" },
+    // Green: brown contours on green paper, like the woodland tint of a USGS quadrangle
+    green: { paper: "#d4e6a8", minor: "#a26a3a", index: "#6b3f1a", label: "#6b3f1a", halo: "#d4e6a8" },
     // Elevation tint: green lowlands through tan and brown to pale summits
     tint: { paper: "#f7f2e4", minor: "#6f4e2e", index: "#4a2f17", label: "#3d2613", halo: "#f6f2e7" },
 };

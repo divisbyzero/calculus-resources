@@ -6,7 +6,7 @@ export const W = 700;
 export const H = 430;
 
 // kind: 'temp' (contours every 5 degrees), 'topo' (every 10 units, every fifth one darker and labeled), 'topolake'
-// (the same, with lakes and rivers: the function is the height of the ground, also under the water),
+// (the same, with lakes: the function is the height of the ground, also under the water),
 // or the depth of the water in a 'lake' or off a 'coast' (every 10, every second one labeled). The depth is
 // 0 at the shore, and where it would be negative there is land, with no contours.
 export const KINDS = {
@@ -87,12 +87,13 @@ export function makeField(r, kind) {
     b.C = b.p * b.s ** 2 + b.q * b.c ** 2;
   }
 
-  // On a topographic map, the ground is a little rough: many short waves, whose height is in proportion to their
+  // On a topographic or depth map, the ground is a little rough: many short waves, whose height is in proportion to their
   // length. They fade where the ground is nearly flat (around tops, pits and passes), so that they make no
   // extra maxima, minima or saddle points: their weight is s = g⁴/(g⁴ + G0⁴), where g is the steepness without them. (With g² in place of g⁴, the
   // faded waves would still bend the ground at a top or a pit, and could turn it into something else.)
-  const [RA, G0] = [1.3, 0.8];
-  const rough = temp || depth ? [] : Array.from({ length: 9 }, () => {
+  // (A depth map is gentler, with its contours farther apart, so its waves fade out only on flatter ground.)
+  const [RA, G0] = depth ? [0.9, 0.7] : [1.0, 0.8];
+  const rough = temp ? [] : Array.from({ length: 9 }, () => {
     const [t, l] = [u(0, 2 * Math.PI), u(28, 85)];
     const k = (2 * Math.PI) / l;
     return { a: ((RA * l) / 60) * 1.25 * u(0.6, 1.4), kx: k * Math.cos(t), ky: k * Math.sin(t), p: u(0, 2 * Math.PI) };
@@ -177,6 +178,13 @@ export function makeField(r, kind) {
     for (const b of bumps) {
       const [dx, dy] = [x - b.x, y - b.y];
       const [l, m] = [b.A * dx + b.B * dy, b.B * dx + b.C * dy];
+      if (b.flat) {
+        const n = l * dx + m * dy;
+        const e = b.a * Math.exp((-n * n) / 2);
+        fx -= e * 2 * n * l;
+        fy -= e * 2 * n * m;
+        continue;
+      }
       const e = b.a * Math.exp(-(l * dx + m * dy) / 2);
       fx -= e * l;
       fy -= e * m;

@@ -1,26 +1,16 @@
-// The lakes and rivers on a topographic map, as in the map generator: each hollow fills with water up to the
-// lowest gap in its rim, and rivers run where enough water comes together on its way downhill.
+// The lakes on a topographic map, as in the map generator: each hollow fills with water up to the lowest gap
+// in its rim. (There are no rivers: the generator's rule for which shallow hollows to keep is still used.)
 import { W, H } from './field.js';
 import { gridOf, sampleField, trace } from './contours.js';
 import { computeLakes, lakeShoreField } from './lakes.js';
-import { computeRivers, riverPaths, lakeOrPond } from './rivers.js';
+import { lakeOrPond } from './rivers.js';
 
 const G = gridOf(2.5);
-const THRESHOLD = 1900; // the number of the grid's squares that a river drains, where it starts
+const THRESHOLD = 1900; // (the generator's: the number of the grid's squares that a river drains, where it starts)
 
-// A river without the small steps of the grid: each point moves to the average of those around it, and the ends
-// stay where they are.
-function smooth(pts, n = 14) {
-  return pts.map((_, i) => {
-    const k = Math.min(n, i, pts.length - 1 - i);
-    const near = pts.slice(i - k, i + k + 1);
-    return [0, 1].map((j) => near.reduce((a, p) => a + p[j], 0) / near.length);
-  });
-}
-
-// { lakes: [{ level, share (of the map), maxDepth }], shore: { rings, lines }, rivers: [{ width, pts }], lakeAt, gap }
+// { lakes: [{ level, share (of the map), maxDepth }], shore: { rings, lines }, lakeAt, gap }
 //   lakeAt(x, y): the level of the lake there, or NaN on land
-//   gap(x, y): the distance to the nearest shore or river
+//   gap(x, y): the distance to the nearest shore
 // coarse: only the lakes, on a grid of half as many squares each way, to turn down a map quickly.
 export function findWater(F, coarse = false) {
   const grid = coarse ? gridOf(5) : G;
@@ -30,17 +20,10 @@ export function findWater(F, coarse = false) {
   const lakes = hydro.lakes.map((l) => ({ level: l.level, maxDepth: l.maxDepth, share: l.cells.length / (nx * ny) }));
   if (coarse) return { lakes };
   const shore = trace(lakeShoreField(v, nx, ny, hydro.levelAt), 0, G);
-  const toPx = (i, j) => [i * S, j * S];
-  toPx.nx = nx;
-  const rivers = riverPaths(computeRivers(v, nx, ny, hydro, { threshold: THRESHOLD }), toPx, THRESHOLD, shore.lines.map((l) => l.pts)).map((q) => ({
-    width: q.width,
-    pts: smooth(q.d.slice(1).split('L').map((s) => s.split(',').map(Number))),
-  }));
-  const wet = [...shore.lines, ...rivers].map((l) => l.pts);
+  const wet = shore.lines.map((l) => l.pts);
   return {
     lakes,
     shore,
-    rivers,
     lakeAt: (x, y) => hydro.levelAt[Math.min(ny - 1, Math.max(0, Math.round(y / S))) * nx + Math.min(nx - 1, Math.max(0, Math.round(x / S)))],
     gap(x, y) {
       let best = Infinity;

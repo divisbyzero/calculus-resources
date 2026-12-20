@@ -61,10 +61,11 @@ function rainbow({ levels, lo, hi }) {
 const LINES = {
   temp: { minor: '#334155', index: '#334155', label: '#1e293b', halo: '#fff' },
   classic: { minor: '#b98457', index: '#7b4a22', label: '#7b4a22', halo: '#f7f2e4' },
+  green: { minor: '#a26a3a', index: '#6b3f1a', label: '#6b3f1a', halo: '#d4e6a8' },
   tint: { minor: '#6f4e2e', index: '#4a2f17', label: '#3d2613', halo: '#f6f2e7' },
   depth: { minor: '#3b6e98', index: '#1c466e', label: '#1c466e', halo: '#e8f4fa' },
-  water: { minor: '#4d85b3', index: '#2f6a98', label: '#1f5580', halo: '#e3f1f8', river: '#3a78ad' },
-  shaded: { minor: '#2b608c', index: '#174a74', label: '#123f65', halo: '#e3f1f8', river: '#3a78ad' },
+  water: { minor: '#4d85b3', index: '#2f6a98', label: '#1f5580', halo: '#e3f1f8' },
+  shaded: { minor: '#2b608c', index: '#174a74', label: '#123f65', halo: '#e3f1f8' },
 };
 
 const ringPath = (rings) => rings.map((r) => `M${r.map((p) => `${f1(p[0])} ${f1(p[1])}`).join('L')}Z`).join('');
@@ -87,6 +88,7 @@ function background({ map, F, look }) {
   const [style] = look.split(' ');
   const rect = (fill) => `<rect width="${W}" height="${H}" fill="${fill}"/>`;
   if (style === 'classic') return rect('#f7f2e4');
+  if (style === 'green' && !F.depth) return rect('#d4e6a8'); // (a depth map's 'green' is its land, below)
   if (F.depth) {
     // the colors go on past the shore, but the contours don't
     const land = (v) => LAND[style](Math.min(1, v / lo));
@@ -96,10 +98,9 @@ function background({ map, F, look }) {
   return rect(bands[0]) + L.map((l, i) => region(l.rings, bands[i + 1])).join('');
 }
 
-// The water of the lakes, shaded by depth or not, and the rivers.
-function lakes({ map, water, look }, big, river) {
-  let out = water.rivers.map((r) => `<path d="${linePath(r)}" fill="none" stroke="${river}" stroke-width="${f1(r.width * (big ? 1.25 : 1))}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-  out += region(water.shore.rings, WATER(0));
+// The water of the lakes, shaded by depth or not.
+function lakes({ map, water, look }) {
+  let out = region(water.shore.rings, WATER(0));
   if (look.endsWith('shaded')) {
     const deepest = Math.max(...water.lakes.map((l) => l.maxDepth));
     const under = map.levels.flatMap((l) => l.lines.filter((n) => n.under));
@@ -122,7 +123,7 @@ export function baseMap(p, big) {
   const wet = LINES[look.endsWith('shaded') ? 'shaded' : 'water'];
   const inkOf = (line) => (line.under ? wet : ink);
   let out = background(p);
-  if (water) out += lakes(p, big, wet.river);
+  if (water) out += lakes(p);
   // the United States stands out from the land and sea around it, which is a little darker
   if (temp) out += `<path class="abroad" fill-rule="evenodd" d="M0 0H${W}V${H}H0Z${OUTLINE}"/><path class="states" d="${STATES}"/><path class="outline" d="${OUTLINE}"/>`;
   const bold = temp ? 1.5 : 1.9;

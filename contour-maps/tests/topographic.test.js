@@ -109,6 +109,16 @@ describe("topographic plot type", () => {
         expect(tp.showBands({ ...state, bwMode: true })).toBe(false);
     });
 
+    it("has a green style: brown lines on green paper, with no bands", () => {
+        const green = { ...state, colorStyle: "green" };
+        expect(tp.showBands(green)).toBe(false);
+        expect(tp.paperColor(green)).toBe("#d4e6a8");
+        const style = topographicContourStyle(green);
+        expect(style.line.stroke({ t: 1000 }, false)).toBe("#6b3f1a");
+        expect(style.line.stroke({ t: 1020 }, false)).toBe("#a26a3a");
+        expect(tp.paperColor({ ...green, bwMode: true })).toBe("#fff");
+    });
+
     it("saves and reloads its own settings", () => {
         const saved = JSON.parse(JSON.stringify(buildSettings(state, [])));
         expect(saved.params.plotType).toBe("topographic");

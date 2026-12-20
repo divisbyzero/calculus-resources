@@ -8,18 +8,18 @@ There are three types of map, and **New map** gives a different type from the on
 
 - **temperature** maps, with contours every 5°F over a map of the United States and real cities as the points;
 - **topographic** maps, with contours every 10 feet or meters and a heavier, numbered one every 50;
-- **topographic maps with lakes and rivers**, half of the topographic ones. The function is the height of the *ground*, so the blue contours
+- **topographic maps with lakes**, half of the topographic ones. The function is the height of the *ground*, so the blue contours
   in a lake give the height of its bottom, and at least one of the points is under water;
 - **depth** maps of a lake or of the sea along a coast, with contours every 10 feet or meters and a number on every second one.
   The land is shaded gently by its height, in greens or in browns, but has no contours, so there is only one function on
   the map, and the shoreline is the level curve where the depth is 0.
 
 The colors are chosen at random (the same for the same problem code), mostly from the map generator's styles: the rainbow or softer
-colors for temperatures; brown contours on plain paper or an elevation tint for land; plain or shaded by depth for lakes; and
+colors for temperatures; brown contours on plain paper, brown contours on green (like a USGS map's woodland), or an elevation tint for land; plain or shaded by depth for lakes; and
 green or brown land around the water of a depth map.
 
-The ground on topographic maps is a little rough, as on a real map, so the contours wiggle. The roughness fades out where the
-ground is nearly flat, around tops, pits and passes, so it makes no extra critical points, and the named points are always
+The ground on topographic and depth maps is a little rough, as on a real map, so the contours and shorelines wiggle. The
+roughness fades out where the ground is nearly flat, around tops, pits and passes, so it takes away no critical points, and the named points are always
 where the contours nearby are still nearly straight.
 
 Each problem is one map with 11 questions, in random order:
@@ -61,7 +61,7 @@ has one clear answer:
 
 - a depth map has one body of water, with land all around a lake or along one side of a coast, and at most two islands;
 - on a topographic map with lakes, each hollow is filled to the lowest gap in its rim, there is at least one large lake, and
-  no point is at a shore or on a river;
+  no point is at a shore;
 - no contours run together, and none of the numbers cover a point, a vector or each other;
 - at a point with a question, the contours nearby are nearly straight and evenly spaced, with a number close by;
 - a point where students draw a vector is on a contour, so that they can see whether the vector is perpendicular or
@@ -91,7 +91,8 @@ The `map` setting works in the full app's address too. The reference panel isn't
 - `js/problems.js`: the questions, and choosing the points.
 - `js/field.js`: the random functions, their critical points, and the tests for clear points and critical points.
 - `js/contours.js`: the level curves and their numbers.
-- `js/water.js`, `js/lakes.js`, `js/rivers.js`: lakes and rivers (the last two are the map generator's files).
+- `js/water.js`, `js/lakes.js`, `js/rivers.js`: lakes (the last two are the map generator's files; there are no rivers,
+  but the generator's rule in `rivers.js` for which shallow hollows to keep is used).
 - `js/check.js`: checking answers and naming mistakes.
 - `js/draw.js`: the map, marks and answers (SVG).
 - `js/download.js`: the map as an SVG file and the questions as a LaTeX file.

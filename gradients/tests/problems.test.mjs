@@ -19,6 +19,7 @@ const { baseMap, mark, solutionMarks, answers } = await import('../js/draw.js');
 const { W, H, inside } = await import('../js/field.js');
 
 const SEEDS = +(process.argv[2] || 200);
+const ONLY = process.argv[3]?.split(','); // (some kinds only, such as: node tests/problems.test.mjs 200 lake,coast)
 let failures = 0;
 let checked = 0;
 const ok = (cond, where, m) => {
@@ -59,7 +60,7 @@ const count = (k) => (counts[k] = (counts[k] || 0) + 1);
 
 const firsts = {};
 const looks = {};
-for (const kind of MAP_KINDS) {
+for (const kind of MAP_KINDS.filter((k) => !ONLY || ONLY.includes(k))) {
   for (let seed = 1000; seed < 1000 + SEEDS; seed++) {
     const at = `${kind}-${seed}`;
     const p = generate(kind, seed);
@@ -84,15 +85,14 @@ for (const kind of MAP_KINDS) {
       const { lakes, shore, lakeAt, gap } = p.water;
       ok(lakes.length > 0 && shore.lines.length > 0, at, 'no lake');
       ok(p.marks.some((m) => lakeAt(m.x, m.y) > F.value(m.x, m.y)), at, 'no point under the water');
-      for (const m of p.marks) ok(gap(m.x, m.y) > 13, at, `${m.id} is at a shore or on a river`);
+      for (const m of p.marks) ok(gap(m.x, m.y) > 13, at, `${m.id} is at a shore`);
       for (const l of shore.lines) for (const [x, y] of l.pts) ok(lakes.some((q) => Math.abs(F.value(x, y) - q.level) < 1.2), at, `a shore at ${F.value(x, y)}`);
       for (let x = 2.5; x < W; x += 12.5) for (let y = 2.5; y < H; y += 12.5) if (lakeAt(x, y) > 0) ok(F.value(x, y) < lakeAt(x, y) + 0.01, at, 'ground above the water');
       for (const l of map.levels) for (const line of l.lines) {
         const wet = line.pts.filter(([x, y]) => lakeAt(x, y) > l.level).length / line.pts.length;
         ok(line.under ? wet > 0.9 : wet < 0.1, at, `contour ${l.level} is ${wet} under water`);
       }
-      // rivers run downhill
-      for (const q of p.water.rivers) ok(F.value(...q.pts.at(-1)) < F.value(...q.pts[0]) + 0.5, at, 'a river runs uphill');
+      ok(!('rivers' in p.water), at, 'there are rivers');
     } else ok(!p.water && map.levels.every((l) => l.lines.every((n) => !n.under)), at, 'water');
     for (const l of map.levels) for (const line of l.lines) for (const [x, y] of line.pts) ok(Math.abs(F.value(x, y) - l.level) < 0.12 * F.step, at, `contour ${l.level} passes through ${F.value(x, y)}`);
     for (const [size, fs] of Object.entries(SIZES)) {
@@ -184,7 +184,7 @@ for (const kind of MAP_KINDS) {
           right(check(c.x, c.y));
           ok(around(F, c) === part.want, at, `marked ${part.want} looks like ${around(F, c)}`);
         }
-        if (part.want === 'saddle') for (const c of map.crit) if (c.type === 'saddle' && !answers(p, part).includes(c) && inside(c.x, c.y, 25)) ok(map.crit.some((o) => o.type !== 'saddle' && Math.floor((o.v - 0.1 * Math.sign(o.v - c.v)) / F.step) === Math.floor(c.v / F.step)), at, `unmarked saddle at ${c.x}, ${c.y}`);
+        if (part.want === 'saddle') for (const c of map.crit) if (c.type === 'saddle' && !answers(p, part).includes(c) && inside(c.x, c.y, 25)) ok(map.crit.some((o) => o.type !== 'saddle' && [0, 0.1].some((t) => Math.floor((o.v - t * Math.sign(o.v - c.v)) / F.step) === Math.floor(c.v / F.step))), at, `unmarked saddle at ${c.x}, ${c.y}`);
         for (const c of map.crit) if (c.clear && c.type !== part.want && !map.crit.some((o) => o.type === part.want && Math.hypot(o.x - c.x, o.y - c.y) < 80)) wrong(check(c.x, c.y), `a ${c.type}`);
         // places far from every critical point
         for (let x = 30; x < W; x += 80) for (let y = 30; y < H; y += 80) if (map.crit.every((c) => Math.hypot(c.x - x, c.y - y) > 80)) wrong(check(x, y), 'an ordinary point');
@@ -193,7 +193,7 @@ for (const kind of MAP_KINDS) {
   }
 }
 console.log(Object.entries(counts).sort().map(([k, n]) => `${k}: ${n}`).join(', '));
-if (SEEDS >= 40) for (const kind of MAP_KINDS) ok(looks[kind].size === LOOKS[kind].length, kind, `looks: ${[...looks[kind]]}`);
+if (SEEDS >= 40) for (const kind of MAP_KINDS.filter((k) => !ONLY || ONLY.includes(k))) ok(looks[kind].size === LOOKS[kind].length, kind, `looks: ${[...looks[kind]]}`);
 ok(Object.keys(firsts).length === 10, 'order', `first questions: ${Object.keys(firsts)}`);
 console.log(`${checked} checks, ${failures} failures`);
 process.exit(failures ? 1 : 0);

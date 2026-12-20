@@ -573,7 +573,7 @@ export function setupUI(doc, onChange, getSelectedInfluencer) {
             state.units = newState.units;
             doc.querySelectorAll('input[name="units"]').forEach(r => { r.checked = r.value === state.units; });
         }
-        if (newState.colorStyle === "classic" || newState.colorStyle === "tint") {
+        if (["classic", "green", "tint"].includes(newState.colorStyle)) {
             state.colorStyle = newState.colorStyle;
             if (colorStyleSelect) colorStyleSelect.value = state.colorStyle;
         }

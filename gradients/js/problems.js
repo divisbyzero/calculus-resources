@@ -4,7 +4,7 @@
 //
 // A problem is { kind, F, map, water, look, marks, intro, parts }:
 //   F      the field (field.js); map = { levels, lo, hi, crit, labels: { big, normal } }
-//   water  the lakes and rivers on a topographic map that has them (water.js)
+//   water  the lakes on a topographic map that has them (water.js)
 //   look   the colors (draw.js)
 //   marks  the three named points, { id, name, x, y, ... }
 // and each part is
@@ -29,8 +29,8 @@ export const MAP_KINDS = ['temp', 'topo', 'topolake', 'lake', 'coast'];
 // the water of a depth map. (See draw.js.)
 export const LOOKS = {
   temp: ['soft', 'rainbow'],
-  topo: ['classic', 'tint'],
-  topolake: ['classic', 'tint', 'classic shaded', 'tint shaded'],
+  topo: ['classic', 'green', 'tint'],
+  topolake: ['classic', 'green', 'tint', 'classic shaded', 'green shaded', 'tint shaded'],
   lake: ['green', 'brown'],
   coast: ['green', 'brown'],
 };
@@ -252,7 +252,7 @@ function tooSteep(F, kind) {
     for (let y = 10; y < H; y += 20) {
       const d = F.all(x, y);
       // (on rough ground, the smooth shape must pass, and the rough waves may crowd the contours a little more)
-      if (F.rough ? F.step / d.plain < least || F.step / d.g < 3.4 : F.step / d.g < least && !(F.depth && d.v < -5)) return true;
+      if ((F.rough ? F.step / d.plain < least || F.step / d.g < 3.4 : F.step / d.g < least) && !(F.depth && d.v < -5)) return true;
     }
   }
   return false;
@@ -332,7 +332,7 @@ function attempt(r, kind) {
   if (topo) places = places.map((s, i) => ({ ...s, id: i }));
   if (!steepAndFlat(F, places.filter((s) => forGradient(some, s)))) return null;
 
-  // The lakes and rivers. No point is right at a shore or on a river, where it would be hard to see.
+  // The lakes. No point is right at a shore, where it would be hard to see.
   if (kind === 'topolake' && !goodWater(F, findWater(F, true))) return null; // (a quick look first)
   const water = kind === 'topolake' ? findWater(F) : null;
   if (water) {
@@ -382,7 +382,7 @@ function intro(kind, marks, r, water) {
   const what = {
     temp: 'the temperature function $T(x, y),$ in degrees Fahrenheit',
     topo: `the height function $h(x, y),$ in ${unit} above sea level`,
-    topolake: `the height function $h(x, y)$ of the ground, in ${unit} above sea level. Under ${water?.lakes.length > 1 ? 'the lakes' : 'the lake'}, $h$ is the height of the bottom, and its level curves are blue${water?.rivers.length ? '. The blue lines on land are rivers' : ''}`,
+    topolake: `the height function $h(x, y)$ of the ground, in ${unit} above sea level. Under ${water?.lakes.length > 1 ? 'the lakes' : 'the lake'}, $h$ is the height of the bottom, and its level curves are blue`,
     lake: `the depth function $d(x, y),$ in ${unit}, of a lake. The shoreline is the level curve where the depth is $0$`,
     coast: `the depth function $d(x, y),$ in ${unit}, of the sea along a coast. The shoreline is the level curve where the depth is $0$`,
   }[kind];
