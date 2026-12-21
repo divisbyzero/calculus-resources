@@ -83,19 +83,19 @@
     .card h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
     .card h2 a { color: var(--ink); text-decoration: none; }
     .card h2 a:hover { color: var(--accent); }
+    /* One link per card: the title's link covers the whole card */
+    .card { position: relative; }
+    .card h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+    .card h2 a:focus-visible { outline: none; }
+    .card:has(h2 a:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .card:hover h2 a { color: var(--accent); }
+    .card .go {
+      margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--line);
+      color: var(--accent); font-size: 0.92rem; font-weight: 600;
+    }
+    .go span { display: inline-block; transition: transform 0.15s ease; }
+    .card:hover .go span { transform: translateX(3px); }
     .card p { margin: 0; color: #334155; font-size: 0.95rem; }
-    .links {
-      list-style: none; margin: auto 0 0; padding: 0.8rem 0 0; border-top: 1px solid var(--line);
-      display: flex; flex-wrap: wrap; gap: 0.45rem;
-    }
-    .links a {
-      display: inline-block; padding: 0.3rem 0.7rem; border-radius: 8px; font-size: 0.88rem;
-      color: var(--accent); background: #eff6ff; text-decoration: none; font-weight: 500;
-    }
-    .links a:hover { background: #dbeafe; }
-    .links a.primary { color: #fff; background: var(--accent); }
-    .links a.primary:hover { background: #1d4ed8; }
-    .links .note { font-weight: 400; opacity: 0.75; }
 
     /* Sections of cards */
     section + section { margin-top: 2.4rem; }
@@ -124,7 +124,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .card, .card:hover { transition: none; transform: none; }
+      .card, .card:hover, .go span { transition: none; transform: none; }
     }
   </style>
 </head>
@@ -158,10 +158,10 @@
       <h2 class="section-title" id="sec-single">Trigonometry and single-variable calculus</h2>
       <div class="cards">
       <article class="card">
-        <a class="thumb" href="trig/" tabindex="-1" aria-hidden="true">
+        <div class="thumb" aria-hidden="true">
           <!-- The unit circle, with the point at 30° and its reference triangle -->
           <svg viewBox="0 0 320 200">
-            <rect width="320" height="200" fill="#f0fdf4"/>
+            <rect width="320" height="200" fill="#eff6ff"/>
             <line x1="26" y1="100" x2="174" y2="100" stroke="#64748b" stroke-width="1.3"/>
             <line x1="100" y1="26" x2="100" y2="174" stroke="#64748b" stroke-width="1.3"/>
             <circle cx="100" cy="100" r="60" fill="none" stroke="#2563eb" stroke-width="2.4"/>
@@ -177,18 +177,16 @@
               <text x="129" y="96.5" font-size="13" font-style="italic" text-anchor="middle">θ</text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag trig">Trigonometry</span>
           <h2><a href="trig/">Trigonometric Essentials</a></h2>
           <p>Radians, right-triangle trig, the unit circle, trig graphs and the basic identities.</p>
-          <ul class="links">
-            <li><a class="primary" href="trig/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="limits/" tabindex="-1" aria-hidden="true">
+        <div class="thumb" aria-hidden="true">
           <!-- A graph with a hole (and the value f(2) above it), a vertical asymptote, and the limit at the hole -->
           <svg viewBox="0 0 320 200">
             <rect width="320" height="200" fill="#f0fdf4"/>
@@ -204,22 +202,20 @@
               <text x="136" y="181" font-size="22"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = 3</text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag limits">Limits</span>
           <h2><a href="limits/">Limits and Continuity</a></h2>
           <p>Limits from graphs and formulas, l’Hôpital’s rule, asymptotes and continuity.</p>
-          <ul class="links">
-            <li><a class="primary" href="limits/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="derivatives/" tabindex="-1" aria-hidden="true">
+        <div class="thumb" aria-hidden="true">
           <!-- The graph of y = sin(x²) for −2.5 ≤ x ≤ 2.5 (x: 52.8 px a unit, centered at 160; y: 40 px a unit,
                0 at 60), with its tangent line at x = 0.8, and the chain rule at work -->
           <svg viewBox="0 0 320 200">
-            <rect width="320" height="200" fill="#f0fdf4"/>
+            <rect width="320" height="200" fill="#ecfeff"/>
             <line x1="20" y1="60" x2="300" y2="60" stroke="#94a3b8" stroke-width="1"/>
             <path d="M28.0 61.3 L29.3 66.3 L30.6 71.1 L32.0 75.7 L33.3 80.0 L34.6 84.0 L35.9 87.6 L37.2 90.8 L38.6 93.5 L39.9 95.8 L41.2 97.6 L42.5 98.9 L43.8 99.7 L45.2 100.0 L46.5 99.8 L47.8 99.2 L49.1 98.2 L50.4 96.7 L51.8 94.9 L53.1 92.7 L54.4 90.3 L55.7 87.5 L57.0 84.6 L58.4 81.4 L59.7 78.1 L61.0 74.6 L62.3 71.1 L63.6 67.5 L65.0 63.9 L66.3 60.4 L67.6 56.8 L68.9 53.4 L70.2 50.0 L71.6 46.8 L72.9 43.7 L74.2 40.8 L75.5 38.0 L76.8 35.4 L78.2 33.1 L79.5 30.9 L80.8 28.9 L82.1 27.1 L83.4 25.5 L84.8 24.2 L86.1 23.0 L87.4 22.0 L88.7 21.3 L90.0 20.7 L91.4 20.3 L92.7 20.1 L94.0 20.0 L95.3 20.1 L96.6 20.3 L98.0 20.7 L99.3 21.2 L100.6 21.8 L101.9 22.6 L103.2 23.4 L104.6 24.3 L105.9 25.3 L107.2 26.3 L108.5 27.4 L109.8 28.6 L111.2 29.8 L112.5 31.0 L113.8 32.3 L115.1 33.5 L116.4 34.8 L117.8 36.1 L119.1 37.4 L120.4 38.7 L121.7 39.9 L123.0 41.2 L124.4 42.4 L125.7 43.6 L127.0 44.8 L128.3 45.9 L129.6 47.0 L131.0 48.1 L132.3 49.1 L133.6 50.1 L134.9 51.1 L136.2 52.0 L137.6 52.8 L138.9 53.6 L140.2 54.4 L141.5 55.1 L142.8 55.8 L144.2 56.4 L145.5 57.0 L146.8 57.5 L148.1 58.0 L149.4 58.4 L150.8 58.8 L152.1 59.1 L153.4 59.4 L154.7 59.6 L156.0 59.8 L157.4 59.9 L158.7 60.0 L160.0 60.0 L161.3 60.0 L162.6 59.9 L164.0 59.8 L165.3 59.6 L166.6 59.4 L167.9 59.1 L169.2 58.8 L170.6 58.4 L171.9 58.0 L173.2 57.5 L174.5 57.0 L175.8 56.4 L177.2 55.8 L178.5 55.1 L179.8 54.4 L181.1 53.6 L182.4 52.8 L183.8 52.0 L185.1 51.1 L186.4 50.1 L187.7 49.1 L189.0 48.1 L190.4 47.0 L191.7 45.9 L193.0 44.8 L194.3 43.6 L195.6 42.4 L197.0 41.2 L198.3 39.9 L199.6 38.7 L200.9 37.4 L202.2 36.1 L203.6 34.8 L204.9 33.5 L206.2 32.3 L207.5 31.0 L208.8 29.8 L210.2 28.6 L211.5 27.4 L212.8 26.3 L214.1 25.3 L215.4 24.3 L216.8 23.4 L218.1 22.6 L219.4 21.8 L220.7 21.2 L222.0 20.7 L223.4 20.3 L224.7 20.1 L226.0 20.0 L227.3 20.1 L228.6 20.3 L230.0 20.7 L231.3 21.3 L232.6 22.0 L233.9 23.0 L235.2 24.2 L236.6 25.5 L237.9 27.1 L239.2 28.9 L240.5 30.9 L241.8 33.1 L243.2 35.4 L244.5 38.0 L245.8 40.8 L247.1 43.7 L248.4 46.8 L249.8 50.0 L251.1 53.4 L252.4 56.8 L253.7 60.4 L255.0 63.9 L256.4 67.5 L257.7 71.1 L259.0 74.6 L260.3 78.1 L261.6 81.4 L263.0 84.6 L264.3 87.5 L265.6 90.3 L266.9 92.7 L268.2 94.9 L269.6 96.7 L270.9 98.2 L272.2 99.2 L273.5 99.8 L274.8 100.0 L276.2 99.7 L277.5 98.9 L278.8 97.6 L280.1 95.8 L281.4 93.5 L282.8 90.8 L284.1 87.6 L285.4 84.0 L286.7 80.0 L288.0 75.7 L289.4 71.1 L290.7 66.3 L292.0 61.3" fill="none" stroke="#0f766e" stroke-width="2.6" stroke-linejoin="round"/>
             <line x1="175.8" y1="61.8" x2="228.6" y2="10.4" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>
@@ -231,18 +227,16 @@
               <text x="152" y="160"><tspan fill="#64748b">=</tspan><tspan dx="6" fill="#c2410c" font-style="italic">2x</tspan><tspan dx="5">cos(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="14" dy="-9">2</tspan><tspan dy="9">)</tspan></text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag diff">Differentiation</span>
           <h2><a href="derivatives/">Derivative Rules</a></h2>
           <p>The basic derivatives and the product, quotient and chain rules, step by step or on your own.</p>
-          <ul class="links">
-            <li><a class="primary" href="derivatives/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="basic-integration/" tabindex="-1" aria-hidden="true">
+        <div class="thumb" aria-hidden="true">
           <!-- A definite integral as signed area: above the axis counts as positive, below it as negative -->
           <svg viewBox="0 0 320 200">
             <rect width="320" height="200" fill="#fdf4ff"/>
@@ -260,21 +254,19 @@
               <text x="236" y="52" font-size="22"><tspan font-size="32" dy="5">∫</tspan><tspan dy="-5" dx="3" font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>)<tspan dx="4" font-style="italic">dx</tspan></text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag integ">Integration</span>
           <h2><a href="basic-integration/">Basic Integration</a></h2>
           <p>Antiderivatives, definite integrals and the Fundamental Theorem of Calculus, step by step or on your own.</p>
-          <ul class="links">
-            <li><a class="primary" href="basic-integration/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="u-substitution/" tabindex="-1" aria-hidden="true">
+        <div class="thumb" aria-hidden="true">
           <!-- A substitution: the inside function is u, and its derivative is du -->
           <svg viewBox="0 0 320 200">
-            <rect width="320" height="200" fill="#f0fdf4"/>
+            <rect width="320" height="200" fill="#fffbeb"/>
             <g font-family="'Times New Roman', serif" text-anchor="middle">
               <text x="160" y="84" font-size="30" fill="#1e293b">
                 <tspan font-size="44" dy="6">∫</tspan><tspan dy="-6" dx="4" fill="#c2410c" font-style="italic">2x</tspan><tspan dx="6">cos(</tspan><tspan fill="#0f766e" font-style="italic">x</tspan><tspan fill="#0f766e" font-size="19" dy="-12">2</tspan><tspan dy="12">)</tspan><tspan dx="6" fill="#c2410c" font-style="italic">dx</tspan>
@@ -287,21 +279,19 @@
               </text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag integ">Integration</span>
           <h2><a href="u-substitution/"><i>u</i>-Substitution</a></h2>
           <p>Integration by substitution, step by step or on your own.</p>
-          <ul class="links">
-            <li><a class="primary" href="u-substitution/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="integration-by-parts/" tabindex="-1" aria-hidden="true">
+        <div class="thumb" aria-hidden="true">
           <!-- Integration by parts: u = x, dv = e^x dx, then uv − ∫ v du -->
           <svg viewBox="0 0 320 200">
-            <rect width="320" height="200" fill="#ecfeff"/>
+            <rect width="320" height="200" fill="#eef2ff"/>
             <g font-family="'Times New Roman', serif" text-anchor="middle">
               <text x="160" y="84" font-size="30" fill="#1e293b">
                 <tspan font-size="44" dy="6">∫</tspan><tspan dy="-6" dx="4" fill="#0f766e" font-style="italic">x</tspan><tspan dx="6" fill="#c2410c" font-style="italic">e</tspan><tspan fill="#c2410c" font-style="italic" font-size="19" dy="-12">x</tspan><tspan dy="12" dx="6" fill="#c2410c" font-style="italic">dx</tspan>
@@ -314,14 +304,12 @@
               </text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag integ">Integration</span>
           <h2><a href="integration-by-parts/">Integration by Parts</a></h2>
           <p>Integration by parts, step by step or on your own.</p>
-          <ul class="links">
-            <li><a class="primary" href="integration-by-parts/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       </div>
@@ -331,7 +319,7 @@
       <h2 class="section-title" id="sec-multi">Multivariable calculus</h2>
       <div class="cards">
       <article class="card">
-        <a class="thumb" href="surfaces/" tabindex="-1" aria-hidden="true" style="background: #f0fdfa">
+        <div class="thumb" aria-hidden="true" style="background: #fff7ed">
           <!-- A hyperboloid of one sheet, with a trace at its waist -->
           <svg viewBox="0 0 320 200">
             <defs>
@@ -344,7 +332,7 @@
                 <stop offset="1" stop-color="#5eead4"/>
               </linearGradient>
             </defs>
-            <rect width="320" height="200" fill="#f0fdfa"/>
+            <rect width="320" height="200" fill="#fff7ed"/>
             <g stroke="#94a3b8" stroke-width="1.2">
               <line x1="160" y1="100" x2="160" y2="14" marker-end="url(#arrow-surf)"/>
               <line x1="160" y1="100" x2="292" y2="128" marker-end="url(#arrow-surf)"/>
@@ -374,29 +362,25 @@
               <text x="40" y="160">x</text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag surfaces">Surfaces</span>
           <h2><a href="surfaces/">Surfaces in 3-Dimensional Space</a></h2>
           <p>Identify quadric surfaces, cylinders and planes from their equations, graphs and traces, with interactive 3D graphs.</p>
-          <ul class="links">
-            <li><a class="primary" href="surfaces/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="gradients/" tabindex="-1" aria-hidden="true"><img src="gradients/images/card.webp" width="688" height="430" alt=""></a>
+        <div class="thumb" aria-hidden="true"><img src="gradients/images/card.webp" width="688" height="430" alt=""></div>
         <div class="body">
           <span class="tag gradients">Partial derivatives</span>
           <h2><a href="gradients/">Gradients and Contour Maps</a></h2>
           <p>Gradient vectors, rates of change, maxima, minima and saddle points on temperature, topographic and depth maps.</p>
-          <ul class="links">
-            <li><a class="primary" href="gradients/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="double-integrals/" tabindex="-1" aria-hidden="true" style="background: #f5f3ff">
+        <div class="thumb" aria-hidden="true" style="background: #f5f3ff">
           <!-- A region between two curves, with one vertical strip -->
           <svg viewBox="0 0 320 200">
             <defs>
@@ -429,18 +413,16 @@
               <text x="186" y="156" font-style="normal" text-anchor="middle" transform="rotate(-24 186 156)"><tspan font-style="italic">y</tspan> = <tspan font-style="italic">g</tspan>₁(<tspan font-style="italic">x</tspan>)</text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag integrals">Multiple integrals</span>
           <h2><a href="double-integrals/">Double Integrals over General Regions</a></h2>
           <p>Set up iterated integrals over general regions, and reverse the order of integration.</p>
-          <ul class="links">
-            <li><a class="primary" href="double-integrals/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       <article class="card">
-        <a class="thumb" href="optimization/" tabindex="-1" aria-hidden="true" style="background: #fff1f2">
+        <div class="thumb" aria-hidden="true" style="background: #fff1f2">
           <!-- Level curves around a maximum, and a triangular region with its candidates -->
           <svg viewBox="0 0 320 200">
             <defs>
@@ -483,14 +465,12 @@
               <text x="78" y="20">y</text>
             </g>
           </svg>
-        </a>
+        </div>
         <div class="body">
           <span class="tag optim">Optimization</span>
           <h2><a href="optimization/">Optimization in Two Variables</a></h2>
           <p>Classify critical points, and find absolute extrema on closed and bounded regions.</p>
-          <ul class="links">
-            <li><a class="primary" href="optimization/">Start practicing</a></li>
-          </ul>
+          <p class="go">Start practicing <span aria-hidden="true">→</span></p>
         </div>
       </article>
       </div>
@@ -500,7 +480,7 @@
   <footer class="site-credit">
     <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
       in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
-    <p><a href="https://github.com/divisbyzero/calculus-resources">Source on GitHub</a> · <a href="instructors.html">For instructors</a></p>
+    <p><a href="https://github.com/divisbyzero/calculus-resources">Source on GitHub</a> · <a href="instructors.html">Resources for Instructors</a></p>
   </footer>
 </body>
 </html>
