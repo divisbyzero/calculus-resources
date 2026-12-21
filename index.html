@@ -109,18 +109,6 @@
     .cards.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1rem; }
     @media (max-width: 1060px) { .cards.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    /* For instructors: quieter than the student pages */
-    .faculty { margin-top: 2.6rem; padding-top: 1.4rem; border-top: 1px solid #d5dde8; }
-    .faculty-title { margin: 0 0 0.7rem; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-    .faculty-item { display: flex; gap: 1rem; align-items: center; max-width: 52rem; }
-    .faculty-thumb { flex: none; width: 7.5rem; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
-    .faculty-thumb img, .faculty-thumb svg { display: block; width: 100%; height: 100%; object-fit: cover; }
-    .faculty-item + .faculty-item { margin-top: 1.1rem; }
-    .faculty-name { font-weight: 600; color: var(--ink); text-decoration: none; }
-    .faculty-name:hover { color: var(--accent); }
-    .faculty p { margin: 0.15rem 0 0; font-size: 0.9rem; color: #475569; }
-    .faculty p a { color: #475569; }
-
     .site-credit {
       max-width: 1120px; margin: 2.4rem auto 0; padding: 1.2rem 1.5rem 2.2rem; border-top: 1px solid #d5dde8;
       text-align: center; color: var(--muted); font-size: 0.8rem; line-height: 1.5;
@@ -133,7 +121,6 @@
     @media (max-width: 820px) {
       .cards, .cards.two, .cards.four { grid-template-columns: 1fr; }
       .cards.two .thumb { aspect-ratio: 16 / 10; }
-      .faculty-thumb { width: 5.5rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -264,9 +251,12 @@
             <path d="M16 118 H306 M30 24 V180" fill="none" stroke="#94a3b8" stroke-width="1.4"/>
             <path d="M54 118 V93.6 M268 118 V150.6" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 4"/>
             <path d="M30 118.0 L34 113.6 L38 109.3 L42 105.1 L46 101.1 L50 97.3 L54 93.6 L58 90.2 L62 87.0 L66 84.0 L70 81.3 L74 78.9 L78 76.7 L82 74.9 L86 73.3 L90 72.0 L94 71.0 L98 70.4 L102 70.0 L106 69.9 L110 70.1 L114 70.6 L118 71.3 L122 72.3 L126 73.6 L130 75.1 L134 76.8 L138 78.8 L142 80.9 L146 83.2 L150 85.7 L154 88.4 L158 91.1 L162 94.0 L166 96.9 L170 100.0 L174 103.0 L178 106.1 L182 109.2 L186 112.4 L190 115.4 L194 118.5 L198 121.5 L202 124.4 L206 127.2 L210 129.9 L214 132.5 L218 134.9 L222 137.2 L226 139.4 L230 141.3 L234 143.1 L238 144.8 L242 146.2 L246 147.4 L250 148.4 L254 149.3 L258 149.9 L262 150.3 L266 150.6 L270 150.6 L274 150.4 L278 150.1 L282 149.5 L286 148.8 L290 147.9 L294 146.9 L298 145.7 L302 144.4" fill="none" stroke="#a21caf" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- the signs, drawn as strokes at the center of each region -->
+            <path d="M106 98.5 H120 M113 91.5 V105.5" stroke="#1d4ed8" stroke-width="1.8"/>
+            <path d="M233.5 131 H247.5" stroke="#c2410c" stroke-width="1.8"/>
             <g font-family="'Times New Roman', serif" text-anchor="middle" fill="#1e293b" font-size="17">
               <text x="54" y="136" font-style="italic">a</text><text x="268" y="110" font-style="italic">b</text>
-              <text x="114" y="102" font-size="24" fill="#1d4ed8">+</text><text x="234" y="145" font-size="24" fill="#c2410c">−</text>
+              
               <text x="236" y="52" font-size="22"><tspan font-size="32" dy="5">∫</tspan><tspan dy="-5" dx="3" font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>)<tspan dx="4" font-style="italic">dx</tspan></text>
             </g>
           </svg>
@@ -505,51 +495,12 @@
       </article>
       </div>
     </section>
-
-    <!-- Tools for teaching, kept apart from the student pages and quieter -->
-    <section class="faculty" aria-labelledby="sec-faculty">
-      <h2 class="faculty-title" id="sec-faculty">For instructors</h2>
-      <div class="faculty-item">
-        <a class="faculty-thumb" href="contour-maps/" tabindex="-1" aria-hidden="true"><img src="contour-maps/images/examples/topographic.webp" width="940" height="610" alt=""></a>
-        <div>
-          <a class="faculty-name" href="contour-maps/">Contour Map Generator</a>
-          <p>Make contour maps for class, homework and exams. The 3D surfaces can also be
-            <a href="https://github.com/divisbyzero/calculus-resources/tree/main/surfaces#embedding-in-course-notes">embedded in course notes</a>.</p>
-        </div>
-      </div>
-      <div class="faculty-item">
-        <a class="faculty-thumb" href="https://divisbyzero.github.io/calculated-risk/" tabindex="-1" aria-hidden="true">
-          <svg viewBox="0 0 160 100" width="160" height="100" role="presentation">
-            <rect width="160" height="100" fill="#0b1a8f"/>
-            <g font-family="system-ui, sans-serif" font-weight="700" text-anchor="middle">
-              <g fill="#fff" font-size="7.5">
-                <text x="23" y="17">Limits</text><text x="61" y="17">Integrals</text><text x="99" y="17">Series</text><text x="137" y="17">Vectors</text>
-              </g>
-              <g fill="#1e2fb0">
-                <rect x="6" y="25" width="34" height="20" rx="2"/><rect x="44" y="25" width="34" height="20" rx="2"/><rect x="82" y="25" width="34" height="20" rx="2"/><rect x="120" y="25" width="34" height="20" rx="2"/>
-                <rect x="6" y="49" width="34" height="20" rx="2"/><rect x="44" y="49" width="34" height="20" rx="2" opacity="0.4"/><rect x="82" y="49" width="34" height="20" rx="2"/><rect x="120" y="49" width="34" height="20" rx="2"/>
-                <rect x="6" y="73" width="34" height="20" rx="2"/><rect x="44" y="73" width="34" height="20" rx="2"/><rect x="82" y="73" width="34" height="20" rx="2" opacity="0.4"/><rect x="120" y="73" width="34" height="20" rx="2"/>
-              </g>
-              <g fill="#ffcc33" font-size="10">
-                <text x="23" y="39">100</text><text x="61" y="39">100</text><text x="99" y="39">100</text><text x="137" y="39">100</text>
-                <text x="23" y="63">200</text><text x="99" y="63">200</text><text x="137" y="63">200</text>
-                <text x="23" y="87">300</text><text x="61" y="87">300</text><text x="137" y="87">300</text>
-              </g>
-            </g>
-          </svg>
-        </a>
-        <div>
-          <a class="faculty-name" href="https://divisbyzero.github.io/calculated-risk/">Calculated Risk</a>
-          <p>An answer-and-question classroom game with math notation. Play a ready-made game or make your own.</p>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-credit">
     <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
       in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
-    <p><a href="https://github.com/divisbyzero/calculus-resources">Source on GitHub</a></p>
+    <p><a href="https://github.com/divisbyzero/calculus-resources">Source on GitHub</a> · <a href="instructors.html">For instructors</a></p>
   </footer>
 </body>
 </html>

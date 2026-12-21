@@ -2,7 +2,8 @@
 
 Interactive practice pages for students learning or brushing up on trigonometry, limits, derivatives, integration and
 multivariable calculus, and a tool for instructors, served with GitHub Pages at
-<https://divisbyzero.github.io/calculus-resources/>. The top page lists the student pages, with the instructors' tool below them.
+<https://divisbyzero.github.io/calculus-resources/>. The top page lists the student pages; the tools for instructors are on
+`instructors.html`, linked quietly at the foot of the top page.
 Created by David Richeson, Professor of Mathematics and the John J. & Ann Curley Faculty Chair in the Liberal Arts,
 Department of Mathematics and Computer Science, Dickinson College.
 
@@ -40,7 +41,7 @@ Before the folders existed, the surfaces app was the whole site. Old links to it
 
 1. Put it in a new folder, using only relative paths (`css/style.css`, not `/css/style.css`).
 2. Add a card for it to a section of `index.html` (student pages), with a 16:10 picture (an image, or an inline SVG like the
-   others), or an entry under **For instructors**; and a row to the table above.
+   others), or, for a tool for instructors, a card in `instructors.html`; and a row to the table above.
 3. Give it the same page header (`.site-header`, with its own `--hero-a`/`--hero-b` colors, a mark and a tagline) and
    credit footer (`.site-credit`) as the others: the styles are at the end of each app's `css/style.css`.
 
