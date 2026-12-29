@@ -1,5 +1,5 @@
 // Checking answers: each check gives { ok, html }, the feedback as HTML with $…$ for math.
-import { sub, dot, len, dist, angle } from './vec.js';
+import { add, sub, scale, dot, len, dist, angle, comp, proj, orth } from './vec.js';
 import { V, PROJ, COMP, ORTH, mistakes, orthMistakes } from './problems.js';
 
 const yes = (html) => ({ ok: true, html });
@@ -104,6 +104,35 @@ export function checkNumber(part, x) {
   if (close(wrong.sign)) return no(`That has the wrong sign. The component is ${part.value < 0 ? 'negative here, since the angle between the vectors is obtuse' : 'positive here, since the angle between the vectors is acute'}.`);
   if (close(wrong.length)) return no(`That’s $|${V(m)}|.$ The component is $|${V(m)}|\\cos\\theta,$ which is shorter.`);
   return no(`Not quite. $${COMP(n, m)} = \\dfrac{${V(m)} \\cdot ${V(n)}}{|${V(n)}|}.$`);
+}
+
+// Coordinates typed in for one step of 'vector': [x, y], each null if it isn't a number.
+export function checkVector(part, v) {
+  if (v.includes(null)) return no('Type a number for each coordinate, such as <code>1.44</code> or <code>-9/25</code>.');
+  const near = (x, y) => Math.abs(x - y) <= 0.006 + 1e-9;
+  const is = (w) => near(v[0], w[0]) && near(v[1], w[1]);
+  if (is(part.vec)) return yes(part.solution);
+  const { onto, of, names: [n, m] } = part;
+  const [P, O] = [PROJ(n, m), ORTH(n, m)];
+  const d = dot(onto, of);
+  if (part.want === 'proj') {
+    if (is(proj(of, onto))) return no(`That’s $${PROJ(m, n)}.$ $${P}$ is a multiple of $${V(n)}.$`);
+    if (is(scale(part.vec, -1))) return no(`That has the wrong sign. Is $${V('a')} \\cdot ${V('b')}$ positive or negative?`);
+    if (is(orth(onto, of))) return no(`That’s $${O},$ the part of $${V(m)}$ that’s left over. $${P}$ is a multiple of $${V(n)}.$`);
+    if (is(scale(onto, d))) return no(`That’s $(${V(m)} \\cdot ${V(n)})\\, ${V(n)}.$ You still need to divide by $${V(n)} \\cdot ${V(n)}.$`);
+    if (is(scale(onto, comp(onto, of)))) return no(`You divided by $|${V(n)}|.$ To multiply $${V(n)}$ itself, divide by $${V(n)} \\cdot ${V(n)} = |${V(n)}|^2.$`);
+    if (is(scale(onto, d / dot(of, of)))) return no(`You divided by $${V(m)} \\cdot ${V(m)}.$ Divide by $${V(n)} \\cdot ${V(n)},$ for the vector you project onto.`);
+  } else {
+    if (is(scale(part.vec, -1))) return no(`That’s $${P} - ${V(m)}.$ Subtract the other way around: $${O} = ${V(m)} - ${P}.$`);
+    if (is(add(of, proj(onto, of)))) return no(`That’s $${V(m)} + ${P}.$ Subtract instead: $${O} = ${V(m)} - ${P}.$`);
+    if (is(proj(onto, of))) return no(`That’s $${P}$ again. $${O}$ is what is left of $${V(m)}$ when you take that away.`);
+    if (is(sub(onto, proj(onto, of)))) return no(`That’s $${V(n)} - ${P}.$ Start with $${V(m)}$ instead: $${O} = ${V(m)} - ${P}.$`);
+  }
+  const right = v.map((x, i) => near(x, part.vec[i]));
+  if (right[0] || right[1]) return no(`Your ${right[0] ? 'first' : 'second'} coordinate is right. Check the ${right[0] ? 'second' : 'first'} one.`);
+  if (part.want === 'orth') return no(`Not quite. $${O} = ${V(m)} - ${P}$: subtract each coordinate of $${P}$ from the one of $${V(m)}.$`);
+  if (len(v) > 0.05 && Math.min(angle(v, onto), 180 - angle(v, onto)) < 1) return no(`Your vector is a multiple of $${V(n)},$ as it should be, but not the right one. The number that multiplies $${V(n)}$ is $\\dfrac{${V(m)} \\cdot ${V(n)}}{${V(n)} \\cdot ${V(n)}}.$`);
+  return no(`Not quite. $${P} = \\dfrac{${V(m)} \\cdot ${V(n)}}{${V(n)} \\cdot ${V(n)}}\\, ${V(n)},$ so it is a multiple of $${V(n)}.$`);
 }
 
 export function checkLonger(part, choice) {

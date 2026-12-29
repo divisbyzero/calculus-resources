@@ -10,19 +10,23 @@
 //   'pick'    which of three vectors is proj_b a, or orth_b a (or the same with a and b exchanged)
 //   'change'  what happens to proj_b a or comp_b a when a or b is replaced by a multiple of it
 //   'number'  (grid) the value of comp_b a or comp_a b, typed in
+//   'vector'  (grid) the coordinates of proj_b a, and then of orth_b a (or the same with a and b exchanged), typed in.
+//             Like 'draw', it has two steps
 //   'longer'  (eye) which is longer, proj_b a or proj_a b
 import { makeRng } from './rng.js';
 import { add, sub, scale, dot, len, dist, unit, perp, angle, comp, proj, orth } from './vec.js';
 
 export const KINDS = ['grid', 'eye'];
-const ALL = ['draw', 'sign', 'which', 'pick', 'change', 'number', 'longer'];
+const ALL = ['draw', 'sign', 'which', 'pick', 'change', 'number', 'vector', 'longer'];
 // The types of question for each kind
-export const TYPES = { grid: ALL.filter((t) => t !== 'longer'), eye: ALL.filter((t) => t !== 'number') };
+export const TYPES = { grid: ALL.filter((t) => t !== 'longer'), eye: ALL.filter((t) => t !== 'number' && t !== 'vector') };
+// The two buttons at the top. Geometric problems have no coordinates, since they wouldn't be used.
+export const MODES = { geometric: { kind: 'eye', types: TYPES.eye }, compute: { kind: 'grid', types: ['number', 'vector'] } };
 // Part of each problem's seed. Don't change these numbers: a code would then open another problem.
-const SALT = { grid: 1, eye: 2, draw: 10, sign: 20, which: 30, pick: 40, change: 50, number: 60, longer: 70 };
+const SALT = { grid: 1, eye: 2, draw: 10, sign: 20, which: 30, pick: 40, change: 50, number: 60, longer: 70, vector: 80 };
 
 // The types, by group, for questions=draw,sign in the address.
-export const GROUPS = { draw: ['draw'], sign: ['sign', 'which'], pick: ['pick'], change: ['change'], number: ['number', 'longer'] };
+export const GROUPS = { draw: ['draw'], sign: ['sign', 'which'], pick: ['pick'], change: ['change'], number: ['number', 'vector', 'longer'] };
 
 // The part of the plane that the picture shows, in its units: x from −X to X, y from −Y to Y. Every vector of
 // a problem has its tip at most SAFE from the middle each way, so that its name fits too.
@@ -303,6 +307,36 @@ function numberPart(P, r) {
   };
 }
 
+// The coordinates of proj_onto of, and then of orth_onto of
+function vectorPart(P, r) {
+  const { onto: u, of: w, n, m } = eitherWay(P, r);
+  const [d, nn] = [dot(u, w), dot(u, u)];
+  const [PR, OR] = [PROJ(n, m), ORTH(n, m)];
+  const [p, o] = [proj(u, w), orth(u, w)];
+  // top/nn exactly, and in decimals too unless it's in whole numbers
+  const exact = (top) => (top.every((x) => x % nn === 0) ? `= ${pair(scale(top, 1 / nn))}` : `= \\left\\langle ${frac(top[0], nn)}, ${frac(top[1], nn)} \\right\\rangle ${equals(scale(top, 1 / nn))}`);
+  const dots = `$${V(m)} \\cdot ${V(n)} = ${dotSum(w, u)}$ and $${V(n)} \\cdot ${V(n)} = ${dotSum(u, u)}`;
+  const same = { names: [n, m], onto: u, of: w };
+  const how = 'Give each coordinate exactly (such as <code>-9/25</code>) or as a decimal to two places.';
+  return {
+    type: 'vector',
+    steps: [
+      {
+        ...same, want: 'proj', vec: p, what: PR,
+        ask: `Find the coordinates of $${PR}.$ ${how}`,
+        hints: [`$${PR} = \\dfrac{${V(m)} \\cdot ${V(n)}}{${V(n)} \\cdot ${V(n)}}\\, ${V(n)}.$`, `${dots}.$`],
+        solution: `${dots},$ so $${PR} = \\dfrac{${V(m)} \\cdot ${V(n)}}{${V(n)} \\cdot ${V(n)}}\\, ${V(n)} = ${frac(d, nn)}\\, ${pair(u)} ${exact(scale(u, d))}.$`,
+      },
+      {
+        ...same, want: 'orth', vec: o, what: OR,
+        ask: `Now find the coordinates of $${OR}.$`,
+        hints: [`$${OR} = ${V(m)} - ${PR}.$`, `It is perpendicular to $${V(n)},$ so you can check your answer: its dot product with $${V(n)}$ is $0.$`],
+        solution: `$${OR} = ${V(m)} - ${PR} ${exact(sub(scale(w, nn), scale(u, d)))}.$ Its dot product with $${V(n)}$ is $0,$ since they are perpendicular.`,
+      },
+    ],
+  };
+}
+
 function longerPart(P) {
   const { a, b } = P;
   // (clear by eye: one vector is at least half again as long as the other, and so is its projection, by a unit or more)
@@ -327,7 +361,7 @@ export function shuffle(r, xs) {
   return a;
 }
 
-const PART = { draw: drawPart, sign: signPart, which: whichPart, pick: pickPart, change: changePart, number: numberPart, longer: longerPart };
+const PART = { draw: drawPart, sign: signPart, which: whichPart, pick: pickPart, change: changePart, number: numberPart, vector: vectorPart, longer: longerPart };
 
 // The problem for a code: { kind, type, seed, a, b, grid, intro, part }, with b null when the question asks for it.
 export function generate(kind, type, seed) {

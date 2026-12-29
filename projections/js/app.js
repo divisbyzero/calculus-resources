@@ -1,6 +1,6 @@
 // The page: one question at a time, each with its own vectors.
-import { KINDS, TYPES, GROUPS, FACTORS, V, PROJ, X, Y, generate } from './problems.js';
-import { checkDraw, checkSign, checkWhich, checkPick, checkChange, checkNumber, checkLonger } from './check.js';
+import { KINDS, TYPES, MODES, GROUPS, FACTORS, V, PROJ, X, Y, generate } from './problems.js';
+import { checkDraw, checkSign, checkWhich, checkPick, checkChange, checkNumber, checkVector, checkLonger } from './check.js';
 import { picture, units, W, H } from './draw.js';
 import { add, sub, scale, dot, dist } from './vec.js';
 import { parseNumber } from './parse.js';
@@ -12,35 +12,41 @@ const tex = (s, displayMode = false) => katex.renderToString(s, { throwOnError: 
 // (punctuation goes into the math, so that it stays on the same line)
 const math = (html) => html.replace(/\$\$([^$]+)\$\$/g, (_, t) => tex(t, true)).replace(/\$([^$]+)\$([.,;:?]?)/g, (_, t, end) => tex(t + end));
 
-const state = { p: null, s: null, refOpen: false };
+const state = { mode: null, p: null, s: null, refOpen: false };
 const params = new URLSearchParams(location.search);
 
 // ---------- options in the address ----------
 
-// types=grid or types=eye: only problems with coordinates, or only those without.
+// types=grid or types=eye: only problems with coordinates, or only those without (and no buttons for the mode).
 const types = (params.get('types') ?? '').split(',').filter((t) => KINDS.includes(t));
 const kinds = types.length ? types : KINDS;
 // questions=draw,sign,pick,change,number: only the types of question in these groups (see GROUPS).
 const groups = (params.get('questions') ?? '').split(',').filter((g) => g in GROUPS);
 const wanted = groups.length ? groups.flatMap((g) => GROUPS[g]) : null;
 const typesOf = (kind) => TYPES[kind].filter((t) => !wanted || wanted.includes(t));
-const NAMES = { grid: 'On a grid', eye: 'By eye' };
+// The modes, for the buttons at the top: those with any of the questions wanted; or just one, with mode=geometric or
+// mode=compute. There are none with types=.
+const modeTypes = (mode) => MODES[mode].types.filter((t) => !wanted || wanted.includes(t));
+const asked = params.get('mode');
+const modes = types.length ? [] : Object.keys(MODES).filter((m) => (!Object.hasOwn(MODES, asked ?? '') || m === asked) && modeTypes(m).length);
+// the mode that a problem belongs to (a geometric question may have coordinates, from a link)
+const modeOf = (type) => Object.keys(MODES).find((m) => MODES[m].types.includes(type));
 
 // ---------- problem codes: kind-type-seed, such as grid-draw-4821 ----------
 
-const TYPE_NAMES = { draw: 'Draw', sign: 'Sign', which: 'Sign', pick: 'Recognize', change: 'What changes', number: 'Compute', longer: 'Compare' };
+const TYPE_NAMES = { draw: 'Draw', sign: 'Sign', which: 'Sign', pick: 'Recognize', change: 'What changes', number: 'Component', vector: 'Projection', longer: 'Compare' };
 // (also just a kind, or a kind and a type, for any problem like that; or kind-seed)
 const CODE_RE = new RegExp(`^#?(${KINDS.join('|')})(?:-(${Object.keys(TYPE_NAMES).join('|')}))?(?:-(\\d{1,9}))?$`);
 const makeCode = ({ kind, type, seed }) => `${kind}-${type}-${seed}`;
 const random = (xs) => xs[Math.floor(Math.random() * xs.length)];
 
-// New problems are dealt from a deck with every type of each kind, so that they vary and none is left out. Half of the
+// New problems are dealt from a deck with every type in the mode (or with types=, of each kind), so that they vary and none is left out. Half of the
 // deck is drawing, which students need the most practice with. No other type comes twice in a row, if that can be helped.
 let deck = [];
 function deal() {
   if (!deck.length) {
-    deck = kinds.flatMap((kind) => {
-      const all = typesOf(kind);
+    const pools = modes.length ? [[MODES[state.mode].kind, modeTypes(state.mode)]] : kinds.map((kind) => [kind, typesOf(kind)]);
+    deck = pools.flatMap(([kind, all]) => {
       const draws = Array(Math.max(1, all.length - 1)).fill('draw');
       return [...all.filter((t) => t !== 'draw'), ...(all.includes('draw') ? draws : [])].map((type) => ({ kind, type }));
     });
@@ -51,14 +57,21 @@ function deal() {
   return card;
 }
 
+function setMode(mode) {
+  if (mode !== state.mode) deck = [];
+  state.mode = mode;
+}
+
 function load(code = '', focus = null) {
   let [, kind, type, seed] = CODE_RE.exec(code.trim()) ?? [];
   if (!kind) ({ kind, type } = deal());
   const fits = typesOf(kind);
   if (!TYPES[kind].includes(type)) type = seed ? fits[seed % fits.length] : random(fits);
   seed = seed ? +seed : 1000 + Math.floor(Math.random() * 9000);
+  const mode = modeOf(type);
+  if (modes.includes(mode)) setMode(mode);
   state.p = generate(kind, type, seed);
-  state.s = { status: 'open', step: 0, first: null, last: 'done', tries: [], hints: 0, confirm: false, message: null, tail: null, tip: null, hover: null, cursor: null, held: null, text: '' };
+  state.s = { status: 'open', step: 0, first: null, last: 'done', tries: [], hints: 0, confirm: false, message: null, tail: null, tip: null, hover: null, cursor: null, held: null, texts: ['', ''] };
   state.refOpen = false;
   const full = makeCode(state.p);
   if (location.hash.slice(1) !== full) history.replaceState(null, '', `#${full}`);
@@ -72,6 +85,7 @@ function load(code = '', focus = null) {
 const big = () => $('pic').clientWidth > 0 && $('pic').clientWidth < 520;
 const open = () => state.s.status === 'open';
 const drawing = () => state.p.type === 'draw';
+const typing = () => state.p.type === 'number' || state.p.type === 'vector';
 // What the student is doing now: one step of a drawing (proj, then orth), or else the question itself.
 const step = () => state.p.part.steps?.[state.s.step] ?? state.p.part;
 
@@ -224,10 +238,11 @@ function answer(value) {
   const { s, p } = state;
   let res = null;
   if (drawing()) res = s.tail && s.tip && checkDraw(step(), s.tail, s.tip);
-  else if (p.type === 'number') {
-    s.text = $('number-in')?.value ?? s.text;
-    if (!s.text.trim()) return;
-    res = checkNumber(p.part, parseNumber(s.text));
+  else if (typing()) {
+    const typed = s.texts.slice(0, p.type === 'vector' ? 2 : 1);
+    if (!typed.some((t) => t.trim())) return;
+    const xs = typed.map(parseNumber);
+    res = p.type === 'vector' ? checkVector(step(), xs) : checkNumber(p.part, xs[0]);
   } else if (value) res = CHECKS[p.type](p.part, value);
   if (!res) return;
   if (res.ok && nextStep('done')) return;
@@ -235,13 +250,13 @@ function answer(value) {
   s.confirm = false;
   if (res.ok) s.status = 'done';
   else if (value) s.tries.push(value);
-  render(res.ok ? 'next' : value ? 'start' : p.type === 'number' ? 'start' : null);
+  render(res.ok ? 'next' : value ? 'start' : typing() ? 'start' : null);
 }
 
 // The projection is done (or shown): go on to the orthogonal part. False if there is no step left.
 function nextStep(how) {
-  if (!drawing() || state.s.step) return false;
-  Object.assign(state.s, { step: 1, first: how, hints: 0, confirm: false, message: null, tail: null, tip: null, hover: null, held: null });
+  if (!state.p.part.steps || state.s.step) return false;
+  Object.assign(state.s, { step: 1, first: how, hints: 0, confirm: false, message: null, tail: null, tip: null, hover: null, held: null, texts: ['', ''] });
   render('start');
   return true;
 }
@@ -282,38 +297,46 @@ function answerButtons(part, s) {
 }
 
 const escape = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// One box for a component, or two for the coordinates of a vector
 function numberBox(part, s) {
-  const done = s.status !== 'open';
-  return `<div class="number-row"><label for="number-in">${math(`$${part.what} =$`)}</label><input id="number-in" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="${escape(s.text)}"${done ? ' disabled' : ''} aria-label="Your answer"><span class="value" aria-hidden="true">${preview(s.text)}</span></div>`;
+  const box = (i, label) => `<input data-num="${i}" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="${escape(s.texts[i])}"${open() ? '' : ' disabled'} aria-label="${label}">`;
+  const boxes = part.vec ? `<span class="pair">${math('$\\langle$')}${box(0, 'First coordinate')}<span>,</span>${box(1, 'Second coordinate')}${math('$\\rangle$')}</span>` : box(0, 'Your answer');
+  return `<div class="number-row${part.vec ? ' two' : ''}"><span class="what">${math(`$${part.what} =$`)}</span>${boxes}<span class="value" aria-hidden="true">${preview(s.texts)}</span></div>`;
 }
-// what an exact answer comes to, as it's typed (7/sqrt(5) ≈ 3.131)
-function preview(text) {
-  const x = parseNumber(text);
-  return text && x !== null && !/^-?\d*\.?\d+$/.test(text.trim()) ? `≈ ${x.toFixed(3).replace('-', '−')}` : '';
+// what exact answers come to, as they're typed (7/sqrt(5) ≈ 3.131)
+function preview(texts) {
+  const typed = texts.filter((t) => t.trim());
+  const xs = typed.map(parseNumber);
+  if (!typed.length || xs.includes(null) || typed.every((t) => /^[-−]?\d*\.?\d+$/.test(t.trim()))) return '';
+  const shown = xs.map((x) => x.toFixed(3).replace('-', '−'));
+  return state.p.type !== 'vector' ? `≈ ${shown[0]}` : shown.length === 2 ? `≈ ⟨${shown.join(', ')}⟩` : '';
 }
 
 const result = (how, html) => `<div class="msg ${how === 'done' ? 'good' : 'shown'}"><b>${how === 'done' ? 'Correct!' : 'Answer.'}</b> ${math(html)}</div>`;
 function questionHtml() {
-  const { s, p: { part, type } } = state;
+  const { s, p: { part } } = state;
   const now = step();
   // (the two drawings are asked one at a time: the second comes up when the first is done)
   const ask = (html, k) => `<p class="ask">${part.steps ? `<b class="letter">Part ${k + 1} of 2.</b> ` : ''}${math(html)}</p>`;
   let out = s.first ? ask(part.steps[0].ask, 0) + result(s.first, part.steps[0].solution) : '';
   out += ask(now.ask, s.step);
   if (options(part)) out += answerButtons(part, s);
-  if (type === 'number') out += numberBox(part, s);
+  if (typing()) out += numberBox(now, s);
   out += `<div class="hints">${now.hints.slice(0, s.hints).map((h, k) => `<div class="msg info small">${math(h)}${k === 1 && s.step === 0 && drawing() ? ' <i>(The dashed line on the picture.)</i>' : ''}</div>`).join('')}</div>`;
   out += `<div class="feedback" aria-live="polite">${s.message ? `<div class="msg bad">${math(s.message)}</div>` : ''}${open() ? '' : result(s.last, now.solution)}</div>`;
   if (!open()) return `${out}<div class="step-actions"><button class="btn primary" type="button" data-act="next">Next problem</button></div>`;
-  const check = !drawing() ? 'Check' : s.step ? 'Check the orthogonal part' : 'Check the projection';
+  const check = !part.steps ? 'Check' : s.step ? 'Check the orthogonal part' : 'Check the projection';
   const ready = !drawing() || (s.tail && s.tip);
-  return `${out}<div class="step-actions">${drawing() || type === 'number' ? `<button class="btn primary" type="button" data-act="check"${ready ? '' : ' disabled'}>${check}</button>` : ''}<button class="btn" type="button" data-act="hint"${s.hints >= now.hints.length ? ' disabled' : ''}>${s.hints ? 'Another hint' : 'Hint'}</button><button class="btn last-resort${s.confirm ? ' confirming' : ''}" type="button" data-act="show">${s.confirm ? 'Really show it?' : 'Show answer'}</button></div>`;
+  return `${out}<div class="step-actions">${drawing() || typing() ? `<button class="btn primary" type="button" data-act="check"${ready ? '' : ' disabled'}>${check}</button>` : ''}<button class="btn" type="button" data-act="hint"${s.hints >= now.hints.length ? ' disabled' : ''}>${s.hints ? 'Another hint' : 'Hint'}</button><button class="btn last-resort${s.confirm ? ' confirming' : ''}" type="button" data-act="show">${s.confirm ? 'Really show it?' : 'Show answer'}</button></div>`;
 }
 
 // focus: what gets the focus: 'next' or 'show' (those buttons), or 'start' (where the student answers)
 function render(focus = null) {
   const { p } = state;
-  $('problem-kind').innerHTML = `${NAMES[p.kind]}<span class="sep">·</span>${TYPE_NAMES[p.type]}`;
+  $('problem-kind').textContent = TYPE_NAMES[p.type];
+  $('modes').hidden = modes.length < 2;
+  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === state.mode);
+  $('draw-help').hidden = !drawing();
   $('prompt').innerHTML = math(p.intro);
   $('work').innerHTML = questionHtml();
   $('next-btn').hidden = !open(); // (there is a Next problem button then)
@@ -321,7 +344,7 @@ function render(focus = null) {
   $('ref-toggle').setAttribute('aria-expanded', state.refOpen);
   $('ref-toggle').textContent = state.refOpen ? 'Hide the reference' : 'Show the reference';
   drawPicture();
-  const at = { next: '[data-act=next]', show: '[data-act=show]', start: drawing() ? '#pic' : '.choice:not(:disabled), #number-in' }[focus];
+  const at = { next: '[data-act=next]', show: '[data-act=show]', start: drawing() ? '#pic' : '.choice:not(:disabled), [data-num]' }[focus];
   if (at) document.querySelector(at)?.focus({ preventScroll: true });
 }
 
@@ -336,23 +359,21 @@ function setUpWork() {
     if (act === 'hint') {
       state.s.hints++;
       state.s.confirm = false;
-      const box = $('number-in');
-      if (box) state.s.text = box.value;
       render();
     }
   });
   $('work').addEventListener('keydown', (e) => {
-    if (e.target.id === 'number-in' && e.key === 'Enter') {
+    if (e.target.dataset.num && e.key === 'Enter') {
       e.preventDefault();
       answer();
     }
   });
   $('work').addEventListener('input', (e) => {
-    if (e.target.id !== 'number-in') return;
+    if (!e.target.dataset.num) return;
     const s = state.s;
-    s.text = e.target.value;
+    s.texts[e.target.dataset.num] = e.target.value;
     const v = document.querySelector('.number-row .value');
-    if (v) v.textContent = preview(s.text);
+    if (v) v.textContent = preview(s.texts);
     const fb = document.querySelector('.feedback');
     if (fb) fb.innerHTML = '';
     s.message = null;
@@ -363,6 +384,12 @@ function init() {
   setUpEmbed();
   setUpPicture();
   setUpWork();
+  $('modes').addEventListener('click', (e) => {
+    const mode = e.target.closest('[data-mode]')?.dataset.mode;
+    if (!mode || mode === state.mode) return;
+    setMode(mode);
+    load();
+  });
   $('next-btn').addEventListener('click', () => load('', 'start'));
   $('ref-toggle').addEventListener('click', () => {
     state.refOpen = !state.refOpen;
@@ -379,6 +406,7 @@ function init() {
       drawPicture();
     }
   }).observe($('pic'));
+  state.mode = modes[0] ?? null;
   load(location.hash);
 }
 

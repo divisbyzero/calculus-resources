@@ -10,8 +10,8 @@
 // Run from the repo:  node projections/tests/problems.test.mjs [seeds]
 import { createRequire } from 'node:module';
 const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.js');
-const { generate, KINDS, TYPES, GROUPS, FACTORS, PROJ, ORTH, mistakes, orthMistakes, tolerance, _ } = await import('../js/problems.js');
-const { checkDraw, checkSign, checkWhich, checkPick, checkChange, checkNumber, checkLonger } = await import('../js/check.js');
+const { generate, KINDS, TYPES, MODES, GROUPS, FACTORS, PROJ, ORTH, mistakes, orthMistakes, tolerance, _ } = await import('../js/problems.js');
+const { checkDraw, checkSign, checkWhich, checkPick, checkChange, checkNumber, checkVector, checkLonger } = await import('../js/check.js');
 const { picture } = await import('../js/draw.js');
 const { parseNumber } = await import('../js/parse.js');
 const { add, sub, scale, dot, len, dist, angle } = await import('../js/vec.js');
@@ -54,6 +54,7 @@ for (const text of ['', 'abc', '2+', '(3', 'sqrt()', '1/0', '2..5', 'x']) ok(par
 
 // ---------- the problems ----------
 ok(Object.values(GROUPS).flat().sort().join() === [...new Set(Object.values(TYPES).flat())].sort().join(), 'groups', 'each type is in one group');
+for (const { kind, types } of Object.values(MODES)) ok(types.length && types.every((t) => TYPES[kind].includes(t)), 'modes', types.join());
 const seen = { sign: new Set(), which: new Set(), change: new Set(), pick: new Set(), draw: new Set() };
 for (const kind of KINDS) for (const type of TYPES[kind]) {
   for (let seed = 1000; seed < 1000 + SEEDS; seed++) {
@@ -92,7 +93,37 @@ for (const kind of KINDS) for (const type of TYPES[kind]) {
       ok(part.steps.map((q) => q.want).join() === 'proj,orth', w, 'the steps');
       seen.draw.add(onto === a);
     }
-    for (const step of part.steps ?? []) {
+    if (type === 'vector') {
+      const [n, m] = part.steps[0].names;
+      const [u, v] = n === 'b' ? [b, a] : [a, b];
+      const shadow = scale(u, dot(u, v) / dot(u, u));
+      const left = sub(v, shadow);
+      ok(part.steps.map((q) => q.want).join() === 'proj,orth', w, 'the steps');
+      const other = scale(v, dot(u, v) / dot(v, v));
+      const wrong = [
+        [[other, 'multiple of'], [scale(shadow, -1), 'wrong sign'], [left, 'left over'], [scale(u, dot(u, v)), 'still need'], [scale(u, dot(u, v) / len(u)), 'You divided by'], [scale(u, dot(u, v) / dot(v, v)), 'You divided by'], [scale(shadow, 1.3), 'not the right one'], [[shadow[0], shadow[1] + 0.5], 'first'], [[shadow[0] + 0.5, shadow[1]], 'second']],
+        [[scale(left, -1), 'other way around'], [add(v, shadow), 'Subtract instead'], [shadow, 'again'], [sub(u, shadow), 'Start with'], [[left[0], left[1] + 0.5], 'first']],
+      ];
+      part.steps.forEach((q, i) => {
+        const right = i ? left : shadow;
+        ok(dist(q.vec, right) < 1e-9 && q.ask.includes(i ? ORTH(n, m) : PROJ(n, m)), w, 'the answer');
+        reply(checkVector(q, right), true, 'exact');
+        reply(checkVector(q, right.map((x) => +x.toFixed(2))), true, 'two places');
+        reply(checkVector(q, [right[0], null]), false, 'not a number');
+        reply(checkVector(q, [right[0] + 0.02, right[1] - 0.02]), false, 'off by 0.02');
+        // (two mistakes, or a mistake and a coordinate that is right by chance, may come to the same thing)
+        for (const [v2, says] of wrong[i]) if (dist(v2, right) > 0.02) {
+          const same = wrong[i].some(([x, s]) => s !== says && dist(x, v2) < 0.02);
+          const html = reply(checkVector(q, v2), false, says);
+          ok(same || html.includes(says) || (says === 'not the right one' && html.includes('coordinate')), w, `${says}: says ${html}`);
+        }
+        // the coordinates in the solution, read back
+        const last = [...q.solution.matchAll(/\\langle (-?[\d.]+), (-?[\d.]+) \\rangle/g)].pop();
+        ok(last && dist([+last[1], +last[2]], right) < 0.01, w, `the solution: ${q.solution}`);
+      });
+    }
+
+    if (type === 'draw') for (const step of part.steps) {
       const shadow = scale(onto, dot(of, onto) / dot(onto, onto));
       const want = step.want === 'orth' ? sub(of, shadow) : shadow;
       ok(dist(want, step.vec) < 1e-9, w, 'the answer');

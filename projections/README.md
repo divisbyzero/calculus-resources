@@ -8,7 +8,14 @@ buttons. Nothing is graded or recorded.
 
 ## The problems
 
-Each problem is one question, with its own picture: two vectors, **a** and **b**, from the same point *O*. It is either
+Each problem is one question, with its own picture: two vectors, **a** and **b**, from the same point *O*. Two buttons at
+the top choose the mode:
+
+- **Geometric**: drawing, recognizing and comparing, all by eye;
+- **Computational**: finding a component, or the coordinates of proj_b a and then of orth_b a, on a grid.
+
+Geometric problems have no coordinates, because the numbers wouldn't be used. (The same questions on a grid can still be
+had with `types=grid` in the address, or by a problem's code.) So a problem is either
 
 - **on a grid** (`grid-…` codes): with whole-number coordinates, given, so that students can compute;
 - **by eye** (`eye-…`): no grid and no coordinates, so that students reason from the picture (drop a perpendicular).
@@ -18,8 +25,8 @@ The vectors are chosen so that the questions are clear. The angle between them i
 lengths. And every likely mistake in drawing a projection ends well away from the right answer and from the other
 mistakes, so the feedback can say which mistake it was.
 
-**Next problem** (or **New problem**, to skip one) goes through all the types of question below, on a grid and by eye,
-in random order, before starting over. Half of the problems are drawing, which students find hardest. No other type
+**Next problem** (or **New problem**, to skip one) goes through all the types of question in the mode,
+in random order, before starting over. Half of the geometric problems are drawing, which students find hardest. No other type
 comes twice in a row, if that can be helped.
 
 | Type (in the problem's code) | The student |
@@ -30,9 +37,10 @@ comes twice in a row, if that can be helped.
 | `pick`: pick proj_b a, or orth_b a | chooses it from three gray vectors that start at *O* (the others are likely mistakes, such as the projection the other way around, or one pointing the wrong way); for orth, the question recalls that it is usually drawn from the tip of the projection |
 | `change`: what changes | chooses how proj_b a or comp_b a changes when b or a is replaced by 2, −1 or −2 times itself |
 | `number` (on a grid): compute comp_b a | types it, exactly (`7/sqrt(5)`) or to two decimal places |
+| `vector` (on a grid): compute proj_b a, and then orth_b a | types the two coordinates of proj_b a, exactly (`-9/25`) or to two decimal places; once they are right (or shown), the same for orth_b a |
 | `longer` (by eye): which projection is longer | chooses proj_b a or proj_a b (one vector is at least 1.5 times as long as the other, and so is its projection, by at least one unit) |
 
-In `draw`, `sign`, `pick` and `number`, a and b are exchanged half of the time, to catch always projecting onto the
+In `draw`, `sign`, `pick`, `number` and `vector`, a and b are exchanged half of the time, to catch always projecting onto the
 same vector.
 
 **Drawing a vector.** The student draws the whole vector: they press where it starts and drag to its tip, or click
@@ -59,7 +67,8 @@ Otherwise the feedback says whether the vector lies along the line and is too lo
 drawn from the wrong place is named: a projection starts at *O*, and the orthogonal part starts at the tip of
 proj_b a. For the orthogonal part it also names pointing the wrong way, drawing a again, and drawing −proj_b a. For a typed
 component it names the dot product alone, dividing by |b|², dividing by the wrong length, the wrong sign, and the
-length of a.
+length of a. For the coordinates of a projection it names the likely mistakes too, such as not dividing, dividing by |b|
+instead of b · b, and subtracting the wrong way for orth, and it says when one coordinate is right.
 
 Each question has hints. On the drawing questions, the second hint also draws the line to project onto on
 the picture. After a question is done, or the answer is shown, the
@@ -77,12 +86,13 @@ full app. Each address below starts with `https://divisbyzero.github.io/calculus
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | problems of all types, on a grid and by eye |
-| `index.html?embed&types=grid` | only problems on a grid, with coordinates (`types=eye`: only by eye) |
-| `index.html?embed&questions=draw,sign` | only the types in these groups: `draw`, `sign` (`sign` and `which`), `pick`, `change`, `number` (compute the component, or which projection is longer) |
+| `index.html?embed` | both modes, with the buttons |
+| `index.html?embed&mode=compute` | only computational problems, without the buttons (`mode=geometric`: only geometric) |
+| `index.html?embed&types=grid` | all types of question on a grid, with coordinates, without the buttons (`types=eye`: only by eye) |
+| `index.html?embed&questions=draw,sign` | only the types in these groups: `draw`, `sign` (`sign` and `which`), `pick`, `change`, `number` (compute the component or the projection, or which projection is longer) |
 | `index.html?embed#grid-draw-4821` | that exact problem first (`#grid-draw`: any problem of that type first) |
 
-The `types` and `questions` settings work in the full app's address too.
+The `mode`, `types` and `questions` settings work in the full app's address too.
 
 ## Files
 

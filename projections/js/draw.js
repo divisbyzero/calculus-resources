@@ -131,9 +131,10 @@ function solution(part, p, big) {
   const o = [0, 0];
   const { a, b } = p;
   switch (part.type) {
-    case 'draw': {
+    case 'draw':
+    case 'vector': {
       // (the projection, and the orthogonal part from its tip)
-      const [{ onto, of }, { tail, vec }] = part.steps;
+      const [{ onto, of, vec: tail }, { vec }] = part.steps;
       return both(shadow(onto, of, INK.answer, big), ['', arrow(tail, add(tail, vec), INK.extra, w, { cls: 'shown' })]);
     }
     case 'pick': {
@@ -166,7 +167,7 @@ function solution(part, p, big) {
 // The whole picture for a part. hinted: the guide is shown; done: the answer is shown. mine: what the student has
 // drawn, { tail, tip, hover, cursor } (each a point or null): the vector from tail to tip, with a ring at each end
 // to drag it by; or, with only a tail, that point and a faint vector from it to hover, the pointer; and cursor, the
-// place that the arrow keys move. step: which drawing of a 'draw' part is being done (at 1, the projection is shown).
+// place that the arrow keys move. step: which step of a 'draw' or 'vector' part is being done (at 1, the projection is shown).
 export function picture(p, part, { big = false, mine = null, step = 0, hinted = false, done = false } = {}) {
   let out = background(p, big);
   const [under, over] = done ? solution(part, p, big) : [hinted ? guide(part, step) : '', step ? arrow([0, 0], part.steps[0].vec, INK.answer, big ? 4.6 : 3.6, { cls: 'shown' }) : ''];
