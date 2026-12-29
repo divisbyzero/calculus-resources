@@ -5,9 +5,9 @@ import { V, PROJ, COMP, ORTH, mistakes, orthMistakes } from './problems.js';
 const yes = (html) => ({ ok: true, html });
 const no = (html) => ({ ok: false, html });
 
-// A vector that the student drew, from tail to tip (in the picture's units), for 'draw'. It's right when it is
-// within part.tol of the answer as a vector, and starts within part.tol of where it should (O for a projection,
-// the tip of proj_b a for orth_b a).
+// A vector that the student drew, from tail to tip (in the picture's units), for one step of
+// 'draw'. It's right when it is within part.tol of the answer as a vector, and starts within part.tol of where it
+// should (O for a projection, the tip of proj_b a for orth_b a).
 export function checkDraw(part, tail, tip) {
   const v = sub(tip, tail);
   if (len(v) < 0.15) return no('Draw a vector: press where it starts and drag to its tip, or click its tail and then its tip.');
@@ -16,7 +16,8 @@ export function checkDraw(part, tail, tip) {
   if (right && there) return yes(part.solution);
   if (right) {
     if (part.want === 'proj') return no(`Your vector has the right direction and length, but $${PROJ(...part.names)}$ starts at $O,$ where $${V('a')}$ and $${V('b')}$ start.`);
-    return no(`Your vector has the right direction and length. Draw it from the tip of $${PROJ('b', 'a')},$ so that $${PROJ('b', 'a')} + ${ORTH('b', 'a')} = ${V('a')}.$`);
+    const [P, O, of] = [PROJ(...part.names), ORTH(...part.names), V(part.names[1])];
+    return no(`Your vector has the right direction and length. Draw it from the tip of $${P},$ so that $${P} + ${O} = ${of}.$`);
   }
   return part.want === 'orth' ? wrongOrth(part, v) : wrongProj(part, v);
 }
@@ -44,51 +45,44 @@ function wrongProj(part, v) {
 }
 
 function wrongOrth(part, v) {
-  const O = ORTH('b', 'a');
+  const [n, m] = part.names;
+  const [P, O] = [PROJ(n, m), ORTH(n, m)];
   const near = orthMistakes(part.onto, part.of).find((k) => dist(v, k.tip) <= part.tol);
-  if (near?.why === 'reversed') return no(`Your vector is perpendicular to $${V('b')},$ but it points the wrong way. $${PROJ('b', 'a')} + ${O} = ${V('a')},$ so $${O}$ goes from the tip of $${PROJ('b', 'a')}$ toward the tip of $${V('a')}.$`);
-  if (near?.why === 'again') return no(`That’s $${V('a')}$ again. But $${O} = ${V('a')} - ${PROJ('b', 'a')}$: it is the part of $${V('a')}$ that is perpendicular to $${V('b')}.$`);
-  if (near?.why === 'back') return no(`That’s $-${PROJ('b', 'a')}.$ $${O} = ${V('a')} - ${PROJ('b', 'a')}$ is perpendicular to $${V('b')}.$`);
+  if (near?.why === 'reversed') return no(`Your vector is perpendicular to $${V(n)},$ but it points the wrong way. $${P} + ${O} = ${V(m)},$ so $${O}$ goes from the tip of $${P}$ toward the tip of $${V(m)}.$`);
+  if (near?.why === 'again') return no(`That’s $${V(m)}$ again. But $${O} = ${V(m)} - ${P}$: it is the part of $${V(m)}$ that is perpendicular to $${V(n)}.$`);
+  if (near?.why === 'back') return no(`That’s $-${P}.$ $${O} = ${V(m)} - ${P}$ is perpendicular to $${V(n)}.$`);
   const t = angle(v, part.onto);
-  if (Math.abs(t - 90) < 8) return no(`Your vector is perpendicular to $${V('b')},$ as it should be, but it’s too ${len(v) > len(part.vec) ? 'long' : 'short'}. Since $${PROJ('b', 'a')} + ${O} = ${V('a')},$ drawn from the tip of $${PROJ('b', 'a')}$ it ends at the tip of $${V('a')}.$`);
-  if (t < 8 || t > 172) return no(`Your vector lies along $${V('b')}.$ $${O}$ is the part of $${V('a')}$ that is perpendicular to $${V('b')}.$`);
-  return no(`$${O}$ is perpendicular to $${V('b')},$ and $${PROJ('b', 'a')} + ${O} = ${V('a')}.$ Where does it start, and where does it end?`);
-}
-
-// A vector u that the student drew (from anywhere: only its direction matters), for which comp_u a should be
-// part.want.
-// Right: an angle with a of at least 100° (negative), within 10° of 90° (zero), or at most 80° (positive).
-export const ZERO_TOLERANCE = 10;
-export function checkU(part, a, tail, tip) {
-  const u = sub(tip, tail);
-  if (len(u) < 0.4) return no('Draw a longer vector: its direction must be clear.');
-  const t = angle(u, a);
-  const C = COMP('u', 'a');
-  const sign = t < 90 ? 'positive' : 'negative';
-  if (part.want === 'zero') {
-    if (Math.abs(t - 90) <= ZERO_TOLERANCE) return yes(part.solution);
-    return no(`The angle between your $${V('u')}$ and $${V('a')}$ is ${t < 90 ? 'acute' : 'obtuse'}, so $${C}$ is ${sign}. When is it zero?`);
-  }
-  const good = part.want === 'positive' ? t <= 90 - ZERO_TOLERANCE : t >= 90 + ZERO_TOLERANCE;
-  if (good) return yes(part.solution);
-  if (Math.abs(t - 90) < ZERO_TOLERANCE) return no(`Your $${V('u')}$ is almost perpendicular to $${V('a')},$ so $${C}$ is nearly zero. Make the angle between them clearly ${part.want === 'negative' ? 'obtuse' : 'acute'}.`);
-  return no(`The angle between your $${V('u')}$ and $${V('a')}$ is ${t < 90 ? 'acute' : 'obtuse'}, so $${C}$ is ${sign}. You want it ${part.want}.`);
+  if (Math.abs(t - 90) < 8) return no(`Your vector is perpendicular to $${V(n)},$ as it should be, but it’s too ${len(v) > len(part.vec) ? 'long' : 'short'}. Since $${P} + ${O} = ${V(m)},$ drawn from the tip of $${P}$ it ends at the tip of $${V(m)}.$`);
+  if (t < 8 || t > 172) return no(`Your vector lies along $${V(n)}.$ $${O}$ is the part of $${V(m)}$ that is perpendicular to $${V(n)}.$`);
+  return no(`$${O}$ is perpendicular to $${V(n)},$ and $${P} + ${O} = ${V(m)}.$ Where does it start, and where does it end?`);
 }
 
 export function checkSign(part, s) {
   if (s === part.answer) return yes(part.solution);
-  const name = part.vec;
   const angleWord = { positive: 'acute', negative: 'obtuse', zero: 'a right angle' }[s];
-  return no(`It would be ${s} if the angle between $${V('a')}$ and $${V(name)}$ were ${angleWord}. Look again at that angle${part.answer === 'zero' || s === 'zero' ? ', and compare it with a right angle' : ''}.`);
+  return no(`It would be ${s} if the angle between $${V('a')}$ and $${V('b')}$ were ${angleWord}. Look again at that angle${s === 'zero' || part.answer === 'zero' ? ', and compare it with a right angle' : ''}.`);
+}
+
+export function checkWhich(part, name) {
+  if (name === part.answer) return yes(part.solution);
+  const c = part.cands.find((k) => k.name === name);
+  const word = { positive: 'acute', negative: 'obtuse', zero: 'a right angle' }[c.sign];
+  return no(`The angle between $${V('a')}$ and $${V(name)}$ is ${word}, so $${COMP(name, 'a')}$ is ${c.sign}. You want it ${part.want}.`);
 }
 
 export function checkPick(part, name) {
   if (name === part.answer) return yes(part.solution);
-  const c = part.cands.find((k) => k.name === name);
-  const P = PROJ('b', 'a');
-  if (c.why === 'swapped') return no(`$${V(name)}$ lies along $${V('a')}$: it’s $${PROJ('a', 'b')}.$ $${P}$ lies along $${V('b')}.$`);
-  if (c.why === 'reversed') return no(`$${V(name)}$ lies along the line through $${V('b')},$ but it points the wrong way. The angle between $${V('a')}$ and $${V('b')}$ is ${part.acute ? 'acute' : 'obtuse'}, so $${P}$ points ${part.acute ? 'the same way as' : 'opposite to'} $${V('b')}.$`);
-  return no(`$${V(name)}$ is perpendicular to $${V('b')}$: it’s $${ORTH('b', 'a')}$, moved to start at $O.$ $${P}$ lies along $${V('b')}.$`);
+  const { why } = part.cands.find((k) => k.name === name);
+  const [n, m] = part.names;
+  const [P, O] = [PROJ(n, m), ORTH(n, m)];
+  if (part.target === 'orth') {
+    if (why === 'swapped') return no(`$${V(name)}$ is perpendicular to $${V(m)}$: it’s $${ORTH(m, n)}.$ $${O}$ is perpendicular to $${V(n)}.$`);
+    if (why === 'reversed') return no(`$${V(name)}$ is perpendicular to $${V(n)},$ but it points the wrong way. $${P} + ${O} = ${V(m)},$ so $${O}$ points from the line through $${V(n)}$ toward the tip of $${V(m)}.$`);
+    return no(`$${V(name)}$ lies along the line through $${V(n)}$: it’s $${P}.$ $${O}$ is perpendicular to $${V(n)}.$`);
+  }
+  if (why === 'swapped') return no(`$${V(name)}$ lies along the line through $${V(m)}$: it’s $${PROJ(m, n)}.$ $${P}$ lies along the line through $${V(n)}.$`);
+  if (why === 'reversed') return no(`$${V(name)}$ lies along the line through $${V(n)},$ but it points the wrong way. The angle between $${V('a')}$ and $${V('b')}$ is ${part.acute ? 'acute' : 'obtuse'}, so $${P}$ points ${part.acute ? 'the same way as' : 'opposite to'} $${V(n)}.$`);
+  return no(`$${V(name)}$ is perpendicular to $${V(n)}$: it’s $${O}$, moved to start at $O.$ $${P}$ lies along the line through $${V(n)}.$`);
 }
 
 export function checkChange(part, f) {

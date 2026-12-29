@@ -298,13 +298,14 @@ svg[data-tool="draw"] { cursor: crosshair; touch-action: none; }
 .marked .square { stroke: #334155; stroke-width: 1.6; }
 .half { fill: #be185d; fill-opacity: 0.08; }
 .vec.preview { opacity: 0.45; }
+.handle { fill: #2563eb; fill-opacity: 0.12; stroke: #2563eb; stroke-opacity: 0.6; stroke-width: 1.3; }
 .tail { fill: #2563eb; stroke: #fff; stroke-width: 1.5; }
 .cursor { stroke: #2563eb; stroke-width: 2; stroke-linecap: round; filter: drop-shadow(0 0 1.5px #fff); }
 
 #prompt { font-size: 1rem; }
 .ask { font-size: 1.08rem; margin: 0.2rem 0 0.6rem; }
+.now { margin: 0.2rem 0 0.6rem; }
 .ask code, .msg code { font-size: 0.9em; background: #f1f5f9; padding: 0.05rem 0.3rem; border-radius: 4px; }
-.letter { color: var(--guided); }
 .choices.row3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .choices.row2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .choices.row2 .choice, .choices.row3 .choice { min-height: 2.6rem; padding: 0.4rem 0.85rem; justify-content: center; }
@@ -318,14 +319,6 @@ svg[data-tool="draw"] { cursor: crosshair; touch-action: none; }
 }
 .number-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px #dbeafe; }
 .number-row .value { color: var(--muted); font-size: 0.92rem; }
-.progress-row { display: flex; justify-content: center; gap: clamp(0.15rem, 1vw, 0.35rem); margin: 0 0 0.6rem; }
-.dotbtn { font: inherit; font-size: 0.9rem; font-weight: 600; flex: 0 1 2.1rem; min-width: 0; aspect-ratio: 1; padding: 0; border-radius: 50%; border: 1.5px solid #cbd5e1; background: #fff; color: #64748b; cursor: pointer; }
-.dotbtn:disabled { color: #94a3b8; background: #f8fafc; cursor: default; }
-.dotbtn.done { background: #dcfce7; border-color: #86efac; color: #14532d; }
-.dotbtn.shown { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
-.dotbtn.here { box-shadow: 0 0 0 3px #99f6e4; border-color: var(--guided); }
-.dotbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.total { text-align: center; margin: 0 0 0.6rem; font-size: 0.95rem; color: #334155; }
 .reference ul { margin: 0.4rem 0; padding-left: 1.1rem; }
 .reference li { margin: 0.55rem 0; }
 @media (max-width: 420px) { .choices.row3 .choice { padding: 0.4rem; font-size: 0.95rem; } }
