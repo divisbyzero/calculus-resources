@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="David Richeson, Dickinson College">
+  <title>Projections and Components</title>
+  <meta name="description" content="Practice vector projections, orthogonal parts and components in the plane: draw them, recognize them, and tell when a component is positive, negative or zero, with hints and feedback.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Calculus Resources">
+  <meta property="og:title" content="Projections and Components">
+  <meta property="og:description" content="Practice vector projections, orthogonal parts and components in the plane: draw them, recognize them, and tell when a component is positive, negative or zero, with hints and feedback.">
+  <meta property="og:url" content="https://divisbyzero.github.io/calculus-resources/projections/">
+  <meta property="og:image" content="https://divisbyzero.github.io/calculus-resources/projections/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Projections and Components, from Calculus Resources by David Richeson">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/katex/katex.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header" style="--hero-a: #083344; --hero-b: #0e7490;">
+    <svg class="hero-art" viewBox="0 0 1200 140" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g fill="none" stroke="#fff" stroke-opacity="0.16" stroke-width="1.6" stroke-linecap="round"><path d="M760 120H1180M800 120L960 30M960 30V120M944 120V104H960"/><path d="M800 120L1120 120" stroke-width="4" stroke-opacity="0.3"/><path d="M1108 113l12 7l-12 7M951 37l9 -7l-3 11"/><path d="M640 128L700 92M640 128H690M700 92V128M690 128V118H700" stroke-opacity="0.1"/><path d="M1000 40L1060 20M1000 40L1080 60M1060 20L1074 58" stroke-opacity="0.1" stroke-dasharray="5 5"/></g></svg>
+    <div class="site-header-inner">
+      <span class="hero-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M5 25L21 8" stroke-width="2.4"/><path d="M15 8.5h6v6" stroke-width="2.4"/><path d="M21 8V25" stroke-width="1.4" stroke-dasharray="2.5 2.5"/><path d="M5 25H25" stroke-width="2.4"/><path d="M17 25v-4h4" stroke-width="1.4"/></svg></span>
+      <div>
+        <h1>Projections and Components</h1>
+        <p class="hero-tagline">Draw vector projections and their perpendicular parts, and tell the sign of a component.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel work-panel">
+      <div class="work-top"><p id="problem-kind" class="problem-kind"></p></div>
+      <div id="prompt" class="prompt"></div>
+      <div class="pic-host"><svg id="pic" viewBox="0 0 640 440" role="group" aria-label="The vectors"></svg></div>
+      <div id="progress"></div>
+      <div id="work"></div>
+      <div class="actions"><span class="end-buttons"><button id="next-btn" class="btn" type="button">New problem</button></span></div>
+      <details class="help">
+        <summary>How to draw a vector</summary>
+        <p>Press on the picture and drag: the vector starts at its starting point (<i>O</i>, or the tip of another vector) and its tip follows the pointer. You can drag again to change it. Then press <b>Check</b>. A tip near the right place counts.</p>
+        <p><b>Keyboard:</b> press <kbd>Tab</kbd> to reach the picture. The arrow keys move the tip (hold <kbd>Shift</kbd> to move it in small steps), and <kbd>Enter</kbd> checks.</p>
+      </details>
+    </section>
+
+    <aside class="panel method-panel" aria-label="Reference">
+      <h2 class="method-title">Projections and components</h2>
+      <button id="ref-toggle" class="btn small ref-toggle" type="button" aria-controls="reference" aria-expanded="false">Show the reference</button>
+      <div id="reference" class="reference" hidden>
+        <p>Let $\theta$ be the angle between $\vec{\mathbf a}$ and $\vec{\mathbf b}.$</p>
+        <ul>
+          <li><b>The component</b> (scalar projection) of $\vec{\mathbf a}$ onto $\vec{\mathbf b}$ is a number:
+            $$\operatorname{comp}_{\vec{\mathbf b}} \vec{\mathbf a} = \frac{\vec{\mathbf a} \cdot \vec{\mathbf b}}{|\vec{\mathbf b}|} = |\vec{\mathbf a}| \cos\theta.$$
+            It is positive if $\theta$ is acute, zero if $\theta$ is a right angle, and negative if $\theta$ is obtuse.</li>
+          <li><b>The vector projection</b> of $\vec{\mathbf a}$ onto $\vec{\mathbf b}$ is a vector along the line through $\vec{\mathbf b}$:
+            $$\operatorname{proj}_{\vec{\mathbf b}} \vec{\mathbf a} = \frac{\vec{\mathbf a} \cdot \vec{\mathbf b}}{\vec{\mathbf b} \cdot \vec{\mathbf b}}\, \vec{\mathbf b}.$$
+            To draw it, drop a perpendicular from the tip of $\vec{\mathbf a}$ to that line: the projection ends at its foot. It points the same way as $\vec{\mathbf b}$ when the component is positive, and the opposite way when it is negative. Its length is $|\operatorname{comp}_{\vec{\mathbf b}} \vec{\mathbf a}|.$</li>
+          <li><b>The orthogonal part</b> is what is left of $\vec{\mathbf a}$:
+            $$\operatorname{orth}_{\vec{\mathbf b}} \vec{\mathbf a} = \vec{\mathbf a} - \operatorname{proj}_{\vec{\mathbf b}} \vec{\mathbf a}.$$
+            It is perpendicular to $\vec{\mathbf b},$ and drawn from the tip of the projection it ends at the tip of $\vec{\mathbf a}.$</li>
+          <li><b>Only the direction of $\vec{\mathbf b}$ matters.</b> Replacing $\vec{\mathbf b}$ by $2\vec{\mathbf b}$ changes neither one; replacing it by $-\vec{\mathbf b}$ leaves the projection alone and changes the sign of the component.</li>
+        </ul>
+      </div>
+      <p class="tip">Try each question from memory first. The reference is here when you need it.</p>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <span class="share-note"><span class="problem-code">Problem <a id="problem-code" href="#">—</a></span>
+    · To share this problem, copy the page’s link.</span>
+    <p class="embed-foot"><a id="embed-open" href="./" target="_blank" rel="noopener">Open in the full app ↗</a></p>
+  </footer>
+  <footer class="site-credit">
+    <p>Created by <strong>David Richeson</strong>, Professor of Mathematics and the John J. &amp; Ann Curley Faculty Chair
+      in the Liberal Arts, Department of Mathematics and Computer Science, Dickinson College.</p>
+    <p><a href="../">More calculus practice pages</a></p>
+  </footer>
+</body>
+</html>
