@@ -34,12 +34,18 @@ const CODE_RE = new RegExp(`^#?(${KINDS.join('|')})(?:-(${Object.keys(TYPE_NAMES
 const makeCode = ({ kind, type, seed }) => `${kind}-${type}-${seed}`;
 const random = (xs) => xs[Math.floor(Math.random() * xs.length)];
 
-// New problems are dealt from a deck with every type of each kind, and drawing twice, so that they vary and none is
-// left out. No type comes twice in a row, if that can be helped.
+// New problems are dealt from a deck with every type of each kind, so that they vary and none is left out. Half of the
+// deck is drawing, which students need the most practice with. No other type comes twice in a row, if that can be helped.
 let deck = [];
 function deal() {
-  if (!deck.length) deck = kinds.flatMap((kind) => typesOf(kind).flatMap((type) => (type === 'draw' ? [{ kind, type }, { kind, type }] : [{ kind, type }])));
-  const fresh = deck.filter((c) => c.type !== state.p?.type);
+  if (!deck.length) {
+    deck = kinds.flatMap((kind) => {
+      const all = typesOf(kind);
+      const draws = Array(Math.max(1, all.length - 1)).fill('draw');
+      return [...all.filter((t) => t !== 'draw'), ...(all.includes('draw') ? draws : [])].map((type) => ({ kind, type }));
+    });
+  }
+  const fresh = deck.filter((c) => c.type === 'draw' || c.type !== state.p?.type);
   const card = random(fresh.length ? fresh : deck);
   deck.splice(deck.indexOf(card), 1);
   return card;
@@ -290,16 +296,18 @@ const result = (how, html) => `<div class="msg ${how === 'done' ? 'good' : 'show
 function questionHtml() {
   const { s, p: { part, type } } = state;
   const now = step();
-  let out = `<p class="ask">${math(part.ask)}</p>`;
-  if (s.first) out += result(s.first, part.steps[0].solution);
-  if (part.steps && open()) out += `<p class="now"><b>Step ${s.step + 1} of 2.</b> ${math(now.ask)}</p>`;
+  // (the two drawings are asked one at a time: the second comes up when the first is done)
+  const ask = (html, k) => `<p class="ask">${part.steps ? `<b class="letter">Part ${k + 1} of 2.</b> ` : ''}${math(html)}</p>`;
+  let out = s.first ? ask(part.steps[0].ask, 0) + result(s.first, part.steps[0].solution) : '';
+  out += ask(now.ask, s.step);
   if (options(part)) out += answerButtons(part, s);
   if (type === 'number') out += numberBox(part, s);
   out += `<div class="hints">${now.hints.slice(0, s.hints).map((h, k) => `<div class="msg info small">${math(h)}${k === 1 && s.step === 0 && drawing() ? ' <i>(The dashed line on the picture.)</i>' : ''}</div>`).join('')}</div>`;
   out += `<div class="feedback" aria-live="polite">${s.message ? `<div class="msg bad">${math(s.message)}</div>` : ''}${open() ? '' : result(s.last, now.solution)}</div>`;
   if (!open()) return `${out}<div class="step-actions"><button class="btn primary" type="button" data-act="next">Next problem</button></div>`;
+  const check = !drawing() ? 'Check' : s.step ? 'Check the orthogonal part' : 'Check the projection';
   const ready = !drawing() || (s.tail && s.tip);
-  return `${out}<div class="step-actions">${drawing() || type === 'number' ? `<button class="btn primary" type="button" data-act="check"${ready ? '' : ' disabled'}>Check</button>` : ''}<button class="btn" type="button" data-act="hint"${s.hints >= now.hints.length ? ' disabled' : ''}>${s.hints ? 'Another hint' : 'Hint'}</button><button class="btn last-resort${s.confirm ? ' confirming' : ''}" type="button" data-act="show">${s.confirm ? 'Really show it?' : 'Show answer'}</button></div>`;
+  return `${out}<div class="step-actions">${drawing() || type === 'number' ? `<button class="btn primary" type="button" data-act="check"${ready ? '' : ' disabled'}>${check}</button>` : ''}<button class="btn" type="button" data-act="hint"${s.hints >= now.hints.length ? ' disabled' : ''}>${s.hints ? 'Another hint' : 'Hint'}</button><button class="btn last-resort${s.confirm ? ' confirming' : ''}" type="button" data-act="show">${s.confirm ? 'Really show it?' : 'Show answer'}</button></div>`;
 }
 
 // focus: what gets the focus: 'next' or 'show' (those buttons), or 'start' (where the student answers)

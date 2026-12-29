@@ -19,14 +19,15 @@ lengths. And every likely mistake in drawing a projection ends well away from th
 mistakes, so the feedback can say which mistake it was.
 
 **Next problem** (or **New problem**, to skip one) goes through all the types of question below, on a grid and by eye,
-in random order, before any comes up again; drawing comes up twice as often. No type comes twice in a row, if that can be helped.
+in random order, before starting over. Half of the problems are drawing, which students find hardest. No other type
+comes twice in a row, if that can be helped.
 
 | Type (in the problem's code) | The student |
 | --- | --- |
-| `draw`: draw proj_b a, and then orth_b a | draws proj_b a from *O*; once it is right (or shown), it stays on the picture, and the student draws orth_b a from its tip, so that proj_b a + orth_b a = a |
+| `draw`: draw proj_b a, and then orth_b a | is asked for one at a time: draws proj_b a from *O* and checks it; once it is right (or shown), it stays on the picture, and the student draws orth_b a from its tip, so that proj_b a + orth_b a = a |
 | `sign`: the sign of comp_b a | chooses positive, negative or zero (a and b are perpendicular a third of the time; the picture then marks the right angle) |
 | `which`: which vector could be b | is told that comp_b a is positive, negative or zero, and chooses b from three vectors shown with a |
-| `pick`: pick proj_b a, or orth_b a | chooses it from three gray vectors that start at *O* (the others are likely mistakes, such as the projection the other way around, or one pointing the wrong way) |
+| `pick`: pick proj_b a, or orth_b a | chooses it from three gray vectors that start at *O* (the others are likely mistakes, such as the projection the other way around, or one pointing the wrong way); for orth, the question recalls that it is usually drawn from the tip of the projection |
 | `change`: what changes | chooses how proj_b a or comp_b a changes when b or a is replaced by 2, −1 or −2 times itself |
 | `number` (on a grid): compute comp_b a | types it, exactly (`7/sqrt(5)`) or to two decimal places |
 | `longer` (by eye): which projection is longer | chooses proj_b a or proj_a b |

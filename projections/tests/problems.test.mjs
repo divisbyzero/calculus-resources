@@ -71,7 +71,7 @@ for (const kind of KINDS) for (const type of TYPES[kind]) {
       const t = angle(a, b);
       ok((t >= 22 && t <= 68) || (t >= 112 && t <= 158) || (type === 'sign' && close(t, 90, 1e-6)), w, `angle ${t}`);
     } else ok(type === 'which', w, 'no b');
-    texts(part.ask, w);
+    if (!part.steps) texts(part.ask, w);
     for (const q of part.steps ?? [part]) {
       for (const h of [q.ask, q.solution, ...q.hints]) texts(h, w);
       ok(q.hints.length >= 1, w, 'no hints');
@@ -87,7 +87,7 @@ for (const kind of KINDS) for (const type of TYPES[kind]) {
       return res?.html ?? '';
     };
 
-    const [onto, of] = part.ask.startsWith(`Draw $${PROJ('a', 'b')},`) ? [a, b] : [b, a];
+    const [onto, of] = part.steps?.[0].ask === `Draw $${PROJ('a', 'b')}.$` ? [a, b] : [b, a];
     if (type === 'draw') {
       ok(part.steps.map((q) => q.want).join() === 'proj,orth', w, 'the steps');
       seen.draw.add(onto === a);

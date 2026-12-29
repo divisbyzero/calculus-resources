@@ -4,7 +4,7 @@
 //   eye   no grid and no coordinates: the question is answered by looking at the picture.
 // The types (each question is { type, ask, hints, solution, … }):
 //   'draw'    draw proj_b a, from O, and then orth_b a, from its tip; or proj_a b and orth_a b. The two drawings are
-//             its steps, each with its own ask, hints and solution
+//             its steps, asked one at a time, each with its own ask, hints and solution (and no ask for the whole)
 //   'sign'    the sign of comp_b a or of comp_a b
 //   'which'   given the sign of comp_b a, which of three vectors could be b
 //   'pick'    which of three vectors is proj_b a, or orth_b a (or the same with a and b exchanged)
@@ -166,7 +166,6 @@ function drawPart(P, r) {
   const exact = grid ? `: $${PR} = \\frac{${V(m)} \\cdot ${V(n)}}{${V(n)} \\cdot ${V(n)}}\\, ${V(n)} = ${frac(d, nn)}\\, ${pair(onto)} ${equals(p)}.$` : '.';
   return {
     type: 'draw',
-    ask: `Draw $${PR},$ and then draw $${OR}.$`,
     steps: [
       {
         ...same, want: 'proj', tail: [0, 0], vec: p,
@@ -223,7 +222,7 @@ function pickPart(P, r) {
   const same = { type: 'pick', target, cands, answer: right, acute: dot(a, b) > 0, names: [n, m], onto, of };
   if (target === 'orth') return {
     ...same,
-    ask: `Which of ${LIST} (in gray) is $${ORTH(n, m)},$ moved to start at $O$?`,
+    ask: `Which of ${LIST} (in gray) is $${ORTH(n, m)}$? Remember that we usually draw $${ORTH(n, m)}$ from the tip of $${PROJ(n, m)}$ to the tip of $${V(m)}.$ Here it has been moved to start at $O.$`,
     hints: [`$${ORTH(n, m)} = ${V(m)} - ${PROJ(n, m)}$ is perpendicular to $${V(n)}.$`, `$${PROJ(n, m)} + ${ORTH(n, m)} = ${V(m)},$ so $${ORTH(n, m)}$ points from the line through $${V(n)}$ toward the tip of $${V(m)}.$`],
     solution: `$${V(right)}$ is perpendicular to $${V(n)},$ and it is the same vector as the one from the foot of the perpendicular to the tip of $${V(m)}$ (dashed).`,
   };
@@ -341,8 +340,8 @@ export function generate(kind, type, seed) {
     const { a, b } = P;
     const given = (n, v) => `$${V(n)}${eye ? '' : ` = ${pair(v)}`}$`;
     const intro = b
-      ? `The vectors ${given('a', a)} and ${given('b', b)} start at ${eye ? 'the point $O.$ There are no coordinates: answer by looking at the picture.' : 'the origin $O.$'}`
-      : `The vectors ${given('a', a)}, ${given('p', part.cands[0].tip)}, ${given('q', part.cands[1].tip)} and ${given('r', part.cands[2].tip)} start at ${eye ? 'the point $O.$ There are no coordinates: answer by looking at the picture.' : 'the origin $O.$'}`;
+      ? `The vectors ${given('a', a)} and ${given('b', b)} start at ${eye ? 'the point' : 'the origin'} $O.$`
+      : `The vectors ${given('a', a)}, ${given('p', part.cands[0].tip)}, ${given('q', part.cands[1].tip)} and ${given('r', part.cands[2].tip)} start at ${eye ? 'the point' : 'the origin'} $O.$`;
     return { ...P, tries, part, intro };
   }
   throw new Error(`no problem for ${kind}-${type}-${seed}`);
