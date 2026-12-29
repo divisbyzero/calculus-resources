@@ -32,6 +32,47 @@ body {
 
 .problem-kind i { font-family: "Times New Roman", serif; font-size: 1.1em; }
 
+/* ---------- picker ---------- */
+.picker { max-width: 1200px; margin: 0.6rem auto 0; padding: 0 1.5rem; }
+.picker-title {
+  margin: 0 0 0.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.picker-group {
+  --g: var(--accent); --g-soft: #eff6ff; --g-hover: #f8fbff;
+  display: grid; grid-template-columns: 15rem 1fr; gap: 1rem; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--g);
+  border-radius: 12px; padding: 0.75rem 1rem; margin-bottom: 0.6rem;
+}
+.group-label { display: flex; flex-direction: column; gap: 0.15rem; }
+.group-name { font-weight: 700; font-size: 1.05rem; color: var(--g); }
+.group-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.35; }
+.mode-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.55rem; }
+.mode-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mode-card {
+  font: inherit; text-align: left; cursor: pointer; min-height: 3.4rem;
+  display: flex; flex-direction: column; justify-content: center; gap: 0.1rem;
+  padding: 0.5rem 0.75rem; border-radius: 10px;
+  border: 1px solid #cbd5e1; background: var(--panel); color: var(--ink);
+  transition: border-color 0.12s, background 0.12s, transform 0.12s, box-shadow 0.12s;
+}
+.mode-card:hover { border-color: var(--g); background: var(--g-hover); transform: translateY(-1px); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); }
+.mode-card:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+.mode-card.active { border-color: var(--g); background: var(--g-soft); box-shadow: inset 0 0 0 1px var(--g); }
+.mode-card.active .mode-title { color: var(--g); }
+.mode-title { font-weight: 600; font-size: 0.98rem; }
+.mode-sub { color: var(--muted); font-size: 0.84rem; line-height: 1.3; }
+.mode-card i { font-family: "Times New Roman", serif; font-size: 1.1em; }
+@media (max-width: 1060px) {
+  .picker-group { grid-template-columns: 1fr; gap: 0.55rem; }
+  .group-label { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; }
+}
+@media (max-width: 900px) {
+  .picker { padding: 0 0.8rem; }
+  .picker-group { padding: 0.7rem; }
+  .group-desc, .mode-sub { display: none; }
+}
+
 /* ---------- layout ---------- */
 .layout {
   display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 1.2rem;
@@ -263,6 +304,11 @@ body.embed .site-footer p { margin: 0; }
 body.embed .embed-foot { display: block; }
 body.embed .embed-foot a { color: var(--muted); }
 body.embed .embed-only { display: inline-flex; }
+/* in a frame: the two cards, compact, above the problem */
+body.embed .picker { max-width: none; margin: 0; padding: 0.4rem 0.4rem 0; }
+body.embed .picker-title, body.embed .group-label, body.embed .picker .mode-sub { display: none; }
+body.embed .picker-group { display: block; padding: 0; margin: 0 0 0.3rem; border: none; background: none; }
+body.embed .picker .mode-card { min-height: 2.5rem; padding: 0.35rem 0.7rem; }
 /* in a frame, no side panel (the reference or the rules): just the problem */
 body.embed .method-panel, body.embed .ref-reminder { display: none !important; }
 body.embed .layout { grid-template-columns: minmax(0, 1fr); }
@@ -315,10 +361,6 @@ svg[data-tool="draw"] { cursor: crosshair; touch-action: none; }
 .number-row .what { font-size: 1.05rem; }
 .number-row .pair { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 1.15rem; min-width: 0; }
 .number-row.two input { width: 7rem; min-width: 0; }
-.modes { display: inline-flex; padding: 3px; border-radius: 10px; background: #e2e8f0; }
-.modes button { font: inherit; font-size: 0.95rem; font-weight: 600; padding: 0.35rem 0.9rem; border: 0; border-radius: 8px; background: none; color: #475569; cursor: pointer; }
-.modes button[aria-pressed="true"] { background: #fff; color: var(--guided); box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
-.modes button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .number-row input {
   font: inherit; font-size: 1.05rem; width: 12rem; max-width: 100%; padding: 0.35rem 0.6rem;
   border: 1.5px solid #cbd5e1; border-radius: 8px;

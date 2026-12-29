@@ -17,14 +17,14 @@ const params = new URLSearchParams(location.search);
 
 // ---------- options in the address ----------
 
-// types=grid or types=eye: only problems with coordinates, or only those without (and no buttons for the mode).
+// types=grid or types=eye: only problems with coordinates, or only those without (and no cards for the mode).
 const types = (params.get('types') ?? '').split(',').filter((t) => KINDS.includes(t));
 const kinds = types.length ? types : KINDS;
 // questions=draw,sign,pick,change,number: only the types of question in these groups (see GROUPS).
 const groups = (params.get('questions') ?? '').split(',').filter((g) => g in GROUPS);
 const wanted = groups.length ? groups.flatMap((g) => GROUPS[g]) : null;
 const typesOf = (kind) => TYPES[kind].filter((t) => !wanted || wanted.includes(t));
-// The modes, for the buttons at the top: those with any of the questions wanted; or just one, with mode=geometric or
+// The modes, for the cards at the top: those with any of the questions wanted; or just one, with mode=geometric or
 // mode=compute. There are none with types=.
 const modeTypes = (mode) => MODES[mode].types.filter((t) => !wanted || wanted.includes(t));
 const asked = params.get('mode');
@@ -334,8 +334,8 @@ function questionHtml() {
 function render(focus = null) {
   const { p } = state;
   $('problem-kind').textContent = TYPE_NAMES[p.type];
-  $('modes').hidden = modes.length < 2;
-  for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.mode === state.mode);
+  $('picker').hidden = modes.length < 2;
+  document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === state.mode));
   $('draw-help').hidden = !drawing();
   $('prompt').innerHTML = math(p.intro);
   $('work').innerHTML = questionHtml();
@@ -384,12 +384,10 @@ function init() {
   setUpEmbed();
   setUpPicture();
   setUpWork();
-  $('modes').addEventListener('click', (e) => {
-    const mode = e.target.closest('[data-mode]')?.dataset.mode;
-    if (!mode || mode === state.mode) return;
-    setMode(mode);
+  document.querySelectorAll('.mode-card').forEach((b) => b.addEventListener('click', () => {
+    setMode(b.dataset.mode);
     load();
-  });
+  }));
   $('next-btn').addEventListener('click', () => load('', 'start'));
   $('ref-toggle').addEventListener('click', () => {
     state.refOpen = !state.refOpen;

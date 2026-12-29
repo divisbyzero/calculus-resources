@@ -34,9 +34,29 @@
     </div>
   </header>
 
+  <nav id="picker" class="picker" aria-label="Get a new problem">
+    <h2 class="picker-title">Choose a problem type</h2>
+    <div class="picker-group" data-activity="own">
+      <div class="group-label">
+        <span class="group-name">Two vectors</span>
+        <span class="group-desc">Projections, orthogonal parts and components</span>
+      </div>
+      <div class="mode-cards two">
+        <button class="mode-card" data-mode="geometric">
+          <span class="mode-title">Geometric</span>
+          <span class="mode-sub">Draw and compare them by eye</span>
+        </button>
+        <button class="mode-card" data-mode="compute">
+          <span class="mode-title">Computational</span>
+          <span class="mode-sub">Find them from coordinates</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
   <main class="layout">
     <section class="panel work-panel">
-      <div class="work-top"><div id="modes" class="modes" role="group" aria-label="Kind of problem"><button type="button" data-mode="geometric">Geometric</button><button type="button" data-mode="compute">Computational</button></div><p id="problem-kind" class="problem-kind"></p></div>
+      <div class="work-top"><p id="problem-kind" class="problem-kind"></p></div>
       <div id="prompt" class="prompt"></div>
       <div class="pic-host"><svg id="pic" viewBox="0 0 640 440" role="group" aria-label="The vectors"></svg></div>
       <div id="work"></div>

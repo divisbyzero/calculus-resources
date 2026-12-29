@@ -8,7 +8,7 @@ buttons. Nothing is graded or recorded.
 
 ## The problems
 
-Each problem is one question, with its own picture: two vectors, **a** and **b**, from the same point *O*. Two buttons at
+Each problem is one question, with its own picture: two vectors, **a** and **b**, from the same point *O*. Two cards at
 the top choose the mode:
 
 - **Geometric**: drawing, recognizing and comparing, all by eye;
@@ -86,9 +86,9 @@ full app. Each address below starts with `https://divisbyzero.github.io/calculus
 
 | Address | Shows |
 | --- | --- |
-| `index.html?embed` | both modes, with the buttons |
-| `index.html?embed&mode=compute` | only computational problems, without the buttons (`mode=geometric`: only geometric) |
-| `index.html?embed&types=grid` | all types of question on a grid, with coordinates, without the buttons (`types=eye`: only by eye) |
+| `index.html?embed` | both modes, with the two cards to choose |
+| `index.html?embed&mode=compute` | only computational problems, without the cards (`mode=geometric`: only geometric) |
+| `index.html?embed&types=grid` | all types of question on a grid, with coordinates, without the cards (`types=eye`: only by eye) |
 | `index.html?embed&questions=draw,sign` | only the types in these groups: `draw`, `sign` (`sign` and `which`), `pick`, `change`, `number` (compute the component or the projection, or which projection is longer) |
 | `index.html?embed#grid-draw-4821` | that exact problem first (`#grid-draw`: any problem of that type first) |
 

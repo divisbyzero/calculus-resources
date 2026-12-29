@@ -20,7 +20,7 @@ export const KINDS = ['grid', 'eye'];
 const ALL = ['draw', 'sign', 'which', 'pick', 'change', 'number', 'vector', 'longer'];
 // The types of question for each kind
 export const TYPES = { grid: ALL.filter((t) => t !== 'longer'), eye: ALL.filter((t) => t !== 'number' && t !== 'vector') };
-// The two buttons at the top. Geometric problems have no coordinates, since they wouldn't be used.
+// The two cards at the top. Geometric problems have no coordinates, since they wouldn't be used.
 export const MODES = { geometric: { kind: 'eye', types: TYPES.eye }, compute: { kind: 'grid', types: ['number', 'vector'] } };
 // Part of each problem's seed. Don't change these numbers: a code would then open another problem.
 const SALT = { grid: 1, eye: 2, draw: 10, sign: 20, which: 30, pick: 40, change: 50, number: 60, longer: 70, vector: 80 };
