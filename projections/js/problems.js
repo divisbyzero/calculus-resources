@@ -305,6 +305,9 @@ function numberPart(P, r) {
 
 function longerPart(P) {
   const { a, b } = P;
+  // (clear by eye: one vector is at least half again as long as the other, and so is its projection, by a unit or more)
+  const [short, long] = [len(a), len(b)].sort((x, y) => x - y);
+  if (long < 1.5 * short || Math.abs(Math.abs(comp(b, a)) - Math.abs(comp(a, b))) < 1) return null;
   const answer = len(a) > len(b) ? 'ontob' : 'ontoa';
   const [L, S] = answer === 'ontob' ? ['a', 'b'] : ['b', 'a'];
   return {

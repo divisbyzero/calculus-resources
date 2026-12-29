@@ -194,7 +194,8 @@ for (const kind of KINDS) for (const type of TYPES[kind]) {
     if (part.type === 'longer') {
       const want = len(a) > len(b) ? 'ontob' : 'ontoa';
       ok(part.answer === want, w, 'the answer');
-      ok(Math.abs(Math.abs(dot(a, b)) / len(b) - Math.abs(dot(a, b)) / len(a)) > 0.3, w, 'too close to tell');
+      ok(Math.abs(Math.abs(dot(a, b)) / len(b) - Math.abs(dot(a, b)) / len(a)) >= 1, w, 'projections too close to tell');
+      ok(Math.max(len(a), len(b)) >= 1.5 * Math.min(len(a), len(b)), w, 'lengths too close to tell');
       for (const x of ['ontob', 'ontoa']) reply(checkLonger(part, x), x === want, x);
     }
   }

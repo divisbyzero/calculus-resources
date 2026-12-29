@@ -30,7 +30,7 @@ comes twice in a row, if that can be helped.
 | `pick`: pick proj_b a, or orth_b a | chooses it from three gray vectors that start at *O* (the others are likely mistakes, such as the projection the other way around, or one pointing the wrong way); for orth, the question recalls that it is usually drawn from the tip of the projection |
 | `change`: what changes | chooses how proj_b a or comp_b a changes when b or a is replaced by 2, −1 or −2 times itself |
 | `number` (on a grid): compute comp_b a | types it, exactly (`7/sqrt(5)`) or to two decimal places |
-| `longer` (by eye): which projection is longer | chooses proj_b a or proj_a b |
+| `longer` (by eye): which projection is longer | chooses proj_b a or proj_a b (one vector is at least 1.5 times as long as the other, and so is its projection, by at least one unit) |
 
 In `draw`, `sign`, `pick` and `number`, a and b are exchanged half of the time, to catch always projecting onto the
 same vector.
