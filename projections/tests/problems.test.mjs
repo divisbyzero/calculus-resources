@@ -10,7 +10,7 @@
 // Run from the repo:  node projections/tests/problems.test.mjs [seeds]
 import { createRequire } from 'node:module';
 const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.js');
-const { generate, KINDS, GROUPS, FACTORS, mistakes, tolerance, _ } = await import('../js/problems.js');
+const { generate, KINDS, GROUPS, FACTORS, mistakes, orthMistakes, tolerance, _ } = await import('../js/problems.js');
 const { checkDraw, checkU, checkSign, checkPick, checkChange, checkNumber, checkLonger, ZERO_TOLERANCE } = await import('../js/check.js');
 const { picture } = await import('../js/draw.js');
 const { parseNumber } = await import('../js/parse.js');
@@ -78,7 +78,7 @@ for (const kind of KINDS) {
       const w = `${where} ${part.id}`;
       for (const h of [part.ask, part.solution, ...part.hints]) texts(h, w);
       ok(part.hints.length >= 1, w, 'no hints');
-      for (const opts of [{}, { done: true }, { hinted: true, mine: [1.2, -0.7] }, { big: true, done: true }, { big: true, mine: [-2, 1] }]) {
+      for (const opts of [{}, { done: true }, { hinted: true, mine: { tail: [1, 1], tip: [1.2, -0.7] } }, { big: true, done: true }, { big: true, mine: { tail: [-2, 1], hover: [0, 0], cursor: [0, 0] } }, { mine: { cursor: [3, 2] } }]) {
         const svg = picture(p, part, opts);
         ok(!/NaN|undefined|Infinity/.test(svg), w, `picture ${JSON.stringify(opts)}`);
       }
@@ -89,65 +89,79 @@ for (const kind of KINDS) {
       };
 
       if (part.type === 'draw') {
-        const want = part.want === 'orth' ? a : (() => {
+        const want = part.want === 'orth' ? sub(a, part.tail) : (() => {
           const [onto, of] = part.id === 'swap' ? [a, b] : [b, a];
           return scale(onto, dot(of, onto) / dot(onto, onto));
         })();
-        ok(dist(want, part.tip) < 1e-9, w, 'the answer');
-        if (part.want === 'orth') ok(close(dot(sub(a, part.tail), b), 0, 1e-9) && dist(part.tail, scale(b, dot(a, b) / dot(b, b))) < 1e-9, w, 'orth: not perpendicular, or not from the tip of proj');
-        ok(close(part.tol, Math.max(0.3, 0.1 * len(part.of))), w, 'tolerance');
-        reply(checkDraw(part, part.tip), true, 'the answer');
+        ok(dist(want, part.vec) < 1e-9, w, 'the answer');
+        if (part.want === 'orth') ok(close(dot(part.vec, b), 0, 1e-9) && dist(part.tail, scale(b, dot(a, b) / dot(b, b))) < 1e-9, w, 'orth: not perpendicular, or not from the tip of proj');
+        else ok(dist(part.tail, [0, 0]) < 1e-9, w, 'proj: not from O');
+        ok(close(part.tol, Math.max(0.4, 0.15 * len(part.of))), w, 'tolerance');
+        ok(!/onto/.test(part.ask), w, `redundant: ${part.ask}`);
+        // the student's vector, from a tail to a tip
+        const draw = (v, tail = part.tail) => checkDraw(part, tail, add(tail, v));
+        reply(draw(part.vec), true, 'the answer');
         for (let k = 0; k < 8; k++) {
-          reply(checkDraw(part, at(part.tip, (k * Math.PI) / 4, 0.95 * part.tol)), true, 'near the answer');
-          reply(checkDraw(part, at(part.tip, (k * Math.PI) / 4, 1.08 * part.tol)), false, 'just too far');
+          reply(draw(at(part.vec, (k * Math.PI) / 4, 0.95 * part.tol)), true, 'near the answer');
+          reply(draw(at(part.vec, (k * Math.PI) / 4, 1.08 * part.tol)), false, 'just too far');
+          // (the tail a little off, too)
+          reply(draw(part.vec, at(part.tail, (k * Math.PI) / 4, 0.9 * part.tol)), true, 'tail near');
         }
-        reply(checkDraw(part, part.tail), false, 'no vector');
-        if (part.want === 'proj') {
-          const said = { reversed: 'wrong way', swapped: 'the projection of', perpendicular: 'left over', itself: 'itself', turned: 'as long as' };
-          for (const m of mistakes(part.onto, part.of)) {
-            ok(dist(m.tip, part.tip) >= 2.2 * part.tol, w, `${m.why} is too close to the answer`);
-            for (const n of mistakes(part.onto, part.of)) if (n.why !== m.why) ok(dist(m.tip, n.tip) >= 2.2 * part.tol, w, `${m.why} is too close to ${n.why}`);
-            for (const r of [0, 0.6 * part.tol]) ok(reply(checkDraw(part, at(m.tip, 1, r)), false, m.why).includes(said[m.why]), w, `${m.why}: says ${checkDraw(part, at(m.tip, 1, r)).html}`);
+        reply(draw([0, 0]), false, 'no vector');
+        // the right vector from the wrong place
+        const elsewhere = part.want === 'orth' ? [0, 0] : [2.5, -1.5];
+        if (dist(elsewhere, part.tail) > 2 * part.tol) ok(reply(draw(part.vec, elsewhere), false, 'wrong tail').includes(part.want === 'orth' ? 'tip of' : 'starts at'), w, 'wrong tail');
+        const list = part.want === 'proj' ? mistakes(part.onto, part.of) : orthMistakes(part.onto, part.of);
+        const said = part.want === 'proj'
+          ? { reversed: 'wrong way', swapped: 'lies along', perpendicular: 'left over', itself: 'itself', turned: 'as long as' }
+          : { reversed: 'wrong way', again: 'again', back: 'proj' };
+        for (const m of list) {
+          ok(dist(m.tip, part.vec) >= 2 * part.tol - 1e-9, w, `${m.why} is too close to the answer`);
+          for (const n of list) if (n.why !== m.why) ok(dist(m.tip, n.tip) >= 2 * part.tol - 1e-9, w, `${m.why} is too close to ${n.why}`);
+          for (const r of [0, 0.6 * part.tol]) {
+            const res = reply(draw(at(m.tip, 1, r)), false, m.why);
+            ok(res.includes(said[m.why]), w, `${m.why}: says ${res}`);
+            ok(!/projection of/.test(res), w, `redundant: ${res}`);
           }
-          // along the line, too long or short, or the wrong way; off the line
-          // (at a length that isn't near one of the mistakes)
-          const u = scale(part.tip, 1 / len(part.tip));
-          const clear = (l) => mistakes(part.onto, part.of).every((m) => dist(m.tip, scale(u, l)) > part.tol);
-          const longer = [2, 2.5, 3, 4, 5].map((k) => len(part.tip) + k * part.tol).find(clear);
-          const shorter = [2, 2.5, 3, 4].map((k) => len(part.tip) - k * part.tol).find((l) => l > 0.3 && clear(l));
-          if (longer) ok(reply(checkDraw(part, scale(u, longer)), false, 'too long').includes('too long'), w, 'too long');
-          if (shorter) ok(reply(checkDraw(part, scale(u, shorter)), false, 'too short').includes('too short'), w, 'too short');
-          ok(reply(checkDraw(part, turn(part.tip, 30)), false, 'off the line').length > 0, w, 'off the line');
-        } else {
-          const back = sub(part.tail, sub(a, part.tail));
-          ok(reply(checkDraw(part, back), false, 'orth reversed').includes('wrong way'), w, 'orth reversed');
-          ok(reply(checkDraw(part, add(part.tail, a)), false, 'a again').includes('again'), w, 'a again');
-          ok(reply(checkDraw(part, add(part.tail, scale(sub(a, part.tail), 1.6))), false, 'orth too long').includes('too long'), w, 'orth too long');
         }
+        // along the line (or for orth, perpendicular to b), too long or too short; off it
+        const u = scale(part.vec, 1 / len(part.vec));
+        const clear = (l) => list.every((m) => dist(m.tip, scale(u, l)) > part.tol);
+        const longer = [2, 2.5, 3, 4, 5].map((k) => len(part.vec) + k * part.tol).find(clear);
+        const shorter = [2, 2.5, 3, 4].map((k) => len(part.vec) - k * part.tol).find((l) => l > 0.3 && clear(l));
+        if (longer) ok(reply(draw(scale(u, longer)), false, 'too long').includes('too long'), w, 'too long');
+        if (shorter) ok(reply(draw(scale(u, shorter)), false, 'too short').includes('too short'), w, 'too short');
+        ok(reply(draw(turn(part.vec, 30)), false, 'off the line').length > 0, w, 'off the line');
       }
 
       if (part.type === 'drawU') {
         seen.drawU.add(part.want);
+        ok(!/starting at/.test(part.ask), w, part.ask);
         const deg = { negative: 135, zero: 90, positive: 45 }[part.want];
-        reply(checkU(part, a, scale(turn(a, deg), 0.7)), true, 'the answer');
-        reply(checkU(part, a, scale(turn(a, -deg), 1.3)), true, 'the answer, the other way');
+        // (u may start anywhere)
+        const U = (v, tail = [-1.5, 2]) => checkU(part, a, tail, add(tail, v));
+        reply(U(scale(turn(a, deg), 0.7)), true, 'the answer');
+        reply(U(scale(turn(a, -deg), 1.3), [3, -2]), true, 'the answer, the other way');
+        reply(U(scale(turn(a, deg), 0.7), [0, 0]), true, 'the answer from O');
         if (part.want === 'zero') {
-          reply(checkU(part, a, turn(a, 90 + ZERO_TOLERANCE - 1)), true, 'nearly perpendicular');
-          reply(checkU(part, a, turn(a, 90 + ZERO_TOLERANCE + 1)), false, 'not perpendicular enough');
-          reply(checkU(part, a, a), false, 'along a');
+          reply(U(turn(a, 90 + ZERO_TOLERANCE - 1)), true, 'nearly perpendicular');
+          reply(U(turn(a, 90 + ZERO_TOLERANCE + 1)), false, 'not perpendicular enough');
+          reply(U(a), false, 'along a');
         } else {
           const good = part.want === 'negative' ? 1 : -1;
-          reply(checkU(part, a, turn(a, 90 + good * (ZERO_TOLERANCE + 1))), true, 'just enough');
-          ok(reply(checkU(part, a, turn(a, 90 + good * (ZERO_TOLERANCE - 2))), false, 'nearly zero').includes('almost perpendicular'), w, 'nearly zero');
-          reply(checkU(part, a, turn(a, 90 - good * 40)), false, 'the wrong sign');
+          reply(U(turn(a, 90 + good * (ZERO_TOLERANCE + 1))), true, 'just enough');
+          ok(reply(U(turn(a, 90 + good * (ZERO_TOLERANCE - 2))), false, 'nearly zero').includes('almost perpendicular'), w, 'nearly zero');
+          reply(U(turn(a, 90 - good * 40)), false, 'the wrong sign');
         }
-        reply(checkU(part, a, [0.1, 0.1]), false, 'too short');
+        reply(U([0.1, 0.1]), false, 'too short');
       }
 
       if (part.type === 'sign') {
         const d = dot(a, part.u);
         const want = Math.abs(d) < 1e-9 ? 'zero' : d > 0 ? 'positive' : 'negative';
         ok(part.answer === want, w, `answer ${part.answer}, not ${want}`);
+        // (a right angle is marked in the picture, before and after the answer)
+        for (const done of [false, true]) ok(picture(p, part, { done }).includes('class="marked"') === (want === 'zero'), w, 'the right angle mark');
         const th = angle(a, part.u);
         ok(want === 'zero' ? close(th, 90, 1e-6) : th <= 65 || th >= 115, w, `angle ${th}`);
         ok(angle(part.u, b) >= 15 && angle(part.u, b) <= 165, w, 'along b');
@@ -202,7 +216,7 @@ for (const kind of KINDS) {
 // (every kind of answer comes up)
 ok(seen.sign.size === 3 && seen.drawU.size === 3 && seen.acute.size === 2 && seen.pick.size === 3, 'variety', JSON.stringify({ sign: [...seen.sign], drawU: [...seen.drawU], acute: [...seen.acute], pick: [...seen.pick] }));
 ok(seen.change.size >= 8, 'variety', `changes: ${[...seen.change]}`);
-ok(tolerance([1, 0]) === 0.3, 'tolerance', 'at least 0.3');
+ok(tolerance([1, 0]) === 0.4, 'tolerance', 'at least 0.4');
 
 console.log(`${checked} checks, ${failures} failures`);
 process.exit(failures ? 1 : 0);

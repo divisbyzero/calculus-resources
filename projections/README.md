@@ -19,23 +19,27 @@ lengths. And every likely mistake in drawing a projection ends well away from th
 mistakes, so the feedback can say which mistake it was.
 
 Each problem has nine questions, in random order. (Drawing proj_b a and proj_a b comes before the questions that
-show them: the orthogonal part, which starts from the drawn projection, and picking the projection.)
+show them: picking the projection.)
+
+**Drawing a vector.** The student draws the whole vector: they press where it starts and drag to its tip, or click
+its tail and then its tip (a faint vector follows the pointer in between). Nothing on the picture says where either
+end goes. On the keyboard, the arrow keys move a cursor, Space places the tail and then the tip, and Enter checks.
 
 | Question | The student |
 | --- | --- |
-| Draw proj_b a | drags the tip of a vector from *O* |
+| Draw proj_b a | draws it from *O* |
 | Draw proj_a b | the same, the other way around (to catch always projecting onto the same vector) |
-| Draw orth_b a | draws it from the tip of proj_b a (drawn in gray), so that proj_b a + orth_b a = a |
-| A vector u with comp_u a negative (or zero, or positive) | draws any vector u from *O* that has it |
-| The sign of comp_u a | chooses positive, negative or zero, for a vector u shown with a and b |
+| Draw orth_b a | draws it from the tip of proj_b a, so that proj_b a + orth_b a = a (proj_b a isn't shown) |
+| A vector u with comp_u a negative (or zero, or positive) | draws any vector u that has it, from anywhere |
+| The sign of comp_u a | chooses positive, negative or zero, for a vector u shown with a and b (when u is perpendicular to a, the picture marks the right angle) |
 | The sign of comp_a v | the same for the component of another vector v onto a |
 | Pick the projection | chooses which of three gray vectors is proj_b a (the others are proj_a b, −proj_b a, or orth_b a moved to *O*) |
 | What changes | chooses how proj_b a or comp_b a changes when b or a is replaced by 2, −1 or −2 times itself |
 | On a grid: compute comp_b a (or comp_a b) | types it, exactly (`7/sqrt(5)`) or to two decimal places |
 | By eye: which projection is longer | chooses proj_b a or proj_a b |
 
-**Wiggle room.** A drawn tip counts if it is within 10% of the length of the projected vector of the right place
-(and at least 0.3 units, a third of a grid square). For "comp_u a is zero", the vector u may be up to 10° from
+**Wiggle room.** A drawn vector counts if its tail and its tip-minus-tail are each within 15% of the length of the
+projected vector of the right ones (and at least 0.4 units, two fifths of a grid square). For "comp_u a is zero", the vector u may be up to 10° from
 perpendicular to a; for negative or positive, its angle with a must be at least 10° past 90°. A typed component
 counts if it is within 0.006.
 
@@ -46,14 +50,16 @@ counts if it is within 0.006.
 - a itself;
 - a turned onto the line of b, keeping its length.
 
-Otherwise the feedback says whether the vector lies along the line and is too long or too short. For the
-orthogonal part it names pointing the wrong way, and drawing a again from the tip of the projection. For a typed
+Otherwise the feedback says whether the vector lies along the line and is too long or too short. The right vector
+drawn from the wrong place is named: a projection starts at *O*, and the orthogonal part starts at the tip of
+proj_b a. For the orthogonal part it also names pointing the wrong way, drawing a again, and drawing −proj_b a. For a typed
 component it names the dot product alone, dividing by |b|², dividing by the wrong length, the wrong sign, and the
 length of a.
 
 Each question has hints. On the drawing questions, the second hint also draws the line to project onto (or the
 perpendicular line, for the orthogonal part) on the picture. After a question is done, or the answer is shown, the
-picture shows the answer: the projection, the dashed perpendicular from the tip, and a right-angle mark.
+picture shows the answer: the projection, the dashed perpendicular from the tip, and a right-angle mark (for the
+orthogonal part, proj_b a in gray and orth_b a from its tip).
 
 Notation: proj_b a, comp_b a and orth_b a = a − proj_b a, with
 comp_b a = (a · b)/|b| and proj_b a = ((a · b)/(b · b)) b.

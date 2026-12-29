@@ -2,6 +2,7 @@
 import { KINDS, GROUPS, FACTORS, V, PROJ, X, Y, generate } from './problems.js';
 import { checkDraw, checkU, checkSign, checkPick, checkChange, checkNumber, checkLonger } from './check.js';
 import { picture, units, W, H } from './draw.js';
+import { dist } from './vec.js';
 import { parseNumber } from './parse.js';
 import { setUpEmbed } from './embed.js';
 
@@ -45,7 +46,7 @@ function load(code) {
   const [, kind, seed] = m;
   Object.assign(state, { kind, seed: +seed, now: 0, view: null, refOpen: false });
   state.p = generate(kind, +seed, only);
-  state.parts = state.p.parts.map(() => ({ status: 'open', tries: [], hints: 0, confirm: false, message: null, tip: null, text: '' }));
+  state.parts = state.p.parts.map(() => ({ status: 'open', tries: [], hints: 0, confirm: false, message: null, tail: null, tip: null, hover: null, cursor: null, text: '' }));
   const full = makeCode(kind, +seed);
   if (location.hash.slice(1) !== full) history.replaceState(null, '', `#${full}`);
   $('problem-code').textContent = full;
@@ -69,14 +70,14 @@ function drawPicture() {
   const s = state.parts[i];
   const done = s.status !== 'open';
   // (once a part is done, its answer replaces the student's vector; but any u is right, so that one stays)
-  const mine = !done || part.type === 'drawU' ? s.tip : null;
+  const mine = !done ? s : part.type === 'drawU' ? { tail: s.tail, tip: s.tip } : null;
   const svg = $('pic');
   svg.innerHTML = picture(p, part, { big: big(), mine, hinted: s.hints >= 2, done });
   const tool = i === state.now && open() && drawing(part) ? 'draw' : 'none';
   svg.dataset.tool = tool;
   if (tool === 'draw') {
     svg.setAttribute('tabindex', '0');
-    svg.setAttribute('aria-label', 'The vectors. Use the arrow keys to move the tip of your vector, and Enter to check it.');
+    svg.setAttribute('aria-label', 'The vectors. To draw a vector, move the cursor with the arrow keys and press Space at its tail and then at its tip. Press Enter to check it.');
   } else {
     svg.removeAttribute('tabindex');
     svg.setAttribute('aria-label', 'The vectors');
@@ -88,47 +89,94 @@ function position(e) {
   return units([Math.min(W, Math.max(0, ((e.clientX - box.left) * W) / box.width)), Math.min(H, Math.max(0, ((e.clientY - box.top) * H) / box.height))]);
 }
 
-function setTip(tip) {
-  const s = state.parts[state.now];
-  s.tip = tip;
-  s.message = null;
+// What the student has drawn changed: draw it, and let them check it once it's a whole vector.
+function touched(s, clear = true) {
+  if (clear) s.message = null;
   drawPicture();
   const check = document.querySelector('[data-act=check]');
-  if (check) check.disabled = false;
+  if (check) check.disabled = !(s.tail && s.tip);
   const fb = document.querySelector('.feedback');
-  if (fb) fb.innerHTML = '';
+  if (fb && clear) fb.innerHTML = '';
 }
 
+// Drawing a vector: press where it starts and drag to its tip; or click its tail, and then its tip (with a faint
+// vector following the pointer in between). Pressing again starts a new vector.
+const MOVED = 0.2; // (a press that moves less than this is a click)
 function setUpPicture() {
   const svg = $('pic');
-  let dragging = false;
+  let press = null; // { at, moved }
+  const s = () => state.parts[state.now];
   svg.addEventListener('pointerdown', (e) => {
     if (e.button || svg.dataset.tool !== 'draw') return;
     e.preventDefault();
     svg.focus({ preventScroll: true });
-    dragging = true;
     svg.setPointerCapture(e.pointerId);
-    setTip(position(e));
+    press = { at: position(e), moved: false, pending: !!(s().tail && !s().tip) };
+    s().cursor = null;
   });
   svg.addEventListener('pointermove', (e) => {
-    if (dragging && svg.dataset.tool === 'draw') setTip(position(e));
+    if (svg.dataset.tool !== 'draw') return;
+    const at = position(e);
+    const q = s();
+    if (press) {
+      if (!press.moved && dist(at, press.at) > MOVED) {
+        press.moved = true;
+        if (!press.pending) [q.tail, q.tip] = [press.at, null];
+      }
+      if (press.moved) {
+        q.tip = at;
+        touched(q);
+      }
+    } else if (q.tail && !q.tip) {
+      q.hover = at;
+      touched(q, false);
+    }
   });
-  for (const t of ['pointerup', 'pointercancel']) svg.addEventListener(t, () => (dragging = false));
+  const end = (e) => {
+    if (!press) return;
+    const q = s();
+    const at = position(e);
+    if (!press.moved) {
+      // a click: the tip, if a tail is waiting for one; or else a new tail
+      if (press.pending && dist(at, q.tail) > MOVED) q.tip = at;
+      else [q.tail, q.tip, q.hover] = [at, null, null];
+      touched(q);
+    }
+    press = null;
+  };
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', () => (press = null));
+  svg.addEventListener('pointerleave', () => {
+    const q = state.parts[state.now];
+    if (!press && q?.hover) {
+      q.hover = null;
+      touched(q, false);
+    }
+  });
+  // The keyboard: the arrow keys move a cursor (Shift: in small steps), Space puts the tail and then the tip
+  // there, and Enter checks.
   svg.addEventListener('keydown', (e) => {
     if (svg.dataset.tool !== 'draw') return;
+    const q = s();
     if (e.key === 'Enter') {
       e.preventDefault(); // (or the same key press would go on to the button that gets the focus next)
       return answer();
     }
+    if (e.key === ' ') {
+      e.preventDefault();
+      if (!q.cursor) q.cursor = [-5, -3.5];
+      else if (q.tail && !q.tip) q.tip = q.cursor;
+      else [q.tail, q.tip] = [q.cursor, null];
+      return touched(q);
+    }
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
     if (!way) return;
     e.preventDefault();
-    const part = current();
-    const s = state.parts[state.now];
     const step = e.shiftKey ? 0.05 : 0.25;
-    const tail = part.type === 'draw' ? part.tail : [0, 0];
-    const from = s.tip ?? [tail[0] + 1 - way[0] * step, tail[1] - way[1] * step];
-    setTip([Math.min(X, Math.max(-X, from[0] + way[0] * step)), Math.min(Y, Math.max(-Y, from[1] + way[1] * step))]);
+    const c = q.cursor ?? [-5, -3.5];
+    q.cursor = [Math.min(X, Math.max(-X, c[0] + way[0] * step)), Math.min(Y, Math.max(-Y, c[1] + way[1] * step))];
+    if (q.tail && !q.tip) q.hover = q.cursor;
+    touched(q, false);
   });
 }
 
@@ -140,8 +188,8 @@ function answer(value) {
   const part = current();
   const s = state.parts[state.now];
   let res = null;
-  if (part.type === 'draw') res = s.tip && checkDraw(part, s.tip);
-  if (part.type === 'drawU') res = s.tip && checkU(part, p.a, s.tip);
+  if (part.type === 'draw') res = s.tail && s.tip && checkDraw(part, s.tail, s.tip);
+  if (part.type === 'drawU') res = s.tail && s.tip && checkU(part, p.a, s.tail, s.tip);
   if (part.type === 'sign') res = checkSign(part, value);
   if (part.type === 'pick') res = checkPick(part, value);
   if (part.type === 'change') res = checkChange(part, value);
@@ -221,7 +269,7 @@ function questionHtml() {
   out += `<div class="feedback" aria-live="polite">${s.message && !good ? `<div class="msg bad">${math(s.message.html)}</div>` : ''}${done ? `<div class="msg ${s.status === 'done' ? 'good' : 'shown'}"><b>${s.status === 'done' ? 'Correct!' : 'Answer.'}</b> ${math(part.solution)}</div>` : ''}</div>`;
   if (!done) {
     const needsCheck = drawing(part) || part.type === 'number';
-    const ready = drawing(part) ? !!s.tip : true;
+    const ready = drawing(part) ? !!(s.tail && s.tip) : true;
     out += `<div class="step-actions">${needsCheck ? `<button class="btn primary" type="button" data-act="check"${ready ? '' : ' disabled'}>Check</button>` : ''}<button class="btn" type="button" data-act="hint"${s.hints >= part.hints.length ? ' disabled' : ''}>${s.hints ? 'Another hint' : 'Hint'}</button><button class="btn last-resort${s.confirm ? ' confirming' : ''}" type="button" data-act="show">${s.confirm ? 'Really show it?' : 'Show answer'}</button></div>`;
   } else if (state.now === i && i + 1 < p.parts.length) out += `<div class="step-actions"><button class="btn primary" type="button" data-act="next">Next question</button></div>`;
   else if (state.view !== null && state.view !== state.now) out += `<div class="step-actions"><button class="btn" type="button" data-act="back">Back to question (${LETTER(state.now)})</button></div>`;

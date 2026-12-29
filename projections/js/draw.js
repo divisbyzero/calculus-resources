@@ -54,8 +54,8 @@ const segment = (p, q, cls) => {
   return `<path class="${cls}" d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}"/>`;
 };
 // The square that marks the right angle at foot, between the directions d1 and d2
-function rightAngle(foot, d1, d2, big) {
-  const s = big ? 0.32 : 0.26;
+function rightAngle(foot, d1, d2, big, size = big ? 0.32 : 0.26) {
+  const s = size;
   const [p, q, r] = [add(foot, scale(unit(d1), s)), add(add(foot, scale(unit(d1), s)), scale(unit(d2), s)), add(foot, scale(unit(d2), s))].map(px);
   return `<path class="square" d="M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}L${f1(r[0])} ${f1(r[1])}"/>`;
 }
@@ -103,7 +103,8 @@ function ab(p, big) {
 // about (over them).
 function extras(part, p, big, done) {
   const o = [0, 0];
-  if (part.type === 'sign') return arrow(o, part.u, INK.extra, thick(big)) + name(o, part.u, part.vec, INK.extra, big);
+  // (a right angle is marked, as in any picture: when the other vector is perpendicular to a, the component is 0)
+  if (part.type === 'sign') return (part.answer === 'zero' ? `<g class="marked">${rightAngle(o, part.u, p.a, big, big ? 0.6 : 0.5)}</g>` : '') + arrow(o, part.u, INK.extra, thick(big)) + name(o, part.u, part.vec, INK.extra, big);
   if (part.type === 'change') {
     const v = scale(part.which === 'a' ? p.a : p.b, part.k);
     const color = part.which === 'a' ? INK.a : INK.b;
@@ -113,16 +114,13 @@ function extras(part, p, big, done) {
 }
 function overExtras(part, big, done) {
   const o = [0, 0];
-  if (part.type === 'draw' && part.given) return arrow(o, part.given, INK.gray, thick(big));
   if (part.type === 'pick') return part.cands.map((c) => (done && c.name === part.answer ? '' : arrow(o, c.tip, INK.gray, thick(big)) + name(o, c.tip, c.name, INK.gray, big))).join('');
   return '';
 }
 
-// The help that the second hint draws on the picture: the line to project onto, or the line through the tip of
-// proj_b a perpendicular to b.
+// The help that the second hint draws on the picture: the line through the vector projected onto.
 function guide(part) {
-  if (part.type !== 'draw') return '';
-  return part.want === 'orth' ? lineThrough(part.tail, perp(part.onto)) : lineThrough([0, 0], part.onto);
+  return part.type === 'draw' ? lineThrough([0, 0], part.onto) : '';
 }
 
 // The answer to a part, drawn once it's done or shown: [under a and b, over them].
@@ -132,7 +130,8 @@ function solution(part, p, big) {
   const { a, b } = p;
   switch (part.type) {
     case 'draw':
-      if (part.want === 'orth') return [lineThrough(o, b) + rightAngle(part.tail, scale(part.tail, -1), sub(a, part.tail), big), arrow(part.tail, a, INK.answer, w, { cls: 'shown' })];
+      // (with proj_b a in gray, from O to where orth_b a starts)
+      if (part.want === 'orth') return [lineThrough(o, b) + rightAngle(part.tail, scale(part.tail, -1), sub(a, part.tail), big), arrow(o, part.tail, INK.gray, w) + arrow(part.tail, a, INK.answer, w, { cls: 'shown' })];
       return shadow(part.onto, part.of, INK.answer, big);
     case 'drawU': {
       // the dashed line perpendicular to a, and the half of the plane where comp_u a has the right sign
@@ -143,7 +142,7 @@ function solution(part, p, big) {
       return [half + lineThrough(o, perp(a)), ''];
     }
     case 'sign':
-      if (part.answer === 'zero') return [rightAngle(o, part.u, a, big), ''];
+      if (part.answer === 'zero') return ['', '']; // (the right angle is already marked)
       return part.vec === 'u' ? shadow(part.u, a, INK.answer, big) : shadow(a, part.u, INK.answer, big);
     case 'pick': {
       const c = part.cands.find((k) => k.name === part.answer);
@@ -160,16 +159,26 @@ function solution(part, p, big) {
   }
 }
 
-// The whole picture for a part. mine: the tip that the student has drawn (or null); hinted: the guide is shown;
-// done: the answer is shown.
+// The whole picture for a part. hinted: the guide is shown; done: the answer is shown. mine: what the student has
+// drawn, { tail, tip, hover, cursor } (each a point or null): the vector from tail to tip; or, with only a tail,
+// that point and a faint vector from it to hover, the pointer; and cursor, the place that the arrow keys move.
 export function picture(p, part, { big = false, mine = null, hinted = false, done = false } = {}) {
   let out = background(p, big);
   const [under, over] = done ? solution(part, p, big) : [hinted ? guide(part) : '', ''];
   out += under + extras(part, p, big, done) + ab(p, big) + overExtras(part, big, done) + over;
-  if (mine) {
-    const tail = part.type === 'draw' ? part.tail : [0, 0];
-    out += arrow(tail, mine, INK.mine, thick(big) + 0.6, { cls: 'mine' });
-    if (part.type === 'drawU') out += name(tail, mine, 'u', INK.mine, big);
+  const { tail, tip, hover, cursor } = mine ?? {};
+  if (tail && tip) {
+    out += arrow(tail, tip, INK.mine, thick(big) + 0.6, { cls: 'mine' });
+    if (part.type === 'drawU') out += name(tail, tip, 'u', INK.mine, big);
+  } else if (tail) {
+    if (hover) out += arrow(tail, hover, INK.mine, thick(big), { cls: 'mine preview' });
+    const [x, y] = px(tail);
+    out += `<circle class="tail" cx="${f1(x)}" cy="${f1(y)}" r="${big ? 6 : 4.5}"/>`;
+  }
+  if (cursor) {
+    const [x, y] = px(cursor);
+    const r = big ? 11 : 8;
+    out += `<path class="cursor" d="M${f1(x - r)} ${f1(y)}H${f1(x + r)}M${f1(x)} ${f1(y - r)}V${f1(y + r)}"/>`;
   }
   return `${out}<rect class="frame" x="0.5" y="0.5" width="${W - 1}" height="${H - 1}"/>`;
 }

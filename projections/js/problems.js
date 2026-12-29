@@ -3,7 +3,7 @@
 //   grid  a and b have whole-number coordinates, drawn on a grid with the coordinates given;
 //   eye   no grid and no coordinates: the questions are answered by looking at the picture.
 // The parts (each { id, type, title, ask, hints, solution, … }):
-//   'draw'    draw proj_b a (id 'proj'), proj_a b ('swap'), or orth_b a from the tip of proj_b a ('orth')
+//   'draw'    draw proj_b a (id 'proj') or proj_a b ('swap'), from O; or orth_b a, from the tip of proj_b a ('orth')
 //   'drawU'   draw a vector u for which comp_u a is negative, zero or positive
 //   'sign'    the sign of comp_u a ('sign-u') or of comp_a v ('sign-v'), for another vector shown with them
 //   'pick'    which of three vectors is proj_b a
@@ -26,9 +26,9 @@ export const [X, Y] = [8, 5.5];
 const SAFE = [6.3, 4.6];
 const inside = (v) => Math.abs(v[0]) <= SAFE[0] && Math.abs(v[1]) <= SAFE[1];
 
-// How close the tip of a drawn vector must be: 10% of the length of the vector that is projected, and at least
-// 0.3 (a third of a grid square).
-export const tolerance = (v) => Math.max(0.3, 0.1 * len(v));
+// How close a drawn vector must be, and how close its tail: 15% of the length of the vector that is projected,
+// and at least 0.4 (of a grid square).
+export const tolerance = (v) => Math.max(0.4, 0.15 * len(v));
 
 // ---------- writing math ----------
 
@@ -85,10 +85,9 @@ function vectors(r, eye) {
   if (!((t >= 22 && t <= 68) || (t >= 112 && t <= 158))) return null;
   if (Math.min(Math.abs(comp(b, a)), Math.abs(comp(a, b)), len(orth(b, a)), len(orth(a, b))) < 1.3) return null;
   if (Math.abs(len(a) - len(b)) < (eye ? 0.3 * Math.max(len(a), len(b)) : 0.8) || dist(a, b) < 1.2) return null;
-  for (const [onto, of] of [[b, a], [a, b]]) {
-    const tips = [proj(onto, of), ...mistakes(onto, of).map((m) => m.tip)];
-    if (tips.some((t, i) => tips.some((s, j) => j > i && dist(t, s) < 2.2 * tolerance(of)))) return null;
-  }
+  const apart = (vs, tol) => vs.every((t, i) => vs.every((s, j) => j <= i || dist(t, s) >= 2 * tol));
+  for (const [onto, of] of [[b, a], [a, b]]) if (!apart([proj(onto, of), ...mistakes(onto, of).map((m) => m.tip)], tolerance(of))) return null;
+  if (!apart([orth(b, a), ...orthMistakes(b, a).map((m) => m.tip)], tolerance(a))) return null;
   return [a, b];
 }
 
@@ -102,6 +101,14 @@ export function mistakes(onto, of) {
     { tip: orth(onto, of), why: 'perpendicular' },
     { tip: of, why: 'itself' },
     { tip: along, why: 'turned' },
+  ];
+}
+// The likely wrong vectors for orth_onto of (as vectors, wherever they start).
+export function orthMistakes(onto, of) {
+  return [
+    { tip: scale(orth(onto, of), -1), why: 'reversed' },
+    { tip: of, why: 'again' },
+    { tip: scale(proj(onto, of), -1), why: 'back' },
   ];
 }
 
@@ -146,12 +153,12 @@ function drawPart(P, id) {
   if (id === 'orth') {
     const o = orth(b, a);
     return {
-      id, type: 'draw', want: 'orth', onto: b, of: a, tail: p, tip: a, given: p, tol: tolerance(a), names: ['b', 'a'],
+      id, type: 'draw', want: 'orth', onto: b, of: a, tail: p, vec: o, tol: tolerance(a), names: ['b', 'a'],
       title: 'Draw the orthogonal part',
-      ask: `$${PROJ('b', 'a')}$ is drawn in gray. Draw $${ORTH('b', 'a')} = ${V('a')} - ${PROJ('b', 'a')},$ starting at the tip of $${PROJ('b', 'a')}.$`,
+      ask: `Draw $${ORTH('b', 'a')}.$`,
       hints: [
-        `$${PROJ('b', 'a')} + ${ORTH('b', 'a')} = ${V('a')}.$ So where must the tip of $${ORTH('b', 'a')}$ be?`,
-        `$${ORTH('b', 'a')}$ is perpendicular to $${V('b')},$ and it ends at the tip of $${V('a')}.$`,
+        `$${ORTH('b', 'a')} = ${V('a')} - ${PROJ('b', 'a')},$ so $${PROJ('b', 'a')} + ${ORTH('b', 'a')} = ${V('a')}.$ Draw it from the tip of $${PROJ('b', 'a')}.$`,
+        `$${ORTH('b', 'a')}$ is perpendicular to $${V('b')}$ (the dashed line is the line through $${V('b')}$), and it ends at the tip of $${V('a')}.$`,
       ],
       solution: `$${ORTH('b', 'a')}$ goes from the tip of $${PROJ('b', 'a')}$ to the tip of $${V('a')},$ so that $${PROJ('b', 'a')} + ${ORTH('b', 'a')} = ${V('a')}.$ It is perpendicular to $${V('b')}${grid ? `,$ and here it is $${V('a')} - ${PROJ('b', 'a')} ${equals(o)}.$` : '.$'}`,
     };
@@ -165,9 +172,9 @@ function drawPart(P, id) {
   if (grid) hints.push(`$${PROJ(n, m)} = \\dfrac{${V(m)} \\cdot ${V(n)}}{${V(n)} \\cdot ${V(n)}}\\, ${V(n)} = ${frac(d, nn)}\\, ${pair(onto)}.$`);
   const exact = grid ? `: $${PROJ(n, m)} = \\frac{${V(m)} \\cdot ${V(n)}}{${V(n)} \\cdot ${V(n)}}\\, ${V(n)} = ${frac(d, nn)}\\, ${pair(onto)} ${equals(p)}.$` : '.';
   return {
-    id, type: 'draw', want: 'proj', onto, of, tail: [0, 0], tip: p, tol: tolerance(of), names: [n, m],
+    id, type: 'draw', want: 'proj', onto, of, tail: [0, 0], vec: p, tol: tolerance(of), names: [n, m],
     title: `Draw proj onto ${n}`,
-    ask: `Draw the vector projection $${PROJ(n, m)}$ of $${V(m)}$ onto $${V(n)},$ starting at $O.$`,
+    ask: `Draw $${PROJ(n, m)}.$`,
     hints,
     solution: `$${PROJ(n, m)}$ goes from $O$ to the foot of the perpendicular from the tip of $${V(m)}$ to the line through $${V(n)}.$ The angle between $${V('a')}$ and $${V('b')}$ is ${acute ? 'acute' : 'obtuse'}, so it points ${acute ? 'the same way as' : 'opposite to'} $${V(n)}${exact.startsWith(':') ? `$${exact}` : '.$'}`,
   };
@@ -177,7 +184,7 @@ function drawUPart(want) {
   const sign = SIGN_WORD[want];
   return {
     id: 'drawU', type: 'drawU', want, title: `A vector with comp ${sign}`,
-    ask: `Draw a vector $${V('u')},$ starting at $O,$ for which $${COMP('u', 'a')}$ is ${sign}.`,
+    ask: `Draw a vector $${V('u')}$ for which $${COMP('u', 'a')}$ is ${sign}.`,
     hints: [
       `$${COMP('u', 'a')} = \\dfrac{${V('a')} \\cdot ${V('u')}}{|${V('u')}|} = |${V('a')}| \\cos\\theta,$ where $\\theta$ is the angle between $${V('a')}$ and $${V('u')}.$ Its length doesn’t matter, only its direction.`,
       want === 'zero' ? `It’s zero when $${V('u')}$ is perpendicular to $${V('a')}.$` : `It’s ${sign} when the angle between $${V('u')}$ and $${V('a')}$ is ${ANGLE_WORD[want]}: ${want === 'negative' ? 'more' : 'less'} than $90^\\circ.$`,
@@ -295,8 +302,8 @@ export function shuffle(r, xs) {
   return a;
 }
 
-// Questions that show an answer to another come after it: the gray proj_b a of 'orth', and the candidates of 'pick'.
-const AFTER = { orth: ['proj'], pick: ['proj', 'swap'] };
+// Questions that show an answer to another come after it: the candidates of 'pick' show both projections.
+const AFTER = { pick: ['proj', 'swap'] };
 const inOrder = (ids) => ids.every((id, i) => (AFTER[id] || []).every((first) => !ids.includes(first) || ids.indexOf(first) < i));
 
 // The problem for a code. only: the ids of the questions to ask (all of them if null), in random order.

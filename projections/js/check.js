@@ -1,61 +1,68 @@
 // Checking answers: each check gives { ok, html }, the feedback as HTML with $…$ for math.
-import { add, sub, scale, dot, len, dist, angle } from './vec.js';
-import { V, PROJ, COMP, ORTH, mistakes } from './problems.js';
+import { sub, dot, len, dist, angle } from './vec.js';
+import { V, PROJ, COMP, ORTH, mistakes, orthMistakes } from './problems.js';
 
 const yes = (html) => ({ ok: true, html });
 const no = (html) => ({ ok: false, html });
 
-// A vector the student drew from part.tail to tip (in the picture's units), for 'draw'.
-export function checkDraw(part, tip) {
-  const v = sub(tip, part.tail);
-  if (len(v) < 0.15) return no('Drag from the starting point to draw a vector.');
-  if (dist(tip, part.tip) <= part.tol) return yes(part.solution);
-  return part.want === 'orth' ? wrongOrth(part, tip) : wrongProj(part, tip);
+// A vector that the student drew, from tail to tip (in the picture's units), for 'draw'. It's right when it is
+// within part.tol of the answer as a vector, and starts within part.tol of where it should (O for a projection,
+// the tip of proj_b a for orth_b a).
+export function checkDraw(part, tail, tip) {
+  const v = sub(tip, tail);
+  if (len(v) < 0.15) return no('Draw a vector: press where it starts and drag to its tip, or click its tail and then its tip.');
+  const right = dist(v, part.vec) <= part.tol;
+  const there = dist(tail, part.tail) <= part.tol;
+  if (right && there) return yes(part.solution);
+  if (right) {
+    if (part.want === 'proj') return no(`Your vector has the right direction and length, but $${PROJ(...part.names)}$ starts at $O,$ where $${V('a')}$ and $${V('b')}$ start.`);
+    return no(`Your vector has the right direction and length. Draw it from the tip of $${PROJ('b', 'a')},$ so that $${PROJ('b', 'a')} + ${ORTH('b', 'a')} = ${V('a')}.$`);
+  }
+  return part.want === 'orth' ? wrongOrth(part, v) : wrongProj(part, v);
 }
 
-function wrongProj(part, tip) {
+function wrongProj(part, v) {
   const { onto, of, names: [n, m] } = part;
   const P = PROJ(n, m);
   const acute = dot(onto, of) > 0;
-  const near = mistakes(onto, of).find((k) => dist(tip, k.tip) <= part.tol);
+  const near = mistakes(onto, of).find((k) => dist(v, k.tip) <= part.tol);
   const way = acute
     ? `The angle between $${V('a')}$ and $${V('b')}$ is acute, so $${P}$ points the same way as $${V(n)}.$`
     : `The angle between $${V('a')}$ and $${V('b')}$ is obtuse (more than $90^\\circ$), so $${P}$ points opposite to $${V(n)}.$`;
   if (near?.why === 'reversed') return no(`Your vector has the right length, but it points the wrong way. ${way}`);
-  if (near?.why === 'swapped') return no(`That’s $${PROJ(m, n)},$ the projection of $${V(n)}$ onto $${V(m)}.$ $${P}$ is the projection of $${V(m)}$ <i>onto</i> $${V(n)}$, so it lies along the line through $${V(n)}.$`);
+  if (near?.why === 'swapped') return no(`That’s $${PROJ(m, n)},$ which lies along $${V(m)}.$ $${P}$ lies along the line through $${V(n)}.$`);
   if (near?.why === 'perpendicular') return no(`Your vector is perpendicular to $${V(n)}$: that’s the part of $${V(m)}$ that’s left over, $${ORTH(n, m)}.$ $${P}$ lies along the line through $${V(n)}.$`);
-  if (near?.why === 'itself') return no(`That’s $${V(m)}$ itself. $${P}$ is its shadow on the line through $${V(n)}$: where does the perpendicular from the tip of $${V(m)}$ meet that line?`);
+  if (near?.why === 'itself') return no(`That’s $${V(m)}$ itself. $${P}$ lies along the line through $${V(n)}$: where does the perpendicular from the tip of $${V(m)}$ meet that line?`);
   if (near?.why === 'turned') return no(`Your vector lies along $${V(n)}$ and is as long as $${V(m)}.$ But $${P}$ is shorter: its tip is where the perpendicular from the tip of $${V(m)}$ meets the line through $${V(n)}$, not where a circle around $O$ would meet it.`);
-  const v = sub(tip, part.tail);
   const t = angle(v, onto);
-  if (t < 6 || t > 174) {
+  if (t < 8 || t > 172) {
     if ((t < 90) !== acute) return no(`Your vector lies along the line through $${V(n)},$ but it points the wrong way. ${way}`);
-    return no(`Your vector points the right way along $${V(n)},$ but it’s too ${len(v) > len(part.tip) ? 'long' : 'short'}. Its tip should be where the perpendicular from the tip of $${V(m)}$ meets the line through $${V(n)}.$`);
+    return no(`Your vector points the right way along $${V(n)},$ but it’s too ${len(v) > len(part.vec) ? 'long' : 'short'}. Its tip should be where the perpendicular from the tip of $${V(m)}$ meets the line through $${V(n)}.$`);
   }
   if (Math.abs(t - 90) < 8) return no(`Your vector is perpendicular to $${V(n)}.$ $${P}$ lies along the line through $${V(n)}.$`);
   return no(`$${P}$ lies along the line through $${V(n)},$ and your vector doesn’t. Drop a perpendicular from the tip of $${V(m)}$ to that line.`);
 }
 
-function wrongOrth(part, tip) {
-  const { onto, tail, tip: want } = part;
+function wrongOrth(part, v) {
   const O = ORTH('b', 'a');
-  const v = sub(tip, tail);
-  const w = sub(want, tail);
-  if (dist(v, scale(w, -1)) <= part.tol) return no(`Your vector is perpendicular to $${V('b')},$ but it points the wrong way. $${PROJ('b', 'a')} + ${O} = ${V('a')},$ so $${O}$ goes from the tip of $${PROJ('b', 'a')}$ toward the tip of $${V('a')}.$`);
-  if (dist(tip, add(tail, part.of)) <= part.tol) return no(`That’s $${V('a')}$ again, moved to start at the tip of $${PROJ('b', 'a')}.$ But $${O} = ${V('a')} - ${PROJ('b', 'a')}$: it ends at the tip of $${V('a')}.$`);
-  if (dist(tip, [0, 0]) <= part.tol) return no(`That’s $-${PROJ('b', 'a')}.$ $${O} = ${V('a')} - ${PROJ('b', 'a')}$ ends at the tip of $${V('a')}.$`);
-  const t = angle(v, onto);
-  if (Math.abs(t - 90) < 6) return no(`Your vector is perpendicular to $${V('b')},$ as it should be, but it’s too ${len(v) > len(w) ? 'long' : 'short'}. Since $${PROJ('b', 'a')} + ${O} = ${V('a')},$ its tip is at the tip of $${V('a')}.$`);
-  if (t < 6 || t > 174) return no(`Your vector lies along $${V('b')}.$ $${O}$ is the part of $${V('a')}$ that is perpendicular to $${V('b')}.$`);
-  return no(`$${O}$ is perpendicular to $${V('b')},$ and $${PROJ('b', 'a')} + ${O} = ${V('a')}.$ Where does it have to end?`);
+  const near = orthMistakes(part.onto, part.of).find((k) => dist(v, k.tip) <= part.tol);
+  if (near?.why === 'reversed') return no(`Your vector is perpendicular to $${V('b')},$ but it points the wrong way. $${PROJ('b', 'a')} + ${O} = ${V('a')},$ so $${O}$ goes from the tip of $${PROJ('b', 'a')}$ toward the tip of $${V('a')}.$`);
+  if (near?.why === 'again') return no(`That’s $${V('a')}$ again. But $${O} = ${V('a')} - ${PROJ('b', 'a')}$: it is the part of $${V('a')}$ that is perpendicular to $${V('b')}.$`);
+  if (near?.why === 'back') return no(`That’s $-${PROJ('b', 'a')}.$ $${O} = ${V('a')} - ${PROJ('b', 'a')}$ is perpendicular to $${V('b')}.$`);
+  const t = angle(v, part.onto);
+  if (Math.abs(t - 90) < 8) return no(`Your vector is perpendicular to $${V('b')},$ as it should be, but it’s too ${len(v) > len(part.vec) ? 'long' : 'short'}. Since $${PROJ('b', 'a')} + ${O} = ${V('a')},$ drawn from the tip of $${PROJ('b', 'a')}$ it ends at the tip of $${V('a')}.$`);
+  if (t < 8 || t > 172) return no(`Your vector lies along $${V('b')}.$ $${O}$ is the part of $${V('a')}$ that is perpendicular to $${V('b')}.$`);
+  return no(`$${O}$ is perpendicular to $${V('b')},$ and $${PROJ('b', 'a')} + ${O} = ${V('a')}.$ Where does it start, and where does it end?`);
 }
 
-// A vector u that the student drew from O, for which comp_u a should be part.want.
+// A vector u that the student drew (from anywhere: only its direction matters), for which comp_u a should be
+// part.want.
 // Right: an angle with a of at least 100° (negative), within 10° of 90° (zero), or at most 80° (positive).
 export const ZERO_TOLERANCE = 10;
-export function checkU(part, a, tip) {
-  if (len(tip) < 0.4) return no('Drag farther from $O$ to draw a vector.');
-  const t = angle(tip, a);
+export function checkU(part, a, tail, tip) {
+  const u = sub(tip, tail);
+  if (len(u) < 0.4) return no('Draw a longer vector: its direction must be clear.');
+  const t = angle(u, a);
   const C = COMP('u', 'a');
   const sign = t < 90 ? 'positive' : 'negative';
   if (part.want === 'zero') {
